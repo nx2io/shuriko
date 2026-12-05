@@ -32,6 +32,7 @@ import dev.shuriko.vpn.desktop.core.ui.craft.DesktopButtonTier
 import dev.shuriko.vpn.desktop.core.ui.craft.DesktopHankoSealBadge
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
 import dev.shuriko.vpn.desktop.feature.pro.ui.DesktopProBenefitsList
+import dev.shuriko.vpn.desktop.feature.pro.ui.DesktopProCheckoutLinkActions
 import dev.shuriko.vpn.desktop.feature.pro.ui.DesktopProPlanSelector
 import dev.shuriko.vpn.desktop.feature.pro.ui.desktopProSubscribeCtaLabel
 
@@ -41,6 +42,8 @@ internal fun OnboardingPaywallStep(
     onSelectInterval: (BillingInterval) -> Unit,
     onRetryPlans: () -> Unit,
     onSubscribe: () -> Unit,
+    onOpenCheckoutLink: () -> Unit = onSubscribe,
+    onCopyCheckoutLink: () -> Boolean = { false },
     onVerify: () -> Unit,
     onContinueFree: () -> Unit,
     onOpenTerms: () -> Unit,
@@ -82,11 +85,13 @@ internal fun OnboardingPaywallStep(
         selectedInterval = uiState.selectedBillingInterval,
         onSelectInterval = onSelectInterval,
         onRetry = onRetryPlans,
+        onOpenCheckoutLink = onOpenCheckoutLink,
+        onCopyCheckoutLink = onCopyCheckoutLink,
     )
 
     if (uiState.proPolling && !uiState.proMessage.isNullOrBlank()) {
         Spacer(Modifier.height(10.dp))
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.large)
@@ -94,19 +99,33 @@ internal fun OnboardingPaywallStep(
                 .border(1.dp, colors.border, MaterialTheme.shapes.large)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
                 .testTag("onboarding_paywall_polling_banner"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                color = colors.crimsonBright,
-                strokeWidth = 2.dp,
-            )
-            Text(
-                text = desktopStringOrLiteral(uiState.proMessage),
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textPrimary,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    color = colors.crimsonBright,
+                    strokeWidth = 2.dp,
+                )
+                Text(
+                    text = desktopStringOrLiteral(uiState.proMessage),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textPrimary,
+                )
+            }
+            val activeCheckoutUrl = uiState.proCheckoutUrl
+            if (!activeCheckoutUrl.isNullOrBlank() &&
+                uiState.proPlansState !is DesktopProPlansState.WebPurchaseLink
+            ) {
+                DesktopProCheckoutLinkActions(
+                    checkoutUrl = activeCheckoutUrl,
+                    onOpenLink = onOpenCheckoutLink,
+                    onCopyLink = onCopyCheckoutLink,
+                )
+            }
         }
     } else if (!uiState.proMessage.isNullOrBlank()) {
         Spacer(Modifier.height(10.dp))
@@ -125,7 +144,7 @@ internal fun OnboardingPaywallStep(
         text = ctaLabel,
         tier = DesktopButtonTier.HERO_PRIMARY,
         loading = uiState.proBusy,
-        enabled = catalog != null,
+        enabled = !uiState.proBusy,
         onClick = onSubscribe,
         testTag = "onboarding_paywall_subscribe_button",
     )

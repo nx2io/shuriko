@@ -60,6 +60,8 @@ fun DesktopProScreen(
     onSelectInterval: (BillingInterval) -> Unit,
     onRetryPlans: () -> Unit,
     onSubscribeWeb: () -> Unit,
+    onOpenCheckoutLink: () -> Unit = onSubscribeWeb,
+    onCopyCheckoutLink: () -> Boolean = { false },
     onVerifyStatus: () -> Unit,
     onManageSubscription: () -> Unit,
     onPromptUpgradeGuest: () -> Unit,
@@ -159,11 +161,13 @@ fun DesktopProScreen(
                         selectedInterval = uiState.selectedBillingInterval,
                         onSelectInterval = onSelectInterval,
                         onRetry = onRetryPlans,
+                        onOpenCheckoutLink = onOpenCheckoutLink,
+                        onCopyCheckoutLink = onCopyCheckoutLink,
                     )
                 }
 
                 if (uiState.proPolling && !uiState.proMessage.isNullOrBlank()) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.large)
@@ -171,19 +175,33 @@ fun DesktopProScreen(
                             .border(1.dp, colors.border, MaterialTheme.shapes.large)
                             .padding(horizontal = 14.dp, vertical = 12.dp)
                             .testTag("pro_polling_banner"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(16.dp),
-                            color = colors.crimsonBright,
-                            strokeWidth = 2.dp,
-                        )
-                        Text(
-                            text = desktopStringOrLiteral(uiState.proMessage),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textPrimary,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                color = colors.crimsonBright,
+                                strokeWidth = 2.dp,
+                            )
+                            Text(
+                                text = desktopStringOrLiteral(uiState.proMessage),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textPrimary,
+                            )
+                        }
+                        val activeCheckoutUrl = uiState.proCheckoutUrl
+                        if (!activeCheckoutUrl.isNullOrBlank() &&
+                            uiState.proPlansState !is DesktopProPlansState.WebPurchaseLink
+                        ) {
+                            DesktopProCheckoutLinkActions(
+                                checkoutUrl = activeCheckoutUrl,
+                                onOpenLink = onOpenCheckoutLink,
+                                onCopyLink = onCopyCheckoutLink,
+                            )
+                        }
                     }
                 } else if (!uiState.proMessage.isNullOrBlank()) {
                     DesktopStatusWarningBanner(
@@ -223,7 +241,7 @@ fun DesktopProScreen(
                         text = desktopProSubscribeCtaLabel(catalog, uiState.selectedBillingInterval),
                         tier = DesktopButtonTier.HERO_PRIMARY,
                         loading = uiState.proBusy,
-                        enabled = catalog != null,
+                        enabled = !uiState.proBusy,
                         onClick = onSubscribeWeb,
                         testTag = "pro_subscribe_web_button",
                     )

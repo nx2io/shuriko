@@ -1,25 +1,38 @@
 package dev.shuriko.vpn.desktop.feature.pro.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.connect.BillingInterval
 import dev.shuriko.vpn.connect.DynamicBillingCatalog
@@ -36,6 +50,7 @@ import dev.shuriko.vpn.desktop.core.i18n.desktopString
 import dev.shuriko.vpn.desktop.core.ui.craft.DesktopActionButton
 import dev.shuriko.vpn.desktop.core.ui.craft.DesktopButtonTier
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
+import kotlinx.coroutines.delay
 
 @Composable
 fun DesktopProBenefitsList(
@@ -91,6 +106,8 @@ fun DesktopProPlanSelector(
     selectedInterval: BillingInterval,
     onSelectInterval: (BillingInterval) -> Unit,
     onRetry: () -> Unit,
+    onOpenCheckoutLink: () -> Unit = {},
+    onCopyCheckoutLink: () -> Boolean = { false },
 ) {
     val colors = ShurikoDesktopThemeTokens.colors
     when (plansState) {
@@ -118,6 +135,61 @@ fun DesktopProPlanSelector(
                 )
             }
         }
+        is DesktopProPlansState.WebPurchaseLink -> {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .background(colors.surface)
+                    .border(1.dp, colors.border, MaterialTheme.shapes.large)
+                    .padding(16.dp)
+                    .testTag("pro_web_purchase_link_card"),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "RevenueCat Web Billing",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = "View live plans and complete your Pro subscription securely through RevenueCat in your browser.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(colors.surfaceLow)
+                        .border(1.dp, colors.borderSubtle, MaterialTheme.shapes.medium)
+                        .clickable(role = Role.Button, onClick = onOpenCheckoutLink)
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .testTag("pro_web_purchase_link_url"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = plansState.checkoutUrl,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.crimsonBright,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                        contentDescription = "Open purchase link",
+                        tint = colors.crimsonBright,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+                DesktopProCheckoutLinkActions(
+                    checkoutUrl = plansState.checkoutUrl,
+                    onOpenLink = onOpenCheckoutLink,
+                    onCopyLink = onCopyCheckoutLink,
+                )
+            }
+        }
         DesktopProPlansState.Unavailable -> {
             Column(
                 modifier = Modifier
@@ -134,7 +206,7 @@ fun DesktopProPlanSelector(
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = desktopString("pro_pricing_unavailable_body"),
+                    text = "We could not load subscription plans or the RevenueCat checkout link from the server. Check your connection and retry.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                 )
@@ -255,5 +327,87 @@ private fun PlanOptionCard(
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = colors.textPrimary,
         )
+    }
+}
+
+@Composable
+internal fun DesktopProCheckoutLinkActions(
+    checkoutUrl: String,
+    onOpenLink: () -> Unit,
+    onCopyLink: () -> Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ShurikoDesktopThemeTokens.colors
+    var copied by remember(checkoutUrl) { mutableStateOf(false) }
+
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(2_200L)
+            copied = false
+        }
+    }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(
+            onClick = {
+                if (onCopyLink()) {
+                    copied = true
+                }
+            },
+            shape = MaterialTheme.shapes.small,
+            border = BorderStroke(1.dp, colors.border),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = colors.surface,
+                contentColor = if (copied) colors.emerald else colors.textPrimary,
+            ),
+            modifier = Modifier
+                .defaultMinSize(minWidth = 1.dp, minHeight = 32.dp)
+                .height(32.dp)
+                .testTag("pro_copy_checkout_link_button"),
+        ) {
+            Icon(
+                imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
+                contentDescription = "Copy purchase link",
+                modifier = Modifier.size(14.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = if (copied) "Link Copied" else "Copy Link",
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+        }
+
+        OutlinedButton(
+            onClick = onOpenLink,
+            shape = MaterialTheme.shapes.small,
+            border = BorderStroke(1.dp, colors.crimsonBright.copy(alpha = 0.5f)),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = colors.surface,
+                contentColor = colors.crimsonBright,
+            ),
+            modifier = Modifier
+                .defaultMinSize(minWidth = 1.dp, minHeight = 32.dp)
+                .height(32.dp)
+                .testTag("pro_open_checkout_link_button"),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = "Open purchase link",
+                modifier = Modifier.size(14.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "Open in Browser",
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+        }
     }
 }

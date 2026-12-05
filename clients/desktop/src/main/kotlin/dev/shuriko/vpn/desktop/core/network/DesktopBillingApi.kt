@@ -26,7 +26,7 @@ class DesktopBillingApi(
         return StripeBillingParser.parseBillingPlans(response.body)
     }
 
-    fun launchWebCheckout(
+    fun fetchWebCheckoutSession(
         interval: BillingInterval = BillingInterval.YEARLY,
         packageId: String? = null,
     ): StripeCheckoutSession? {
@@ -40,6 +40,14 @@ class DesktopBillingApi(
         if (response.status != 200) return null
         val checkout = StripeBillingParser.parseCheckoutSession(response.body) ?: return null
         if (!checkout.checkoutUrl.startsWith("https://")) return null
+        return checkout
+    }
+
+    fun launchWebCheckout(
+        interval: BillingInterval = BillingInterval.YEARLY,
+        packageId: String? = null,
+    ): StripeCheckoutSession? {
+        val checkout = fetchWebCheckoutSession(interval = interval, packageId = packageId) ?: return null
         systemBridge.openUrlInBrowser(checkout.checkoutUrl)
         return checkout
     }

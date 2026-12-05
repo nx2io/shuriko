@@ -36,14 +36,43 @@ class DesktopBillingCoordinator(
         uiState.update { it.copy(proPlansState = DesktopProPlansState.Loading) }
         scope.launch {
             val catalog = withContext(ioDispatcher) { client.fetchBillingPlans() }
-            uiState.update { state ->
-                if (catalog != null && catalog.available) {
+            if (catalog != null && catalog.available) {
+                uiState.update { state ->
                     state.copy(
                         proPlansState = DesktopProPlansState.Ready(catalog),
                         quota = state.quota.copy(limitBytes = catalog.freeMonthlyQuotaBytes),
                     )
+                }
+                return@launch
+            }
+
+            // Inline offerings are unavailable (e.g., backend uses RevenueCat Web Purchase Link
+            // without a Web API key). Fetch the hosted purchase link from the backend for signed-in accounts.
+            val fallbackSession = if (client.sessionToken != null && !uiState.value.isGuest) {
+                withContext(ioDispatcher) {
+                    client.fetchWebCheckoutSession(interval = uiState.value.selectedBillingInterval)
+                }
+            } else {
+                null
+            }
+
+            uiState.update { state ->
+                val updatedQuota = if (catalog != null) {
+                    state.quota.copy(limitBytes = catalog.freeMonthlyQuotaBytes)
                 } else {
-                    state.copy(proPlansState = DesktopProPlansState.Unavailable)
+                    state.quota
+                }
+                if (fallbackSession != null) {
+                    state.copy(
+                        proPlansState = DesktopProPlansState.WebPurchaseLink(fallbackSession.checkoutUrl),
+                        proCheckoutUrl = fallbackSession.checkoutUrl,
+                        quota = updatedQuota,
+                    )
+                } else {
+                    state.copy(
+                        proPlansState = DesktopProPlansState.Unavailable,
+                        quota = updatedQuota,
+                    )
                 }
             }
         }
@@ -96,6 +125,12 @@ class DesktopBillingCoordinator(
                     it.copy(
                         proBusy = false,
                         proPolling = true,
+                        proCheckoutUrl = session.checkoutUrl,
+                        proPlansState = if (it.proPlansState is DesktopProPlansState.Unavailable) {
+                            DesktopProPlansState.WebPurchaseLink(session.checkoutUrl)
+                        } else {
+                            it.proPlansState
+                        },
                         proMessage = "RevenueCat Web Billing opened in your browser. Waiting automatically for confirmation…",
                         proError = false,
                     )
@@ -188,6 +223,41 @@ class DesktopBillingCoordinator(
         }
     }
 
+    fun copyCheckoutLink(): Boolean {
+        val url = uiState.value.proCheckoutUrl ?: return false
+        return client.copyToClipboard(url)
+    }
+
+    fun openCheckoutLink() {
+        val url = uiState.value.proCheckoutUrl
+        if (url.isNullOrBlank()) {
+            startWebCheckout()
+            return
+        }
+        stopCheckoutPolling()
+        scope.launch {
+            val opened = withContext(ioDispatcher) { client.openUrlInBrowser(url) }
+            if (opened) {
+                uiState.update {
+                    it.copy(
+                        proPolling = true,
+                        proMessage = "RevenueCat Web Billing opened in your browser. Waiting automatically for confirmation…",
+                        proError = false,
+                    )
+                }
+                startCheckoutPolling()
+            } else {
+                uiState.update {
+                    it.copy(
+                        proPolling = false,
+                        proMessage = "Could not open the RevenueCat checkout link automatically. Copy the link below and open it in your browser.",
+                        proError = true,
+                    )
+                }
+            }
+        }
+    }
+
     fun openManageSubscription() {
         val url = uiState.value.proManagementUrl
         if (url.isNullOrBlank()) return
@@ -242,6 +312,7 @@ class DesktopBillingCoordinator(
                 proBusy = false,
                 proPolling = false,
                 plan = "paid",
+                proCheckoutUrl = null,
                 proManagementUrl = status.managementUrl ?: it.proManagementUrl,
                 quota = status.quota?.toDesktopQuota() ?: it.quota.copy(exceeded = false),
                 proMessage = "pro_msg_revenuecat_verified",

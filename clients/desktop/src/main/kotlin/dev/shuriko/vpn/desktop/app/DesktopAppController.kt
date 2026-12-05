@@ -218,6 +218,8 @@ class DesktopAppController(
     fun loadBillingPlans() = billingCoordinator.loadBillingPlans()
     fun selectBillingInterval(interval: BillingInterval) = billingCoordinator.selectBillingInterval(interval)
     fun startWebCheckout() = billingCoordinator.startWebCheckout()
+    fun openCheckoutLink() = billingCoordinator.openCheckoutLink()
+    fun copyCheckoutLink(): Boolean = billingCoordinator.copyCheckoutLink()
     fun verifyWebSubscription() = billingCoordinator.verifyWebSubscription()
     fun openManageSubscription() = billingCoordinator.openManageSubscription()
     fun syncBillingAndQuota() = billingCoordinator.syncBillingAndQuota()

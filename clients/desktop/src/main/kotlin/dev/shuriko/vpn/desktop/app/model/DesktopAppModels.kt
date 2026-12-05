@@ -34,6 +34,7 @@ enum class DesktopOnboardingStep(val index: Int) {
 sealed interface DesktopProPlansState {
     data object Loading : DesktopProPlansState
     data class Ready(val catalog: DynamicBillingCatalog) : DesktopProPlansState
+    data class WebPurchaseLink(val checkoutUrl: String) : DesktopProPlansState
     data object Unavailable : DesktopProPlansState
 }
 
@@ -96,6 +97,7 @@ data class DesktopAppUiState(
     val selectedBillingInterval: BillingInterval = BillingInterval.YEARLY,
     val proBusy: Boolean = false,
     val proPolling: Boolean = false,
+    val proCheckoutUrl: String? = null,
     val proManagementUrl: String? = null,
     val proMessage: String? = null,
     val proError: Boolean = false,

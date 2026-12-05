@@ -44,9 +44,14 @@ class DesktopWebBillingTest {
     private class RecordingSystemBridge : DesktopSystemBridge {
         override val hostOs: TargetOs = TargetOs.LINUX
         val openedUrls = CopyOnWriteArrayList<String>()
+        val copiedTexts = CopyOnWriteArrayList<String>()
         override fun isSystemDarkTheme(): Boolean = false
         override fun openUrlInBrowser(url: String): Boolean {
             openedUrls += url
+            return true
+        }
+        override fun copyToClipboard(text: String): Boolean {
+            copiedTexts += text
             return true
         }
     }
@@ -252,6 +257,120 @@ class DesktopWebBillingTest {
             // Non-HTTPS portal URLs must be rejected
             assertFalse(client.openManagementPortal("http://insecure.example/portal"))
             assertFalse(client.openManagementPortal("javascript:alert(1)"))
+        } finally {
+            scope.cancel()
+            server.stop(0)
+        }
+    }
+
+    @Test
+    fun webPurchaseLinkLaunchesEvenWhenInlinePlansAreUnavailable() = runBlocking {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/v1/billing/plans") { exchange ->
+            val bytes = """{"available":false,"plans":[],"discountPercent":null,"freeMonthlyQuotaBytes":2147483648}""".toByteArray()
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.createContext("/v1/billing/web/checkout") { exchange ->
+            val bytes = """{"sessionId":"rcw_link_only","checkoutUrl":"https://pay.rev.cat/shuriko_token/11111111-1111-4111-8111-111111111111","provider":"revenuecat_web"}""".toByteArray()
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.createContext("/v1/billing/revenuecat/sync") { exchange ->
+            val bytes = """{"plan":"paid","accessExpiresAt":1900000000000}""".toByteArray()
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.createContext("/v1/billing/status") { exchange ->
+            val bytes = """{"plan":"paid","accessExpiresAt":1900000000000,"billingAccountToken":"11111111-1111-4111-8111-111111111111"}""".toByteArray()
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+
+        val bridge = RecordingSystemBridge()
+        val settingsStore = DesktopSettingsStore(InMemoryPreferencesStore()).apply {
+            sessionToken = "sess"
+        }
+        val client = DesktopVpnClient(
+            apiBase = "http://127.0.0.1:${server.address.port}",
+            settingsStore = settingsStore,
+            tunnelDriver = NoOpTunnelDriver(),
+            systemBridge = bridge,
+        )
+        val uiState = MutableStateFlow(DesktopAppUiState(screen = DesktopScreen.PRO))
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val coordinator = DesktopBillingCoordinator(
+            client = client,
+            uiState = uiState,
+            scope = scope,
+            ioDispatcher = Dispatchers.IO,
+            onEnterHome = {},
+            pollIntervalMs = 25L,
+            maxPollDurationMs = 3_000L,
+        )
+
+        try {
+            coordinator.loadBillingPlans()
+            val expectedLink = "https://pay.rev.cat/shuriko_token/11111111-1111-4111-8111-111111111111"
+            awaitCondition {
+                uiState.value.proPlansState == DesktopProPlansState.WebPurchaseLink(expectedLink)
+            }
+            assertEquals(expectedLink, uiState.value.proCheckoutUrl)
+            assertTrue(coordinator.copyCheckoutLink())
+            assertEquals(expectedLink, bridge.copiedTexts.firstOrNull())
+
+            coordinator.openCheckoutLink()
+            awaitCondition { bridge.openedUrls.isNotEmpty() }
+            assertEquals(expectedLink, bridge.openedUrls.first())
+            awaitCondition { uiState.value.plan == "paid" }
+            assertFalse(uiState.value.proPolling)
+            assertEquals(null, uiState.value.proCheckoutUrl)
+        } finally {
+            scope.cancel()
+            server.stop(0)
+        }
+    }
+
+    @Test
+    fun proPlansStateIsUnavailableWhenBothPlansAndWebCheckoutFail() = runBlocking {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/v1/billing/plans") { exchange ->
+            val bytes = """{"available":false,"plans":[],"discountPercent":null,"freeMonthlyQuotaBytes":2147483648}""".toByteArray()
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.createContext("/v1/billing/web/checkout") { exchange ->
+            val bytes = """{"error":"web_checkout_unavailable"}""".toByteArray()
+            exchange.sendResponseHeaders(502, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+
+        val bridge = RecordingSystemBridge()
+        val settingsStore = DesktopSettingsStore(InMemoryPreferencesStore()).apply {
+            sessionToken = "sess"
+        }
+        val client = DesktopVpnClient(
+            apiBase = "http://127.0.0.1:${server.address.port}",
+            settingsStore = settingsStore,
+            tunnelDriver = NoOpTunnelDriver(),
+            systemBridge = bridge,
+        )
+        val uiState = MutableStateFlow(DesktopAppUiState(screen = DesktopScreen.PRO))
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val coordinator = DesktopBillingCoordinator(
+            client = client,
+            uiState = uiState,
+            scope = scope,
+            ioDispatcher = Dispatchers.IO,
+            onEnterHome = {},
+        )
+
+        try {
+            coordinator.loadBillingPlans()
+            awaitCondition { uiState.value.proPlansState == DesktopProPlansState.Unavailable }
+            assertEquals(null, uiState.value.proCheckoutUrl)
         } finally {
             scope.cancel()
             server.stop(0)

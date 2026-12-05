@@ -126,6 +126,11 @@ class DesktopVpnClient(
     fun measureServerPing(server: DesktopServerNode): Int? = serversApi.measureServerPing(server)
 
     fun fetchBillingPlans(): DynamicBillingCatalog? = billingApi.fetchBillingPlans()
+    fun fetchWebCheckoutSession(
+        interval: BillingInterval = BillingInterval.YEARLY,
+        packageId: String? = null,
+    ): StripeCheckoutSession? = billingApi.fetchWebCheckoutSession(interval, packageId)
+
     fun launchWebCheckout(
         interval: BillingInterval = BillingInterval.YEARLY,
         packageId: String? = null,
