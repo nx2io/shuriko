@@ -1,0 +1,316 @@
+package dev.shuriko.vpn.connect
+
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermission
+
+/**
+ * Native System WireGuard CLI tunnel driver for Windows, Linux, and macOS desktops.
+ * - Linux: writes an ephemeral 0600 `/tmp/shuriko-vpn/shuriko0.conf` (zero-wiped on disconnect)
+ *   and invokes `wg-quick up/down` (with `pkexec` elevation fallback) + `wg show shuriko0 transfer`.
+ * - macOS: writes an ephemeral 0600 `/tmp/shuriko-vpn/shuriko0.conf` and invokes
+ *   `wg-quick up/down` (resolving `/opt/homebrew/bin` & `/usr/local/bin` on Apple Silicon/Intel)
+ *   with `osascript` administrator elevation fallback + `wg show` transfer counters.
+ * - Windows: writes an ephemeral `shuriko0.conf` in the user's restricted local temp dir
+ *   and invokes `wireguard.exe /installtunnelservice` / `/uninstalltunnelservice` + `wg.exe show`.
+ */
+class DesktopWgCliDriver(
+    private val interfaceName: String = "shuriko0",
+    val os: TargetOs = detectHostOs(),
+    private val commandRunner: (List<String>) -> CommandOutput = ::defaultRunCommand,
+    private val linuxInterfaceExists: ((String) -> Boolean)? = null,
+) {
+    data class CommandOutput(val exitCode: Int, val stdout: String, val stderr: String)
+
+    @Volatile
+    private var activeConfigFile: File? = null
+
+    init {
+        Runtime.getRuntime().addShutdownHook(
+            Thread {
+                runCatching { stop() }
+            },
+        )
+    }
+
+    fun isWireGuardInstalled(): Boolean {
+        val checkCmd = when (os) {
+            TargetOs.WINDOWS -> listOf("wg.exe", "--version")
+            TargetOs.MACOS -> listOf(resolveMacBinary("wg"), "--version")
+            else -> listOf("wg", "--version")
+        }
+        return runCatching { commandRunner(checkCmd).exitCode == 0 }.getOrDefault(false)
+    }
+
+    /**
+     * Probes whether the WireGuard OS interface is currently active.
+     * Returns `true` if confirmed active, `false` if confirmed absent/down,
+     * or `null` if the probe could not be determined without elevated privileges.
+     */
+    fun isTunnelActive(): Boolean? {
+        return when (os) {
+            TargetOs.LINUX -> {
+                if (linuxInterfaceExists != null) {
+                    return linuxInterfaceExists.invoke(interfaceName)
+                }
+                val sysClassNet = File("/sys/class/net")
+                if (sysClassNet.isDirectory) {
+                    return File(sysClassNet, interfaceName).exists()
+                }
+                probeWithWgShow("wg")
+            }
+            TargetOs.MACOS -> probeWithWgShow(resolveMacBinary("wg"))
+            TargetOs.WINDOWS -> probeWithWgShow("wg.exe")
+            else -> null
+        }
+    }
+
+    fun start(configText: String): Boolean {
+        val confFile = writeSecureConfigFile(configText)
+        activeConfigFile = confFile
+        val upCmd = when (os) {
+            TargetOs.WINDOWS -> listOf("wireguard.exe", "/installtunnelservice", confFile.absolutePath)
+            TargetOs.MACOS -> listOf(resolveMacBinary("wg-quick"), "up", confFile.absolutePath)
+            else -> listOf("pkexec", "wg-quick", "up", confFile.absolutePath)
+        }
+        val result = runCatching { commandRunner(upCmd) }.getOrNull()
+        if (result != null && result.exitCode == 0) {
+            return true
+        }
+        if (os == TargetOs.LINUX) {
+            val direct = runCatching {
+                commandRunner(listOf("wg-quick", "up", confFile.absolutePath))
+            }.getOrNull()
+            if (direct != null && direct.exitCode == 0) {
+                return true
+            }
+        } else if (os == TargetOs.MACOS) {
+            val wgQuick = resolveMacBinary("wg-quick")
+            val escapedPath = confFile.absolutePath.replace("\"", "\\\"")
+            val osa = runCatching {
+                commandRunner(
+                    listOf(
+                        "osascript",
+                        "-e",
+                        "do shell script \"$wgQuick up '$escapedPath'\" with administrator privileges",
+                    ),
+                )
+            }.getOrNull()
+            if (osa != null && osa.exitCode == 0) {
+                return true
+            }
+        }
+        shredConfigFile(confFile)
+        activeConfigFile = null
+        return false
+    }
+
+    fun reconfigure(configText: String): Boolean {
+        if (!stop()) return false
+        return start(configText)
+    }
+
+    /**
+     * Tears down the active WireGuard interface using symmetric privilege elevation
+     * fallbacks on Linux (`pkexec`) and macOS (`osascript`). Only shreds the ephemeral
+     * config file once teardown succeeds or the interface is confirmed inactive.
+     */
+    fun stop(): Boolean {
+        val confFile = activeConfigFile ?: defaultConfigFile().takeIf { it.exists() }
+        val target = confFile?.absolutePath ?: interfaceName
+
+        val stopped = when (os) {
+            TargetOs.WINDOWS -> {
+                val res = runCatching {
+                    commandRunner(listOf("wireguard.exe", "/uninstalltunnelservice", interfaceName))
+                }.getOrNull()
+                (res != null && res.exitCode == 0) || isTunnelActive() == false
+            }
+
+            TargetOs.MACOS -> stopMacOs(target)
+
+            else -> stopLinux(target)
+        }
+
+        val confirmedDown = stopped || isTunnelActive() == false
+        if (confirmedDown && confFile != null) {
+            shredConfigFile(confFile)
+            activeConfigFile = null
+        }
+        return confirmedDown
+    }
+
+    /**
+     * Cleans up any orphaned WireGuard interface or leftover ephemeral config file
+     * remaining from a previous crash or abrupt termination.
+     */
+    fun cleanupOrphanedTunnel(): Boolean {
+        val staleConf = activeConfigFile ?: defaultConfigFile().takeIf { it.exists() }
+        val active = isTunnelActive() == true
+        if (active) {
+            return stop()
+        }
+        if (staleConf != null && staleConf.exists()) {
+            shredConfigFile(staleConf)
+            activeConfigFile = null
+            return true
+        }
+        return false
+    }
+
+    /**
+     * Queries `wg show <interface> transfer` and sums `<rx_bytes>` and `<tx_bytes>` across peers.
+     */
+    fun trafficTotals(): Pair<Long, Long>? {
+        val wgBin = when (os) {
+            TargetOs.WINDOWS -> "wg.exe"
+            TargetOs.MACOS -> resolveMacBinary("wg")
+            else -> "wg"
+        }
+        val out = runCatching {
+            commandRunner(listOf(wgBin, "show", interfaceName, "transfer"))
+        }.getOrNull() ?: return null
+        if (out.exitCode != 0 || out.stdout.isBlank()) return null
+        return parseWgTransferOutput(out.stdout)
+    }
+
+    private fun stopLinux(target: String): Boolean {
+        val direct = runCatching {
+            commandRunner(listOf("wg-quick", "down", target))
+        }.getOrNull()
+        if (direct != null && direct.exitCode == 0) return true
+        if (isTunnelActive() == false) return true
+
+        val elevated = runCatching {
+            commandRunner(listOf("pkexec", "wg-quick", "down", target))
+        }.getOrNull()
+        if (elevated != null && elevated.exitCode == 0) return true
+        if (isTunnelActive() == false) return true
+
+        // Fallback if interface exists without a matching config file
+        val ipLinkDirect = runCatching {
+            commandRunner(listOf("ip", "link", "delete", "dev", interfaceName))
+        }.getOrNull()
+        if (ipLinkDirect != null && ipLinkDirect.exitCode == 0) return true
+
+        val ipLinkElevated = runCatching {
+            commandRunner(listOf("pkexec", "ip", "link", "delete", "dev", interfaceName))
+        }.getOrNull()
+        return (ipLinkElevated != null && ipLinkElevated.exitCode == 0) || isTunnelActive() == false
+    }
+
+    private fun stopMacOs(target: String): Boolean {
+        val wgQuick = resolveMacBinary("wg-quick")
+        val direct = runCatching {
+            commandRunner(listOf(wgQuick, "down", target))
+        }.getOrNull()
+        if (direct != null && direct.exitCode == 0) return true
+        if (isTunnelActive() == false) return true
+
+        val escapedTarget = target.replace("\"", "\\\"")
+        val osa = runCatching {
+            commandRunner(
+                listOf(
+                    "osascript",
+                    "-e",
+                    "do shell script \"$wgQuick down '$escapedTarget'\" with administrator privileges",
+                ),
+            )
+        }.getOrNull()
+        return (osa != null && osa.exitCode == 0) || isTunnelActive() == false
+    }
+
+    private fun probeWithWgShow(wgBin: String): Boolean? {
+        val out = runCatching {
+            commandRunner(listOf(wgBin, "show", interfaceName))
+        }.getOrNull() ?: return null
+        if (out.exitCode == 0) return true
+        val err = out.stderr.lowercase()
+        if (
+            err.contains("operation not permitted") ||
+            err.contains("permission denied") ||
+            err.contains("access is denied") ||
+            err.contains("privilege")
+        ) {
+            return null
+        }
+        return false
+    }
+
+    private fun resolveMacBinary(name: String): String {
+        val candidates = listOf(
+            "/opt/homebrew/bin/$name",
+            "/usr/local/bin/$name",
+            "/usr/bin/$name",
+        )
+        return candidates.firstOrNull { File(it).canExecute() } ?: name
+    }
+
+    private fun defaultConfigFile(): File {
+        val dir = File(System.getProperty("java.io.tmpdir"), "shuriko-vpn")
+        return File(dir, "$interfaceName.conf")
+    }
+
+    private fun writeSecureConfigFile(configText: String): File {
+        val file = defaultConfigFile()
+        file.parentFile?.mkdirs()
+        file.writeText(configText, StandardCharsets.UTF_8)
+        runCatching {
+            Files.setPosixFilePermissions(
+                file.toPath(),
+                setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE),
+            )
+        }
+        return file
+    }
+
+    private fun shredConfigFile(file: File) {
+        runCatching {
+            if (file.exists()) {
+                val len = file.length().toInt().coerceAtLeast(64)
+                file.writeBytes(ByteArray(len))
+                file.delete()
+            }
+        }
+    }
+
+    companion object {
+        fun detectHostOs(): TargetOs {
+            val name = System.getProperty("os.name").orEmpty().lowercase()
+            return when {
+                name.contains("win") -> TargetOs.WINDOWS
+                name.contains("mac") || name.contains("darwin") -> TargetOs.MACOS
+                name.contains("ios") -> TargetOs.IOS
+                else -> TargetOs.LINUX
+            }
+        }
+
+        fun parseWgTransferOutput(stdout: String): Pair<Long, Long>? {
+            var totalRx = 0L
+            var totalTx = 0L
+            var matched = false
+            for (line in stdout.lineSequence()) {
+                val parts = line.trim().split(Regex("\\s+"))
+                if (parts.size >= 3) {
+                    val rx = parts[1].toLongOrNull()
+                    val tx = parts[2].toLongOrNull()
+                    if (rx != null && tx != null) {
+                        totalRx += rx
+                        totalTx += tx
+                        matched = true
+                    }
+                }
+            }
+            return if (matched) totalRx to totalTx else null
+        }
+
+        private fun defaultRunCommand(command: List<String>): CommandOutput {
+            val process = ProcessBuilder(command).start()
+            val stdout = process.inputStream.bufferedReader().use { it.readText() }
+            val stderr = process.errorStream.bufferedReader().use { it.readText() }
+            val code = process.waitFor()
+            return CommandOutput(code, stdout, stderr)
+        }
+    }
+}

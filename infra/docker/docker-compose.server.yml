@@ -1,0 +1,10 @@
+# Standalone exit-node / server Compose file (alias for docker-compose.prod.yml).
+#
+# Run directly — do NOT layer on top of the dev infra/docker/docker-compose.yml:
+#   docker compose -f infra/docker/docker-compose.server.yml up -d --build
+#
+# Does NOT include Loki, Alloy, or Grafana, and binds nothing to 0.0.0.0 except
+# WireGuard UDP (51820) and Caddy HTTPS (443, 3001, plus 80 for ACME HTTP-01).
+
+include:
+  - docker-compose.prod.yml

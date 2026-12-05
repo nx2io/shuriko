@@ -1,0 +1,135 @@
+# Local DEVELOPMENT stack only. The node uses the in-memory WireGuard driver.
+# Redis and the API are defined in docker-compose.api.yml and included below.
+# NEVER use this file in production (use infra/docker/docker-compose.prod.yml instead).
+# `docker compose --profile wg up` adds a second agent with NET_ADMIN for a real interface.
+
+include:
+  - docker-compose.api.yml
+
+services:
+  node:
+    build:
+      context: ../..
+      dockerfile: infra/docker/dockerfiles/node.Dockerfile
+    environment:
+      PORT: '3001'
+      WG_DRIVER: memory
+      NODE_ID: local-1
+      NODE_REGION: local
+      NODE_COUNTRY: ZZ
+      NODE_HOSTNAME: 127.0.0.1
+      NODE_PORT: '51820'
+      NODE_AGENT_URL: http://node:3001
+      NODE_FREE_TIER: 'true'
+      API_BASE_URL: http://api:3000
+      NODE_SECRET: dev-node-secret
+    ports:
+      - '127.0.0.1:3001:3001'
+    volumes:
+      - devkeys:/keys
+    depends_on:
+      - api
+
+  unbound:
+    build:
+      context: ../..
+      dockerfile: infra/docker/dockerfiles/unbound.Dockerfile
+    volumes:
+      - ./unbound/unbound.compose.conf:/etc/unbound/unbound.conf:ro
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - '127.0.0.1:8088:80'
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - api
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+    ports:
+      - '127.0.0.1:9090:9090'
+    depends_on:
+      - api
+      - node
+
+  grafana:
+    image: grafana/grafana:13.2.4
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      # Read-only anonymous access so the provisioned dashboard opens without a login.
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    ports:
+      - '127.0.0.1:3030:3000'
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+      - loki
+
+  loki:
+    image: grafana/loki:3.7.8
+    command: ['-config.file=/etc/loki/config.yml']
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/config.yml:ro
+      - lokidata:/loki
+    ports:
+      - '127.0.0.1:3100:3100'
+
+  alloy:
+    image: grafana/alloy:v1.20.1
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting=true
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # Read every container's stdout/stderr for Loki.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloydata:/var/lib/alloy/data
+    ports:
+      - '127.0.0.1:12345:12345'
+    depends_on:
+      - loki
+
+  node-wg:
+    profiles: ['wg']
+    build:
+      context: ../..
+      dockerfile: infra/docker/dockerfiles/node.Dockerfile
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      PORT: '3002'
+      WG_DRIVER: cli
+      WG_INTERFACE: wg0
+      NODE_ID: local-wg
+      NODE_REGION: local
+      NODE_COUNTRY: ZZ
+      NODE_HOSTNAME: 127.0.0.1
+      NODE_PORT: '51820'
+      NODE_AGENT_URL: http://node-wg:3002
+      NODE_FREE_TIER: 'true'
+      API_BASE_URL: http://api:3000
+      NODE_SECRET: dev-node-secret
+    volumes:
+      - devkeys:/keys
+    depends_on:
+      - api
+
+volumes:
+  devkeys:
+  lokidata:
+  alloydata:

@@ -1,0 +1,613 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Shuriko VPN — Ubuntu 24.04 Bare-Metal Node Bootstrap (infra/systemd/node/node.sh)
+# ==============================================================================
+# Provisions a fresh Ubuntu Server 24.04 LTS host as a native systemd-managed
+# WireGuard VPN exit node with:
+#   - Volatile in-memory journald logging (Storage=volatile) & IPv4 forwarding
+#   - Kernel WireGuard interface (wg-quick@wg0) on 10.8.0.1/16
+#   - Dedicated nftables NAT masquerading & outbound TCP/25 blocking
+#   - Local zero-log Unbound DNS resolver bound to 10.8.0.1
+#   - Bun runtime + Shuriko Node Agent (shuriko-node.service) on loopback
+#   - Caddy TLS proxy (auto-detecting IP literal shortlived ACME vs DNS domain)
+#
+# Usage:
+#   sudo ./infra/systemd/node/node.sh
+#   sudo ENV_FILE=/path/to/node.env ./infra/systemd/node/node.sh
+# ==============================================================================
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+ENV_FILE="${ENV_FILE:-${SCRIPT_DIR}/.env}"
+INSTALL_DIR="/opt/shuriko-node"
+CONFIG_DIR="/etc/shuriko-node"
+
+log_step() {
+    printf '\n\033[1;36m==> [%s] %s\033[0m\n' "$1" "$2"
+}
+
+log_info() {
+    printf '    \033[0;32m✔\033[0m %s\n' "$1"
+}
+
+log_warn() {
+    printf '    \033[1;33m!\033[0m %s\n' "$1" >&2
+}
+
+die() {
+    printf '\n\033[1;31m[ERROR] %s\033[0m\n' "$1" >&2
+    exit 1
+}
+
+# ------------------------------------------------------------------------------
+# Stage 1: Preflight & Environment Validation
+# ------------------------------------------------------------------------------
+log_step "1/8" "Preflight checks and strict environment validation"
+
+if [[ "${EUID}" -ne 0 ]]; then
+    die "This script must be run as root (e.g., sudo ./infra/systemd/node/node.sh)."
+fi
+
+if [[ -f /etc/os-release ]]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    if [[ "${ID:-}" != "ubuntu" ]]; then
+        log_warn "Detected OS '${ID:-unknown}' (expected Ubuntu 24.04 LTS). Proceeding with apt-based setup."
+    elif [[ "${VERSION_ID:-}" != "24.04" ]]; then
+        log_warn "Detected Ubuntu ${VERSION_ID:-unknown} (targeted for Ubuntu 24.04 LTS)."
+    else
+        log_info "Detected Ubuntu ${VERSION_ID} LTS (${PRETTY_NAME:-Ubuntu})."
+    fi
+else
+    die "Cannot detect operating system (/etc/os-release missing)."
+fi
+
+if [[ ! -f "${REPO_ROOT}/backend/node-agent/src/index.ts" ]] || [[ ! -f "${REPO_ROOT}/package.json" ]]; then
+    die "Repository files not found under ${REPO_ROOT}. Run this script from the repository checkout."
+fi
+
+if [[ -f "${ENV_FILE}" ]]; then
+    log_info "Loading environment variables from ${ENV_FILE}"
+    set -a
+    # shellcheck disable=SC1090
+    source "${ENV_FILE}"
+    set +a
+else
+    log_info "No ${ENV_FILE} file found; validating pre-exported environment variables."
+fi
+
+# Reject prohibited control-plane credentials on a VPN exit node (matches env.ts)
+DENIED_PATTERNS=(
+    "FIRESTORE"
+    "FIREBASE"
+    "REDIS_URL"
+    "TOKEN_SIGNING_KEY_PEM"
+    "GOOGLE_SERVICE_ACCOUNT"
+    "GOOGLE_APPLICATION_CREDENTIALS"
+)
+
+while IFS='=' read -r env_key _; do
+    upper_key="${env_key^^}"
+    for denied in "${DENIED_PATTERNS[@]}"; do
+        if [[ "${upper_key}" == *"${denied}"* ]]; then
+            die "Security violation: node agent refuses environment variable '${env_key}' (contains '${denied}'). Remove control-plane secrets from this host."
+        fi
+    done
+done < <(env)
+
+REQUIRED_VARS=(
+    "NODE_ID"
+    "NODE_REGION"
+    "NODE_COUNTRY"
+    "NODE_HOSTNAME"
+    "API_BASE_URL"
+    "NODE_SECRET"
+)
+
+MISSING_VARS=()
+for var_name in "${REQUIRED_VARS[@]}"; do
+    if [[ -z "${!var_name:-}" ]]; then
+        MISSING_VARS+=("${var_name}")
+    fi
+done
+
+if [[ ${#MISSING_VARS[@]} -gt 0 ]]; then
+    die "Missing required environment variables: ${MISSING_VARS[*]}
+Provide them in ${ENV_FILE} or export them before running node.sh."
+fi
+
+# Reject short or placeholder NODE_SECRET values
+lower_node_secret="${NODE_SECRET,,}"
+if (( ${#NODE_SECRET} < 32 )) || \
+   [[ "${lower_node_secret}" == *"dev-node-secret"* ]] || \
+   [[ "${lower_node_secret}" == *"replace-with"* ]] || \
+   [[ "${lower_node_secret}" == *"changeme"* ]] || \
+   [[ "${lower_node_secret}" == *"change-me"* ]] || \
+   [[ "${lower_node_secret}" == *"placeholder"* ]]; then
+    die "NODE_SECRET must be at least 32 characters and not a placeholder value (generate one with: openssl rand -hex 32)."
+fi
+
+# Resolve TOKEN_PUBLIC_KEY_PEM from either direct variable or file path
+if [[ -z "${TOKEN_PUBLIC_KEY_PEM:-}" ]] && [[ -n "${TOKEN_PUBLIC_KEY_FILE:-}" ]]; then
+    if [[ ! -r "${TOKEN_PUBLIC_KEY_FILE}" ]]; then
+        die "TOKEN_PUBLIC_KEY_FILE='${TOKEN_PUBLIC_KEY_FILE}' does not exist or is not readable."
+    fi
+    TOKEN_PUBLIC_KEY_PEM="$(cat "${TOKEN_PUBLIC_KEY_FILE}")"
+fi
+
+if [[ -z "${TOKEN_PUBLIC_KEY_PEM:-}" ]]; then
+    die "Missing required blind-token public key: set TOKEN_PUBLIC_KEY_PEM or TOKEN_PUBLIC_KEY_FILE."
+fi
+
+# Expand literal '\n' sequences if the PEM was supplied as a single-line string in .env
+TOKEN_PUBLIC_KEY_PEM="${TOKEN_PUBLIC_KEY_PEM//\\n/$'\n'}"
+
+if [[ "${TOKEN_PUBLIC_KEY_PEM}" != *"BEGIN PUBLIC KEY"* ]]; then
+    die "TOKEN_PUBLIC_KEY_PEM does not contain a valid SPKI 'BEGIN PUBLIC KEY' header."
+fi
+
+if [[ ! "${NODE_COUNTRY}" =~ ^[A-Za-z]{2}$ ]]; then
+    die "NODE_COUNTRY must be a 2-letter ISO country code (got '${NODE_COUNTRY}')."
+fi
+NODE_COUNTRY="${NODE_COUNTRY^^}"
+
+# Defaults for optional parameters
+NODE_PORT="${NODE_PORT:-51820}"
+NODE_AGENT_PORT="${NODE_AGENT_PORT:-3001}"
+INTERNAL_AGENT_PORT="${INTERNAL_AGENT_PORT:-3002}"
+NODE_BIND_HOST="${NODE_BIND_HOST:-127.0.0.1}"
+NODE_AGENT_URL="${NODE_AGENT_URL:-https://${NODE_HOSTNAME}:${NODE_AGENT_PORT}}"
+NODE_FREE_TIER="${NODE_FREE_TIER:-true}"
+MAX_PEERS="${MAX_PEERS:-500}"
+FREE_PEER_MAX_BYTES="${FREE_PEER_MAX_BYTES:-2147483648}"
+PEER_IDLE_MS="${PEER_IDLE_MS:-180000}"
+WG_INTERFACE="${WG_INTERFACE:-wg0}"
+WG_ADDRESS="${WG_ADDRESS:-10.8.0.1/16}"
+WG_SUBNET="${WG_SUBNET:-10.8.0.0/16}"
+UNBOUND_LISTEN_IP="${UNBOUND_LISTEN_IP:-10.8.0.1}"
+NODE_DNS="${NODE_DNS:-${UNBOUND_LISTEN_IP}}"
+BUN_VERSION="${BUN_VERSION:-1.4.2}"
+
+if [[ ! "${MAX_PEERS}" =~ ^[0-9]+$ ]] || (( MAX_PEERS < 1 || MAX_PEERS > 65000 )); then
+    die "MAX_PEERS must be an integer between 1 and 65000 (got '${MAX_PEERS}')."
+fi
+
+log_info "Validated configuration for node '${NODE_ID}' (${NODE_REGION} / ${NODE_COUNTRY}) at ${NODE_HOSTNAME} (max peers: ${MAX_PEERS})"
+
+# ------------------------------------------------------------------------------
+# Stage 2: Install Packages, Official Caddy & Bun Runtime
+# ------------------------------------------------------------------------------
+log_step "2/8" "Installing system packages, WireGuard, Unbound, nftables, Caddy, and Bun"
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    gnupg \
+    debian-archive-keyring \
+    apt-transport-https \
+    unzip \
+    wireguard-tools \
+    iproute2 \
+    nftables \
+    unbound \
+    dns-root-data
+
+if ! command -v caddy >/dev/null 2>&1; then
+    log_info "Adding official Caddy apt repository and installing Caddy..."
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
+        | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
+        > /etc/apt/sources.list.d/caddy-stable.list
+    chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    chmod o+r /etc/apt/sources.list.d/caddy-stable.list
+    apt-get update -y
+    apt-get install -y caddy
+else
+    log_info "Caddy is already installed ($(caddy version))."
+fi
+
+CURRENT_BUN_VERSION=""
+if [[ -x /usr/local/bin/bun ]]; then
+    CURRENT_BUN_VERSION="$(/usr/local/bin/bun --version 2>/dev/null || true)"
+fi
+
+if [[ "${CURRENT_BUN_VERSION}" != "${BUN_VERSION}" ]]; then
+    log_info "Installing Bun v${BUN_VERSION} to /usr/local/bin/bun..."
+    export BUN_INSTALL="/usr/local"
+    curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}"
+else
+    log_info "Bun v${BUN_VERSION} is already installed at /usr/local/bin/bun."
+fi
+
+/usr/local/bin/bun --version >/dev/null || die "Bun installation verification failed."
+
+# ------------------------------------------------------------------------------
+# Stage 3: Zero-Log Hardening (journald volatile) & Kernel IPv4 Forwarding
+# ------------------------------------------------------------------------------
+log_step "3/8" "Applying zero-log volatile journald policy and kernel IP forwarding"
+
+install -d -m 0755 /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/shuriko-volatile.conf <<'EOF'
+[Journal]
+Storage=volatile
+ForwardToSyslog=no
+ForwardToWall=no
+RuntimeMaxUse=64M
+EOF
+
+systemctl restart systemd-journald
+if [[ -d /var/log/journal ]]; then
+    rm -rf /var/log/journal
+    log_info "Removed persistent /var/log/journal directory; logs are now RAM-only."
+fi
+
+cat > /etc/sysctl.d/99-shuriko-vpn.conf <<'EOF'
+net.ipv4.ip_forward = 1
+net.ipv4.conf.all.src_valid_mark = 1
+EOF
+sysctl --system >/dev/null
+log_info "Enabled net.ipv4.ip_forward=1"
+
+# ------------------------------------------------------------------------------
+# Stage 4: WireGuard Interface (wg0) Provisioning
+# ------------------------------------------------------------------------------
+log_step "4/8" "Configuring WireGuard interface (${WG_INTERFACE})"
+
+install -d -m 0700 /etc/wireguard
+WG_KEY_FILE="/etc/wireguard/${WG_INTERFACE}.key"
+WG_PUB_FILE="/etc/wireguard/${WG_INTERFACE}.pub"
+WG_CONF_FILE="/etc/wireguard/${WG_INTERFACE}.conf"
+
+(
+    umask 077
+    if [[ -n "${WG_PRIVATE_KEY:-}" ]]; then
+        printf '%s\n' "${WG_PRIVATE_KEY}" > "${WG_KEY_FILE}"
+        wg pubkey < "${WG_KEY_FILE}" > "${WG_PUB_FILE}"
+        log_info "Wrote provided WG_PRIVATE_KEY to ${WG_KEY_FILE}"
+    elif [[ ! -s "${WG_KEY_FILE}" ]]; then
+        wg genkey | tee "${WG_KEY_FILE}" | wg pubkey > "${WG_PUB_FILE}"
+        log_info "Generated new WireGuard keypair at ${WG_KEY_FILE}"
+    else
+        wg pubkey < "${WG_KEY_FILE}" > "${WG_PUB_FILE}"
+        log_info "Reusing existing WireGuard private key at ${WG_KEY_FILE}"
+    fi
+)
+
+chmod 0600 "${WG_KEY_FILE}" "${WG_PUB_FILE}"
+WG_PRIVATE_KEY_VALUE="$(tr -d '[:space:]' < "${WG_KEY_FILE}")"
+WG_PUBLIC_KEY="$(tr -d '[:space:]' < "${WG_PUB_FILE}")"
+
+(
+    umask 077
+    cat > "${WG_CONF_FILE}" <<EOF
+[Interface]
+Address = ${WG_ADDRESS}
+ListenPort = ${NODE_PORT}
+PrivateKey = ${WG_PRIVATE_KEY_VALUE}
+SaveConfig = false
+EOF
+)
+chmod 0600 "${WG_CONF_FILE}"
+umask 022
+
+systemctl enable "wg-quick@${WG_INTERFACE}.service" >/dev/null
+if systemctl is-active --quiet "wg-quick@${WG_INTERFACE}.service"; then
+    systemctl restart "wg-quick@${WG_INTERFACE}.service"
+else
+    systemctl start "wg-quick@${WG_INTERFACE}.service"
+fi
+log_info "WireGuard ${WG_INTERFACE} active on UDP :${NODE_PORT} (public key: ${WG_PUBLIC_KEY})"
+
+# ------------------------------------------------------------------------------
+# Stage 5: Dedicated nftables Firewall & Local Zero-Log Unbound DNS
+# ------------------------------------------------------------------------------
+log_step "5/8" "Configuring dedicated nftables ruleset and local Unbound DNS on ${UNBOUND_LISTEN_IP}"
+
+cat > /etc/nftables.conf <<EOF
+#!/usr/sbin/nft -f
+
+flush ruleset
+
+table inet vpn {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept
+		ct state established,related accept
+		icmp type echo-request accept
+		icmpv6 type { echo-request, nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+		# SSH, ACME HTTP-01, HTTPS, node-agent TLS, and WireGuard UDP only
+		tcp dport { 22, 80, 443, ${NODE_AGENT_PORT} } accept
+		udp dport ${NODE_PORT} accept
+		# Allow WireGuard tunnel peers to reach the local Unbound DNS resolver only
+		iifname "${WG_INTERFACE}" ip saddr ${WG_SUBNET} udp dport 53 accept
+		iifname "${WG_INTERFACE}" ip saddr ${WG_SUBNET} tcp dport 53 accept
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip saddr ${WG_SUBNET} masquerade
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy accept;
+		ip saddr ${WG_SUBNET} tcp dport 25 drop
+		iifname "${WG_INTERFACE}" meta nfproto ipv6 drop
+		iifname "${WG_INTERFACE}" accept
+		oifname "${WG_INTERFACE}" ct state established,related accept
+	}
+}
+EOF
+chmod 0644 /etc/nftables.conf
+
+systemctl enable nftables.service >/dev/null
+systemctl restart nftables.service
+log_info "Applied /etc/nftables.conf (default-drop input chain + NAT masquerade for ${WG_SUBNET} + outbound TCP/25 blocked)"
+
+# Ensure systemd-resolved stub listener does not conflict and Unbound starts after wg0
+install -d -m 0755 /etc/unbound/unbound.conf.d
+cat > /etc/unbound/unbound.conf.d/shuriko-vpn.conf <<EOF
+server:
+	interface: ${UNBOUND_LISTEN_IP}
+	access-control: ${WG_SUBNET} allow
+	access-control: 127.0.0.0/8 allow
+	verbosity: 0
+	log-queries: no
+	log-replies: no
+	log-tag-queryreply: no
+	log-local-actions: no
+	logfile: ""
+	use-syslog: no
+	hide-identity: yes
+	hide-version: yes
+	qname-minimisation: yes
+	do-ip4: yes
+	do-ip6: yes
+	prefetch: yes
+EOF
+chmod 0644 /etc/unbound/unbound.conf.d/shuriko-vpn.conf
+
+install -d -m 0755 /etc/systemd/system/unbound.service.d
+cat > /etc/systemd/system/unbound.service.d/shuriko-wg.conf <<EOF
+[Unit]
+After=network-online.target wg-quick@${WG_INTERFACE}.service
+Requires=wg-quick@${WG_INTERFACE}.service
+EOF
+chmod 0644 /etc/systemd/system/unbound.service.d/shuriko-wg.conf
+
+unbound-checkconf >/dev/null
+systemctl daemon-reload
+systemctl enable unbound.service >/dev/null
+systemctl restart unbound.service
+log_info "Unbound zero-log DNS resolver active on ${UNBOUND_LISTEN_IP}:53"
+
+# ------------------------------------------------------------------------------
+# Stage 6: Shuriko Node Agent Deployment & systemd Service
+# ------------------------------------------------------------------------------
+log_step "6/8" "Installing Shuriko Node Agent to ${INSTALL_DIR} and configuring systemd service"
+
+if ! id -u shuriko-node >/dev/null 2>&1; then
+    useradd --system --no-create-home --home-dir "${INSTALL_DIR}" --shell /usr/sbin/nologin shuriko-node
+    log_info "Created dedicated system user 'shuriko-node'"
+fi
+
+umask 022
+chmod 0755 /usr/local/bin/bun
+install -d -m 0755 /opt "${INSTALL_DIR}" "${INSTALL_DIR}/packages" "${INSTALL_DIR}/backend"
+cp -f "${REPO_ROOT}/package.json" "${REPO_ROOT}/bun.lock" "${REPO_ROOT}/tsconfig.json" "${INSTALL_DIR}/"
+rm -rf "${INSTALL_DIR}/packages/token" "${INSTALL_DIR}/backend/node-agent" "${INSTALL_DIR}/node_modules"
+cp -R "${REPO_ROOT}/packages/token" "${INSTALL_DIR}/packages/token"
+cp -R "${REPO_ROOT}/backend/node-agent" "${INSTALL_DIR}/backend/node-agent"
+
+pushd "${INSTALL_DIR}" >/dev/null
+/usr/local/bin/bun install --frozen-lockfile
+popd >/dev/null
+
+install -d -m 0750 -o root -g shuriko-node "${CONFIG_DIR}"
+PEM_FILE="${CONFIG_DIR}/token-public-key.pem"
+NODE_ENV_OUT="${CONFIG_DIR}/node.env"
+
+(
+    umask 027
+    printf '%s\n' "${TOKEN_PUBLIC_KEY_PEM}" > "${PEM_FILE}"
+    chown root:shuriko-node "${PEM_FILE}"
+    chmod 0640 "${PEM_FILE}"
+
+    cat > "${NODE_ENV_OUT}" <<EOF
+NODE_ID=${NODE_ID}
+NODE_REGION=${NODE_REGION}
+NODE_COUNTRY=${NODE_COUNTRY}
+NODE_BIND_HOST=${NODE_BIND_HOST}
+PORT=${INTERNAL_AGENT_PORT}
+NODE_HOSTNAME=${NODE_HOSTNAME}
+NODE_PORT=${NODE_PORT}
+NODE_AGENT_URL=${NODE_AGENT_URL}
+NODE_FREE_TIER=${NODE_FREE_TIER}
+MAX_PEERS=${MAX_PEERS}
+FREE_PEER_MAX_BYTES=${FREE_PEER_MAX_BYTES}
+PEER_IDLE_MS=${PEER_IDLE_MS}
+API_BASE_URL=${API_BASE_URL}
+NODE_SECRET=${NODE_SECRET}
+WG_DRIVER=cli
+WG_INTERFACE=${WG_INTERFACE}
+WG_PUBLIC_KEY=${WG_PUBLIC_KEY}
+NODE_DNS=${NODE_DNS}
+EOF
+    chown root:shuriko-node "${NODE_ENV_OUT}"
+    chmod 0640 "${NODE_ENV_OUT}"
+)
+umask 022
+
+cat > "${INSTALL_DIR}/start-node.sh" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+TOKEN_PUBLIC_KEY_PEM="\$(cat "${PEM_FILE}")"
+export TOKEN_PUBLIC_KEY_PEM
+cd "${INSTALL_DIR}/backend/node-agent"
+exec /usr/local/bin/bun run src/index.ts
+EOF
+chown -R root:shuriko-node "${INSTALL_DIR}"
+chmod -R u=rwX,g=rX,o=rX "${INSTALL_DIR}"
+chmod 0750 "${INSTALL_DIR}/start-node.sh"
+
+cat > /etc/systemd/system/shuriko-node.service <<EOF
+[Unit]
+Description=Shuriko VPN Node Agent
+After=network-online.target wg-quick@${WG_INTERFACE}.service unbound.service nftables.service
+Wants=network-online.target unbound.service nftables.service
+Requires=wg-quick@${WG_INTERFACE}.service
+
+[Service]
+Type=simple
+User=shuriko-node
+Group=shuriko-node
+WorkingDirectory=${INSTALL_DIR}/backend/node-agent
+EnvironmentFile=${NODE_ENV_OUT}
+ExecStart=${INSTALL_DIR}/start-node.sh
+Restart=always
+RestartSec=3
+StandardOutput=null
+StandardError=journal
+
+# Allow non-root service user to manage WireGuard peers via wg CLI
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=${INSTALL_DIR} ${CONFIG_DIR}
+
+[Install]
+WantedBy=multi-user.target
+EOF
+chmod 0644 /etc/systemd/system/shuriko-node.service
+
+systemctl daemon-reload
+systemctl enable shuriko-node.service >/dev/null
+systemctl restart shuriko-node.service
+log_info "shuriko-node.service started on ${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}"
+
+# ------------------------------------------------------------------------------
+# Stage 7: Caddy Public HTTPS Reverse Proxy (Auto-Detect IP Literal vs Domain)
+# ------------------------------------------------------------------------------
+log_step "7/8" "Configuring Caddy HTTPS proxy on :${NODE_AGENT_PORT} -> ${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}"
+
+is_ip_literal() {
+    local host="$1"
+    # Match IPv4 literal (e.g. 203.0.113.10) or IPv6 literal (contains colon)
+    if [[ "${host}" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || [[ "${host}" == *:* ]]; then
+        return 0
+    fi
+    return 1
+}
+
+if is_ip_literal "${NODE_HOSTNAME}"; then
+    log_info "Detected IP literal '${NODE_HOSTNAME}': configuring Let's Encrypt shortlived IP certificate profile"
+    cat > /etc/caddy/Caddyfile <<EOF
+# Managed by infra/systemd/node/node.sh — IP literal TLS configuration
+{
+	admin off
+	default_sni ${NODE_HOSTNAME}
+}
+
+https://${NODE_HOSTNAME}:${NODE_AGENT_PORT} {
+	tls {
+		issuer acme {
+			profile shortlived
+			disable_tlsalpn_challenge
+		}
+	}
+
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+	reverse_proxy ${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}
+}
+EOF
+else
+    log_info "Detected DNS domain '${NODE_HOSTNAME}': configuring standard automatic HTTPS"
+    cat > /etc/caddy/Caddyfile <<EOF
+# Managed by infra/systemd/node/node.sh — Domain TLS configuration
+{
+	admin off
+}
+
+https://${NODE_HOSTNAME}:${NODE_AGENT_PORT} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+	reverse_proxy ${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}
+}
+EOF
+fi
+chmod 0644 /etc/caddy/Caddyfile
+
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+systemctl enable caddy.service >/dev/null
+systemctl restart caddy.service
+log_info "Validated /etc/caddy/Caddyfile and restarted caddy.service"
+
+# ------------------------------------------------------------------------------
+# Stage 8: Post-Boot Health Verification & Summary
+# ------------------------------------------------------------------------------
+log_step "8/8" "Verifying systemd services and Node Agent health check"
+
+SERVICES=(
+    "wg-quick@${WG_INTERFACE}.service"
+    "nftables.service"
+    "unbound.service"
+    "shuriko-node.service"
+    "caddy.service"
+)
+
+for svc in "${SERVICES[@]}"; do
+    if systemctl is-active --quiet "${svc}"; then
+        log_info "Service '${svc}' is active"
+    else
+        systemctl status "${svc}" --no-pager >&2 || true
+        die "Service '${svc}' failed to start."
+    fi
+done
+
+HEALTH_URL="http://${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}/healthz"
+HEALTH_OK=0
+for _ in {1..15}; do
+    if curl -fsS "${HEALTH_URL}" 2>/dev/null | grep -q '"ok":true'; then
+        HEALTH_OK=1
+        break
+    fi
+    sleep 1
+done
+
+if [[ "${HEALTH_OK}" -ne 1 ]]; then
+    journalctl -u shuriko-node.service -n 50 --no-pager >&2 || true
+    die "Node agent did not respond with {\"ok\":true} on ${HEALTH_URL}"
+fi
+log_info "Node agent loopback health check passed (${HEALTH_URL})"
+
+cat <<EOF
+
+================================================================================
+ Shuriko VPN Exit Node Provisioning Complete
+================================================================================
+ Node ID            : ${NODE_ID} (${NODE_REGION} / ${NODE_COUNTRY})
+ WireGuard Endpoint : ${NODE_HOSTNAME}:${NODE_PORT}/udp (interface: ${WG_INTERFACE})
+ WireGuard PubKey   : ${WG_PUBLIC_KEY}
+ Tunnel Gateway/DNS : ${UNBOUND_LISTEN_IP} (Unbound zero-log resolver)
+ Node Agent (Local) : http://${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}
+ Node Agent (Public): ${NODE_AGENT_URL}
+ Control Plane API  : ${API_BASE_URL}
+ Prometheus Target  : ${NODE_AGENT_URL}/metrics
+ Journald Mode      : volatile (RAM-only)
+================================================================================
+EOF

@@ -1,0 +1,14 @@
+# Recording rules precompute the series the dashboard and the Prometheus UI graph.
+# Recording-rule names use the `level:metric:operation` convention.
+groups:
+  - name: vpn
+    interval: 30s
+    rules:
+      - record: vpn:http_requests:rate5m
+        expr: sum by (status) (rate(http_requests_total[5m]))
+      - record: vpn:http_requests_by_route:rate5m
+        expr: sum by (route) (rate(http_requests_total[5m]))
+      - record: vpn:http_error_ratio5m
+        expr: sum(rate(http_requests_total{status="5xx"}[5m])) / sum(rate(http_requests_total[5m]))
+      - record: vpn:peers:sum
+        expr: sum(wireguard_peers)

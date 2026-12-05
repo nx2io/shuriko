@@ -1,0 +1,347 @@
+package dev.shuriko.vpn.core.tunnel
+
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+class VpnConnectionController(
+    private val driver: TunnelDriver,
+    private val scope: CoroutineScope,
+    private val worker: CoroutineDispatcher = Dispatchers.IO,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
+    private val mutableState = MutableStateFlow(ConnectionState())
+    val state = mutableState.asStateFlow()
+    private val tunnelLock = Mutex()
+    private var operation: Job? = null
+    private var pendingBuild: (() -> PreparedTunnel)? = null
+    private var permissionRequested = false
+    private var generation = 0
+
+    /**
+     * Updates the live progress message (and optional granted token expiration timestamp)
+     * while the connection is in [ConnectionPhase.PREPARING] or [ConnectionPhase.STARTING].
+     */
+    fun updateProgress(message: String, expiresAtMs: Long? = state.value.expiresAtMs) {
+        val current = state.value
+        if (current.phase == ConnectionPhase.PREPARING || current.phase == ConnectionPhase.STARTING) {
+            mutableState.value = current.copy(
+                message = message,
+                expiresAtMs = expiresAtMs ?: current.expiresAtMs,
+            )
+        }
+    }
+
+    /**
+     * Starts a connection request. The VPN permission dialog is requested first; the token and
+     * tunnel are only prepared once the user has allowed the VPN, so a tap on Connect always
+     * reaches the system consent prompt even when the server is unreachable.
+     */
+    fun prepare(build: () -> PreparedTunnel) {
+        if (state.value.busy || state.value.phase == ConnectionPhase.ACTIVE || permissionRequested) return
+        ++generation
+        pendingBuild = build
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.PERMISSION,
+            message = "Waiting for VPN permission…",
+            expiresAtMs = state.value.expiresAtMs?.takeIf { it > now() },
+        )
+    }
+
+    /**
+     * Switches an already-ACTIVE tunnel to a newly selected exit node without re-prompting
+     * for Android VPN permission. If the tunnel is not currently active, delegates to [prepare].
+     */
+    fun switchServer(build: () -> PreparedTunnel) {
+        if (state.value.phase != ConnectionPhase.ACTIVE) {
+            prepare(build)
+            return
+        }
+        val request = ++generation
+        operation?.cancel()
+        pendingBuild = null
+        permissionRequested = false
+        val retainedExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.PREPARING,
+            message = "Switching VPN server…",
+            expiresAtMs = retainedExpiresAt,
+        )
+        operation = scope.launch {
+            try {
+                val prepared = withContext(worker) { build() }
+                if (request != generation) return@launch
+                if (prepared.expiresAtMs <= now()) {
+                    throw ConnectionFailure(
+                        message = "Connection token expired. Tap to request a fresh session.",
+                        reason = ConnectionFailureReason.TOKEN_EXPIRED,
+                        shortHint = "session token expired · tap to retry",
+                    )
+                }
+                mutableState.value = ConnectionState(
+                    phase = ConnectionPhase.STARTING,
+                    message = "Connecting to new server…",
+                    expiresAtMs = prepared.expiresAtMs,
+                )
+                tunnelLock.withLock {
+                    withContext(worker) {
+                        var switched = driver.reconfigure(prepared.config)
+                        if (!switched) {
+                            switched = driver.start(prepared.config)
+                        }
+                        if (!switched) {
+                            throw ConnectionFailure(
+                                message = "WireGuard could not switch to the selected server. Tap to retry.",
+                                reason = ConnectionFailureReason.TUNNEL_START_FAILED,
+                                shortHint = "server switch failed · tap to retry",
+                            )
+                        }
+                    }
+                }
+                if (request == generation) {
+                    mutableState.value = ConnectionState(
+                        phase = ConnectionPhase.ACTIVE,
+                        message = "VPN tunnel active",
+                        expiresAtMs = prepared.expiresAtMs,
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (request == generation) {
+                    fail(error, "Could not switch VPN servers. Try again.")
+                }
+            }
+        }
+    }
+
+    // Prevents a second permission dialog after Activity recreation.
+    fun claimPermissionRequest(): Boolean {
+        if (state.value.phase != ConnectionPhase.PERMISSION || pendingBuild == null || permissionRequested) return false
+        permissionRequested = true
+        return true
+    }
+
+    fun permissionResult(granted: Boolean) {
+        permissionRequested = false
+        val build = pendingBuild ?: return
+        pendingBuild = null
+        val retainedExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
+        if (!granted) {
+            mutableState.value = ConnectionState(
+                phase = ConnectionPhase.IDLE,
+                message = "VPN permission denied. Tap Connect to try again.",
+                expiresAtMs = retainedExpiresAt,
+            )
+            return
+        }
+        val request = generation
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.PREPARING,
+            message = "Preparing VPN connection…",
+            expiresAtMs = retainedExpiresAt,
+        )
+        operation = scope.launch {
+            try {
+                val prepared = withContext(worker) { build() }
+                if (request != generation) return@launch
+                if (prepared.expiresAtMs <= now()) {
+                    throw ConnectionFailure(
+                        message = "Connection token expired. Tap to request a fresh session.",
+                        reason = ConnectionFailureReason.TOKEN_EXPIRED,
+                        shortHint = "session token expired · tap to retry",
+                    )
+                }
+                mutableState.value = ConnectionState(
+                    phase = ConnectionPhase.STARTING,
+                    message = "Starting VPN tunnel…",
+                    expiresAtMs = prepared.expiresAtMs,
+                )
+                tunnelLock.withLock {
+                    withContext(worker) {
+                        var started = driver.start(prepared.config)
+                        if (!started) {
+                            started = driver.start(prepared.config)
+                        }
+                        if (!started) {
+                            throw ConnectionFailure(
+                                message = "WireGuard could not start the VPN tunnel. Tap to retry.",
+                                reason = ConnectionFailureReason.TUNNEL_START_FAILED,
+                                shortHint = "tunnel start failed · tap to retry",
+                            )
+                        }
+                    }
+                }
+                if (request == generation) {
+                    mutableState.value = ConnectionState(
+                        phase = ConnectionPhase.ACTIVE,
+                        message = "VPN tunnel active",
+                        expiresAtMs = prepared.expiresAtMs,
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (request == generation) {
+                    val fallback = if (state.value.phase == ConnectionPhase.STARTING) {
+                        "Could not start the VPN tunnel. Try again."
+                    } else {
+                        "Could not prepare the connection. Check the server and try again."
+                    }
+                    fail(error, fallback)
+                }
+            }
+        }
+    }
+
+    /**
+     * Hot-reloads the WireGuard configuration (e.g., updated DNS servers, Local Network, or Split Tunneling)
+     * while the tunnel is ACTIVE, keeping the session active and flushing the system DNS cache.
+     */
+    fun reconfigureActive(config: String) {
+        if (state.value.phase != ConnectionPhase.ACTIVE) return
+        val request = generation
+        scope.launch {
+            try {
+                tunnelLock.withLock {
+                    if (request != generation || state.value.phase != ConnectionPhase.ACTIVE) return@withLock
+                    withContext(worker) {
+                        driver.reconfigure(config)
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Keep existing state if hot reload fails
+            }
+        }
+    }
+
+    /**
+     * Automatically tears down the active tunnel when the session token window reaches
+     * its expiration timestamp, returning true if expiration triggered a disconnect.
+     */
+    fun expireIfNeeded(nowMs: Long = now()): Boolean {
+        val current = state.value
+        if (current.phase != ConnectionPhase.ACTIVE) return false
+        val expiresAtMs = current.expiresAtMs ?: return false
+        if (nowMs < expiresAtMs) return false
+        ++generation
+        operation?.cancel()
+        pendingBuild = null
+        permissionRequested = false
+        mutableState.value = ConnectionState(ConnectionPhase.STOPPING, "Session expired. Disconnecting VPN…")
+        operation = scope.launch {
+            try {
+                tunnelLock.withLock { withContext(worker) { driver.expireActive() } }
+                mutableState.value = ConnectionState(
+                    phase = ConnectionPhase.IDLE,
+                    message = "Session expired. Tap Connect to start a fresh session.",
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                fail(error, "Session expired, but could not stop the VPN tunnel.")
+            }
+        }
+        return true
+    }
+
+    /**
+     * Cleanly tears down an active free-tier tunnel the moment the monthly 2 GB hard cap is hit.
+     */
+    fun quotaExceeded() {
+        val current = state.value
+        if (current.phase != ConnectionPhase.ACTIVE && current.phase != ConnectionPhase.STARTING) {
+            mutableState.value = ConnectionState(
+                phase = ConnectionPhase.IDLE,
+                message = "Monthly free data limit reached. Upgrade to Shuriko Pro for unlimited data.",
+                failureReason = ConnectionFailureReason.QUOTA_EXCEEDED,
+            )
+            return
+        }
+        ++generation
+        operation?.cancel()
+        pendingBuild = null
+        permissionRequested = false
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.STOPPING,
+            message = "Monthly free data limit reached. Disconnecting VPN…",
+            failureReason = ConnectionFailureReason.QUOTA_EXCEEDED,
+        )
+        operation = scope.launch {
+            try {
+                tunnelLock.withLock { withContext(worker) { driver.expireActive() } }
+                mutableState.value = ConnectionState(
+                    phase = ConnectionPhase.IDLE,
+                    message = "Monthly free data limit reached. Upgrade to Shuriko Pro for unlimited data.",
+                    failureReason = ConnectionFailureReason.QUOTA_EXCEEDED,
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                fail(error, "Monthly free data limit reached, but could not stop the VPN tunnel.")
+            }
+        }
+    }
+
+    fun disconnect() {
+        val currentExpiresAt = state.value.expiresAtMs
+        ++generation
+        operation?.cancel()
+        pendingBuild = null
+        permissionRequested = false
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.STOPPING,
+            message = "Disconnecting VPN…",
+            expiresAtMs = currentExpiresAt,
+        )
+        operation = scope.launch {
+            try {
+                tunnelLock.withLock { withContext(worker) { driver.stop() } }
+                mutableState.value = ConnectionState(
+                    phase = ConnectionPhase.IDLE,
+                    message = "VPN disconnected",
+                    expiresAtMs = currentExpiresAt?.takeIf { it > now() },
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                fail(error, "Could not stop the VPN tunnel. Try Disconnect again.")
+            }
+        }
+    }
+
+    fun tunnelStopped() {
+        if (state.value.phase == ConnectionPhase.ACTIVE) {
+            val currentExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
+            mutableState.value = ConnectionState(
+                phase = ConnectionPhase.IDLE,
+                message = "VPN tunnel stopped",
+                expiresAtMs = currentExpiresAt,
+            )
+        }
+    }
+
+    private fun fail(error: Exception, fallback: String) {
+        pendingBuild = null
+        val retainedExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
+        val failure = error as? ConnectionFailure
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.ERROR,
+            message = failure?.message?.takeIf { it.isNotBlank() } ?: fallback,
+            expiresAtMs = retainedExpiresAt,
+            failureReason = failure?.reason ?: ConnectionFailureReason.UNKNOWN,
+            failureHint = failure?.shortHint,
+            troubleshootingGuide = failure?.troubleshootingGuide,
+        )
+    }
+}

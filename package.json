@@ -1,0 +1,51 @@
+{
+  "name": "shuriko",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "backend/*",
+    "packages/*",
+    "web/*"
+  ],
+  "imports": {
+    "#jsx/*": "./web/waitlist/src/jsx/*.js"
+  },
+  "scripts": {
+    "start": "bun run backend/api/src/index.ts",
+    "test": "bun test",
+    "generate:signingkey": "cd packages/token && bun scripts/generate-signing-key.ts",
+    "generate:keypair": "cd packages/token && bun scripts/generate-keypair.ts",
+    "dev:api": "bun run backend/api/src/index.ts",
+    "dev:node": "bun run backend/node-agent/src/index.ts",
+    "node:config": "bun run scripts/node-config.ts",
+    "dev:waitlist": "bun --watch web/waitlist/dev-server.ts",
+    "core:test": "cd clients && sh ./gradlew :core:test",
+    "desktop:run": "cd clients && sh ./gradlew :desktop:run",
+    "desktop:run:linux": "cd clients && sudo env DISPLAY=\"$DISPLAY\" XAUTHORITY=\"${XAUTHORITY:-$HOME/.Xauthority}\" sh ./gradlew :desktop:run",
+    "desktop:package": "bun run scripts/package-desktop.ts",
+    "desktop:package:appimage": "bun run scripts/package-desktop.ts --format appimage",
+    "desktop:package:deb": "bun run scripts/package-desktop.ts --format deb",
+    "desktop:package:exe": "bun run scripts/package-desktop.ts --format exe",
+    "desktop:package:msi": "bun run scripts/package-desktop.ts --format msi",
+    "desktop:package:dmg": "bun run scripts/package-desktop.ts --format dmg",
+    "app:assemble": "cd clients && sudo sh ./gradlew :android:assembleDebug",
+    "app:release": "cd clients && sudo sh ./gradlew :android:assembleRelease",
+    "app:bundle": "cd clients && sudo sh ./gradlew :android:bundleRelease",
+    "app:assemble:dev": "cd clients && sudo sh ./gradlew :android:assembleDevDebug",
+    "app:install:dev": "cd clients && sudo sh ./gradlew :android:installDevDebug",
+    "app:release:dev": "cd clients && sudo sh ./gradlew :android:assembleDevRelease",
+    "app:bundle:dev": "cd clients && sudo sh ./gradlew :android:bundleDevRelease",
+    "app:assemble:prod": "cd clients && sudo sh ./gradlew :android:assembleProdDebug",
+    "app:install:prod": "cd clients && sudo sh ./gradlew :android:installProdRelease",
+    "app:release:prod": "cd clients && sudo sh ./gradlew :android:assembleProdRelease",
+    "app:bundle:prod": "cd clients && sudo sh ./gradlew :android:bundleProdRelease",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "check": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.15",
+    "@types/bun": "^1.4.3"
+  }
+}

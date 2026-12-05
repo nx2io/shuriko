@@ -1,0 +1,107 @@
+# Standalone production / exit-node Compose file.
+#
+# Run directly (do NOT combine with the dev docker-compose.yml):
+#   docker compose -f infra/docker/docker-compose.prod.yml up -d --build
+#
+# Security guarantees:
+#   - Does NOT include Loki, Alloy, or Grafana (no log collectors, no anonymous
+#     dashboards, no default admin passwords).
+#   - Nothing is bound to 0.0.0.0 except WireGuard UDP (51820 on host wg0) and
+#     Caddy HTTPS (443, 3001, plus 80 for ACME HTTP-01 / HTTPS redirect).
+#   - Redis is internal-only with password auth and persistence disabled.
+#   - API listens on 127.0.0.1:3000 only; node-agent listens on 127.0.0.1:3002 only.
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --save
+      - ''
+      - --appendonly
+      - 'no'
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/dockerfiles/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      PORT: '3000'
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD must be set}@redis:6379
+      NODE_SECRET: ${NODE_SECRET:?NODE_SECRET must be set}
+      TOKEN_SIGNING_KEY_PEM: ${TOKEN_SIGNING_KEY_PEM:?TOKEN_SIGNING_KEY_PEM must be set}
+      TOKEN_KEY_ID: ${TOKEN_KEY_ID:-1}
+      TOKEN_EXP_SLOT_SECONDS: ${TOKEN_EXP_SLOT_SECONDS:-21600}
+      IP_HASH_SALT: ${IP_HASH_SALT:?IP_HASH_SALT must be set}
+      PLAY_PACKAGE_NAME: ${PLAY_PACKAGE_NAME:-dev.shuriko.vpn}
+      PLAY_BILLING_MODE: ${PLAY_BILLING_MODE:-stub}
+      STRIPE_BILLING_MODE: ${STRIPE_BILLING_MODE:-stub}
+      APP_STORE_BILLING_MODE: ${APP_STORE_BILLING_MODE:-stub}
+      REVENUECAT_BILLING_MODE: ${REVENUECAT_BILLING_MODE:-stub}
+      ADS_ENABLED: ${ADS_ENABLED:-false}
+      ADS_MODE: ${ADS_MODE:-live}
+      GOOGLE_SERVICE_ACCOUNT: /app/service-account.json
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?FIREBASE_PROJECT_ID must be set}
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY:?FIREBASE_API_KEY must be set}
+      APP_CHECK_PROJECT_NUMBER: ${APP_CHECK_PROJECT_NUMBER:?APP_CHECK_PROJECT_NUMBER must be set}
+      APP_CHECK_ENFORCE: ${APP_CHECK_ENFORCE:-true}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:?PUBLIC_API_BASE_URL must be set}
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - ${GOOGLE_SERVICE_ACCOUNT_FILE:?GOOGLE_SERVICE_ACCOUNT_FILE must be set}:/app/service-account.json:ro
+    depends_on:
+      - redis
+
+  node:
+    build:
+      context: ../..
+      dockerfile: infra/docker/dockerfiles/node.Dockerfile
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      NODE_BIND_HOST: 127.0.0.1
+      PORT: '3002'
+      WG_DRIVER: cli
+      WG_INTERFACE: ${WG_INTERFACE:-wg0}
+      WG_PUBLIC_KEY: ${WG_PUBLIC_KEY:-}
+      NODE_DNS: ${NODE_DNS:-10.8.0.1}
+      NODE_ID: ${NODE_ID:?NODE_ID must be set}
+      NODE_REGION: ${NODE_REGION:?NODE_REGION must be set}
+      NODE_COUNTRY: ${NODE_COUNTRY:?NODE_COUNTRY must be set}
+      NODE_HOSTNAME: ${NODE_HOSTNAME:?NODE_HOSTNAME must be set}
+      NODE_PORT: ${NODE_PORT:-51820}
+      NODE_AGENT_URL: ${NODE_AGENT_URL:?NODE_AGENT_URL must be set}
+      NODE_FREE_TIER: ${NODE_FREE_TIER:-true}
+      API_BASE_URL: ${API_BASE_URL:?API_BASE_URL must be set}
+      NODE_SECRET: ${NODE_SECRET:?NODE_SECRET must be set}
+      TOKEN_PUBLIC_KEY_PEM: ${TOKEN_PUBLIC_KEY_PEM:?TOKEN_PUBLIC_KEY_PEM must be set}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?PUBLIC_HOST must be set}
+    volumes:
+      - ./caddy/Caddyfile.server:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      - api
+
+volumes:
+  caddydata:
+  caddyconfig:

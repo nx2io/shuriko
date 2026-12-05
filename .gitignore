@@ -1,0 +1,45 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.data/
+.cache/
+dist/
+*.log
+.gradle/
+clients/**/build/
+clients/**/local.properties
+clients/**/google-services.json
+testdata/*
+**/aistudio/
+
+# Keys, certificates, provisioning profiles, and mobile secrets (never commit)
+*.jks
+*.keystore
+*.p12
+*.pem
+!packages/token/testdata/signing-key.pem
+*.key
+*.mobileprovision
+*.p8
+google-services.json
+GoogleService-Info.plist
+
+# Terraform state & variable files
+*.tfstate*
+*.tfvars
+
+.DS_Store
+# Firebase / Google service-account keys (never commit)
+*-firebase-adminsdk-*.json
+service-account*.json
+!service-account-example.json
+
+# Android Studio / Kotlin compiled output (duplicate of sources)
+**/bin/
+**/.idea/
+**/.kotlin/
+
+.build-outputs
+
+.openidea

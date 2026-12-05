@@ -1,0 +1,11 @@
+{
+  "name": "@vpn/node-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vpn/token": "workspace:*",
+    "elysia": "^1.4.22",
+    "zod": "^4.6.6"
+  }
+}

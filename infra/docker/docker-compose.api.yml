@@ -1,0 +1,44 @@
+# API and Redis. Included by docker-compose.yml.
+# Redis has no persistence. The API generates a dev signing key into the devkeys
+# volume on first boot (about a minute).
+# Do not point this compose file at production credentials.
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/dockerfiles/api.Dockerfile
+    environment:
+      APP_ENV: development
+      PORT: '3000'
+      REDIS_URL: redis://redis:6379
+      NODE_SECRET: dev-node-secret
+      IP_HASH_SALT: compose-salt
+      PLAY_PACKAGE_NAME: dev.shuriko.vpn
+      ADS_SSV_BYPASS: ${ADS_SSV_BYPASS:-false}
+      # Firebase dev project. Configure via local .env; never commit credentials.
+      GOOGLE_SERVICE_ACCOUNT: /app/service-account.json
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-your-firebase-project}
+      # Supply FIREBASE_API_KEY and GOOGLE_CLIENT_IDS via local .env or CI/runtime secrets; never commit literals.
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY:-}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-}
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      # The API writes .data/dev-public-key.pem relative to its WORKDIR (/app/backend/api),
+      # and the node reads it from /keys. Keep both sides on the same volume.
+      - devkeys:/app/backend/api/.data
+      # Local development service-account key (read-only). Set GOOGLE_SERVICE_ACCOUNT_FILE in .env.
+      - ${GOOGLE_SERVICE_ACCOUNT_FILE:-../../service-account-example.json}:/app/service-account.json:ro
+    depends_on:
+      - redis
+
+volumes:
+  devkeys:

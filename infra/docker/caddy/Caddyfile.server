@@ -1,0 +1,37 @@
+# Production server Caddyfile — public HTTPS only.
+#
+# Usage on the host:
+#   PUBLIC_HOST=vpn.example.com docker compose -f infra/docker-compose.prod.yml up -d --build
+#
+# The public entrypoints are:
+#   https://{$PUBLIC_HOST}       -> API        (127.0.0.1:3000)
+#   https://{$PUBLIC_HOST}:3001  -> node agent (127.0.0.1:3002)
+#
+# Port 80 is used only for the ACME HTTP-01 challenge and HTTP -> HTTPS
+# redirects. There is no plaintext API or agent listener.
+{
+	admin off
+	default_sni {$PUBLIC_HOST}
+}
+
+# Control plane API.
+https://{$PUBLIC_HOST} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Node agent.
+https://{$PUBLIC_HOST}:3001 {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+	}
+	reverse_proxy 127.0.0.1:3002
+}

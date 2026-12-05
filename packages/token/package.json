@@ -1,0 +1,13 @@
+{
+  "name": "@vpn/token",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./test-key": "./src/test-key.ts"
+  },
+  "dependencies": {
+    "@cloudflare/blindrsa-ts": "0.4.6"
+  }
+}

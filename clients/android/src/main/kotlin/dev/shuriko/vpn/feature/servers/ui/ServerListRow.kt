@@ -1,0 +1,187 @@
+package dev.shuriko.vpn.feature.servers.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.shuriko.vpn.R
+import dev.shuriko.vpn.core.ui.components.LoadIndicator
+import dev.shuriko.vpn.core.ui.components.SignalBarsIcon
+import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
+import dev.shuriko.vpn.feature.servers.model.ServerNode
+import java.util.Locale
+
+/**
+ * Individual server row in the Server Picker screen.
+ * Supports grouped container mode (`grouped = true`) for clean Ninja-style hairline-divided lists
+ * as well as standalone rounded card rows.
+ */
+@Composable
+fun ServerListRow(
+    server: ServerNode,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    grouped: Boolean = false,
+) {
+    val colors = ShurikoTheme.colors
+    val dimens = ShurikoTheme.dimens
+    val config = LocalConfiguration.current
+    val activeLocale = config.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
+    val localRelayText = stringResource(R.string.home_local_relay)
+    val displayCountryName = server.localizedCountryName(activeLocale, localRelayText)
+    val backgroundColor = when {
+        selected -> colors.selectedRowTint
+        grouped -> Color.Transparent
+        else -> colors.surface
+    }
+
+    val shapeModifier = if (grouped) {
+        Modifier.background(backgroundColor)
+    } else {
+        Modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(backgroundColor)
+            .border(
+                width = dimens.hairlineBorder,
+                color = if (selected) colors.crimson.copy(alpha = 0.45f) else colors.borderSubtle,
+                shape = MaterialTheme.shapes.medium,
+            )
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = dimens.serverRowMinHeight)
+            .then(shapeModifier)
+            .clickable(
+                role = Role.RadioButton,
+                onClickLabel = stringResource(R.string.cd_select_server, displayCountryName),
+                onClick = onClick,
+            )
+            .padding(
+                horizontal = dimens.cardPadding,
+                vertical = dimens.cardPaddingCompact,
+            )
+            .testTag("server_row_${server.id}"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CountryFlagBadge(
+            countryCode = server.country,
+            contentDescription = stringResource(R.string.cd_country_flag, displayCountryName),
+            size = dimens.flagSizeLarge,
+        )
+
+        Spacer(Modifier.width(dimens.lg))
+
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = displayCountryName,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(dimens.xxs))
+            Text(
+                text = "${server.regionLabel} · ${server.id}",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Spacer(Modifier.width(dimens.md))
+
+        Column(horizontalAlignment = Alignment.End) {
+            LoadIndicator(loadPercent = server.load)
+            if (server.pingMs != null) {
+                Spacer(Modifier.height(dimens.xxs))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val pingTone = when {
+                        server.pingMs <= 80 -> colors.emerald
+                        server.pingMs <= 160 -> colors.amber
+                        else -> colors.crimsonBright
+                    }
+                    SignalBarsIcon(
+                        color = pingTone,
+                        activeBars = when {
+                            server.pingMs <= 80 -> 3
+                            server.pingMs <= 160 -> 2
+                            else -> 1
+                        },
+                        modifier = Modifier.size(dimens.signalIconSize),
+                    )
+                    Text(
+                        text = "${server.pingMs} ms",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textMuted,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.width(dimens.lg))
+
+        Box(
+            modifier = Modifier
+                .size(dimens.checkCircleSize)
+                .clip(CircleShape)
+                .background(if (selected) colors.crimson else colors.surfaceLow)
+                .then(
+                    if (selected) {
+                        Modifier
+                    } else {
+                        Modifier.border(
+                            width = dimens.hairlineBorder,
+                            color = colors.border,
+                            shape = CircleShape,
+                        )
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = "Selected",
+                    tint = Color.White,
+                    modifier = Modifier.size(dimens.checkIconSize),
+                )
+            }
+        }
+    }
+}

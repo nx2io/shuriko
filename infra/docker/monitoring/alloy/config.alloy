@@ -1,0 +1,61 @@
+// Collect stdout/stderr from every container on this Docker host and ship it to Loki.
+// Alloy replaces Promtail, which is end-of-life.
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+}
+
+// Turn the raw Docker meta labels into clean, queryable log labels. Relabel runs
+// against the discovery labels; anything still starting with "__" is dropped after
+// this, so every label you want on a log line has to be mapped here.
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  // Compose service name: "api", "node", "redis", "caddy", ...
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  // Fall back to the container name for anything Compose did not start, so every
+  // line always has a usable `service` label (never an empty one).
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service", "__meta_docker_container_name"]
+    regex         = ";/(.*)"
+    target_label  = "service"
+  }
+
+  // Full container name, e.g. "infra-api-1". Distinguishes replicas of one service.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  // Compose project. Lets you tell stacks apart when several run on one host.
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "project"
+  }
+
+  // The tailer sets __meta_docker_container_log_stream (stdout/stderr); the meta
+  // prefix is dropped below, so surface it as `stream`.
+  rule {
+    source_labels = ["__meta_docker_container_log_stream"]
+    target_label  = "stream"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.docker.containers.targets
+  relabel_rules = discovery.relabel.containers.rules
+  labels        = { job = "docker" }
+  forward_to    = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

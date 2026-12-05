@@ -1,0 +1,170 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "VPN control plane",
+    "version": "1.0.0",
+    "description": "Accounts, Play Billing, App Store billing, Stripe, AdMob rewards, partially blind tokens, and the server directory. Connection facts are not stored."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "health",
+        "responses": { "200": { "description": "Process is up" } }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "metrics",
+        "responses": { "200": { "description": "Prometheus text" } }
+      }
+    },
+    "/v1/token-key": {
+      "get": {
+        "operationId": "tokenKey",
+        "responses": { "200": { "description": "RSA public key" } }
+      }
+    },
+    "/v1/accounts": {
+      "post": {
+        "operationId": "signup",
+        "responses": { "201": { "description": "Account created" } }
+      }
+    },
+    "/v1/accounts/guest": {
+      "post": {
+        "operationId": "createGuestAccount",
+        "responses": { "201": { "description": "Guest account created" } }
+      }
+    },
+    "/v1/accounts/upgrade": {
+      "post": {
+        "operationId": "upgradeGuestAccount",
+        "responses": { "200": { "description": "Guest account upgraded" } }
+      }
+    },
+    "/v1/sessions": {
+      "post": {
+        "operationId": "login",
+        "responses": { "200": { "description": "Session" } }
+      },
+      "delete": {
+        "operationId": "logout",
+        "responses": { "200": { "description": "Session revoked" } }
+      }
+    },
+    "/v1/account": {
+      "delete": {
+        "operationId": "deleteAccount",
+        "responses": { "200": { "description": "Account deleted" } }
+      }
+    },
+    "/v1/billing/status": {
+      "get": {
+        "operationId": "billingStatus",
+        "responses": { "200": { "description": "Current account plan and expiry" } }
+      }
+    },
+    "/v1/billing/stripe/checkout": {
+      "post": {
+        "operationId": "stripeCheckout",
+        "responses": { "200": { "description": "Stripe Checkout session URL" } }
+      }
+    },
+    "/v1/billing/stripe/webhook": {
+      "post": {
+        "operationId": "stripeWebhook",
+        "responses": { "200": { "description": "Stripe webhook processed" } }
+      }
+    },
+    "/v1/billing/play": {
+      "post": {
+        "operationId": "verifyPlay",
+        "responses": { "200": { "description": "Plan and expiry" } }
+      }
+    },
+    "/v1/billing/play/rtdn": {
+      "post": {
+        "operationId": "playRtdn",
+        "responses": { "200": { "description": "Play renewal notice applied or ignored" } }
+      }
+    },
+    "/v1/billing/app-store": {
+      "post": {
+        "operationId": "verifyAppStore",
+        "responses": { "200": { "description": "Plan and expiry" } }
+      }
+    },
+    "/v1/billing/app-store/notifications": {
+      "post": {
+        "operationId": "appStoreNotification",
+        "responses": {
+          "200": { "description": "App Store notification applied or ignored" }
+        }
+      }
+    },
+    "/v1/billing/dev": {
+      "post": {
+        "operationId": "devBilling",
+        "responses": {
+          "200": { "description": "Development paid window" }
+        }
+      }
+    },
+    "/v1/ads/nonce": {
+      "post": {
+        "operationId": "adNonce",
+        "responses": {
+          "200": { "description": "Nonce with no account id" }
+        }
+      }
+    },
+    "/v1/ads/nonce/{id}": {
+      "get": {
+        "operationId": "adNonceStatus",
+        "responses": { "200": { "description": "pending or earned" } }
+      }
+    },
+    "/v1/ads/dev-earn": {
+      "post": {
+        "operationId": "devEarn",
+        "responses": { "200": { "description": "Development reward" } }
+      }
+    },
+    "/v1/ads/ssv": {
+      "get": {
+        "operationId": "adSsv",
+        "responses": { "200": { "description": "AdMob callback" } }
+      }
+    },
+    "/v1/tokens/grant": {
+      "post": {
+        "operationId": "tokenGrant",
+        "responses": {
+          "200": { "description": "One-time grant and info" }
+        }
+      }
+    },
+    "/v1/tokens/sign": {
+      "post": {
+        "operationId": "tokenSign",
+        "responses": { "200": { "description": "Blind signature" } }
+      }
+    },
+    "/v1/servers": {
+      "get": {
+        "operationId": "servers",
+        "responses": {
+          "200": { "description": "Nodes sorted by load" }
+        }
+      }
+    },
+    "/v1/internal/nodes/heartbeat": {
+      "post": {
+        "operationId": "heartbeat",
+        "responses": {
+          "200": { "description": "Node heartbeat stored" }
+        }
+      }
+    }
+  }
+}

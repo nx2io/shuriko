@@ -1,0 +1,100 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+plugins {
+    id("org.jetbrains.kotlin.jvm")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.compose")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+sourceSets {
+    named("main") {
+        resources {
+            srcDir("../android/src/main/assets")
+            srcDir("../android/src/main/res")
+        }
+    }
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.1")
+    testImplementation(kotlin("test"))
+}
+
+compose.desktop {
+    application {
+        mainClass = "dev.shuriko.vpn.desktop.MainKt"
+
+        val configuredJavaHome = providers.gradleProperty("desktopJavaHome").orNull
+            ?.takeIf { it.isNotBlank() }
+            ?: providers.environmentVariable("DESKTOP_JAVA_HOME").orNull
+                ?.takeIf { it.isNotBlank() }
+        if (configuredJavaHome != null) {
+            javaHome = configuredJavaHome
+        }
+
+        nativeDistributions {
+            targetFormats(
+                TargetFormat.Dmg,
+                TargetFormat.Msi,
+                TargetFormat.Exe,
+                TargetFormat.Deb,
+                TargetFormat.Rpm,
+            )
+            packageName = "ShurikoVPN"
+            packageVersion = "1.0.0"
+            description = "Privacy-first WireGuard VPN client with unlinkable blind-token authentication"
+            vendor = "Shuriko VPN"
+
+            modules(
+                "java.desktop",
+                "java.logging",
+                "java.management",
+                "java.naming",
+                "java.net.http",
+                "java.prefs",
+                "java.xml",
+                "jdk.charsets",
+                "jdk.crypto.ec",
+                "jdk.unsupported",
+            )
+
+            val pngIcon = project.file("../android/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+
+            linux {
+                shortcut = true
+                menuGroup = "Network"
+                appCategory = "Network"
+                debMaintainer = "dev@shuriko.dev"
+                if (pngIcon.exists()) {
+                    iconFile.set(pngIcon)
+                }
+            }
+            windows {
+                menuGroup = "Shuriko VPN"
+                shortcut = true
+                perUserInstall = true
+                upgradeUuid = "8f4b2c1a-9d6e-4e73-a1b2-5c3d9e0f4a12"
+            }
+            macOS {
+                bundleID = "dev.shuriko.vpn.desktop"
+                dockName = "Shuriko VPN"
+            }
+        }
+    }
+}

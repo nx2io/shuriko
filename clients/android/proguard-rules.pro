@@ -1,0 +1,46 @@
+# Preserve source file names and line numbers for symbolicated crash stack traces
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# WireGuard Android Tunnel & GoBackend JNI bridge
+# Native libwg-go.so invokes methods across JNI on GoBackend, Tunnel, and InetNetwork/Config classes
+-keep class com.wireguard.** { *; }
+-dontwarn com.wireguard.**
+-keep class dev.shuriko.vpn.core.tunnel.WgTunnel { *; }
+-keep class dev.shuriko.vpn.core.tunnel.ShurikoVpnMonitorService { *; }
+
+# Shared Kotlin/JVM core (:core) blind-token cryptography & WireGuard helpers
+-keep class dev.shuriko.vpn.token.** { *; }
+-keep class dev.shuriko.vpn.connect.** { *; }
+
+# RevenueCat & Google Play Billing Client
+-keep class com.revenuecat.purchases.** { *; }
+-dontwarn com.revenuecat.purchases.**
+-keep class com.android.vending.billing.** { *; }
+-keep class com.android.billingclient.api.** { *; }
+
+# Firebase App Check & Play Integrity
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
+
+# Jetpack Credential Manager & Google Identity Services (Sign in with Google)
+-keep class androidx.credentials.** { *; }
+-keep class androidx.credentials.playservices.** { *; }
+-keepclassmembers class * extends androidx.credentials.CredentialOption {
+    <init>(...);
+}
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class com.google.android.gms.auth.api.identity.** { *; }
+-keep class com.google.android.gms.auth.api.signin.** { *; }
+-dontwarn androidx.credentials.**
+
+# MapLibre Native Android SDK & GeoJSON JNI bridge
+-keep class org.maplibre.** { *; }
+-dontwarn org.maplibre.**
+
+# Kotlin coroutines & stdlib annotations
+-dontwarn kotlinx.coroutines.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**
+-dontwarn javax.annotation.**

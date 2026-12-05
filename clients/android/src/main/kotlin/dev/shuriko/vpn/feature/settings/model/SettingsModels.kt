@@ -1,0 +1,169 @@
+package dev.shuriko.vpn.feature.settings.model
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+import dev.shuriko.vpn.R
+
+enum class VpnProtocolOption(
+    val storageKey: String,
+    val label: String,
+    @StringRes val labelResId: Int,
+    val description: String,
+    @StringRes val descriptionResId: Int,
+    val enabled: Boolean,
+) {
+    AUTOMATIC(
+        storageKey = "automatic",
+        label = "Automatic",
+        labelResId = R.string.protocol_auto_label,
+        description = "Auto-selects the best protocol for your connection",
+        descriptionResId = R.string.protocol_auto_desc,
+        enabled = true,
+    ),
+    WIREGUARD(
+        storageKey = "wireguard",
+        label = "WireGuard",
+        labelResId = R.string.protocol_wg_label,
+        description = "High-speed, modern cryptography (ChaCha20-Poly1305)",
+        descriptionResId = R.string.protocol_wg_desc,
+        enabled = true,
+    );
+
+    companion object {
+        fun fromKey(key: String?): VpnProtocolOption =
+            entries.firstOrNull { it.storageKey == key && it.enabled } ?: AUTOMATIC
+    }
+}
+
+enum class LocalNetworkOption(
+    val storageKey: String,
+    val label: String,
+    @StringRes val labelResId: Int,
+    val description: String,
+    @StringRes val descriptionResId: Int,
+) {
+    REACHABLE(
+        storageKey = "reachable",
+        label = "Reachable",
+        labelResId = R.string.local_net_reachable_label,
+        description = "Apps can reach printers, TVs, and other local devices while VPN is running",
+        descriptionResId = R.string.local_net_reachable_desc,
+    ),
+    BLOCK(
+        storageKey = "block",
+        label = "Block",
+        labelResId = R.string.local_net_block_label,
+        description = "Apps can't reach local devices while VPN is on — safest for public networks",
+        descriptionResId = R.string.local_net_block_desc,
+    );
+
+    companion object {
+        fun fromKey(key: String?): LocalNetworkOption =
+            entries.firstOrNull { it.storageKey == key } ?: REACHABLE
+    }
+}
+
+enum class DnsServerOption(
+    val storageKey: String,
+    val label: String,
+    @StringRes val labelResId: Int,
+    val description: String,
+    @StringRes val descriptionResId: Int,
+    val dnsValue: String,
+) {
+    NODE_UNBOUND(
+        storageKey = "node_unbound",
+        label = "Shuriko Private DNS",
+        labelResId = R.string.dns_node_unbound_label,
+        description = "Local recursive Unbound resolver inside the VPN exit node (recommended).",
+        descriptionResId = R.string.dns_node_unbound_desc,
+        dnsValue = "",
+    ),
+    CLOUDFLARE(
+        storageKey = "cloudflare",
+        label = "Cloudflare",
+        labelResId = R.string.dns_cloudflare_label,
+        description = "Cloudflare DNS - Fastest DNS Servers.",
+        descriptionResId = R.string.dns_cloudflare_desc,
+        dnsValue = "1.1.1.1, 1.0.0.1, 2606:4700:4700::1111, 2606:4700:4700::1001",
+    ),
+    CLOUDFLARE_SHIELD(
+        storageKey = "cloudflare_shield",
+        label = "Cloudflare Shield",
+        labelResId = R.string.dns_cloudflare_shield_label,
+        description = "Cloudflare DNS - Blocks Malware Sites.",
+        descriptionResId = R.string.dns_cloudflare_shield_desc,
+        dnsValue = "1.1.1.2, 1.0.0.2, 2606:4700:4700::1112, 2606:4700:4700::1002",
+    ),
+    CLOUDFLARE_FAMILY(
+        storageKey = "cloudflare_family",
+        label = "Cloudflare Family",
+        labelResId = R.string.dns_cloudflare_family_label,
+        description = "Cloudflare DNS - Blocks Malware & Adult Sites",
+        descriptionResId = R.string.dns_cloudflare_family_desc,
+        dnsValue = "1.1.1.3, 1.0.0.3, 2606:4700:4700::1113, 2606:4700:4700::1003",
+    ),
+    GOOGLE(
+        storageKey = "google",
+        label = "Google",
+        labelResId = R.string.dns_google_label,
+        description = "Google Public DNS - Fast, reliable internet navigation.",
+        descriptionResId = R.string.dns_google_desc,
+        dnsValue = "8.8.8.8, 8.8.4.4, 2001:4860:4860::8888, 2001:4860:4860::8844",
+    ),
+    QUAD9(
+        storageKey = "quad9",
+        label = "Quad9",
+        labelResId = R.string.dns_quad9_label,
+        description = "Quad9 DNS - Blocks malware sites.",
+        descriptionResId = R.string.dns_quad9_desc,
+        dnsValue = "9.9.9.9, 149.112.112.112, 2620:fe::fe, 2620:fe::9",
+    );
+
+    companion object {
+        fun fromKey(key: String?): DnsServerOption =
+            entries.firstOrNull { it.storageKey == key } ?: NODE_UNBOUND
+    }
+}
+
+enum class SplitTunnelingMode(
+    val storageKey: String,
+    val label: String,
+    @StringRes val labelResId: Int,
+    val description: String,
+    @StringRes val descriptionResId: Int,
+) {
+    DISABLED(
+        storageKey = "disabled",
+        label = "Disabled",
+        labelResId = R.string.split_disabled_label,
+        description = "All device traffic encrypted via Shuriko VPN for full protection",
+        descriptionResId = R.string.split_disabled_desc,
+    ),
+    INCLUDE(
+        storageKey = "include",
+        label = "Include Apps",
+        labelResId = R.string.split_include_label,
+        description = "Pick apps to protect via VPN; others use regular network connection",
+        descriptionResId = R.string.split_include_desc,
+    ),
+    EXCLUDE(
+        storageKey = "exclude",
+        label = "Exclude Apps",
+        labelResId = R.string.split_exclude_label,
+        description = "VPN secures all but selected apps; excluded ones use standard network",
+        descriptionResId = R.string.split_exclude_desc,
+    );
+
+    companion object {
+        fun fromKey(key: String?): SplitTunnelingMode =
+            entries.firstOrNull { it.storageKey == key } ?: DISABLED
+    }
+}
+
+@Immutable
+data class InstalledAppInfo(
+    val packageName: String,
+    val label: String,
+    val isSystemApp: Boolean,
+)
