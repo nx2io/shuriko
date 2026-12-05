@@ -1,0 +1,288 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+@import "tailwindcss";
+@source "../**/*.{ts,tsx}";
+
+@theme {
+    --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono:
+        "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+    --color-canvas: var(--canvas);
+    --color-band: var(--band);
+    --color-surface-low: var(--surface-low);
+    --color-surface: var(--surface);
+    --color-surface-high: var(--surface-high);
+    --color-surface-highest: var(--surface-highest);
+    --color-glass-surface: var(--glass-surface);
+
+    --color-crimson: var(--crimson);
+    --color-crimson-bright: var(--crimson-bright);
+    --color-crimson-container: var(--crimson-container);
+    --color-on-crimson-container: var(--on-crimson-container);
+
+    --color-emerald: var(--emerald);
+    --color-emerald-container: var(--emerald-container);
+    --color-amber: var(--amber);
+    --color-amber-container: var(--amber-container);
+
+    --color-text-primary: var(--text-primary);
+    --color-text-secondary: var(--text-secondary);
+    --color-text-muted: var(--text-muted);
+    --color-text-faint: var(--text-faint);
+
+    --color-border: var(--border);
+    --color-border-subtle: var(--border-subtle);
+    --color-selected-row-tint: var(--selected-row-tint);
+
+    --color-map-ocean: var(--map-ocean);
+    --color-map-land: var(--map-land);
+    --color-map-land-border: var(--map-land-border);
+
+    /* ShurikoShapes (clients/android/.../Shape.kt): architectural shoji joinery radii */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-inner: 10px;
+    --radius-card: 14px;
+    --radius-section: 18px;
+}
+
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space_grotesk.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space_grotesk_medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space_grotesk_semibold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space_grotesk_bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("/fonts/plus_jakarta_sans.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("/fonts/plus_jakarta_sans_medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("/fonts/plus_jakarta_sans_semibold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("/fonts/plus_jakarta_sans_bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Sumi-e (墨絵) Dark Palette — extracted 1:1 from clients/android/.../Color.kt */
+:root,
+[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #0e0d0c;
+    --band: #141210;
+    --surface-low: #141210;
+    --surface: #1b1816;
+    --surface-high: #24201d;
+    --surface-highest: #2f2a26;
+    --glass-surface: rgba(27, 24, 22, 0.86);
+
+    --crimson: #d4382a;
+    --crimson-bright: #f04e3e;
+    --crimson-container: #381410;
+    --on-crimson-container: #ffb8ad;
+
+    --emerald: #2ecc8a;
+    --emerald-container: #0d2b1e;
+    --amber: #e8a838;
+    --amber-container: #33250a;
+
+    --text-primary: #f4efe6;
+    --text-secondary: #c7bfb3;
+    --text-muted: #9e9588;
+    --text-faint: #70685d;
+
+    --border: rgba(244, 239, 230, 0.11);
+    --border-subtle: rgba(244, 239, 230, 0.06);
+    --selected-row-tint: rgba(212, 56, 42, 0.14);
+
+    --map-ocean: #0e0d0c;
+    --map-land: #1e1c1a;
+    --map-land-border: #393532;
+
+    --shadow-elevated: 0 24px 64px rgba(0, 0, 0, 0.62);
+    --glow-crimson: rgba(212, 56, 42, 0.22);
+    --asanoha-img: image-set(
+        url("/images/asanoha-dark.avif") type("image/avif"),
+        url("/images/asanoha-dark.webp") type("image/webp"),
+        url("/images/asanoha-dark.png") type("image/png")
+    );
+    --seigaiha-img: image-set(
+        url("/images/seigaiha-dark.avif") type("image/avif"),
+        url("/images/seigaiha-dark.webp") type("image/webp"),
+        url("/images/seigaiha-dark.png") type("image/png")
+    );
+}
+
+/* Washi (和紙) Light Palette — extracted 1:1 from clients/android/.../Color.kt */
+[data-theme="light"] {
+    color-scheme: light;
+    --canvas: #f5f1e8;
+    --band: #ece6da;
+    --surface-low: #ece6da;
+    --surface: #fcfbf7;
+    --surface-high: #e6dfd2;
+    --surface-highest: #d9d0c0;
+    --glass-surface: rgba(252, 251, 247, 0.88);
+
+    --crimson: #bf2d1f;
+    --crimson-bright: #d4382a;
+    --crimson-container: #fce9e6;
+    --on-crimson-container: #7a160d;
+
+    --emerald: #15804d;
+    --emerald-container: #e3f5ec;
+    --amber: #b45309;
+    --amber-container: #fdf3dc;
+
+    --text-primary: #1c1917;
+    --text-secondary: #47413a;
+    --text-muted: #61594f;
+    --text-faint: #8a8074;
+
+    --border: rgba(28, 25, 23, 0.12);
+    --border-subtle: rgba(28, 25, 23, 0.07);
+    --selected-row-tint: rgba(191, 45, 31, 0.09);
+
+    --map-ocean: #e8e2d8;
+    --map-land: #faf7f2;
+    --map-land-border: #cbc3b6;
+
+    --shadow-elevated: 0 20px 56px rgba(28, 25, 23, 0.12);
+    --glow-crimson: rgba(191, 45, 31, 0.11);
+    --asanoha-img: image-set(
+        url("/images/asanoha-light.avif") type("image/avif"),
+        url("/images/asanoha-light.webp") type("image/webp"),
+        url("/images/asanoha-light.png") type("image/png")
+    );
+    --seigaiha-img: image-set(
+        url("/images/seigaiha-light.avif") type("image/avif"),
+        url("/images/seigaiha-light.webp") type("image/webp"),
+        url("/images/seigaiha-light.png") type("image/png")
+    );
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-padding-top: 84px;
+}
+
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto;
+}
+
+:focus-visible {
+    outline: 2px solid var(--crimson-bright);
+    outline-offset: 3px;
+}
+
+.navbar-glass {
+    background: var(--glass-surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.bg-asanoha::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--asanoha-img);
+    background-size: cover;
+    background-position: center;
+    opacity: 0.36;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 85% 78% at 50% 42%, #000 32%, transparent 100%);
+}
+
+.bg-seigaiha::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--seigaiha-img);
+    background-size: cover;
+    background-position: center;
+    opacity: 0.38;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.hero-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 64% 46% at 50% 8%, var(--glow-crimson), transparent 72%),
+        radial-gradient(ellipse 46% 36% at 72% 56%, var(--glow-crimson), transparent 74%);
+    pointer-events: none;
+}
+
+.mockup-shadow {
+    filter: drop-shadow(0 26px 48px rgba(0, 0, 0, 0.52));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        transition-duration: 0.01ms;
+        scroll-behavior: auto;
+    }
+}
