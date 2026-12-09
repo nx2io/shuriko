@@ -8,7 +8,7 @@ export const REPO_ROOT = join(studioDir, '..', '..');
 export const PUBLIC_DIR = join(REPO_ROOT, 'public');
 export const LOGOS_DIR = join(PUBLIC_DIR, 'logos');
 export const MARKETING_DIR = join(PUBLIC_DIR, 'marketing');
-export const FONTS_DIR = join(REPO_ROOT, 'web', 'waitlist', 'public', 'fonts');
+export const FONTS_DIR = join(REPO_ROOT, 'web', 'landing', 'public', 'fonts');
 
 export const FONT_FILES = [
     join(FONTS_DIR, 'space_grotesk.ttf'),

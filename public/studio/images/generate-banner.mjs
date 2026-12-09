@@ -26,8 +26,8 @@ import {
     seigaihaPatternDef,
 } from '../tokens.mjs';
 
-const requireFromWaitlist = createRequire(join(REPO_ROOT, 'web', 'waitlist', 'package.json'));
-const { Resvg } = requireFromWaitlist('@resvg/resvg-js');
+const requireFromLanding = createRequire(join(REPO_ROOT, 'web', 'landing', 'package.json'));
+const { Resvg } = requireFromLanding('@resvg/resvg-js');
 
 const WIDTH = 3840;
 const HEIGHT = 1280;

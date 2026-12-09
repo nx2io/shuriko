@@ -1,26 +1,31 @@
-# Shuriko VPN — Commercial Landing Page (`web/landing`)
+# Shuriko VPN — Landing & Legal Compliance Portal (`web/landing`)
 
-Customer-facing SSR commercial landing page for **Shuriko VPN** built on **Bun.js (`Bun.serve()` + React 19 `renderToReadableStream`)**, **TypeScript**, and **Tailwind CSS v4 (`@tailwindcss/cli`)**. Styled with Shuriko's **Sumi-e** dark and **Washi** light palettes, `Space Grotesk` + `Plus Jakarta Sans` typography, and pure CSS/SVG interactive showcases.
+Customer-facing SSR commercial landing page and Google Play / store legal compliance portal for **Shuriko VPN** built on **Bun.js (`Bun.serve()` + React 19 `renderToReadableStream`)**, **TypeScript**, and **Tailwind CSS v4 (`@tailwindcss/cli`)**. Styled with Shuriko's **Sumi-e** dark and **Washi** light palettes, `Space Grotesk` + `Plus Jakarta Sans` typography, and zero-JS CSS interactions.
 
-## Architecture & Visual Stack
+## Routes
 
-| Library / System                             | Role                                                                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `tailwindcss` (`@tailwindcss/cli`)           | Tailwind CSS v4 utilities plus `@layer components` spacing-system primitives (`--space-2xs` through `--space-3xl`) |
-| `gsap` + `gsap/ScrollTrigger`                | Smooth hero reveals and scroll choreography (bypassed when `prefers-reduced-motion: reduce`)                       |
-| `lenis`                                      | Smooth inertial wheel scrolling synced to `ScrollTrigger.update`                                                   |
-| `framer-motion`                              | Component transitions: mobile nav drawer, privacy stepper, OS download tabs, pricing cadence toggle, FAQ accordion |
-| `animejs` (`v4`)                             | Viewport counters, map connection arcs, comparison row reveals, and pricing interpolation                          |
-| `d3-geo` + `topojson-client` + `world-atlas` | Interactive Natural Earth 110m vector world map (`geoNaturalEarth1`) with 10 global server regions                 |
+- `GET /` & `GET /index.html`: Commercial landing page with interactive Blind-Token Tear-Strip, precomputed Natural Earth 110m vector map, per-app split-tunnel preview, OS-aware downloads, pricing, threat model, and FAQ.
+- `GET /privacy` (`/privacy.html`, `/privacy-policy`): Privacy Policy & Android `VpnService` disclosure.
+- `GET /terms` (`/terms.html`, `/terms-of-use`): Terms of Use & Acceptable Use Policy.
+- `GET /delete-account` (`/delete-account.html`, `/account-deletion`): Account & Data Deletion portal.
+- `GET /data-safety` (`/data-safety.html`): Google Play Data Safety matrix & Android permissions audit.
+- `POST /api/account-deletion`: Proxies password-verified deletion to `${API_BASE_URL}/v1/accounts/deletion-request` or persists passwordless deletion tickets to Firestore (`deletion_requests`) with rate limiting and honeypot protection.
+- `GET /download/:platform`: Cookieless 302 download redirects configured via `SHURIKO_DOWNLOAD_<PLATFORM>_URL`.
+- `GET /healthz` & `GET /api/status`: Runtime status and node metadata.
 
-## Spacing System (`src/styles/main.css`)
+## Environment Variables
 
-- Root spacing scale tokens (`--space-2xs: 2px` through `--space-3xl: 64px`) are defined unconditionally on `:root` for both light and dark themes.
-- Interactive primitives (`.btn-lg`, `.btn-md`, `.btn-tab`, `.btn-sm`, `.btn-icon`, `.segmented-track`, `.badge-pill`, `.bento-card`) live inside `@layer components` so responsive Tailwind utilities (`hidden`, `sm:inline-flex`, `w-full`) always take precedence.
+Copy [`web/landing/.env.example`](.env.example) to `web/landing/.env` (never commit `.env`):
+
+- `PORT`, `HOST`: HTTP listen port (`4100`) and host (`0.0.0.0`).
+- `OPERATOR_LEGAL_NAME`, `OPERATOR_CONTACT_EMAIL`, `OPERATOR_SUPPORT_EMAIL`, `OPERATOR_ABUSE_EMAIL`, `OPERATOR_JURISDICTION`, `EFFECTIVE_DATE`, `APP_NAME`, `ANDROID_PACKAGE_NAME`: Dynamic legal entity and contact metadata rendered across all compliance pages.
+- `API_BASE_URL` (or `CONTROL_API_BASE_URL`): Control Plane API URL for password-verified `/api/account-deletion` proxying.
+- `GOOGLE_SERVICE_ACCOUNT` (or `FIREBASE_SERVICE_ACCOUNT_JSON` / `GOOGLE_APPLICATION_CREDENTIALS`) & `FIREBASE_PROJECT_ID`: Firebase Admin SDK credentials for persisting passwordless deletion tickets in Firestore (`deletion_requests`).
+- `SHURIKO_DOWNLOAD_ANDROID_URL`, `SHURIKO_DOWNLOAD_IOS_URL`, `SHURIKO_DOWNLOAD_MACOS_URL`, `SHURIKO_DOWNLOAD_WINDOWS_URL`, `SHURIKO_DOWNLOAD_LINUX_URL`: Signed release download targets.
 
 ## Commands
 
-Run inside `/home/nxion/The Forge/Projects/shuriko/web/landing` (using Bun 1.4.4):
+Run inside `web/landing`:
 
 ```sh
 bun run build:css

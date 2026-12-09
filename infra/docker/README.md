@@ -15,7 +15,7 @@ Containerized deployment for **local development** (with full Prometheus/Grafana
 | `dockerfiles/api.Dockerfile`      | Bun control plane image (`backend/api`, port `3000`).                                                                                           |
 | `dockerfiles/node.Dockerfile`     | Bun exit node agent + `wireguard-tools` (`dockerfiles/node-entrypoint.sh`).                                                                     |
 | `dockerfiles/unbound.Dockerfile`  | Alpine Unbound recursive DNS image.                                                                                                             |
-| `dockerfiles/waitlist.Dockerfile` | Standalone waitlist & compliance portal image (`web/waitlist`, port `4000`).                                                                    |
+| `dockerfiles/landing.Dockerfile` | Standalone landing & legal compliance portal image (`web/landing`, port `4100`).                                                               |
 | `caddy/Caddyfile`                 | Local dev reverse proxy (`:80` on host `8088`, access logs off).                                                                                |
 | `caddy/Caddyfile.server`          | Production HTTPS Caddy config (`PUBLIC_HOST`, access logs off).                                                                                 |
 | `unbound/unbound.compose.conf`    | Compose Unbound configuration.                                                                                                                  |
@@ -85,8 +85,8 @@ Required environment variables (copy `infra/docker/.env.example` to `infra/docke
 Not part of Compose. Build and run from the repository root:
 
 ```sh
-docker build -f infra/docker/dockerfiles/waitlist.Dockerfile -t shuriko-waitlist .
-docker run --rm -p 4000:4000 shuriko-waitlist
+docker build -f infra/docker/dockerfiles/landing.Dockerfile -t shuriko-landing .
+docker run --rm -p 4100:4100 shuriko-landing
 ```
 
 ## 4. Smoke Test

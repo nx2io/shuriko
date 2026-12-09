@@ -4,7 +4,7 @@ COPY package.json bun.lock bunfig.toml tsconfig.json ./
 COPY backend/api/package.json backend/api/package.json
 COPY backend/node-agent/package.json backend/node-agent/package.json
 COPY packages/token/package.json packages/token/package.json
-COPY web/waitlist/package.json web/waitlist/package.json
+COPY web/landing/package.json web/landing/package.json
 COPY packages/token packages/token
 COPY backend/api backend/api
 RUN bun install --frozen-lockfile

@@ -38,7 +38,7 @@ Single source of truth for all generated marketing images, banners, store graphi
 
 ## 2. Typography
 
-All studio generators **must** load the repository's bundled TrueType fonts from `web/waitlist/public/fonts/`:
+All studio generators **must** load the repository's bundled TrueType fonts from `web/landing/public/fonts/`:
 
 | Role | Font Family | Weights | Usage |
 | --- | --- | --- | --- |

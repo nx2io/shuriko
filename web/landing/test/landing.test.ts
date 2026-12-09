@@ -3,7 +3,12 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildClientBundle, buildTailwindCss } from '../scripts/build.ts';
-import { createLandingServer, type LandingServerHandle } from '../server.ts';
+import {
+    createLandingServer,
+    DELETION_REQUESTS_COLLECTION,
+    type LandingServerHandle,
+    MemoryDeletionStore,
+} from '../server.ts';
 
 const landingDataPath = join(import.meta.dir, '..', 'src', 'data', 'landingData.ts');
 const publicDir = join(import.meta.dir, '..', 'public');
@@ -143,7 +148,16 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         ]) {
             expect(html).toContain(`id="${anchorId}"`);
         }
-        for (const hrefTarget of ['#privacy', '#download', '#pricing', '#faq']) {
+        for (const hrefTarget of [
+            '#privacy',
+            '#download',
+            '#pricing',
+            '#faq',
+            '/privacy',
+            '/terms',
+            '/delete-account',
+            '/data-safety',
+        ]) {
             expect(html).toContain(`href="${hrefTarget}"`);
         }
 
@@ -394,6 +408,187 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             expect(ssrHtml).not.toContain('javascript:alert');
         } finally {
             await dlServer.stop(true);
+        }
+    });
+
+    test('serves legal compliance pages (/privacy, /terms, /delete-account, /data-safety) with env-driven operator metadata', async () => {
+        const legalServer = createLandingServer({
+            port: 0,
+            hostname: '127.0.0.1',
+            dev: false,
+            deletionStore: new MemoryDeletionStore(),
+            env: {
+                OPERATOR_LEGAL_NAME: 'Shuriko Privacy Labs AG',
+                OPERATOR_CONTACT_EMAIL: 'dpo@shuriko.dev',
+                OPERATOR_SUPPORT_EMAIL: 'help@shuriko.dev',
+                OPERATOR_ABUSE_EMAIL: 'netsec@shuriko.dev',
+                OPERATOR_JURISDICTION: 'Zurich, Switzerland',
+                EFFECTIVE_DATE: '2026-12-01',
+                APP_NAME: 'Shuriko VPN',
+                ANDROID_PACKAGE_NAME: 'dev.shuriko.vpn',
+            },
+        });
+        const legalUrl = `http://127.0.0.1:${legalServer.port}`;
+        try {
+            const privacyRes = await fetch(`${legalUrl}/privacy`);
+            expect(privacyRes.status).toBe(200);
+            const privacyHtml = await privacyRes.text();
+            expect(privacyHtml).toContain('android.permission.BIND_VPN_SERVICE');
+            expect(privacyHtml).toContain('Shuriko Privacy Labs AG');
+            expect(privacyHtml).toContain('dpo@shuriko.dev');
+            expect(privacyHtml).toContain('help@shuriko.dev');
+            expect(privacyHtml).toContain('Zurich, Switzerland');
+            expect(privacyHtml).toContain('2026-12-01');
+            expect(privacyHtml).toContain('window.__SHURIKO_LEGAL_STATE__=');
+
+            const privacyAliasRes = await fetch(`${legalUrl}/privacy.html`);
+            expect(privacyAliasRes.status).toBe(200);
+
+            const termsRes = await fetch(`${legalUrl}/terms`);
+            expect(termsRes.status).toBe(200);
+            const termsHtml = await termsRes.text();
+            expect(termsHtml).toContain('Terms of Use &amp; Acceptable Use Policy');
+            expect(termsHtml).toContain('2 GB Monthly Allowance');
+            expect(termsHtml).toContain('netsec@shuriko.dev');
+
+            const delRes = await fetch(`${legalUrl}/delete-account`);
+            expect(delRes.status).toBe(200);
+            const delHtml = await delRes.text();
+            expect(delHtml).toContain('Account &amp; Data Deletion Portal');
+            expect(delHtml).toContain('id="account-deletion-form"');
+            expect(delHtml).toContain('id="deletion-email"');
+            expect(delHtml).toContain('id="deletion-password"');
+            expect(delHtml).toContain('Delete Account Permanently');
+
+            const safetyRes = await fetch(`${legalUrl}/data-safety`);
+            expect(safetyRes.status).toBe(200);
+            const safetyHtml = await safetyRes.text();
+            expect(safetyHtml).toContain('Google Play Data Safety &amp; Android Permission Audit');
+            expect(safetyHtml).toContain('android.permission.QUERY_ALL_PACKAGES');
+            expect(safetyHtml).toContain('FOREGROUND_SERVICE_SYSTEM_EXEMPTED');
+            expect(safetyHtml).toContain('FOREGROUND_SERVICE_SPECIAL_USE');
+        } finally {
+            await legalServer.stop(true);
+        }
+    });
+
+    test('POST /api/account-deletion logs tickets, refuses fake password verification without API_BASE_URL, enforces honeypot/rate-limit, and proxies to API_BASE_URL', async () => {
+        expect(DELETION_REQUESTS_COLLECTION).toBe('deletion_requests');
+        const store = new MemoryDeletionStore();
+        const delServer = createLandingServer({
+            port: 0,
+            hostname: '127.0.0.1',
+            dev: false,
+            deletionStore: store,
+            rateLimitMax: 4,
+            env: {},
+        });
+        const delUrl = `http://127.0.0.1:${delServer.port}`;
+        try {
+            const ticketRes = await fetch(`${delUrl}/api/account-deletion`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                    email: 'DeleteMe@Example.com',
+                    scope: 'account',
+                    reason: 'Uninstalled app',
+                }),
+            });
+            expect(ticketRes.status).toBe(201);
+            const ticketBody = (await ticketRes.json()) as {
+                ok: boolean;
+                ticketId: string;
+                status: string;
+                accountDeleted: boolean;
+                record: { email: string; scope: string };
+            };
+            expect(ticketBody.ok).toBe(true);
+            expect(ticketBody.ticketId).toMatch(/^DEL-[0-9A-F]{8}$/);
+            expect(ticketBody.status).toBe('received');
+            expect(ticketBody.accountDeleted).toBe(false);
+            expect(ticketBody.record.email).toBe('deleteme@example.com');
+
+            const fakePassRes = await fetch(`${delUrl}/api/account-deletion`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                    email: 'instant@example.com',
+                    password: 'correct-horse-battery',
+                    scope: 'account',
+                }),
+            });
+            expect(fakePassRes.status).toBe(501);
+
+            const botRes = await fetch(`${delUrl}/api/account-deletion`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({
+                    email: 'bot@example.com',
+                    website: 'https://spam.example',
+                }),
+            });
+            expect(botRes.status).toBe(400);
+
+            const fourthRes = await fetch(`${delUrl}/api/account-deletion`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ email: 'fourth@example.com' }),
+            });
+            expect(fourthRes.status).toBe(201);
+
+            const limitedRes = await fetch(`${delUrl}/api/account-deletion`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ email: 'fifth@example.com' }),
+            });
+            expect(limitedRes.status).toBe(429);
+        } finally {
+            await delServer.stop(true);
+        }
+
+        // Upstream Control API proxy verification
+        let capturedUrl = '';
+        let capturedPayload = '';
+        const proxyServer = createLandingServer({
+            port: 0,
+            hostname: '127.0.0.1',
+            dev: false,
+            env: { API_BASE_URL: 'https://api.shuriko.test/' },
+            fetch: (async (input, init) => {
+                capturedUrl = String(input);
+                capturedPayload = String(init?.body ?? '');
+                return Response.json(
+                    {
+                        ok: true,
+                        ticketId: 'DEL-UPSTREAM1',
+                        status: 'deleted_immediately',
+                        accountDeleted: true,
+                    },
+                    { status: 200 },
+                );
+            }) as typeof globalThis.fetch,
+        });
+        try {
+            const proxyRes = await fetch(
+                `http://127.0.0.1:${proxyServer.port}/api/account-deletion`,
+                {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'user@example.com',
+                        password: 'correct-horse-battery',
+                        scope: 'account',
+                    }),
+                },
+            );
+            expect(proxyRes.status).toBe(200);
+            expect(capturedUrl).toBe('https://api.shuriko.test/v1/accounts/deletion-request');
+            expect(capturedPayload).toContain('"password":"correct-horse-battery"');
+            const proxyJson = (await proxyRes.json()) as { ok: boolean; status: string };
+            expect(proxyJson.ok).toBe(true);
+            expect(proxyJson.status).toBe('deleted_immediately');
+        } finally {
+            await proxyServer.stop(true);
         }
     });
 });

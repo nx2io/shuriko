@@ -1,6 +1,6 @@
 # Privacy Policy — Shuriko VPN
 
-This policy describes what the Shuriko VPN application (`dev.shuriko.vpn`), control plane (`backend/api`), WireGuard® exit nodes (`backend/node-agent`), and web compliance portal (`web/waitlist`: `/privacy`, `/terms`, `/delete-account`, `/data-safety`) store and transmit in the current codebase. For cryptographic and operational limits, see [docs/THREAT_MODEL.md](THREAT_MODEL.md).
+This policy describes what the Shuriko VPN application (`dev.shuriko.vpn`), control plane (`backend/api`), WireGuard® exit nodes (`backend/node-agent`), and web compliance portal (`web/landing`: `/privacy`, `/terms`, `/delete-account`, `/data-safety`) store and transmit in the current codebase. For cryptographic and operational limits, see [docs/THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Who we are
 

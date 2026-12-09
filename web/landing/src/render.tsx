@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
 import { renderToReadableStream } from 'react-dom/server';
+import LegalApp from './components/legal/LegalApp.tsx';
 import type { LandingInitialState } from './data/landingData.ts';
 import LandingApp from './LandingApp.tsx';
+import {
+    LEGAL_DOCUMENTS,
+    type LegalDocType,
+    type LegalOperatorConfig,
+} from './legal/legalConfig.ts';
 
 const DEV_RELOAD_SCRIPT = `<script>
 (() => {
@@ -42,41 +48,24 @@ const PRE_PAINT_THEME_SCRIPT = `<script>
 })();
 </script>`;
 
-function serializeInitialState(state: LandingInitialState): string {
-    return JSON.stringify(state).replace(/</g, '\\u003c');
+function serializeJsonScript(value: unknown): string {
+    return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-export async function renderLandingStream(options: {
-    initialState: LandingInitialState;
-    dev?: boolean;
-}): Promise<ReadableStream<Uint8Array>> {
-    const { initialState, dev = false } = options;
-    const reactStream = await renderToReadableStream(<LandingApp initialState={initialState} />);
+function escapeHtmlAttr(value: string): string {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
 
+function wrapReactStream(
+    reactStream: ReadableStream<Uint8Array>,
+    headHtml: string,
+    tailHtml: string,
+): ReadableStream<Uint8Array> {
     const encoder = new TextEncoder();
-    const headHtml = `<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Shuriko VPN — Fast, Private WireGuard® VPN with Unlinkable Sessions</title>
-<meta name="description" content="Private WireGuard® VPN with RAM-only servers, unlinkable blind-token privacy, and an ad-free 2 GB/month Free plan across Android, iOS, macOS, Windows, and Linux." />
-<link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
-<link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
-<link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
-<link rel="stylesheet" href="/styles.css" />
-${PRE_PAINT_THEME_SCRIPT}
-</head>
-<body class="bg-canvas text-text-primary antialiased overflow-x-clip">
-<div id="root">`;
-
-    const tailHtml = `</div>
-<script>window.__SHURIKO_INITIAL_STATE__=${serializeInitialState(initialState)};</script>
-<script type="module" src="/dist/client.js"></script>
-${dev ? DEV_RELOAD_SCRIPT : ''}
-</body>
-</html>`;
-
     return new ReadableStream<Uint8Array>({
         async start(controller) {
             const reader = reactStream.getReader();
@@ -96,6 +85,86 @@ ${dev ? DEV_RELOAD_SCRIPT : ''}
             }
         },
     });
+}
+
+export async function renderLandingStream(options: {
+    initialState: LandingInitialState;
+    dev?: boolean;
+}): Promise<ReadableStream<Uint8Array>> {
+    const { initialState, dev = false } = options;
+    const reactStream = await renderToReadableStream(<LandingApp initialState={initialState} />);
+
+    const headHtml = `<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shuriko VPN — Fast, Private WireGuard® VPN with Unlinkable Sessions</title>
+<meta name="description" content="Private WireGuard® VPN with RAM-only servers, unlinkable blind-token privacy, and an ad-free 2 GB/month Free plan across Android, iOS, macOS, Windows, and Linux." />
+<link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
+<link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+${PRE_PAINT_THEME_SCRIPT}
+</head>
+<body class="bg-canvas text-text-primary antialiased overflow-x-clip">
+<div id="root">`;
+
+    const tailHtml = `</div>
+<script>window.__SHURIKO_INITIAL_STATE__=${serializeJsonScript(initialState)};</script>
+<script type="module" src="/dist/client.js"></script>
+${dev ? DEV_RELOAD_SCRIPT : ''}
+</body>
+</html>`;
+
+    return wrapReactStream(reactStream, headHtml, tailHtml);
+}
+
+export interface LegalPageInitialState {
+    docType: LegalDocType;
+    operatorConfig: LegalOperatorConfig;
+}
+
+export async function renderLegalStream(options: {
+    docType: LegalDocType;
+    operatorConfig: LegalOperatorConfig;
+    dev?: boolean;
+}): Promise<ReadableStream<Uint8Array>> {
+    const { docType, operatorConfig, dev = false } = options;
+    const meta = LEGAL_DOCUMENTS[docType] ?? LEGAL_DOCUMENTS.privacy;
+    const reactStream = await renderToReadableStream(
+        <LegalApp docType={meta.docType} operatorConfig={operatorConfig} />,
+    );
+
+    const legalState: LegalPageInitialState = {
+        docType: meta.docType,
+        operatorConfig,
+    };
+
+    const headHtml = `<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtmlAttr(meta.metaTitle)}</title>
+<meta name="description" content="${escapeHtmlAttr(meta.metaDescription)}" />
+<link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
+<link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+${PRE_PAINT_THEME_SCRIPT}
+</head>
+<body class="bg-canvas text-text-primary antialiased overflow-x-clip">
+<div id="root">`;
+
+    const tailHtml = `</div>
+<script>window.__SHURIKO_LEGAL_STATE__=${serializeJsonScript(legalState)};</script>
+<script type="module" src="/dist/client.js"></script>
+${dev ? DEV_RELOAD_SCRIPT : ''}
+</body>
+</html>`;
+
+    return wrapReactStream(reactStream, headHtml, tailHtml);
 }
 
 export function renderNotFoundHtml(pathname: string): string {

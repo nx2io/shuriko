@@ -23,7 +23,7 @@ This repository is the application and a local stack. It does not provision serv
 | Blind-token package                            | `packages/token/README.md`       |
 | Infrastructure (Docker & native `systemd`)     | `infra/README.md`                |
 | Multi-server deployment                        | `docs/DEPLOYMENT.md`             |
-| Web waitlist & compliance portal               | `web/waitlist/README.md`         |
+| Web landing & legal compliance portal          | `web/landing/README.md`          |
 
 Shortest local start, from this directory:
 

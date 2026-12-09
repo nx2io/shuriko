@@ -1,0 +1,665 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/** @jsxImportSource react */
+import { ShieldCheck } from 'lucide-react';
+import type { LegalOperatorConfig } from '../../legal/legalConfig.ts';
+
+interface PrivacyPolicyContentProps {
+    config: LegalOperatorConfig;
+}
+
+export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
+    const {
+        operatorName,
+        contactEmail,
+        supportEmail,
+        jurisdiction,
+        effectiveDate,
+        appName,
+        packageName,
+    } = config;
+
+    return (
+        <div className="flex flex-col divide-y divide-border-subtle">
+            <section id="who-we-are" className="pb-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">01</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Who We Are &amp; Scope
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    <strong className="text-text-primary">{operatorName}</strong> provides the{' '}
+                    <strong className="text-text-primary">{appName}</strong> virtual private network
+                    application across Android (package identifier:{' '}
+                    <code className="font-mono text-xs text-text-primary">{packageName}</code>),
+                    iOS, desktop, and this web portal. This Privacy Policy describes exactly what
+                    data our control plane, ephemeral caches, and WireGuard® exit nodes process, why
+                    we process it, and how you can permanently delete your account and associated
+                    data.
+                </p>
+                <div className="p-4 sm:p-5 rounded-card bg-emerald-container/40 border border-emerald/35 flex flex-col gap-2">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-emerald">
+                        <ShieldCheck size={14} aria-hidden="true" />
+                        <span>Core Architectural Guarantee: No Activity Logs</span>
+                    </div>
+                    <p className="text-xs sm:text-sm leading-relaxed text-text-primary m-0">
+                        We keep <strong>no activity logs</strong>. Because tunnel credentials are
+                        authorized using IETF RFC 9474 (
+                        <code className="font-mono text-xs">RSAPBSSA-SHA384-PSS</code>) partially
+                        blind RSA signatures, our control plane cannot see the unblinded token you
+                        redeem on a VPN node, and our VPN exit nodes never receive your email
+                        address, account ID, or billing record.
+                    </p>
+                </div>
+            </section>
+
+            <section id="vpn-service-disclosure" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">02</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Android VpnService Prominent Disclosure
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    On Android devices, {appName} uses the system{' '}
+                    <code className="font-mono text-xs text-text-primary">
+                        android.net.VpnService
+                    </code>{' '}
+                    API (declared via{' '}
+                    <code className="font-mono text-xs text-text-primary">
+                        android.permission.BIND_VPN_SERVICE
+                    </code>
+                    ) as its core and sole functionality to establish an encrypted device-level
+                    network tunnel to our remote WireGuard® VPN servers.
+                </p>
+                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                    <li>
+                        <strong className="text-text-primary">Why VpnService Is Used:</strong> The
+                        Android <code className="font-mono text-xs">VpnService</code> interface
+                        creates a virtual local network adapter (TUN) on your device so network
+                        packets from your device (or the specific apps you configure via Split
+                        Tunneling) are encrypted using WireGuard® (ChaCha20-Poly1305) before leaving
+                        your device.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">
+                            No Traffic Manipulation or Ad Injection:
+                        </strong>{' '}
+                        We never use <code className="font-mono text-xs">VpnService</code> to
+                        inspect, log, modify, redirect, or monetize your network traffic, nor do we
+                        bypass ad-blocking controls or collect browsing histories from the tunnel.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Local-Only Tunnel Keys:</strong> Your
+                        WireGuard® client private key is generated on your device and never
+                        transmitted to the control plane. Only the ephemeral public key is sent
+                        directly to the chosen exit node alongside an unblinded RFC 9474 bearer
+                        token.
+                    </li>
+                </ul>
+            </section>
+
+            <section id="what-we-store" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">03</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        What We Store on Your Account
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    We store an account record in Cloud Firestore (
+                    <code className="font-mono text-xs text-text-primary">
+                        accounts/&#123;randomId&#125;
+                    </code>
+                    ) so you can sign in across sessions and so our control plane can verify whether
+                    you hold an active Pro subscription or a Free Tier access window:
+                </p>
+                <div className="overflow-x-auto rounded-card bg-surface border border-border">
+                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                                <th className="py-3 px-4">Account Field</th>
+                                <th className="py-3 px-4">Purpose &amp; Handling</th>
+                                <th className="py-3 px-4">Retention</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    email
+                                </td>
+                                <td className="py-3 px-4">
+                                    Trimmed and lowercased email address used for account login,
+                                    Sign in with Google linking, and account recovery (absent for
+                                    temporary Guest accounts).
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    passwordHash
+                                </td>
+                                <td className="py-3 px-4">
+                                    Hashed with Argon2id (or absent for Google-only and temporary
+                                    Guest accounts). Plaintext passwords are never stored or logged.
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    googleSub
+                                </td>
+                                <td className="py-3 px-4">
+                                    Immutable Google OIDC subject identifier stored only when you
+                                    sign in or link your account with Google. Never shared with VPN
+                                    exit nodes or billing providers.
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    plan
+                                </td>
+                                <td className="py-3 px-4">
+                                    <code className="font-mono text-xs">free</code> or{' '}
+                                    <code className="font-mono text-xs">paid</code>, derived from
+                                    whether any store entitlement expiry is still in the future.
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    accessExpiresAt
+                                </td>
+                                <td className="py-3 px-4">
+                                    Timestamp of your current subscription end or active blind-token
+                                    session validity window.
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    freeQuotaMonth &amp; freeQuotaUsedBytes
+                                </td>
+                                <td className="py-3 px-4">
+                                    Current UTC calendar month (
+                                    <code className="font-mono text-xs">YYYY-MM</code>) and
+                                    aggregate byte count used toward the 2 GB monthly Free Tier
+                                    allowance (no destinations, timestamps, or server IDs are
+                                    stored).
+                                </td>
+                                <td className="py-3 px-4">Resets monthly (deleted with account)</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    billingAccountToken
+                                </td>
+                                <td className="py-3 px-4">
+                                    Opaque random UUID passed to RevenueCat, Google Play, and Apple
+                                    App Store as an anonymous billing identifier so subscription
+                                    renewals match your account without sharing your email or
+                                    storing a payment receipt.
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    providerExpiresAt
+                                </td>
+                                <td className="py-3 px-4">
+                                    Per-store expiry timestamps reported by RevenueCat, Google Play,
+                                    Apple App Store, or Stripe.
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    createdAt
+                                </td>
+                                <td className="py-3 px-4">
+                                    Timestamp when the account record was created.
+                                </td>
+                                <td className="py-3 px-4">Until you delete your account</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="no-activity-logs" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">04</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        No Activity Logs &amp; RAM-Only Nodes
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    We do <strong className="text-text-primary">not</strong> store a history of when
+                    you connected, which VPN server you selected, your source IP address, your
+                    assigned tunnel IP address, your DNS queries, the websites or IP addresses you
+                    visit, or the unblinded connection tokens that authorize a tunnel.
+                </p>
+                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                    <li>
+                        <strong className="text-text-primary">Volatile RAM-Only Exit Nodes:</strong>{' '}
+                        VPN nodes keep active WireGuard® peers in process and kernel memory only.
+                        They do not write connection records to disk. Restarting a node drops all
+                        active tunnels immediately.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Local Unbound DNS Resolver:</strong>{' '}
+                        Each VPN exit node operates an on-box Unbound recursive resolver configured
+                        with <code className="font-mono text-xs">logfile: &quot;&quot;</code>,{' '}
+                        <code className="font-mono text-xs">use-syslog: no</code>, and QNAME
+                        minimization (RFC 9156). DNS queries are never logged or forwarded to
+                        third-party DNS providers.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Redacted API Telemetry:</strong>{' '}
+                        Control-plane HTTP request logs record only{' '}
+                        <code className="font-mono text-xs">msg</code>,{' '}
+                        <code className="font-mono text-xs">route</code>,{' '}
+                        <code className="font-mono text-xs">status</code>,{' '}
+                        <code className="font-mono text-xs">durationMs</code>, and error codes,
+                        never your email address, IP address, or bearer token.
+                    </li>
+                </ul>
+            </section>
+
+            <section id="ephemeral-operational-data" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">05</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Short-Lived Operational Keys
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    Short-lived operational state lives in memory-backed Redis configured with disk
+                    persistence disabled (
+                    <code className="font-mono text-xs">save &quot;&quot;</code>,{' '}
+                    <code className="font-mono text-xs">appendonly no</code>). Every key expires
+                    automatically via a strict Time-To-Live (TTL):
+                </p>
+                <div className="overflow-x-auto rounded-card bg-surface border border-border">
+                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                                <th className="py-3 px-4">Ephemeral Key</th>
+                                <th className="py-3 px-4">Stored Value</th>
+                                <th className="py-3 px-4">Automatic Expiry (TTL)</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    session:&#123;id&#125;
+                                </td>
+                                <td className="py-3 px-4">
+                                    Authenticated account ID for active app session
+                                </td>
+                                <td className="py-3 px-4">
+                                    30 days (or revoked immediately on logout/deletion)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    grant:&#123;id&#125;
+                                </td>
+                                <td className="py-3 px-4">
+                                    Temporary blind-signing grant metadata
+                                </td>
+                                <td className="py-3 px-4">
+                                    120 seconds (deleted immediately once signed)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    nonce:&#123;value&#125; / admob-tx:&#123;id&#125;
+                                </td>
+                                <td className="py-3 px-4">
+                                    Dormant server-side hook keys (unused while{' '}
+                                    <code className="font-mono text-xs">ADS_ENABLED=false</code>)
+                                </td>
+                                <td className="py-3 px-4">
+                                    Inactive by default (15m / 48h if enabled)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    rate:&#123;bucket&#125;
+                                </td>
+                                <td className="py-3 px-4">
+                                    Abuse-prevention counter keyed by one-way SHA-256 hash (not raw
+                                    IP)
+                                </td>
+                                <td className="py-3 px-4">1 minute to 24 hours</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    node:&#123;id&#125;
+                                </td>
+                                <td className="py-3 px-4">
+                                    Server heartbeat (region, endpoint, WireGuard® public key, load)
+                                </td>
+                                <td className="py-3 px-4">90 seconds</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="free-tier-and-ads" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">06</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Free Tier &amp; 2 GB Monthly Allowance (Zero Ads)
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    The Free Tier is completely{' '}
+                    <strong className="text-text-primary">ad-free</strong> and ships with{' '}
+                    <strong className="text-text-primary">zero third-party advertising SDKs</strong>
+                    :
+                </p>
+                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                    <li>
+                        <strong className="text-text-primary">2 GB Monthly Allowance:</strong> Free
+                        accounts receive <strong>2 GB (2,147,483,648 bytes)</strong> of full-speed
+                        encrypted VPN data per UTC calendar month on designated Free Tier exit
+                        nodes. No speed throttling is applied while allowance remains.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Hard Cap &amp; Monthly Reset:</strong>{' '}
+                        When the 2 GB monthly allowance is reached, the tunnel disconnects
+                        immediately and offers an in-app option to upgrade to {appName} Pro for
+                        unlimited data, or you may wait until the allowance automatically resets on
+                        the 1st of the next UTC month.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Zero Ad SDK Footprint:</strong> The
+                        Android application does not bundle Google Mobile Ads (AdMob), does not read
+                        Advertising IDs, and does not require UMP ad-tracking consent dialogs.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Aggregate Counter Only:</strong> To
+                        enforce the monthly allowance without activity logs, the app reports only
+                        aggregate byte deltas to the control plane, never destination IPs, domains,
+                        server IDs, or session history.
+                    </li>
+                </ul>
+            </section>
+
+            <section id="paid-tier-and-billing" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">07</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Paid Tier &amp; Store Billing
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    <strong className="text-text-primary">{appName} Pro</strong> is offered as a
+                    flexible <strong className="text-text-primary">Monthly</strong> plan or a
+                    discounted <strong className="text-text-primary">Yearly</strong> plan. Android
+                    in-app subscriptions are processed exclusively through{' '}
+                    <strong className="text-text-primary">Google Play Billing</strong> and managed
+                    via <strong className="text-text-primary">RevenueCat</strong> (using only your
+                    opaque <code className="font-mono text-xs">billingAccountToken</code> UUID,
+                    never your email address), iOS subscriptions through the{' '}
+                    <strong className="text-text-primary">Apple App Store</strong>, and desktop/web
+                    subscriptions through <strong className="text-text-primary">Stripe</strong>.
+                    Live localized pricing is always fetched directly from your store or payment
+                    provider before purchase.
+                </p>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    The payment store necessarily knows that you purchased a subscription. When a
+                    purchase or renewal occurs, RevenueCat or the store notifies our Control API
+                    using your opaque <code className="font-mono text-xs">billingAccountToken</code>
+                    , we update your <code className="font-mono text-xs">plan</code> and{' '}
+                    <code className="font-mono text-xs">accessExpiresAt</code>, and we never store
+                    raw payment tokens or signed receipts. Paid connection tokens last at most 24
+                    hours and are automatically rotated using blind signatures while your
+                    subscription remains active.
+                </p>
+            </section>
+
+            <section id="what-we-do-not-claim" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">08</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        What We Do Not Claim
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    We believe in verifiable engineering claims rather than marketing hyperbole:
+                </p>
+                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                    <li>
+                        Registered accounts have an email address stored in our account database,
+                        and Google Play, Apple, or Stripe know when a subscription purchase occurs.
+                    </li>
+                    <li>
+                        Unless you opt out in{' '}
+                        <code className="font-mono text-xs">
+                            Settings &rarr; Legal &amp; Privacy &rarr; Crash Reports &amp;
+                            Diagnostics
+                        </code>
+                        , the Android app sends anonymous crash stack traces (Firebase Crashlytics,
+                        release builds only) and onboarding/paywall interaction events (Firebase
+                        Analytics, with Advertising ID disabled) to Google Firebase to fix crashes
+                        and improve onboarding reliability.
+                    </li>
+                    <li>
+                        A global network observer capable of monitoring traffic simultaneously
+                        entering the VPN node and exiting toward a destination server may attempt
+                        timing or volume correlation.
+                    </li>
+                    <li>
+                        Those facts are why this Privacy Policy states{' '}
+                        <strong className="text-text-primary">
+                            &ldquo;no activity logs&rdquo;
+                        </strong>{' '}
+                        and{' '}
+                        <strong className="text-text-primary">
+                            &ldquo;cryptographic unlinkability between account identity and exit
+                            traffic&rdquo;
+                        </strong>
+                        , and deliberately never claims that any internet service makes you
+                        &ldquo;100% anonymous&rdquo; or &ldquo;untraceable.&rdquo;
+                    </li>
+                </ul>
+            </section>
+
+            <section id="third-party-sharing" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">09</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Third-Party Sharing &amp; Subprocessors
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    We <strong className="text-text-primary">do not sell</strong> your personal
+                    information, and we do <strong className="text-text-primary">not</strong> embed
+                    any third-party advertising SDKs or collect Android Advertising IDs. Data is
+                    processed only by the infrastructure, billing, and optional stability
+                    diagnostics providers listed below:
+                </p>
+                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                    <li>
+                        <strong className="text-text-primary">
+                            RevenueCat &amp; Google Play Billing:
+                        </strong>{' '}
+                        To present in-app subscription paywalls, self-service Customer Center
+                        management, optional onboarding goal preferences, and verify Android{' '}
+                        <code className="font-mono text-xs">shuriko_pro</code> entitlements using
+                        only an anonymous RevenueCat ID or your opaque{' '}
+                        <code className="font-mono text-xs">billingAccountToken</code> UUID (never
+                        your email address).
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Apple App Store:</strong> To verify
+                        iOS subscription entitlements.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Stripe:</strong> To verify desktop and
+                        web subscription entitlements (never used for Android Play purchases, and
+                        never sent your account email by our API).
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">
+                            Google Sign-In &amp; Firebase Core (Google Cloud):
+                        </strong>{' '}
+                        Used for optional Sign in with Google (Android Credential Manager OIDC ID
+                        token verification), Cloud Firestore (account records and deletion tickets),
+                        and Firebase App Check (Play Integrity device attestation against automated
+                        API abuse).
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">
+                            Firebase Crashlytics (Optional Crash Diagnostics, Opt-Out in Settings):
+                        </strong>{' '}
+                        Enabled in release builds to diagnose app crashes and non-fatal errors
+                        (stack traces, device model, Android OS version, app flavor/version, and
+                        sanitized subsystem breadcrumbs). We never attach your email address,
+                        account ID, source IP address, selected VPN server, DNS queries, or tunnel
+                        traffic to Crashlytics reports. Crash reports are retained by Firebase for
+                        90 days.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">
+                            Firebase Analytics (Optional Product Funnel Events, Opt-Out in
+                            Settings):
+                        </strong>{' '}
+                        Logs pseudonymous onboarding step completion and paywall funnel events so we
+                        can improve onboarding usability. Android Advertising ID (
+                        <code className="font-mono text-xs">AD_ID</code>), SSAID, and ad
+                        personalization signals are explicitly disabled in our Android manifest (
+                        <code className="font-mono text-xs">
+                            google_analytics_adid_collection_enabled=false
+                        </code>
+                        ), and VPN browsing or connection activity is never sent to Firebase
+                        Analytics.
+                    </li>
+                </ul>
+            </section>
+
+            <section id="retention-and-deletion" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">10</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Retention, Deletion &amp; Your Privacy Rights
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    You have the right to access, export, or permanently delete your account data at
+                    any time:
+                </p>
+                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                    <li>
+                        <strong className="text-text-primary">Instant In-App Deletion:</strong> Open
+                        the {appName} Android app and navigate to{' '}
+                        <code className="font-mono text-xs">
+                            Settings &rarr; Account &amp; Access &rarr; Delete Account Permanently
+                        </code>
+                        . Confirming with your password (or re-confirming via Google Sign-In for
+                        Google-only accounts) immediately erases your Firestore{' '}
+                        <code className="font-mono text-xs">accounts/&#123;id&#125;</code> document
+                        and revokes all active Redis session keys.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Web-Based Account Deletion:</strong>{' '}
+                        If you have uninstalled the app or wish to delete your data from a browser,
+                        use our dedicated{' '}
+                        <a
+                            href="/delete-account"
+                            className="text-crimson-text underline hover:text-crimson-bright"
+                        >
+                            Account &amp; Data Deletion Portal
+                        </a>{' '}
+                        at <code className="font-mono text-xs">/delete-account</code>. Requests with
+                        your password execute immediately; passwordless tickets are durably stored
+                        in Cloud Firestore (
+                        <code className="font-mono text-xs">deletion_requests</code>) until
+                        fulfilled within 72 hours.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">
+                            Opt-Out of Crash Logs &amp; Diagnostics Anytime:
+                        </strong>{' '}
+                        Open{' '}
+                        <code className="font-mono text-xs">
+                            Settings &rarr; Legal &amp; Privacy &rarr; Crash Reports &amp;
+                            Diagnostics
+                        </code>{' '}
+                        in the Android app and toggle the switch off to disable both Crashlytics and
+                        Analytics and purge unsent local crash reports.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Zero Node Data to Delete:</strong>{' '}
+                        Because WireGuard® exit nodes never receive your account ID or email and
+                        store no connection logs on disk, there is no historical tunnel activity
+                        tied to your identity.
+                    </li>
+                </ul>
+            </section>
+
+            <section id="contact-operator" className="pt-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">11</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Contact &amp; Data Controller
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    For privacy inquiries, data protection requests (GDPR / UK GDPR / CCPA), or
+                    questions regarding this Privacy Policy, contact the service operator:
+                </p>
+                <dl className="m-0 py-4 border-y border-border-subtle grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            Operator / Controller
+                        </dt>
+                        <dd className="m-0 text-sm font-semibold text-text-primary">
+                            {operatorName}
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            Privacy Contact
+                        </dt>
+                        <dd className="m-0 text-sm font-semibold">
+                            <a
+                                href={`mailto:${contactEmail}`}
+                                className="text-crimson-text no-underline hover:underline"
+                            >
+                                {contactEmail}
+                            </a>
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            Support Contact
+                        </dt>
+                        <dd className="m-0 text-sm font-semibold">
+                            <a
+                                href={`mailto:${supportEmail}`}
+                                className="text-crimson-text no-underline hover:underline"
+                            >
+                                {supportEmail}
+                            </a>
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            Jurisdiction &amp; Effective Date
+                        </dt>
+                        <dd className="m-0 text-sm font-semibold text-text-primary">
+                            {jurisdiction} · Effective {effectiveDate}
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+        </div>
+    );
+}
+
+export default PrivacyPolicyContent;

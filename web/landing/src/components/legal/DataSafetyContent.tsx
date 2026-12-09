@@ -1,0 +1,425 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/** @jsxImportSource react */
+import { ShieldCheck } from 'lucide-react';
+import type { LegalOperatorConfig } from '../../legal/legalConfig.ts';
+
+interface DataSafetyContentProps {
+    config: LegalOperatorConfig;
+}
+
+const EXCLUDED_FIELDS = [
+    'Client Source IP Address',
+    'DNS Queries or Domains',
+    'Selected VPN Server History',
+    'Connection Timestamps',
+    'Unblinded RFC 9474 Tokens',
+    'WireGuard Private Keys',
+] as const;
+
+export function DataSafetyContent({ config }: DataSafetyContentProps) {
+    const { operatorName, contactEmail, appName, packageName, effectiveDate } = config;
+
+    return (
+        <div className="flex flex-col divide-y divide-border-subtle">
+            <section id="play-data-safety-matrix" className="pb-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">01</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Google Play Data Safety Form · Verifiable Mapping
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    This disclosure maps <strong className="text-text-primary">{appName}</strong> (
+                    <code className="font-mono text-xs text-text-primary">{packageName}</code>)
+                    directly to the categories in the Google Play Store{' '}
+                    <strong className="text-text-primary">Data Safety</strong> section. Every row
+                    reflects the actual runtime behavior of our open codebase.
+                </p>
+                <div className="overflow-x-auto rounded-card bg-surface border border-border">
+                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                                <th className="py-3 px-4">Play Data Category</th>
+                                <th className="py-3 px-4">Data Type</th>
+                                <th className="py-3 px-4">Collected?</th>
+                                <th className="py-3 px-4">Shared?</th>
+                                <th className="py-3 px-4">Purpose &amp; Handling</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    Personal Info
+                                </td>
+                                <td className="py-3 px-4">
+                                    Email address &amp; Google account ID (when using Sign in with
+                                    Google)
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                        Yes (Optional in Guest Mode)
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        No
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    Account authentication (email/password or Android Credential
+                                    Manager Sign in with Google) and account recovery in Cloud
+                                    Firestore. Never shared with VPN exit nodes or billing
+                                    providers.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    Financial Info
+                                </td>
+                                <td className="py-3 px-4">Purchase history (Plan &amp; Expiry)</td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                        Yes
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                        Verified via RevenueCat / Play
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    We store only <code className="font-mono text-xs">plan</code>,{' '}
+                                    <code className="font-mono text-xs">accessExpiresAt</code>, and
+                                    an opaque{' '}
+                                    <code className="font-mono text-xs">billingAccountToken</code>{' '}
+                                    UUID passed to RevenueCat (never your email). Raw Play purchase
+                                    tokens are not stored in our database.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    Device or Other IDs
+                                </td>
+                                <td className="py-3 px-4">Advertising ID</td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        No · Zero Ad SDKs
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        No
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    {appName} does not bundle Google AdMob or any third-party
+                                    advertising SDKs and does not collect or share Android
+                                    Advertising IDs on either Free or Pro tiers.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    Web Browsing
+                                </td>
+                                <td className="py-3 px-4">
+                                    Browsing history, DNS queries, traffic
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        No · Never Collected
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        No
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    WireGuard® nodes run in volatile RAM with local Unbound DNS (
+                                    <code className="font-mono text-xs">logfile: &quot;&quot;</code>
+                                    ) and RFC 9474 blind tokens.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    Location
+                                </td>
+                                <td className="py-3 px-4">Precise or approximate location</td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        No · Never Collected
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        No
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    The app never requests GPS/location permissions and does not log
+                                    client IP addresses on VPN nodes.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    App Info &amp; Performance
+                                </td>
+                                <td className="py-3 px-4">
+                                    Crash logs &amp; diagnostics (stack traces, OS/device model, app
+                                    version)
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                        Yes (Opt-out in Settings)
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                        Firebase Crashlytics
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    Collected in release builds via Firebase Crashlytics to diagnose
+                                    crashes and non-fatal errors. Never includes emails, account
+                                    IDs, IP addresses, VPN servers, DNS queries, or browsing
+                                    traffic. Can be turned off anytime in{' '}
+                                    <code className="font-mono text-xs">
+                                        Settings &rarr; Legal &amp; Privacy &rarr; Crash Reports
+                                        &amp; Diagnostics
+                                    </code>
+                                    .
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    App Activity
+                                </td>
+                                <td className="py-3 px-4">
+                                    In-app onboarding &amp; paywall funnel interactions
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                        Yes (Opt-out in Settings)
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                        Firebase Analytics
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    Logs pseudonymous onboarding step and paywall events.
+                                    Advertising ID (<code className="font-mono text-xs">AD_ID</code>
+                                    ), SSAID, and ad personalization are explicitly disabled in{' '}
+                                    <code className="font-mono text-xs">AndroidManifest.xml</code>.
+                                    Disabled immediately when Diagnostics is toggled off in
+                                    Settings.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
+                                    App Info &amp; Security
+                                </td>
+                                <td className="py-3 px-4">
+                                    Device attestation &amp; subscription telemetry
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                        Yes (Fraud &amp; Billing)
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                        App Check &amp; RevenueCat
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    Firebase App Check (Google Play Integrity) verifies genuine app
+                                    installs to prevent API abuse, and RevenueCat processes opaque{' '}
+                                    <code className="font-mono text-xs">billingAccountToken</code>{' '}
+                                    subscription status for Google Play Billing.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="never-collected" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">02</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Fields Explicitly Excluded from Storage
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    Unlike conventional VPN providers that log connection metadata, the{' '}
+                    <code className="font-mono text-xs text-text-primary">
+                        accounts/&#123;randomId&#125;
+                    </code>{' '}
+                    document and VPN exit nodes{' '}
+                    <strong className="text-text-primary">never store</strong>:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {EXCLUDED_FIELDS.map((field) => (
+                        <div
+                            key={field}
+                            className="px-4 py-3 rounded-inner bg-surface border border-border flex items-center gap-2.5 text-xs sm:text-sm font-medium text-text-primary"
+                        >
+                            <ShieldCheck
+                                size={15}
+                                className="text-emerald shrink-0"
+                                aria-hidden="true"
+                            />
+                            <span>{field}</span>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <section id="android-permissions" className="py-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">03</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Android Manifest Permissions Audit
+                    </h2>
+                </div>
+                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    {appName} follows Google Play&apos;s least-privilege permission policy. Every
+                    permission declared in{' '}
+                    <code className="font-mono text-xs">AndroidManifest.xml</code> serves a
+                    user-facing tunnel or reliability function:
+                </p>
+                <div className="overflow-x-auto rounded-card bg-surface border border-border">
+                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                        <thead>
+                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                                <th className="py-3 px-4">Android Permission / Service</th>
+                                <th className="py-3 px-4">Why It Is Required</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    android.permission.BIND_VPN_SERVICE
+                                </td>
+                                <td className="py-3 px-4">
+                                    Core system permission required to establish the encrypted
+                                    WireGuard® TUN interface via Android&apos;s{' '}
+                                    <code className="font-mono text-xs">VpnService</code>.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    android.permission.INTERNET &amp; ACCESS_NETWORK_STATE
+                                </td>
+                                <td className="py-3 px-4">
+                                    Required to communicate with the control API, mint blind tokens,
+                                    and transport encrypted WireGuard® UDP packets.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    android.permission.FOREGROUND_SERVICE,
+                                    FOREGROUND_SERVICE_SYSTEM_EXEMPTED &amp;
+                                    FOREGROUND_SERVICE_SPECIAL_USE
+                                </td>
+                                <td className="py-3 px-4">
+                                    Maintains the active VPN tunnel status monitor notification (
+                                    <code className="font-mono text-xs">
+                                        ShurikoVpnMonitorService
+                                    </code>
+                                    ) while the WireGuard® tunnel is running in the background.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    android.permission.POST_NOTIFICATIONS
+                                </td>
+                                <td className="py-3 px-4">
+                                    Displays live tunnel status, remaining session time, and a quick
+                                    Disconnect action in the system notification shade.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    android.permission.QUERY_ALL_PACKAGES
+                                </td>
+                                <td className="py-3 px-4">
+                                    Used exclusively on-device to populate the{' '}
+                                    <strong className="text-text-primary">Split Tunneling</strong>{' '}
+                                    app picker in{' '}
+                                    <code className="font-mono text-xs">Settings</code> so you can
+                                    choose which installed apps route through or bypass the VPN.
+                                    Your installed app list is{' '}
+                                    <strong className="text-text-primary">never</strong> transmitted
+                                    off your device.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    android.permission.VIBRATE
+                                </td>
+                                <td className="py-3 px-4">
+                                    Provides subtle tactile feedback when connecting or
+                                    disconnecting the tunnel (can be toggled off in{' '}
+                                    <code className="font-mono text-xs">Settings</code>).
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="security-practices" className="pt-10 flex flex-col gap-4">
+                <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs font-bold text-crimson-text">04</span>
+                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        Google Play Security Declarations
+                    </h2>
+                </div>
+                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                    <li>
+                        <strong className="text-text-primary">
+                            Data Encrypted in Transit &amp; At Rest:
+                        </strong>{' '}
+                        All control-plane and exit-node API calls enforce HTTPS/TLS, VPN traffic is
+                        encrypted with WireGuard® (ChaCha20-Poly1305 / Curve25519), and local
+                        session/tunnel keys are encrypted using Android Keystore (AES-256-GCM) with
+                        cloud backup disabled.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Account Deletion Available:</strong>{' '}
+                        Users can delete their account and associated data both in-app (
+                        <code className="font-mono text-xs">
+                            Settings &rarr; Delete Account Permanently
+                        </code>
+                        ) and via our public web portal at{' '}
+                        <a
+                            href="/delete-account"
+                            className="text-crimson-text underline hover:text-crimson-bright"
+                        >
+                            /delete-account
+                        </a>
+                        .
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">
+                            Questions or Compliance Audits:
+                        </strong>{' '}
+                        Contact {operatorName} at{' '}
+                        <a
+                            href={`mailto:${contactEmail}`}
+                            className="text-crimson-text underline hover:text-crimson-bright"
+                        >
+                            {contactEmail}
+                        </a>{' '}
+                        (Last verified: {effectiveDate}).
+                    </li>
+                </ul>
+            </section>
+        </div>
+    );
+}
+
+export default DataSafetyContent;

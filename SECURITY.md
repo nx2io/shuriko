@@ -11,7 +11,7 @@ Report vulnerabilities privately through either of the following channels:
 
 ### What to Include
 
-- Affected component and commit hash or release version (`backend/api`, `backend/node-agent`, `packages/token`, `clients/*`, `web/waitlist`, `infra`).
+- Affected component and commit hash or release version (`backend/api`, `backend/node-agent`, `packages/token`, `clients/*`, `web/landing`, `infra`).
 - Clear reproduction steps or a minimal proof of concept.
 - Security or privacy impact assessment (for example: token linkability, replay, privilege escalation, or secret exposure).
 
@@ -28,7 +28,7 @@ In scope:
 - Blind-signature cryptography (`packages/token`, `clients/core`, `clients/ios`) — unforgeability, unlinkability, replay/double-spend, and key-handling flaws.
 - Control plane (`backend/api`) and exit node agent (`backend/node-agent`) — authentication, authorization, rate limiting, and unintended persistence or exposure of user metadata.
 - Clients (`clients/android`, `clients/desktop`, `clients/ios`) — WireGuard tunnel configuration, kill switch, credential storage, and opt-in diagnostics enforcement.
-- Deployment templates (`infra/`) and compliance portal (`web/waitlist`).
+- Deployment templates (`infra/`) and landing/compliance portal (`web/landing`).
 
 Out of scope:
 

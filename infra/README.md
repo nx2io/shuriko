@@ -20,7 +20,7 @@ infra/
 │   ├── docker-compose.api.yml    # Dev API + Redis base
 │   ├── docker-compose.prod.yml   # Standalone production stack (no monitoring)
 │   ├── docker-compose.server.yml # Alias for docker-compose.prod.yml
-│   ├── dockerfiles/              # api, node, unbound, waitlist Dockerfiles + entrypoint
+│   ├── dockerfiles/              # api, node, unbound, landing Dockerfiles + entrypoint
 │   ├── caddy/                    # Caddyfile (dev) & Caddyfile.server (prod HTTPS)
 │   ├── unbound/                  # unbound.compose.conf (Compose DNS)
 │   └── monitoring/               # Local Prometheus, Grafana, Loki, Alloy configs
@@ -42,7 +42,7 @@ infra/
 docker compose -f infra/docker/docker-compose.yml up --build
 ```
 
-See [`infra/docker/README.md`](docker/README.md) for production Compose (`docker-compose.prod.yml`), WireGuard profile, monitoring dashboards, and the waitlist image.
+See [`infra/docker/README.md`](docker/README.md) for production Compose (`docker-compose.prod.yml`), WireGuard profile, monitoring dashboards, and the landing image.
 
 ### Option 2: Native `systemd` (Ubuntu 24.04 Bare Metal)
 

@@ -1436,7 +1436,7 @@ describe('guards', () => {
       new URL('../../../infra/docker/dockerfiles/api.Dockerfile', import.meta.url),
     ).text()
     expect(dockerfile).toContain('COPY backend/node-agent/package.json')
-    expect(dockerfile).toContain('COPY web/waitlist/package.json')
+    expect(dockerfile).toContain('COPY web/landing/package.json')
     expect(dockerfile).not.toContain('web/strategy')
     expect(dockerfile).toContain('CMD ["bun", "run", "src/index.ts"]')
   })

@@ -6,7 +6,29 @@ import {
     EXIT_NODES,
     INITIAL_LANDING_STATE,
 } from './src/data/landingData.ts';
-import { renderLandingStream, renderNotFoundHtml } from './src/render.tsx';
+import {
+    createDeletionStore,
+    DELETION_REQUESTS_COLLECTION,
+    type DeletionStore,
+    FirestoreDeletionStore,
+    MemoryDeletionStore,
+} from './src/legal/deletionStore.ts';
+import {
+    LEGAL_ROUTE_MAP,
+    type LegalOperatorConfig,
+    resolveLegalOperatorConfig,
+} from './src/legal/legalConfig.ts';
+import { createIpRateLimiter } from './src/legal/rateLimit.ts';
+import { renderLandingStream, renderLegalStream, renderNotFoundHtml } from './src/render.tsx';
+
+export {
+    createDeletionStore,
+    DELETION_REQUESTS_COLLECTION,
+    FirestoreDeletionStore,
+    LEGAL_ROUTE_MAP,
+    MemoryDeletionStore,
+    resolveLegalOperatorConfig,
+};
 
 const PLATFORM_IDS = new Set<ClientPlatform['id']>(CLIENT_PLATFORMS.map((p) => p.id));
 
@@ -34,15 +56,26 @@ function sanitizeDownloadUrl(raw: string | undefined): string | null {
 }
 
 function resolveDownloadUrls(
+    env: Record<string, string | undefined>,
     overrides?: Partial<Record<ClientPlatform['id'], string>>,
 ): Record<ClientPlatform['id'], string | null> {
     const resolved = {} as Record<ClientPlatform['id'], string | null>;
     for (const platform of CLIENT_PLATFORMS) {
         const overrideVal = overrides?.[platform.id];
-        const envVal = process.env[PLATFORM_DOWNLOAD_ENV_KEYS[platform.id]];
+        const envVal = env[PLATFORM_DOWNLOAD_ENV_KEYS[platform.id]];
         resolved[platform.id] = sanitizeDownloadUrl(overrideVal ?? envVal);
     }
     return resolved;
+}
+
+export function extractClientIp(headers: Headers): string {
+    const forwarded = headers.get('x-forwarded-for') || headers.get('x-real-ip');
+    if (!forwarded) return '127.0.0.1';
+    const hops = String(forwarded)
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+    return hops.length > 0 ? hops[hops.length - 1] : '127.0.0.1';
 }
 
 const publicDir = resolve(join(import.meta.dir, 'public'));
@@ -91,17 +124,43 @@ export interface LandingServerHandle {
     stop: (closeActiveConnections?: boolean) => Promise<void>;
 }
 
-export function createLandingServer(options?: {
+export interface CreateLandingServerOptions {
     port?: number;
     hostname?: string;
     dev?: boolean;
+    env?: Record<string, string | undefined>;
     downloadUrls?: Partial<Record<ClientPlatform['id'], string>>;
-}): LandingServerHandle {
-    const port = options?.port ?? Number(process.env.PORT || 4100);
+    operatorConfig?: Partial<LegalOperatorConfig>;
+    apiBaseUrl?: string;
+    fetch?: typeof globalThis.fetch;
+    deletionStore?: DeletionStore;
+    rateLimitWindowMs?: number;
+    rateLimitMax?: number;
+}
+
+export function createLandingServer(options?: CreateLandingServerOptions): LandingServerHandle {
+    const env = options?.env ?? process.env;
+    const port = options?.port ?? Number(env.PORT || 4100);
     const hostname = options?.hostname ?? '0.0.0.0';
     const dev = options?.dev ?? false;
 
-    const downloadUrls = resolveDownloadUrls(options?.downloadUrls);
+    const operatorConfig = resolveLegalOperatorConfig(env, options?.operatorConfig);
+    const apiBaseUrl = String(
+        options?.apiBaseUrl ?? env.API_BASE_URL ?? env.CONTROL_API_BASE_URL ?? '',
+    )
+        .trim()
+        .replace(/\/+$/, '');
+    const fetchImpl = options?.fetch ?? globalThis.fetch;
+    const deletionStore = createDeletionStore({
+        store: options?.deletionStore,
+        env,
+    });
+    const rateLimiter = createIpRateLimiter({
+        windowMs: options?.rateLimitWindowMs ?? 60_000,
+        maxRequests: options?.rateLimitMax ?? 10,
+    });
+
+    const downloadUrls = resolveDownloadUrls(env, options?.downloadUrls);
     const availableDownloads: Record<ClientPlatform['id'], boolean> = {
         android: Boolean(downloadUrls.android),
         ios: Boolean(downloadUrls.ios),
@@ -119,6 +178,99 @@ export function createLandingServer(options?: {
 
     const reloadClients = new Set<ReadableStreamDefaultController<Uint8Array>>();
     const encoder = new TextEncoder();
+
+    async function handleAccountDeletionPost(
+        payload: Record<string, unknown>,
+        clientIp: string,
+    ): Promise<Response> {
+        const jsonHeaders = {
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+        };
+
+        if (!rateLimiter.check(clientIp)) {
+            return new Response(
+                JSON.stringify({
+                    ok: false,
+                    error: 'Too many deletion requests from this IP. Please wait a minute and try again.',
+                }),
+                { status: 429, headers: jsonHeaders },
+            );
+        }
+
+        if (typeof payload.website === 'string' && payload.website.trim().length > 0) {
+            return new Response(
+                JSON.stringify({ ok: false, error: 'Automated submission rejected.' }),
+                { status: 400, headers: jsonHeaders },
+            );
+        }
+
+        const rawPassword = typeof payload.password === 'string' ? payload.password : '';
+
+        if (apiBaseUrl) {
+            try {
+                const upstream = await fetchImpl(`${apiBaseUrl}/v1/accounts/deletion-request`, {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({
+                        email: payload.email,
+                        password: rawPassword || undefined,
+                        scope: payload.scope,
+                        reason: payload.reason,
+                    }),
+                });
+                const upstreamText = await upstream.text();
+                let upstreamJson: unknown = {};
+                try {
+                    upstreamJson = upstreamText ? JSON.parse(upstreamText) : {};
+                } catch {
+                    upstreamJson = { ok: false, error: 'Invalid response from control API.' };
+                }
+                return new Response(JSON.stringify(upstreamJson), {
+                    status: upstream.status,
+                    headers: jsonHeaders,
+                });
+            } catch {
+                return new Response(
+                    JSON.stringify({
+                        ok: false,
+                        error: 'Control API is unavailable for account deletion.',
+                    }),
+                    { status: 502, headers: jsonHeaders },
+                );
+            }
+        }
+
+        if (rawPassword.length > 0) {
+            return new Response(
+                JSON.stringify({
+                    ok: false,
+                    error: 'Password-verified immediate account deletion requires API_BASE_URL to be configured.',
+                }),
+                { status: 501, headers: jsonHeaders },
+            );
+        }
+
+        try {
+            const result = await deletionStore.requestDeletion(payload);
+            return new Response(JSON.stringify(result), { status: 201, headers: jsonHeaders });
+        } catch (err) {
+            const status =
+                typeof err === 'object' &&
+                err !== null &&
+                'statusCode' in err &&
+                typeof (err as { statusCode?: unknown }).statusCode === 'number'
+                    ? (err as { statusCode: number }).statusCode
+                    : 400;
+            return new Response(
+                JSON.stringify({
+                    ok: false,
+                    error: err instanceof Error ? err.message : 'Invalid account deletion request.',
+                }),
+                { status, headers: jsonHeaders },
+            );
+        }
+    }
 
     const server = Bun.serve({
         port,
@@ -142,6 +294,39 @@ export function createLandingServer(options?: {
                         'cache-control': 'no-cache',
                     },
                 });
+            }
+
+            const matchedLegalDoc = LEGAL_ROUTE_MAP[pathname];
+            if (request.method === 'GET' && matchedLegalDoc) {
+                const stream = await renderLegalStream({
+                    docType: matchedLegalDoc,
+                    operatorConfig,
+                    dev,
+                });
+                return new Response(stream, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'text/html; charset=utf-8',
+                        'cache-control': dev ? 'no-store' : 'no-cache',
+                    },
+                });
+            }
+
+            if (request.method === 'POST' && pathname === '/api/account-deletion') {
+                let payload: Record<string, unknown> = {};
+                try {
+                    const parsed = await request.json();
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        payload = parsed as Record<string, unknown>;
+                    }
+                } catch {
+                    return Response.json(
+                        { ok: false, error: 'Invalid JSON body.' },
+                        { status: 400, headers: { 'cache-control': 'no-store' } },
+                    );
+                }
+                const clientIp = extractClientIp(request.headers);
+                return handleAccountDeletionPost(payload, clientIp);
             }
 
             if (
@@ -180,7 +365,8 @@ export function createLandingServer(options?: {
                             ok: false,
                             status: 'pending',
                             platform: platformId,
-                            message: 'Signed release package is pending publication for this platform.',
+                            message:
+                                'Signed release package is pending publication for this platform.',
                         },
                         {
                             status: 503,
@@ -189,7 +375,6 @@ export function createLandingServer(options?: {
                     );
                 }
 
-                // Cookieless, IP-discarded initiation counter (GET only)
                 if (request.method === 'GET') {
                     downloadCounts[platformId] += 1;
                 }

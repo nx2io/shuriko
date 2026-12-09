@@ -7,9 +7,6 @@
     "packages/*",
     "web/*"
   ],
-  "imports": {
-    "#jsx/*": "./web/waitlist/src/jsx/*.js"
-  },
   "scripts": {
     "start": "bun run backend/api/src/index.ts",
     "test": "bun test",
@@ -18,7 +15,6 @@
     "dev:api": "bun run backend/api/src/index.ts",
     "dev:node": "bun run backend/node-agent/src/index.ts",
     "node:config": "bun run scripts/node-config.ts",
-    "dev:waitlist": "bun --watch web/waitlist/dev-server.ts",
     "dev:landing": "bun run --filter @vpn/landing dev",
     "build:landing": "bun run --filter @vpn/landing build",
     "start:landing": "bun run --filter @vpn/landing start",

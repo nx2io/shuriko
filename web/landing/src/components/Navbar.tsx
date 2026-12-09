@@ -7,6 +7,7 @@ import ShurikoMark from './ShurikoMark.tsx';
 interface NavbarProps {
     theme: 'dark' | 'light';
     onToggleTheme: () => void;
+    isSubPage?: boolean;
 }
 
 const NAV_LINKS = [
@@ -18,11 +19,12 @@ const NAV_LINKS = [
     { href: '#pricing', id: 'pricing', label: 'Pricing' },
 ];
 
-export function Navbar({ theme, onToggleTheme }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, isSubPage = false }: NavbarProps) {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState<string>('');
     const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
+    const resolveHref = (hashHref: string) => (isSubPage ? `/${hashHref}` : hashHref);
 
     useEffect(() => {
         if (!mobileOpen) return;
@@ -90,7 +92,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
             >
                 <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
                     <a
-                        href="#top"
+                        href={isSubPage ? '/' : '#top'}
                         className="inline-flex items-center gap-2 select-none no-underline shrink-0"
                         aria-label="Shuriko VPN Home"
                     >
@@ -111,7 +113,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                             return (
                                 <a
                                     key={link.href}
-                                    href={link.href}
+                                    href={resolveHref(link.href)}
                                     aria-current={isActive ? 'location' : undefined}
                                     className={`btn-sm rounded-inner text-[13px] font-medium no-underline ${
                                         isActive
@@ -138,7 +140,7 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                         </button>
 
                         <a
-                            href="#download"
+                            href={resolveHref('#download')}
                             className="hidden sm:inline-flex btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-xs font-semibold no-underline"
                         >
                             Download Free
@@ -169,14 +171,14 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
                         {[...NAV_LINKS, { href: '#faq', id: 'faq', label: 'FAQ' }].map((link) => (
                             <a
                                 key={link.href}
-                                href={link.href}
+                                href={resolveHref(link.href)}
                                 className="btn-md justify-start rounded-inner bg-band border border-border-subtle text-xs font-medium text-text-secondary hover:text-text-primary no-underline"
                             >
                                 {link.label}
                             </a>
                         ))}
                         <a
-                            href="#download"
+                            href={resolveHref('#download')}
                             className="col-span-2 btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-xs font-semibold no-underline"
                         >
                             Download Shuriko Free
