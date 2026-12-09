@@ -516,6 +516,11 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
 }
 
 if (import.meta.main) {
+    const clientBundlePath = join(publicDir, 'dist', 'client.js');
+    if (!(await Bun.file(clientBundlePath).exists())) {
+        const { buildClientBundle } = await import('./scripts/build.ts');
+        await buildClientBundle({ dev: false });
+    }
     const handle = createLandingServer({
         port: Number(process.env.PORT || 4100),
         hostname: process.env.HOST || '0.0.0.0',

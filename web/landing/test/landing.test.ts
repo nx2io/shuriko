@@ -331,6 +331,23 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         expect(gscRes.status).toBe(200);
         expect(gscRes.headers.get('content-type')).toContain('text/html');
         expect(await gscRes.text()).toBe('google-site-verification: google12b409d2a854f984.html');
+
+        // Ensure Docker production image builds public/dist/client.js since dist/ is gitignored
+        const landingDockerfile = readFileSync(
+            join(
+                import.meta.dir,
+                '..',
+                '..',
+                '..',
+                'infra',
+                'docker',
+                'dockerfiles',
+                'landing.Dockerfile',
+            ),
+            'utf8',
+        );
+        expect(landingDockerfile).toContain('bun run build');
+        expect(landingDockerfile).toContain('COPY --from=builder /app/web/landing/public public');
     });
 
     test('rejects path traversal and renders 404 HTML with spacing-system CTA for unknown routes', async () => {
