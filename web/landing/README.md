@@ -1,50 +1,31 @@
-# Shuriko VPN — Marketing Landing Page (`web/landing`)
+# Shuriko VPN — Commercial Landing Page (`web/landing`)
 
-Award-grade SSR marketing landing page for Shuriko VPN built on **Bun.js (`Bun.serve()` + React 19 `renderToReadableStream`)**, **TypeScript**, and **Tailwind CSS v4 (`@tailwindcss/cli`)**. Visual tokens (`Sumi-e` dark & `Washi` light palettes, shoji corner radii `6px–24px`, `Space Grotesk` + `Plus Jakarta Sans` + mono typography, and real cropped client exports in AVIF/WebP) match `clients/android`, `clients/desktop`, and `clients/ios` 1:1.
+Customer-facing SSR commercial landing page for **Shuriko VPN** built on **Bun.js (`Bun.serve()` + React 19 `renderToReadableStream`)**, **TypeScript**, and **Tailwind CSS v4 (`@tailwindcss/cli`)**. Styled with Shuriko's **Sumi-e** dark and **Washi** light palettes, `Space Grotesk` + `Plus Jakarta Sans` typography, and pure CSS/SVG interactive showcases.
 
-## Libraries Used
+## Architecture & Visual Stack
 
-| Library                                      | Role                                                                                                                                                                                         |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gsap` + `gsap/ScrollTrigger`                | Hero word-split reveal, scroll parallax, pinned 3-step blind-signature scroll story, mockup tilt, and magnetic button pull                                                                   |
-| `lenis`                                      | Smooth inertial wheel scrolling synced to `ScrollTrigger.update` via `gsap.ticker`                                                                                                           |
-| `framer-motion`                              | Component UI transitions only: mobile nav drawer, step formula swaps, OS platform tabs (`layoutId`), pricing cadence pill, and FAQ accordion                                                 |
-| `animejs` (`v4`)                             | Micro-interactions: viewport number counters, map connection arc drawing & ring pulses, sequential comparison row stagger & self-drawing check marks, and monthly/yearly price interpolation |
-| `three` + `@react-three/fiber`               | Lazy-loaded (`React.lazy` + code-split ESM chunk) 3D relay globe in Hero with `<GlobeErrorBoundary>` and `<DeviceMockupPicture name="globe-fallback" />` static fallback                     |
-| `d3-geo` + `topojson-client` + `world-atlas` | Public Natural Earth 110m TopoJSON world map (`geoNaturalEarth1`) with projected `[lon, lat]` markers and great-circle GeoJSON connection arcs                                               |
+| Library / System                             | Role                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `tailwindcss` (`@tailwindcss/cli`)           | Tailwind CSS v4 utilities plus `@layer components` spacing-system primitives (`--space-2xs` through `--space-3xl`) |
+| `gsap` + `gsap/ScrollTrigger`                | Smooth hero reveals and scroll choreography (bypassed when `prefers-reduced-motion: reduce`)                       |
+| `lenis`                                      | Smooth inertial wheel scrolling synced to `ScrollTrigger.update`                                                   |
+| `framer-motion`                              | Component transitions: mobile nav drawer, privacy stepper, OS download tabs, pricing cadence toggle, FAQ accordion |
+| `animejs` (`v4`)                             | Viewport counters, map connection arcs, comparison row reveals, and pricing interpolation                          |
+| `d3-geo` + `topojson-client` + `world-atlas` | Interactive Natural Earth 110m vector world map (`geoNaturalEarth1`) with 10 global server regions                 |
 
-## Where Each Animation Lives & How to Tweak Timings
+## Spacing System (`src/styles/main.css`)
 
-1. **Smooth Scroll (`src/hooks/useLenisGsap.ts`)**:
-    - Adjust wheel inertia via `lerp: 0.095` inside `new Lenis({ ... })` and anchor scroll speed via `lenis.scrollTo(dest, { duration: 1.05 })`.
-    - Automatically bypassed when `prefers-reduced-motion: reduce` is enabled.
-2. **Smart Navbar (`src/components/Navbar.tsx`)**:
-    - Shrinks past hero at `currentY > 520`; hides on downward scroll (`delta > 6 && currentY > 140`) and reveals on upward scroll (`delta < -5`).
-3. **Hero Split-Text, Parallax & Magnetic CTAs (`src/components/HeroShowcase.tsx`, `src/components/MagneticButton.tsx`, `src/components/RelayGlobe3D.tsx`)**:
-    - Word reveal speed: `duration: 0.72, stagger: 0.065` on `[data-hero-word]`.
-    - Parallax scrub speeds: `[data-hero-phone]` (`yPercent: -9`), `[data-chip-fast]` (`-42`), `[data-chip-mid]` (`-24`), `[data-chip-slow]` (`22`).
-    - Magnetic pull strength: `strength = 0.28` and GSAP `quickTo` `duration: 0.45` in `MagneticButton.tsx`.
-    - 3D Globe spin speed: `delta * 0.16` in `RelayGlobe3D.tsx`.
-4. **Stats Bar Counters (`src/components/TrustStrip.tsx`)**:
-    - `animejs` counter duration (`duration: 1150, delay: idx * 70, ease: 'outExpo'`) and card stagger (`stagger(70)`).
-5. **Pinned Core Breakthrough Scroll Story (`src/components/WhyBlindSection.tsx`)**:
-    - Desktop (`>= 1024px` via `gsap.matchMedia()`): adjust pin scroll distance with `end: '+=1650'` and scrub smoothing with `scrub: 0.4`. Mobile (`< 1024px`) and reduced-motion automatically use the non-pinned interactive stepper.
-6. **Feature Mockup Tilt & Self-Typing Boot Guard (`src/components/FeatureShowcase.tsx`)**:
-    - Mockup tilt angles: `rotateZ: -3 -> 1.5` / `3 -> -1.5` and `yPercent: 8 -> -8`.
-    - Terminal typing speed: character interval `18ms` and line pause `170ms` in `BootGuardTerminal`.
-7. **Global Network Map (`src/components/GlobalNetworkMap.tsx`)**:
-    - Arc draw speed: `duration: 720, delay: stagger(80)`. Marker pulse loop: `duration: 1900, scale: [1, 2.1]`.
-8. **Comparison Check-Draw & Pricing Counter (`src/components/ComparisonSection.tsx`, `src/components/PricingSection.tsx`)**:
-    - Row stagger & SVG check-mark draw (`createDrawable`): `stagger(80)` and `duration: 520`.
-    - Monthly/Yearly price counter tween: `duration: 420` in `PricingSection.tsx`.
+- Root spacing scale tokens (`--space-2xs: 2px` through `--space-3xl: 64px`) are defined unconditionally on `:root` for both light and dark themes.
+- Interactive primitives (`.btn-lg`, `.btn-md`, `.btn-tab`, `.btn-sm`, `.btn-icon`, `.segmented-track`, `.badge-pill`, `.bento-card`) live inside `@layer components` so responsive Tailwind utilities (`hidden`, `sm:inline-flex`, `w-full`) always take precedence.
 
 ## Commands
 
-Run from the repository root:
+Run inside `/home/nxion/The Forge/Projects/shuriko/web/landing` (using Bun 1.4.4):
 
 ```sh
-bun run build:landing
-bun run dev:landing
-bun run start:landing
-bun run --filter @vpn/landing test
+bun run build:css
+bun run build:client
+bun run build
+bun run start
+bun test ./test/landing.test.ts
 ```

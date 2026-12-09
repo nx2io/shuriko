@@ -49,6 +49,54 @@ export function useLenisGsap(reducedMotion: boolean) {
         gsap.ticker.add(tickerCallback);
         gsap.ticker.lagSmoothing(0);
 
+        // Anime.js-inspired smooth scroll-in reveals & top progress hairline
+        const ctx = gsap.context(() => {
+            const progressBar = document.querySelector<HTMLElement>('[data-scroll-progress]');
+            if (progressBar) {
+                gsap.to(progressBar, {
+                    scaleX: 1,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: document.documentElement,
+                        start: 'top top',
+                        end: 'bottom bottom',
+                        scrub: true,
+                    },
+                });
+            }
+
+            const revealSections = gsap.utils.toArray<HTMLElement>(
+                'main > section:not(#top):not(#features):not([data-scroll-pinned]), footer',
+            );
+            for (const section of revealSections) {
+                gsap.fromTo(
+                    section,
+                    { y: 16, opacity: 0.01 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.5,
+                        ease: 'power3.out',
+                        clearProps: 'transform,opacity',
+                        scrollTrigger: {
+                            trigger: section,
+                            start: 'top 88%',
+                            once: true,
+                        },
+                    },
+                );
+            }
+        });
+
+        let disposed = false;
+        const refreshFrame = window.requestAnimationFrame(() => {
+            if (!disposed) ScrollTrigger.refresh();
+        });
+
+        document.fonts?.ready?.then(() => {
+            if (!disposed) ScrollTrigger.refresh();
+        });
+
         const onAnchorClick = (event: MouseEvent) => {
             const target = (event.target as HTMLElement | null)?.closest('a[href^="#"]');
             if (!target) return;
@@ -59,13 +107,20 @@ export function useLenisGsap(reducedMotion: boolean) {
             event.preventDefault();
             window.history.pushState(null, '', href);
             window.dispatchEvent(new HashChangeEvent('hashchange'));
-            lenis.scrollTo(dest, { offset: -72, duration: 1.05 });
+            if (dest.hasAttribute('tabindex')) {
+                dest.focus({ preventScroll: true });
+            }
+            ScrollTrigger.refresh();
+            lenis.scrollTo(dest, { offset: dest.id === 'main-content' ? 0 : -56, duration: 0.9 });
         };
 
         document.addEventListener('click', onAnchorClick);
 
         return () => {
+            disposed = true;
+            window.cancelAnimationFrame(refreshFrame);
             document.removeEventListener('click', onAnchorClick);
+            ctx.revert();
             gsap.ticker.remove(tickerCallback);
             lenis.off('scroll', onScroll);
             lenis.destroy();

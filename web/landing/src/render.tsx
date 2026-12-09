@@ -59,8 +59,8 @@ export async function renderLandingStream(options: {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Shuriko VPN — Unlinkable WireGuard® with RFC 9474 Blind Signatures</title>
-<meta name="description" content="Open-source WireGuard VPN powered by IETF RFC 9474 partially blind RSA signatures, RAM-only exit relays, and an ad-free 2 GB/month Free Tier." />
+<title>Shuriko VPN — Fast, Private WireGuard® VPN with Unlinkable Sessions</title>
+<meta name="description" content="Private WireGuard® VPN with RAM-only servers, unlinkable blind-token privacy, and an ad-free 2 GB/month Free plan across Android, iOS, macOS, Windows, and Linux." />
 <link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
 <link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
 <link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
@@ -110,12 +110,12 @@ export function renderNotFoundHtml(pathname: string): string {
 <link rel="stylesheet" href="/styles.css" />
 ${PRE_PAINT_THEME_SCRIPT}
 </head>
-<body class="min-h-screen flex items-center justify-center bg-canvas text-text-primary font-sans p-6">
-<main class="max-w-md w-full bg-surface border border-border rounded-section p-8 text-center flex flex-col gap-4">
+<body class="min-h-screen flex items-center justify-center bg-canvas text-text-primary font-sans" style="padding: var(--space-lg);">
+<main class="max-w-md w-full bg-surface border border-border rounded-section text-center flex flex-col" style="padding: var(--space-xl); gap: var(--space-md);">
 <div class="font-display text-xs font-bold tracking-[0.12em] uppercase text-crimson">404 · NOT FOUND</div>
-<h1 class="font-display text-2xl font-bold m-0">Route not found</h1>
-<p class="text-sm text-text-secondary m-0">No Shuriko landing route matches <code class="font-mono">${safePath}</code>.</p>
-<a href="/" class="inline-flex justify-center px-4 py-2.5 rounded-inner bg-crimson hover:bg-crimson-bright text-white font-display text-sm font-semibold no-underline transition-colors">Return Home</a>
+<h1 class="font-display text-2xl font-bold m-0">Page not found</h1>
+<p class="text-sm text-text-secondary m-0">No Shuriko VPN page matches <code class="font-mono">${safePath}</code>.</p>
+<a href="/" class="btn-md w-full rounded-inner bg-crimson hover:bg-crimson-bright text-white font-display text-sm font-semibold no-underline transition-colors">Return Home</a>
 </main>
 </body>
 </html>`;

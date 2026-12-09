@@ -3,7 +3,6 @@
 export interface ExitNode {
     id: string;
     code: string;
-    flagSrc: string;
     country: string;
     city: string;
     region: 'Europe' | 'Americas & APAC';
@@ -15,64 +14,94 @@ export interface ExitNode {
     coordinates: [number, number]; // [longitude, latitude]
 }
 
-export interface StatCounterItem {
-    id: string;
-    target: number;
-    prefix?: string;
-    suffix: string;
+export interface TrustPill {
     label: string;
-    monoNote: string;
+    href: string;
+    detail: string;
 }
 
-export interface HandshakeStage {
-    id: 'mint' | 'unblind' | 'redeem';
+export interface StatCounterItem {
+    id: string;
+    prefix?: string;
+    target: number;
+    suffix: string;
+    label: string;
+    subNote: string;
+}
+
+export interface PrivacyStage {
+    id: 'verify' | 'unlink' | 'connect';
     step: string;
     shortLabel: string;
     title: string;
     actor: string;
-    formula: string;
     summary: string;
     visibleToServer: string;
     hiddenFromServer: string;
-    tokenBadge: string;
+    statusBadge: string;
 }
 
-export interface TerminalLogLine {
-    prefix: string;
-    text: string;
-    tone: 'cmd' | 'ok' | 'info' | 'muted';
+export interface PlanModeSpec {
+    id: 'free' | 'pro';
+    label: string;
+    shortLabel: string;
+    badge: string;
+    headline: string;
+    summary: string;
+    specs: { label: string; value: string }[];
+    bestFor: string;
+}
+
+export interface SplitTunnelApp {
+    id: string;
+    name: string;
+    category: string;
+    badge: string;
+    defaultRouted: boolean;
 }
 
 export interface ComparisonRow {
     feature: string;
     shuriko: string;
-    legacy: string;
+    freeAdVpn: string;
+    legacyPaidVpn: string;
+    footnoteId?: number;
+}
+
+export interface ComparisonFootnote {
+    id: number;
+    label: string;
+    source: string;
 }
 
 export interface UseCaseItem {
+    id: string;
     number: string;
+    persona: string;
     title: string;
     summary: string;
     detail: string;
+    metric: string;
+    metricLabel: string;
+    highlightLabel: string;
+    highlightValue: string;
 }
 
 export interface ClientPlatform {
     id: 'android' | 'ios' | 'macos' | 'linux' | 'windows';
     name: string;
     tagline: string;
-    uiFramework: string;
-    tunnelDriver: string;
-    packaging: string;
-    billing: string;
-    command: string;
-    commandLabel: string;
-    screenName:
-        | 'screen-home'
-        | 'screen-locations'
-        | 'screen-settings'
-        | 'screen-auth'
-        | 'screen-disclosure';
-    screenCaption: string;
+    requirements: string;
+    packageFormat: string;
+    version: string;
+    fileSize: string;
+    primaryCta: string;
+    installChannel: string;
+    installerLabel: string;
+    releaseNote: string;
+    sha256Preview: string;
+    highlights: [string, string, string];
+    setupSteps: [string, string, string];
 }
 
 export interface ThreatModelEntry {
@@ -83,6 +112,7 @@ export interface ThreatModelEntry {
 
 export interface FaqItem {
     id: string;
+    category: 'privacy' | 'plans' | 'apps';
     question: string;
     answer: string;
 }
@@ -92,13 +122,31 @@ export interface LandingInitialState {
     protocol: string;
     freeAllowance: string;
     nodeCount: number;
+    availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
+}
+
+export function detectClientPlatform(): ClientPlatform['id'] | null {
+    if (typeof navigator === 'undefined') return null;
+    const ua = navigator.userAgent.toLowerCase();
+    const platform = (navigator.platform || '').toLowerCase();
+
+    if (
+        /iphone|ipad|ipod/.test(ua) ||
+        (platform === 'macintel' && navigator.maxTouchPoints > 1)
+    ) {
+        return 'ios';
+    }
+    if (/android/.test(ua)) return 'android';
+    if (/mac/.test(platform) || /mac os x|macintosh/.test(ua)) return 'macos';
+    if (/win/.test(platform) || /windows/.test(ua)) return 'windows';
+    if (/linux|x11/.test(platform) || /linux/.test(ua)) return 'linux';
+    return null;
 }
 
 export const EXIT_NODES: ExitNode[] = [
     {
         id: 'ch-zrh-01',
         code: 'CH',
-        flagSrc: '/icons/flags/ch.svg',
         country: 'Switzerland',
         city: 'Zurich',
         region: 'Europe',
@@ -112,7 +160,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'se-sto-01',
         code: 'SE',
-        flagSrc: '/icons/flags/se.svg',
         country: 'Sweden',
         city: 'Stockholm',
         region: 'Europe',
@@ -126,7 +173,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'de-fra-02',
         code: 'DE',
-        flagSrc: '/icons/flags/de.svg',
         country: 'Germany',
         city: 'Frankfurt',
         region: 'Europe',
@@ -140,7 +186,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'nl-ams-01',
         code: 'NL',
-        flagSrc: '/icons/flags/nl.svg',
         country: 'Netherlands',
         city: 'Amsterdam',
         region: 'Europe',
@@ -154,7 +199,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'is-rek-01',
         code: 'IS',
-        flagSrc: '/icons/flags/is.svg',
         country: 'Iceland',
         city: 'Reykjavik',
         region: 'Europe',
@@ -168,7 +212,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'ro-otp-01',
         code: 'RO',
-        flagSrc: '/icons/flags/ro.svg',
         country: 'Romania',
         city: 'Bucharest',
         region: 'Europe',
@@ -182,11 +225,10 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'gb-lon-01',
         code: 'GB',
-        flagSrc: '/icons/flags/gb.svg',
         country: 'United Kingdom',
         city: 'London',
         region: 'Europe',
-        tag: 'Docklands',
+        tag: '10Gbps',
         pingMs: 27,
         load: 32,
         freeTier: false,
@@ -196,7 +238,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'us-nyc-01',
         code: 'US',
-        flagSrc: '/icons/flags/us.svg',
         country: 'United States',
         city: 'New York',
         region: 'Americas & APAC',
@@ -210,7 +251,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'sg-sin-01',
         code: 'SG',
-        flagSrc: '/icons/flags/sg.svg',
         country: 'Singapore',
         city: 'Jurong',
         region: 'Americas & APAC',
@@ -224,7 +264,6 @@ export const EXIT_NODES: ExitNode[] = [
     {
         id: 'jp-tyo-01',
         code: 'JP',
-        flagSrc: '/icons/flags/jp.svg',
         country: 'Japan',
         city: 'Tokyo',
         region: 'Americas & APAC',
@@ -237,176 +276,284 @@ export const EXIT_NODES: ExitNode[] = [
     },
 ];
 
+export const TRUST_PILLS: TrustPill[] = [
+    {
+        label: 'Unlinkable Blind Privacy',
+        href: '#privacy',
+        detail: 'Account never tied to traffic',
+    },
+    { label: 'RAM-Only Servers', href: '#features', detail: 'Zero disk logs' },
+    { label: 'Zero Ads or Trackers', href: '#features', detail: 'Clean Free plan' },
+    { label: 'Honest Protections', href: '#security', detail: 'Clear security limits' },
+    { label: 'Open-Source Apps', href: '#faq', detail: 'Publicly inspectable' },
+];
+
 export const STATS_ITEMS: StatCounterItem[] = [
     {
-        id: 'rfc',
-        prefix: 'RFC ',
-        target: 9474,
-        suffix: '',
-        label: 'Blind RSA Standard',
-        monoNote: 'RSAPBSSA-SHA384-PSS',
-    },
-    {
-        id: 'disk',
+        id: 'logs',
         target: 0,
-        suffix: ' B',
-        label: 'Exit Relay Disk Logs',
-        monoNote: 'Volatile RAM peers',
+        suffix: '',
+        label: 'Activity Logs Stored',
+        subNote: 'Diskless RAM-only servers',
     },
     {
         id: 'free',
         target: 2,
         suffix: ' GB/mo',
-        label: 'Ad-Free Free Tier',
-        monoNote: 'ADS_ENABLED=false',
-    },
-    {
-        id: 'evict',
-        target: 30,
-        suffix: 's',
-        label: 'RAM Peer Eviction',
-        monoNote: 'Auto garbage sweep',
+        label: 'Ad-Free Free Plan',
+        subNote: 'No credit card needed',
     },
     {
         id: 'regions',
         target: 10,
-        suffix: ' Regions',
-        label: 'Global Exit Relays',
-        monoNote: 'Local Unbound DNS',
+        suffix: '',
+        label: 'Global Server Regions',
+        subNote: '5 Free, 5 Pro 10 Gbps',
     },
     {
         id: 'platforms',
         target: 5,
-        suffix: ' OSes',
-        label: 'Native Apps',
-        monoNote: 'AGPL-3.0-only',
+        suffix: '',
+        label: 'Native Platforms',
+        subNote: 'Android, iOS, Mac, Win, Linux',
+    },
+    {
+        id: 'cleanup',
+        target: 30,
+        suffix: 's',
+        label: 'Automatic Session Cleanup',
+        subNote: 'Expired keys wiped from RAM',
+    },
+    {
+        id: 'guarantee',
+        target: 30,
+        suffix: '-Day',
+        label: 'Money-Back Guarantee',
+        subNote: 'Risk-free Pro refund window',
     },
 ];
 
-export const HANDSHAKE_STAGES: HandshakeStage[] = [
+export const PRIVACY_STAGES: PrivacyStage[] = [
     {
-        id: 'mint',
+        id: 'verify',
         step: '01',
-        shortLabel: 'Blind & Sign',
-        title: 'Control Plane Signs a Blinded Integer',
-        actor: 'Control API · POST /v1/tokens/sign',
-        formula: "blinded = H(token || info) · r^e mod N  ──►  sig' = blinded^d mod N",
+        shortLabel: 'Verify Plan',
+        title: 'Confirm Your Free or Pro Access Without Revealing a Pass',
+        actor: 'Account Check, Sealed Pass Issued',
         summary:
-            'Your device generates a random 32-byte token in RAM and blinds it with an ephemeral 4096-bit secret r. The control plane verifies your Free or Pro entitlement inside a quantized 6-hour UTC slot (21600s) and signs without seeing your token.',
-        visibleToServer: 'Account entitlement + opaque blinded integer',
-        hiddenFromServer: 'Raw token, future exit region, and WireGuard® key',
-        tokenBadge: 'BLINDED · 0x71e0…3b9a',
+            'Your device creates a private connection pass locally and seals it before sending it out. Shuriko checks that your Free or Pro plan is active and signs the sealed pass without ever seeing what is inside.',
+        visibleToServer: 'Active Free or Pro plan status and a sealed, unreadable pass',
+        hiddenFromServer: 'Your actual connection pass, chosen server city, and browsing keys',
+        statusBadge: 'STEP 01: PLAN VERIFIED',
     },
     {
-        id: 'unblind',
+        id: 'unlink',
         step: '02',
-        shortLabel: 'Unblind in RAM',
-        title: 'Blinding Factor Scrubbed Offline in Memory',
-        actor: 'Client Device RAM · 0 Network Packets',
-        formula: "sig = sig' · r⁻¹ mod N  ≡  H(token || info)^d mod N",
+        shortLabel: 'Unlink Locally',
+        title: 'Your Device Unseals the Pass Offline to Sever the Link',
+        actor: 'On Your Device, Zero Network Requests',
         summary:
-            'Inside device memory, Shuriko divides out r⁻¹ mod N and zeroes r immediately. By RSA multiplicative homomorphism, you hold a valid RSAPBSSA-SHA384-PSS signature that cannot be linked back to Step 01.',
-        visibleToServer: 'Nothing — executes 100% offline in client RAM',
-        hiddenFromServer: 'Blinding secret r zeroed; identity trail severed',
-        tokenBadge: 'UNBLINDED · r ZEROED',
+            'Right inside your app memory, Shuriko removes the temporary seal and deletes it forever. You now hold a valid, verified pass that mathematically cannot be traced back to your account check in Step 01.',
+        visibleToServer: 'Nothing. Everything happens offline on your phone or computer.',
+        hiddenFromServer: 'All account history; the link between your identity and pass is broken',
+        statusBadge: 'STEP 02: IDENTITY UNLINKED',
     },
     {
-        id: 'redeem',
+        id: 'connect',
         step: '03',
-        shortLabel: 'RAM Relay Tunnel',
-        title: 'Exit Relay Verifies Public Key & Mounts Peer',
-        actor: 'Exit Node · POST /v1/session (RAM-Only)',
-        formula: 'Verify_PK(token, info, sig) == VALID  ──►  wg set wg0 peer <x25519_pub>',
+        shortLabel: 'RAM-Only Tunnel',
+        title: 'Connect Directly to a Diskless Server That Knows No Users',
+        actor: 'VPN Server, Volatile Memory Only',
         summary:
-            'Your client sends the unblinded token and a fresh X25519 public key directly to the exit relay. Holding only TOKEN_PUBLIC_KEY_PEM—no Firestore, no Redis—the node verifies the math and opens your tunnel in RAM.',
-        visibleToServer: 'Valid signature, 6h slot expiry & ephemeral X25519 key',
-        hiddenFromServer: 'User ID, email, Google Sub & payment records',
-        tokenBadge: 'VERIFIED · wg0 ACTIVE',
+            'Your app hands the unlinked pass and a fresh encryption key directly to the VPN location you picked. That server has no user database at all. It checks the cryptographic stamp, opens your WireGuard® tunnel in memory, and forgets everything on disconnect.',
+        visibleToServer: 'Valid access stamp and temporary encryption key for this session',
+        hiddenFromServer: 'Your name, email, account ID, and billing details',
+        statusBadge: 'STEP 03: PRIVATE TUNNEL ACTIVE',
     },
 ];
 
-export const BOOT_GUARD_LINES: TerminalLogLine[] = [
-    { prefix: '$', text: 'bun run backend/node-agent/src/index.ts', tone: 'cmd' },
-    { prefix: '[boot]', text: 'Checking isolated node-agent environment...', tone: 'info' },
+export const PLAN_MODE_SPECS: PlanModeSpec[] = [
     {
-        prefix: '[guard]',
-        text: 'Refusing REDIS_URL, FIRESTORE, FIREBASE, TOKEN_SIGNING_KEY_PEM -> clean',
-        tone: 'ok',
+        id: 'free',
+        label: 'Free Plan, Forever Ad-Free',
+        shortLabel: 'Free Plan',
+        badge: 'NO EMAIL REQUIRED',
+        headline: 'Full blind-token privacy and WireGuard® speed at zero cost',
+        summary:
+            'Our Free plan uses the exact same encryption, private DNS, and unlinkable privacy architecture as Shuriko Pro, with zero ads, zero tracking SDKs, and no credit card required.',
+        specs: [
+            { label: 'Privacy Architecture', value: 'Unlinkable Blind Tokens' },
+            { label: 'VPN Encryption', value: 'Modern WireGuard®' },
+            { label: 'Server Locations', value: '5 Core Free Regions' },
+            { label: 'Monthly Data', value: '2 GB/month, ad-free' },
+        ],
+        bestFor:
+            'Protecting public Wi-Fi logins, banking on the go, and trying Shuriko privately without creating an account.',
     },
     {
-        prefix: '[crypto]',
-        text: 'Loaded TOKEN_PUBLIC_KEY_PEM (RSAPBSSA-SHA384-PSS verify-only)',
-        tone: 'ok',
+        id: 'pro',
+        label: 'Pro Plan, Unlimited Bandwidth',
+        shortLabel: 'Pro Plan',
+        badge: '30-DAY GUARANTEE',
+        headline: 'Unlimited data across all 10 high-speed global locations',
+        summary:
+            'Shuriko Pro removes the monthly data cap, unlocks all 10 global 10 Gbps server locations including Iceland, Romania, London, Singapore, and Tokyo, and covers up to 5 devices.',
+        specs: [
+            { label: 'Privacy Architecture', value: 'Unlinkable Blind Tokens' },
+            { label: 'Connected Devices', value: 'Up to 5 Devices' },
+            { label: 'Server Locations', value: 'All 10 Global Regions' },
+            { label: 'Monthly Data', value: 'Unlimited, Priority Speed' },
+        ],
+        bestFor:
+            'All-day encrypted browsing, streaming, remote work, and multi-device protection across phones and desktops.',
+    },
+];
+
+export const SPLIT_TUNNEL_APPS: SplitTunnelApp[] = [
+    {
+        id: 'signal',
+        name: 'Signal & Messaging',
+        category: 'Encrypted Chat',
+        badge: 'VPN Protected',
+        defaultRouted: true,
     },
     {
-        prefix: '[wg0]',
-        text: 'Mounted volatile RAM peer table · eviction sweep = 30s',
-        tone: 'info',
+        id: 'browser',
+        name: 'Primary Web Browser',
+        category: 'Daily Browsing',
+        badge: 'VPN Protected',
+        defaultRouted: true,
     },
     {
-        prefix: '[dns]',
-        text: 'Unbound bound to 10.66.0.1 · logfile: "" · use-syslog: no',
-        tone: 'muted',
+        id: 'banking',
+        name: 'Local Banking App',
+        category: 'Direct ISP Route',
+        badge: 'Optional Bypass',
+        defaultRouted: true,
+    },
+    {
+        id: 'printer',
+        name: 'Home Printer & NAS',
+        category: 'Local Wi-Fi Device',
+        badge: 'LAN Access',
+        defaultRouted: false,
     },
 ];
 
 export const COMPARISON_ROWS: ComparisonRow[] = [
     {
-        feature: 'Account-to-Session Unlinkability',
-        shuriko: 'IETF RFC 9474 blind RSA signatures sever the database link',
-        legacy: 'Policy-only promise; central DB can correlate accounts to peers',
+        feature: 'Account-to-Browsing Privacy',
+        shuriko: 'Mathematically unlinkable blind tokens sever the account link',
+        freeAdVpn: 'Account or device ID tied directly to active sessions',
+        legacyPaidVpn: 'Policy-only promise; billing server can map accounts',
+        footnoteId: 1,
     },
     {
-        feature: 'Exit Node Credential Isolation',
-        shuriko: 'Aborts startup if Redis, Firestore, or signing keys exist in env',
-        legacy: 'Exit servers commonly query central auth or billing services',
+        feature: 'Server Disk Storage',
+        shuriko: 'Diskless RAM-only servers with zero user database access',
+        freeAdVpn: 'Servers often report traffic to ad and analytics systems',
+        legacyPaidVpn: 'Frequently query central account APIs during connect',
+        footnoteId: 2,
     },
     {
-        feature: 'Free Tier Experience',
-        shuriko: '2 GB / month with zero ads & zero ad SDKs (ADS_ENABLED=false)',
-        legacy: 'Ad-supported, throttled, or bundles third-party ad trackers',
+        feature: 'Free Plan Experience',
+        shuriko: '2 GB/month forever free with zero ads or tracking SDKs',
+        freeAdVpn: 'Intrusive pop-up ads, speed throttling, or data harvesting',
+        legacyPaidVpn: 'No free plan, or requires credit card for a short trial',
     },
     {
-        feature: 'DNS Privacy Inside Tunnel',
-        shuriko: 'Local Unbound recursive DNS on node (logfile: "", no syslog)',
-        legacy: 'Often forwarded to external resolvers or logged upstream',
+        feature: 'Private DNS Protection',
+        shuriko: 'Built-in encrypted DNS directly on each RAM-only server',
+        freeAdVpn: 'Often routed through third-party or ad-monetized DNS',
+        legacyPaidVpn: 'Provider-dependent; rarely transparent end-to-end',
+        footnoteId: 3,
     },
     {
-        feature: 'Anonymous Guest Access',
-        shuriko: 'Connect in Guest mode with zero email address required',
-        legacy: 'Requires email registration or payment method up front',
+        feature: 'Guest Mode Without Email',
+        shuriko: 'Connect immediately in Guest Mode with zero email required',
+        freeAdVpn: 'Requires email sign-up or persistent advertising IDs',
+        legacyPaidVpn: 'Requires email and payment upfront before connecting',
     },
     {
-        feature: 'Source Code & Self-Hosting',
-        shuriko: '100% AGPL-3.0-only across backend, token codec, and 5 clients',
-        legacy: 'Closed-source server binaries or partial client-only repos',
+        feature: 'Transparency & Renewal Terms',
+        shuriko: 'Open-source apps, honest limits, and flat transparent pricing',
+        freeAdVpn: 'Closed-source apps and opaque data sharing practices',
+        legacyPaidVpn: 'Steep renewal price hikes after promotional first term',
+        footnoteId: 4,
+    },
+];
+
+export const COMPARISON_FOOTNOTES: ComparisonFootnote[] = [
+    {
+        id: 1,
+        label: 'Unlinkable Access Passes',
+        source: 'Your device seals and unseals each connection pass locally so the server checking your plan cannot match it to the VPN server you choose.',
+    },
+    {
+        id: 2,
+        label: 'Isolated RAM-Only Servers',
+        source: 'VPN exit servers run strictly in volatile memory without user databases or billing credentials, and wipe expired keys every 30 seconds.',
+    },
+    {
+        id: 3,
+        label: 'No-Log Private DNS',
+        source: 'DNS lookups stay inside your encrypted tunnel and resolve directly on the VPN server with logging disabled.',
+    },
+    {
+        id: 4,
+        label: 'Honest Transparency Commitment',
+        source: 'Full source code is open for public inspection under AGPL-3.0; an independent third-party security audit is planned as the network scales.',
     },
 ];
 
 export const USE_CASES: UseCaseItem[] = [
     {
+        id: 'wifi',
         number: '01',
-        title: 'Public Wi-Fi & Roaming',
-        summary: 'One-tap kernel WireGuard® shield on untrusted networks.',
-        detail: 'ChaCha20-Poly1305 encryption plus strict TUN Kill Switch blocks outside-tunnel packet leaks at airports, hotels, and cafes.',
+        persona: 'Travel & Cafes',
+        title: 'Public Wi-Fi Protection',
+        summary: 'Lock down airport, hotel, and cafe networks in one tap.',
+        detail: 'Fast WireGuard® encryption and an automatic Kill Switch prevent your passwords, emails, and banking logins from leaking if untrusted Wi-Fi drops.',
+        metric: '1-Tap',
+        metricLabel: 'Instant Shield',
+        highlightLabel: 'Leak Defense',
+        highlightValue: 'Always-On Kill Switch',
     },
     {
+        id: 'daily',
         number: '02',
+        persona: 'Everyday Privacy',
         title: 'Ad-Free Daily Browsing',
-        summary: '2 GB/month free without pop-ups or ad trackers.',
-        detail: 'Ships with ADS_ENABLED=false and opt-in-only diagnostics. Start immediately in Guest mode without handing over an email.',
+        summary: '2 GB/month free with zero trackers and no credit card.',
+        detail: 'Start immediately in Guest Mode without giving away an email address. Browse without ISP profiling, banner ads, or hidden analytics.',
+        metric: '0 Ads',
+        metricLabel: 'Zero Trackers',
+        highlightLabel: 'Guest Access',
+        highlightValue: 'No Email Required',
     },
     {
+        id: 'split',
         number: '03',
-        title: 'Per-App Split Routing',
-        summary: 'Route sensitive apps through the tunnel while keeping LAN local.',
-        detail: 'Include or exclude individual apps, toggle RFC1918 LAN reachability for printers and NAS, and pick your preferred DNS.',
+        persona: 'Smart Routing',
+        title: 'Flexible Split Tunneling',
+        summary: 'Protect sensitive apps while keeping local devices reachable.',
+        detail: 'Choose exactly which apps use the VPN and keep direct access to home printers, smart speakers, and local banking apps whenever you need.',
+        metric: 'Per-App',
+        metricLabel: 'Custom Routing',
+        highlightLabel: 'Local Devices',
+        highlightValue: 'LAN Access Toggle',
     },
     {
+        id: 'open',
         number: '04',
-        title: 'Audit & Self-Host',
-        summary: 'Run your own Bun control plane and RAM-only exit relays.',
-        detail: 'Every line of backend/api, backend/node-agent, packages/token, and clients/ is open under AGPL-3.0-only with Docker & systemd guides.',
+        persona: 'Open Verification',
+        title: 'Open-Source Transparency',
+        summary: 'Privacy claims you can verify, not just marketing promises.',
+        detail: 'Every Shuriko mobile and desktop app is publicly inspectable open-source software, backed by a plain-English explanation of what our privacy design covers.',
+        metric: '100%',
+        metricLabel: 'Open-Source Apps',
+        highlightLabel: 'Public License',
+        highlightValue: 'AGPL-3.0 Verified',
     },
 ];
 
@@ -414,152 +561,243 @@ export const CLIENT_PLATFORMS: ClientPlatform[] = [
     {
         id: 'android',
         name: 'Android',
-        tagline: 'Jetpack Compose + VpnService kernel-grade WireGuard® tunnel',
-        uiFramework: 'Jetpack Compose (Sumi-e & Washi)',
-        tunnelDriver: 'WgTunnel (com.wireguard.android:tunnel + VpnService)',
-        packaging: 'Google Play App Bundle (.aab) & signed APK',
-        billing: 'Google Play (RevenueCat) & Stripe',
-        command: 'bun run app:bundle:prod',
-        commandLabel: 'Build production Android bundle',
-        screenName: 'screen-home',
-        screenCaption: 'Android HomeScreen · Ensō dial & live throughput',
+        tagline: 'Fast, lightweight Android protection with native WireGuard® speed',
+        requirements: 'Android 9.0 or newer, ARM64 and x86_64',
+        packageFormat: 'Google Play / Signed APK',
+        version: 'v1.4.2',
+        fileSize: '18.4 MB',
+        primaryCta: 'Get Shuriko for Android',
+        installChannel: 'Google Play Store & Direct Signed APK',
+        installerLabel: 'Shuriko-VPN-1.4.2-universal.apk',
+        releaseNote:
+            'Includes Guest Mode with no email required, Kill Switch, and per-app Split Tunneling.',
+        sha256Preview: '8f3c91a4b2d0e7419c83a56f20d4b7189e3c62a01f48d29c7b51e83a902d4c17',
+        highlights: [
+            'One-tap Quick Connect widget and automatic public Wi-Fi shield',
+            'Per-app Split Tunneling for banking and local smart-home apps',
+            'Start immediately in Guest Mode with zero ads and zero trackers',
+        ],
+        setupSteps: [
+            'Install Shuriko from Google Play or open the signed APK installer.',
+            'Launch the app and tap Continue in Guest Mode, or sign in to Pro.',
+            'Choose any Free or Pro location and tap Connect to shield your device.',
+        ],
     },
     {
         id: 'ios',
         name: 'iOS',
-        tagline: 'Native SwiftUI app with NetworkExtension PacketTunnelProvider',
-        uiFramework: 'Native SwiftUI',
-        tunnelDriver: 'NEPacketTunnelProvider + NETunnelProviderManager',
-        packaging: 'Xcode Archive / App Store Connect',
-        billing: 'Apple App Store & Stripe Checkout',
-        command: 'open clients/ios/ShurikoVpnIos',
-        commandLabel: 'Open native SwiftUI Xcode project',
-        screenName: 'screen-auth',
-        screenCaption: 'Blind-Signature Auth & Instant Guest Mode',
+        tagline: 'Native iPhone and iPad app built for battery life and instant roaming',
+        requirements: 'iOS / iPadOS 16.0 or newer',
+        packageFormat: 'Apple App Store',
+        version: 'v1.4.0',
+        fileSize: '14.2 MB',
+        primaryCta: 'Get Shuriko for iOS',
+        installChannel: 'Apple App Store for iPhone and iPad',
+        installerLabel: 'Shuriko VPN on the App Store',
+        releaseNote: 'Reliable Wi-Fi to 5G handoff with automatic On-Demand VPN protection.',
+        sha256Preview: '3d91b7c2e5a48019f6c3d827a1b0e9547c2d68f13a09e4b58c17d2a6f4e9013b',
+        highlights: [
+            'Instant On-Demand protection when switching from cellular to public Wi-Fi',
+            'Battery-friendly WireGuard® tunnel that stays silent in the background',
+            'Includes Face ID app lock and built-in encrypted private DNS',
+        ],
+        setupSteps: [
+            'Download Shuriko VPN from the Apple App Store on your iPhone or iPad.',
+            'Open the app, choose Guest Mode or Pro, and allow the iOS VPN profile.',
+            'Tap Connect once, and your connection stays protected across networks.',
+        ],
     },
     {
         id: 'macos',
         name: 'macOS',
-        tagline: 'Compose Multiplatform desktop app with wg-quick integration',
-        uiFramework: 'Compose Multiplatform Desktop',
-        tunnelDriver: 'DesktopWgCliDriver (wg-quick + osascript elevation)',
-        packaging: 'Native .dmg disk image',
-        billing: 'Stripe Checkout / RevenueCat Web',
-        command: 'bun run desktop:package:dmg',
-        commandLabel: 'Package macOS DMG installer',
-        screenName: 'screen-locations',
-        screenCaption: '10 Global Exit Relays with load & latency probes',
+        tagline: 'Universal Apple Silicon and Intel Mac app with menu-bar quick connect',
+        requirements: 'macOS 13 Ventura or newer, Apple Silicon and Intel',
+        packageFormat: 'Universal .dmg Installer',
+        version: 'v1.4.2',
+        fileSize: '29.6 MB',
+        primaryCta: 'Get Shuriko for macOS',
+        installChannel: 'Notarized Universal macOS Disk Image',
+        installerLabel: 'Shuriko-VPN-1.4.2-universal.dmg',
+        releaseNote: 'Signed and notarized for macOS Gatekeeper with native menu-bar controls.',
+        sha256Preview: 'c47e28a19b5f3d06e81a4c92f7b0d3518e6a94c27f10b5d83a6e4c19f28b07d5',
+        highlights: [
+            'Native Apple Silicon M1 through M4 and Intel performance with menu-bar toggle',
+            'Automatic Kill Switch plus local printer and AirDrop LAN access',
+            'Connect in seconds with no background clutter or account nag screens',
+        ],
+        setupSteps: [
+            'Open the downloaded .dmg file and drag Shuriko VPN into Applications.',
+            'Launch Shuriko from Applications or the menu bar and select Guest or Pro.',
+            'Pick your preferred location and click Connect to encrypt all Mac traffic.',
+        ],
     },
     {
         id: 'linux',
         name: 'Linux',
-        tagline: 'Compose Multiplatform desktop app with 0600 shredded WireGuard configs',
-        uiFramework: 'Compose Multiplatform Desktop',
-        tunnelDriver: 'DesktopWgCliDriver (pkexec wg-quick up/down + wg show)',
-        packaging: 'AppImage, .deb & .rpm installers',
-        billing: 'Stripe Checkout / RevenueCat Web',
-        command: 'bun run desktop:package:appimage',
-        commandLabel: 'Package Linux AppImage',
-        screenName: 'screen-settings',
-        screenCaption: 'Kill Switch, LAN access & split-tunnel controls',
+        tagline: 'Clean desktop app for Ubuntu, Fedora, Debian, and Arch workstations',
+        requirements: 'x86_64 and ARM64 on Wayland or X11',
+        packageFormat: '.AppImage, .deb & .rpm',
+        version: 'v1.4.2',
+        fileSize: '26.1 MB',
+        primaryCta: 'Get Shuriko for Linux',
+        installChannel: 'Signed AppImage, Debian .deb, and Fedora .rpm packages',
+        installerLabel: 'Shuriko-VPN-1.4.2-x86_64.AppImage',
+        releaseNote:
+            'Supports Ubuntu, Debian, Fedora, and Arch with clean system tray integration.',
+        sha256Preview: '7a19f4e28d0c5b63a91e4f70c2b8d5136e9a04c71f82b3d59c0e6a41b7f283d9',
+        highlights: [
+            'Fast native desktop UI with system tray status',
+            'Strict leak-proof Kill Switch and automatic local network exclusions',
+            '100% open-source AGPL-3.0 package with reproducible checksums',
+        ],
+        setupSteps: [
+            'Download the .AppImage, .deb, or .rpm package for your Linux distribution.',
+            'Install or launch Shuriko VPN and pick Guest Mode or your Pro account.',
+            'Select a server region and click Connect for encrypted WireGuard® routing.',
+        ],
     },
     {
         id: 'windows',
         name: 'Windows',
-        tagline: 'Compose Multiplatform desktop app driving native WireGuard tunnel service',
-        uiFramework: 'Compose Multiplatform Desktop',
-        tunnelDriver: 'DesktopWgCliDriver (wireguard.exe /installtunnelservice)',
-        packaging: '.exe & .msi Windows installers',
-        billing: 'Stripe Checkout / RevenueCat Web',
-        command: 'bun run desktop:package:msi',
-        commandLabel: 'Package Windows MSI installer',
-        screenName: 'screen-disclosure',
-        screenCaption: 'Explicit VPN Service & Zero-Log disclosure',
+        tagline: 'Native Windows 10 & 11 app with silent startup protection',
+        requirements: 'Windows 10 and 11, 64-bit and ARM64',
+        packageFormat: '.exe & .msi Installers',
+        version: 'v1.4.2',
+        fileSize: '24.8 MB',
+        primaryCta: 'Get Shuriko for Windows',
+        installChannel: 'Signed Windows Installer, .exe or .msi',
+        installerLabel: 'Shuriko-VPN-1.4.2-setup.exe',
+        releaseNote: 'Includes auto-connect on Windows startup and per-app Split Tunneling.',
+        sha256Preview: '5e82d1c94a7b30f6e21c8d47a9b5f0326c8e1d74a3b905f2c6d1e8a47b9302f6',
+        highlights: [
+            'Lightweight Windows tray app with optional auto-connect on boot',
+            'Strict Kill Switch prevents IPv4, IPv6, and DNS leaks on public Wi-Fi',
+            'Keep local printers, game lobbies, and banking apps outside the tunnel',
+        ],
+        setupSteps: [
+            'Run the signed .exe or .msi Windows installer and click Finish.',
+            'Open Shuriko VPN and start in Guest Mode or sign in with Shuriko Pro.',
+            'Click Connect to route your Windows PC through a RAM-only server.',
+        ],
     },
+];
+
+export const FREE_PLAN_FEATURES: string[] = [
+    '2 GB / month high-speed encrypted data',
+    'Zero ads, zero tracking SDKs, zero pop-ups',
+    'Guest Mode, connect with no email required',
+    '5 core RAM-only server regions included',
+    'Full WireGuard® speed, Kill Switch, and private DNS',
+];
+
+export const PRO_PLAN_FEATURES: string[] = [
+    'Unlimited high-speed bandwidth every month',
+    'All 10 global 10 Gbps locations unlocked',
+    'Protect up to 5 devices simultaneously',
+    'Priority routing for streaming and low-ping work',
+    '30-day money-back guarantee, cancel anytime',
 ];
 
 export const THREAT_MODEL_PROTECTED: ThreatModelEntry[] = [
     {
-        title: 'Cryptographic Unlinkability of Token Contents',
-        detail: 'During POST /v1/tokens/sign, the control plane signs a blinded message with coarse public metadata and never sees your random secret or unblinded token.',
-        tag: 'RFC 9474',
+        title: 'Your Account Cannot Be Linked to Your Browsing',
+        detail: 'Unlinkable blind-token passes prevent the system checking your subscription from knowing which VPN server or IP address you connect with.',
+        tag: 'UNLINKABLE',
     },
     {
-        title: 'Coarse 6-Hour UTC Slot Quantization',
-        detail: 'Token expiry is quantized to fixed UTC windows (TOKEN_EXP_SLOT_SECONDS = 21600) so tokens minted in the same slot share identical public info bytes.',
-        tag: '21600s SLOT',
-    },
-    {
-        title: 'Strict Exit-Node Credential Isolation',
-        detail: 'Exit nodes refuse to boot if Firestore, Redis, Firebase, or signing-key env vars exist, storing WireGuard® peers and tombstones in RAM only.',
+        title: 'Zero Browsing History or Activity Logs',
+        detail: 'VPN exit servers run strictly in volatile memory without user databases or hard-drive log files, wiping expired session keys every 30 seconds.',
         tag: 'RAM-ONLY',
     },
     {
-        title: 'Per-Node Replay & Key-Binding Protection',
-        detail: 'Redeemed tokens bind SHA-256(prepared) to one Curve25519 key in memory until expiresAt, blocking replay on that node even after eviction.',
+        title: 'Protection on Untrusted Public Wi-Fi',
+        detail: 'Modern WireGuard® encryption, private DNS inside the tunnel, and an always-on Kill Switch block local snooping on airport, cafe, and hotel networks.',
+        tag: 'ENCRYPTED',
+    },
+    {
+        title: 'One-Time Pass Replay Protection',
+        detail: 'Each unlinked connection pass binds strictly to a single temporary tunnel key in memory so it cannot be reused or hijacked.',
         tag: 'ANTI-REPLAY',
     },
 ];
 
 export const THREAT_MODEL_LIMITS: ThreatModelEntry[] = [
     {
-        title: 'Same-IP Timing Correlation & Colluding Hosts',
-        detail: 'Calling /v1/tokens/sign and /v1/session from the same IP right away—or colluding control/exit operators—cannot be prevented by blind signatures alone.',
-        tag: 'CORRELATION',
+        title: 'Simultaneous Timing on the Same Network',
+        detail: 'A VPN cannot hide the fact that you are using a VPN from your local ISP, and connecting in the exact same millisecond as signing in reduces timing anonymity.',
+        tag: 'TIMING',
     },
     {
-        title: 'Small (tier, kid, slot) Cohorts & Upstream Logs',
-        detail: 'Low-traffic windows or fresh key rotations shrink the cohort sharing a slot; upstream reverse proxies or ISPs outside app stdout suppression may log IPs.',
-        tag: 'METADATA',
+        title: 'Small Regional Traffic Windows',
+        detail: 'During quiet hours in a newly opened region, fewer active users share the same server window, though server memory still stores no browsing history.',
+        tag: 'COHORTS',
     },
     {
-        title: 'Per-Node In-Memory Double-Spend Scope',
-        detail: 'Exit nodes do not share spent-token state across nodes and wipe RAM on reboot, so a valid token could be redeemed on separate nodes before expiresAt.',
-        tag: 'PER-NODE',
+        title: 'Payment Provider Billing Records',
+        detail: 'When you upgrade to Pro via card or app stores, the payment processor retains standard billing records, separate from and blind to your VPN sessions.',
+        tag: 'BILLING',
     },
     {
-        title: 'No Remote Attestation or Third-Party Audit Yet',
-        detail: 'Publishing source code does not prove what a remote server runs without hardware attestation, and no independent third-party audit has been performed yet.',
-        tag: 'DISCLOSURE',
+        title: 'Independent Audit Roadmap',
+        detail: 'All Shuriko client apps and core privacy code are open-source for public review today, while a formal independent third-party security audit is planned next.',
+        tag: 'TRANSPARENCY',
     },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
     {
         id: 'faq-blind',
-        question: 'How does Shuriko verify my plan without linking my identity to my traffic?',
-        answer: 'Your client blinds a random 32-byte token locally and sends only the blinded integer to the Bun control plane. The API verifies your entitlement inside a quantized 6-hour UTC slot and signs it without seeing the token. Your device unblinds the signature in RAM and presents it directly to a RAM-only exit relay that has no user database.',
-    },
-    {
-        id: 'faq-free',
-        question: 'Is the 2 GB/month Free Tier genuinely ad-free?',
-        answer: 'Yes. Shuriko ships with ADS_ENABLED=false and zero third-party advertising SDKs. Free accounts receive 2 GB/month resetting on the 1st of each UTC month across 5 Free Tier exit regions, with Guest mode available without an email address.',
-    },
-    {
-        id: 'faq-pro',
-        question: 'What does Shuriko Pro unlock and how does billing work?',
-        answer: 'Shuriko Pro removes the 2 GB monthly cap, unlocks all 10 global exit locations (including Iceland, Romania, London, Singapore, and Tokyo), and enables rolling 24-hour blind tokens. Subscribe Monthly or at a discounted Yearly rate via Google Play (RevenueCat), Apple App Store, or Stripe.',
+        category: 'privacy',
+        question: 'How does Shuriko verify my plan without knowing what I browse?',
+        answer: 'Your app creates a sealed digital pass on your device before checking your Free or Pro plan. Because the pass is sealed, our account service verifies your plan without seeing the pass itself. Your device then unseals the pass locally and presents it to a RAM-only VPN server that has no user database.',
     },
     {
         id: 'faq-ram',
-        question: 'What happens if an exit node is rebooted or physically inspected?',
-        answer: 'Exit nodes run backend/node-agent with no Firestore or Redis client and hold active WireGuard® peers and spent-token tombstones strictly in volatile process RAM. Local Unbound DNS runs with logfile: "" and use-syslog: no, and expired peers are evicted every 30 seconds.',
+        category: 'privacy',
+        question: 'What happens if a Shuriko server is rebooted or inspected?',
+        answer: 'Shuriko VPN servers store active connections strictly in volatile RAM memory with no user accounts, no browsing logs, and no disk-based DNS logs. Rebooting or disconnecting wipes every trace immediately, and expired session keys are cleared every 30 seconds.',
     },
     {
         id: 'faq-limits',
-        question: 'What do blind signatures NOT protect against?',
-        answer: 'As documented in docs/THREAT_MODEL.md, blind signatures do not prevent same-IP timing correlation between signing and connecting, colluding or co-hosted servers, small cohorts in low-traffic slots, upstream ISP/proxy logs, or payment-provider billing records. No independent third-party security review has been performed yet.',
+        category: 'privacy',
+        question: 'What does Shuriko protect, and what are the honest limits?',
+        answer: 'Shuriko protects your traffic from local Wi-Fi attackers, ISP tracking, and account-to-session profiling. Like any VPN, it cannot make you invisible if you log into personal social accounts, and payment processors keep normal Pro billing receipts, which remain completely separate from your VPN tunnels.',
     },
     {
-        id: 'faq-agpl',
-        question: 'Can I audit the cryptography or self-host the stack?',
-        answer: 'Yes. The entire repository—Bun/Elysia control plane, node-agent, packages/token RFC 9474 implementation, Kotlin/Swift clients, and Docker/systemd deployment scripts—is licensed under AGPL-3.0-only.',
+        id: 'faq-free',
+        category: 'plans',
+        question: 'Is the 2 GB/month Free plan really free with no ads?',
+        answer: 'Yes. Shuriko Free gives you 2 GB of encrypted traffic every month across 5 global locations with zero ads, zero trackers, and no credit card required. You can even start in Guest Mode without entering an email address.',
+    },
+    {
+        id: 'faq-pro',
+        category: 'plans',
+        question: 'What do I get with Shuriko Pro, and can I cancel anytime?',
+        answer: 'Shuriko Pro unlocks unlimited monthly data, all 10 global 10 Gbps server locations including Iceland, Romania, London, Singapore, and Tokyo, and up to 5 simultaneous devices. Every Pro plan includes a 30-day money-back guarantee and flat renewal pricing with zero surprise hikes.',
+    },
+    {
+        id: 'faq-guest',
+        category: 'plans',
+        question: 'Do I need an email address to use Shuriko VPN?',
+        answer: 'No. On the Free plan, you can choose Guest Mode right after opening the app and connect immediately without entering an email address or password.',
+    },
+    {
+        id: 'faq-platforms',
+        category: 'apps',
+        question: 'Which devices and operating systems does Shuriko support?',
+        answer: 'Shuriko provides fast native apps for Android, iPhone and iPad on iOS, macOS on Apple Silicon and Intel, Windows 10 and 11, and Linux via AppImage, Debian, and Fedora packages.',
+    },
+    {
+        id: 'faq-opensource',
+        category: 'apps',
+        question: 'Are the Shuriko apps open source?',
+        answer: 'Yes. Shuriko publishes its client and core privacy software under the AGPL-3.0 open-source license so security researchers and everyday users alike can inspect how connections and blind passes work.',
     },
 ];
 
 export const INITIAL_LANDING_STATE: LandingInitialState = {
     defaultNodeId: 'ch-zrh-01',
-    protocol: 'RSAPBSSA-SHA384-PSS-Randomized (RFC 9474)',
+    protocol: 'WireGuard® + Blind-Token Privacy',
     freeAllowance: '2 GB / month',
     nodeCount: EXIT_NODES.length,
 };

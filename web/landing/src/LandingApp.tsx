@@ -22,7 +22,9 @@ interface LandingAppProps {
 
 const THEME_STORAGE_KEY = 'shuriko_landing_theme';
 
-export function LandingApp({ initialState = INITIAL_LANDING_STATE }: LandingAppProps) {
+export function LandingApp({
+    initialState = INITIAL_LANDING_STATE,
+}: LandingAppProps) {
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
     const reducedMotion = useReducedMotionSafe();
 
@@ -80,20 +82,26 @@ export function LandingApp({ initialState = INITIAL_LANDING_STATE }: LandingAppP
     };
 
     return (
-        <div
-            data-free-allowance={initialState.freeAllowance}
-            className="min-h-screen flex flex-col bg-canvas text-text-primary font-sans antialiased overflow-x-clip"
-        >
+        <div className="min-h-screen flex flex-col bg-canvas text-text-primary font-sans antialiased overflow-x-clip">
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-md rounded-inner bg-crimson text-[#fcfbf7] font-display font-semibold no-underline"
+            >
+                Skip to main content
+            </a>
             <Navbar theme={theme} onToggleTheme={handleToggleTheme} reducedMotion={reducedMotion} />
-            <main className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
                 <HeroShowcase theme={theme} reducedMotion={reducedMotion} />
                 <TrustStrip reducedMotion={reducedMotion} />
                 <WhyBlindSection reducedMotion={reducedMotion} />
                 <FeatureShowcase reducedMotion={reducedMotion} />
                 <GlobalNetworkMap reducedMotion={reducedMotion} />
                 <ComparisonSection reducedMotion={reducedMotion} />
-                <MultiplatformShowcase reducedMotion={reducedMotion} />
                 <UseCasesSection reducedMotion={reducedMotion} />
+                <MultiplatformShowcase
+                    reducedMotion={reducedMotion}
+                    availableDownloads={initialState.availableDownloads}
+                />
                 <PricingSection reducedMotion={reducedMotion} />
                 <SecurityAndFaqSection reducedMotion={reducedMotion} />
             </main>

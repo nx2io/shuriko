@@ -1,7 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { extname, join, resolve, sep } from 'node:path';
-import { CLIENT_PLATFORMS, EXIT_NODES, INITIAL_LANDING_STATE } from './src/data/landingData.ts';
+import {
+    CLIENT_PLATFORMS,
+    type ClientPlatform,
+    EXIT_NODES,
+    INITIAL_LANDING_STATE,
+} from './src/data/landingData.ts';
 import { renderLandingStream, renderNotFoundHtml } from './src/render.tsx';
+
+const PLATFORM_IDS = new Set<ClientPlatform['id']>(CLIENT_PLATFORMS.map((p) => p.id));
+
+const PLATFORM_DOWNLOAD_ENV_KEYS: Record<ClientPlatform['id'], string> = {
+    android: 'SHURIKO_DOWNLOAD_ANDROID_URL',
+    ios: 'SHURIKO_DOWNLOAD_IOS_URL',
+    macos: 'SHURIKO_DOWNLOAD_MACOS_URL',
+    windows: 'SHURIKO_DOWNLOAD_WINDOWS_URL',
+    linux: 'SHURIKO_DOWNLOAD_LINUX_URL',
+};
+
+function sanitizeDownloadUrl(raw: string | undefined): string | null {
+    if (!raw) return null;
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+            return null;
+        }
+        return parsed.toString();
+    } catch {
+        return null;
+    }
+}
+
+function resolveDownloadUrls(
+    overrides?: Partial<Record<ClientPlatform['id'], string>>,
+): Record<ClientPlatform['id'], string | null> {
+    const resolved = {} as Record<ClientPlatform['id'], string | null>;
+    for (const platform of CLIENT_PLATFORMS) {
+        const overrideVal = overrides?.[platform.id];
+        const envVal = process.env[PLATFORM_DOWNLOAD_ENV_KEYS[platform.id]];
+        resolved[platform.id] = sanitizeDownloadUrl(overrideVal ?? envVal);
+    }
+    return resolved;
+}
 
 const publicDir = resolve(join(import.meta.dir, 'public'));
 
@@ -45,6 +87,7 @@ export interface LandingServerHandle {
     server: ReturnType<typeof Bun.serve>;
     port: number;
     notifyReload: () => void;
+    getDownloadCounts: () => Record<ClientPlatform['id'], number>;
     stop: (closeActiveConnections?: boolean) => Promise<void>;
 }
 
@@ -52,10 +95,27 @@ export function createLandingServer(options?: {
     port?: number;
     hostname?: string;
     dev?: boolean;
+    downloadUrls?: Partial<Record<ClientPlatform['id'], string>>;
 }): LandingServerHandle {
     const port = options?.port ?? Number(process.env.PORT || 4100);
     const hostname = options?.hostname ?? '0.0.0.0';
     const dev = options?.dev ?? false;
+
+    const downloadUrls = resolveDownloadUrls(options?.downloadUrls);
+    const availableDownloads: Record<ClientPlatform['id'], boolean> = {
+        android: Boolean(downloadUrls.android),
+        ios: Boolean(downloadUrls.ios),
+        macos: Boolean(downloadUrls.macos),
+        windows: Boolean(downloadUrls.windows),
+        linux: Boolean(downloadUrls.linux),
+    };
+    const downloadCounts: Record<ClientPlatform['id'], number> = {
+        android: 0,
+        ios: 0,
+        macos: 0,
+        windows: 0,
+        linux: 0,
+    };
 
     const reloadClients = new Set<ReadableStreamDefaultController<Uint8Array>>();
     const encoder = new TextEncoder();
@@ -69,7 +129,10 @@ export function createLandingServer(options?: {
 
             if (request.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
                 const stream = await renderLandingStream({
-                    initialState: INITIAL_LANDING_STATE,
+                    initialState: {
+                        ...INITIAL_LANDING_STATE,
+                        availableDownloads,
+                    },
                     dev,
                 });
                 return new Response(stream, {
@@ -77,6 +140,66 @@ export function createLandingServer(options?: {
                     headers: {
                         'content-type': 'text/html; charset=utf-8',
                         'cache-control': 'no-cache',
+                    },
+                });
+            }
+
+            if (
+                (request.method === 'GET' || request.method === 'HEAD') &&
+                pathname.startsWith('/download/')
+            ) {
+                const platformParam = pathname.slice('/download/'.length).toLowerCase();
+                if (
+                    !platformParam ||
+                    platformParam.includes('/') ||
+                    !PLATFORM_IDS.has(platformParam as ClientPlatform['id'])
+                ) {
+                    const acceptsJson = (request.headers.get('accept') ?? '').includes(
+                        'application/json',
+                    );
+                    if (acceptsJson) {
+                        return Response.json(
+                            { ok: false, error: 'Unknown platform' },
+                            { status: 404, headers: { 'cache-control': 'no-store' } },
+                        );
+                    }
+                    return new Response(renderNotFoundHtml(pathname), {
+                        status: 404,
+                        headers: {
+                            'content-type': 'text/html; charset=utf-8',
+                            'cache-control': 'no-store',
+                        },
+                    });
+                }
+
+                const platformId = platformParam as ClientPlatform['id'];
+                const targetUrl = downloadUrls[platformId];
+                if (!targetUrl) {
+                    return Response.json(
+                        {
+                            ok: false,
+                            status: 'pending',
+                            platform: platformId,
+                            message: 'Signed release package is pending publication for this platform.',
+                        },
+                        {
+                            status: 503,
+                            headers: { 'cache-control': 'no-store' },
+                        },
+                    );
+                }
+
+                // Cookieless, IP-discarded initiation counter (GET only)
+                if (request.method === 'GET') {
+                    downloadCounts[platformId] += 1;
+                }
+
+                return new Response(null, {
+                    status: 302,
+                    headers: {
+                        location: targetUrl,
+                        'cache-control': 'no-store',
+                        'referrer-policy': 'no-referrer',
                     },
                 });
             }
@@ -110,6 +233,7 @@ export function createLandingServer(options?: {
                             load: node.load,
                         })),
                         platforms: CLIENT_PLATFORMS.map((platform) => platform.id),
+                        availableDownloads,
                     },
                     {
                         headers: { 'cache-control': 'no-store' },
@@ -191,6 +315,7 @@ export function createLandingServer(options?: {
         server,
         port: server.port ?? port,
         notifyReload,
+        getDownloadCounts: () => ({ ...downloadCounts }),
         stop: async (closeActiveConnections = false) => {
             for (const controller of reloadClients) {
                 try {

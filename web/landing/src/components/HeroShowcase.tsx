@@ -1,14 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { motion } from 'framer-motion';
 import gsap from 'gsap';
-import { ArrowRight, KeyRound, ShieldCheck } from 'lucide-react';
-import { Component, lazy, type ReactNode, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { CLIENT_PLATFORMS, detectClientPlatform } from '../data/landingData.ts';
 import { ensureScrollTrigger } from '../hooks/useLenisGsap.ts';
-import DeviceMockupPicture from './DeviceMockupPicture.tsx';
-import MagneticButton from './MagneticButton.tsx';
-
-const LazyRelayGlobe3D = lazy(() => import('./RelayGlobe3D.tsx'));
 
 interface HeroShowcaseProps {
     theme: 'dark' | 'light';
@@ -16,67 +12,28 @@ interface HeroShowcaseProps {
 }
 
 const HEADLINE_WORDS = [
-    { text: 'Privacy', accent: false },
-    { text: 'that', accent: false },
-    { text: 'doesn’t', accent: false },
-    { text: 'ask', accent: false },
-    { text: 'for', accent: false },
-    { text: 'trust.', accent: true },
+    { text: 'Privacy', tone: 'primary' },
+    { text: 'that', tone: 'primary' },
+    { text: 'doesn’t', tone: 'primary' },
+    { text: 'ask', tone: 'primary' },
+    { text: 'for', tone: 'primary' },
+    { text: 'trust.', tone: 'crimson' },
+] as const;
+
+const HERO_GUARANTEES = [
+    '2 GB/mo Free Forever',
+    'No Ads or Trackers',
+    'No Email Needed to Start',
+    'Android, iOS, Mac, Win & Linux',
 ];
 
-function GlobeStaticFallback() {
-    return (
-        <div className="w-full h-full flex items-center justify-center opacity-55">
-            <DeviceMockupPicture
-                name="globe-fallback"
-                alt=""
-                width={640}
-                height={640}
-                className="w-full h-full object-contain rounded-full select-none pointer-events-none"
-            />
-        </div>
-    );
-}
-
-class GlobeErrorBoundary extends Component<
-    { fallback: ReactNode; children: ReactNode },
-    { hasError: boolean }
-> {
-    constructor(props: { fallback: ReactNode; children: ReactNode }) {
-        super(props);
-        this.state = { hasError: false };
-    }
-
-    static getDerivedStateFromError() {
-        return { hasError: true };
-    }
-
-    override render() {
-        if (this.state.hasError) return this.props.fallback;
-        return this.props.children;
-    }
-}
-
 export function HeroShowcase({ theme, reducedMotion }: HeroShowcaseProps) {
+    const [detectedPlatformName, setDetectedPlatformName] = useState<string | null>(null);
     const sectionRef = useRef<HTMLElement | null>(null);
-    const [canRenderWebGL, setCanRenderWebGL] = useState(false);
-
-    useEffect(() => {
-        if (reducedMotion) {
-            setCanRenderWebGL(false);
-            return;
-        }
-        try {
-            const canvas = document.createElement('canvas');
-            const ok = Boolean(
-                window.WebGLRenderingContext &&
-                    (canvas.getContext('webgl2') || canvas.getContext('webgl')),
-            );
-            setCanRenderWebGL(ok);
-        } catch {
-            setCanRenderWebGL(false);
-        }
-    }, [reducedMotion]);
+    const targetPosRef = useRef({ x: 0, y: 0 });
+    const currentPosRef = useRef({ x: 0, y: 0 });
+    const initializedPosRef = useRef(false);
+    const rafRef = useRef<number | null>(null);
 
     useEffect(() => {
         const root = sectionRef.current;
@@ -85,53 +42,42 @@ export function HeroShowcase({ theme, reducedMotion }: HeroShowcaseProps) {
         ensureScrollTrigger();
 
         const ctx = gsap.context(() => {
-            gsap.fromTo(
-                '[data-hero-word]',
-                { yPercent: 112, opacity: 0 },
-                {
-                    yPercent: 0,
-                    opacity: 1,
-                    duration: 0.72,
-                    stagger: 0.065,
-                    ease: 'power3.out',
-                },
-            );
+            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-            gsap.to('[data-hero-phone]', {
-                yPercent: -9,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: root,
-                    start: 'top top',
-                    end: 'bottom top',
-                    scrub: true,
-                },
-            });
+            tl.fromTo(
+                '[data-hero-eyebrow]',
+                { y: 12, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.45 },
+            )
+                .fromTo(
+                    '[data-hero-word]',
+                    { yPercent: 105, opacity: 0 },
+                    {
+                        yPercent: 0,
+                        opacity: 1,
+                        duration: 0.65,
+                        stagger: 0.055,
+                        clearProps: 'transform',
+                    },
+                    '-=0.25',
+                )
+                .fromTo(
+                    '[data-hero-fade]',
+                    { y: 16, opacity: 0 },
+                    {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.5,
+                        stagger: 0.08,
+                        clearProps: 'transform',
+                    },
+                    '-=0.32',
+                );
 
-            gsap.to('[data-chip-fast]', {
-                yPercent: -42,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: root,
-                    start: 'top top',
-                    end: 'bottom top',
-                    scrub: true,
-                },
-            });
-
-            gsap.to('[data-chip-mid]', {
-                yPercent: -24,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: root,
-                    start: 'top top',
-                    end: 'bottom top',
-                    scrub: true,
-                },
-            });
-
-            gsap.to('[data-chip-slow]', {
-                yPercent: 22,
+            // Subtle anime.js-inspired scroll-scrubbed lift on exit
+            gsap.to('[data-hero-content]', {
+                y: -36,
+                opacity: 0.55,
                 ease: 'none',
                 scrollTrigger: {
                     trigger: root,
@@ -145,179 +91,199 @@ export function HeroShowcase({ theme, reducedMotion }: HeroShowcaseProps) {
         return () => ctx.revert();
     }, [reducedMotion]);
 
+    useEffect(() => {
+        const detectedId = detectClientPlatform();
+        if (!detectedId) return;
+        const match = CLIENT_PLATFORMS.find((p) => p.id === detectedId);
+        if (match) {
+            setDetectedPlatformName(match.name);
+        }
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (rafRef.current !== null) {
+                cancelAnimationFrame(rafRef.current);
+            }
+        };
+    }, []);
+
+    const tickCursor = () => {
+        const root = sectionRef.current;
+        if (!root) {
+            rafRef.current = null;
+            return;
+        }
+
+        const dx = targetPosRef.current.x - currentPosRef.current.x;
+        const dy = targetPosRef.current.y - currentPosRef.current.y;
+
+        currentPosRef.current.x += dx * 0.14;
+        currentPosRef.current.y += dy * 0.14;
+
+        root.style.setProperty('--cursor-x', `${currentPosRef.current.x.toFixed(1)}px`);
+        root.style.setProperty('--cursor-y', `${currentPosRef.current.y.toFixed(1)}px`);
+
+        if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+            rafRef.current = requestAnimationFrame(tickCursor);
+        } else {
+            currentPosRef.current.x = targetPosRef.current.x;
+            currentPosRef.current.y = targetPosRef.current.y;
+            root.style.setProperty('--cursor-x', `${currentPosRef.current.x.toFixed(1)}px`);
+            root.style.setProperty('--cursor-y', `${currentPosRef.current.y.toFixed(1)}px`);
+            rafRef.current = null;
+        }
+    };
+
+    const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+        if (reducedMotion || event.pointerType !== 'mouse') return;
+        const root = sectionRef.current;
+        if (!root) return;
+
+        const rect = root.getBoundingClientRect();
+        const nextX = event.clientX - rect.left;
+        const nextY = event.clientY - rect.top;
+
+        targetPosRef.current.x = nextX;
+        targetPosRef.current.y = nextY;
+
+        if (!initializedPosRef.current) {
+            initializedPosRef.current = true;
+            currentPosRef.current.x = nextX;
+            currentPosRef.current.y = nextY;
+            root.style.setProperty('--cursor-x', `${nextX.toFixed(1)}px`);
+            root.style.setProperty('--cursor-y', `${nextY.toFixed(1)}px`);
+        }
+
+        if (root.dataset.cursorActive !== 'true') {
+            root.dataset.cursorActive = 'true';
+        }
+
+        if (rafRef.current === null) {
+            rafRef.current = requestAnimationFrame(tickCursor);
+        }
+    };
+
+    const handlePointerLeave = () => {
+        const root = sectionRef.current;
+        if (root) {
+            root.dataset.cursorActive = 'false';
+        }
+        initializedPosRef.current = false;
+    };
+
     return (
         <section
             id="top"
             ref={sectionRef}
-            className="bg-asanoha hero-spotlight relative overflow-x-clip pt-28 sm:pt-32 lg:pt-36 pb-20 sm:pb-28"
+            data-theme-mode={theme}
+            data-cursor-active="false"
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+            className="hero-spotlight relative overflow-hidden min-h-screen sm:min-h-[100svh] flex flex-col items-center justify-center pt-20 pb-20 sm:pt-24 sm:pb-24"
         >
-            <div className="relative z-10 max-w-[1280px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] gap-12 lg:gap-10 items-center">
-                {/* Left Editorial Column */}
-                <div className="flex flex-col items-start text-left gap-6">
-                    <motion.div
-                        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.4, ease: 'easeOut' }}
-                        className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xs bg-surface/90 border border-border font-mono text-[11px] font-medium tracking-wider uppercase text-text-secondary"
-                    >
-                        <span className="w-1.5 h-1.5 rounded-full bg-crimson" />
-                        <span>IETF RFC 9474 · WireGuard® · AGPL-3.0</span>
-                    </motion.div>
+            {/* Interactive Mouse-Cursor Background Layers (pure CSS, zero canvas/img) */}
+            <div aria-hidden="true" className="hero-cursor-layer hero-cursor-glow" />
+            <div aria-hidden="true" className="hero-cursor-layer hero-cursor-grid" />
 
-                    <h1
-                        aria-label="Privacy that doesn’t ask for trust."
-                        className="font-display text-4xl sm:text-6xl lg:text-[68px] font-bold leading-[1.03] tracking-[-0.03em] text-text-primary m-0"
-                    >
-                        <span aria-hidden="true" className="inline">
-                            {HEADLINE_WORDS.map((word) => (
-                                <span
-                                    key={word.text}
-                                    className="inline-block overflow-hidden align-bottom mr-[0.24em] pb-1"
-                                >
-                                    <span
-                                        data-hero-word
-                                        className={`inline-block will-change-transform ${
-                                            word.accent ? 'text-crimson' : ''
-                                        }`}
-                                    >
-                                        {word.text}
-                                    </span>
-                                </span>
-                            ))}
-                        </span>
-                    </h1>
-
-                    <motion.p
-                        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.48, delay: 0.14, ease: 'easeOut' }}
-                        className="text-base sm:text-lg leading-relaxed text-text-secondary max-w-[54ch] m-0"
-                    >
-                        Shuriko VPN mathematically separates your account billing from your
-                        WireGuard® exit relay using partially blind RSA signatures. Start with
-                        2&nbsp;GB/month completely ad-free—or unlock all 10 RAM-only regions.
-                    </motion.p>
-
-                    <motion.div
-                        initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.48, delay: 0.22, ease: 'easeOut' }}
-                        className="flex flex-wrap items-center gap-3.5 pt-1"
-                    >
-                        <MagneticButton
-                            href="#platforms"
-                            reducedMotion={reducedMotion}
-                            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display text-sm font-semibold tracking-wide no-underline transition-colors shadow-[0_12px_32px_rgba(212,56,42,0.3)]"
-                        >
-                            <span>Download Shuriko Free</span>
-                            <ArrowRight size={16} />
-                        </MagneticButton>
-
-                        <MagneticButton
-                            href="#breakthrough"
-                            reducedMotion={reducedMotion}
-                            strength={0.2}
-                            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-inner bg-surface hover:bg-surface-high border border-border text-text-primary font-display text-sm font-semibold no-underline transition-colors"
-                        >
-                            <KeyRound size={15} className="text-crimson" />
-                            <span>Trace Blind Token</span>
-                        </MagneticButton>
-                    </motion.div>
-
-                    <div className="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-text-muted">
-                        <span>Android</span>
-                        <span aria-hidden="true">·</span>
-                        <span>iOS</span>
-                        <span aria-hidden="true">·</span>
-                        <span>macOS</span>
-                        <span aria-hidden="true">·</span>
-                        <span>Linux</span>
-                        <span aria-hidden="true">·</span>
-                        <span>Windows</span>
-                    </div>
-                </div>
-
-                {/* Right Stage: Lazy 3D Relay Globe + Real Client Phone Mockup + Parallax Status Chips */}
-                <div className="relative flex items-center justify-center min-h-[460px] sm:min-h-[560px]">
-                    {/* Ambient 3D Relay Globe (lazy-loaded with static fallback) */}
-                    <div
-                        className="absolute inset-0 m-auto w-[310px] h-[310px] sm:w-[440px] sm:h-[440px] pointer-events-none opacity-80"
-                        aria-hidden="true"
-                    >
-                        {canRenderWebGL ? (
-                            <GlobeErrorBoundary fallback={<GlobeStaticFallback />}>
-                                <Suspense fallback={<GlobeStaticFallback />}>
-                                    <LazyRelayGlobe3D theme={theme} />
-                                </Suspense>
-                            </GlobeErrorBoundary>
-                        ) : (
-                            <GlobeStaticFallback />
-                        )}
-                    </div>
-
-                    {/* Shu-iro vermilion glow behind real device mockup */}
-                    <div
-                        className="absolute w-[240px] h-[380px] rounded-full bg-crimson/25 blur-3xl pointer-events-none"
+            <div
+                data-hero-content
+                className="relative z-10 max-w-195 mx-auto px-4 sm:px-8 flex flex-col items-center text-center gap-5"
+            >
+                <div
+                    data-hero-eyebrow
+                    className="badge-pill rounded-full bg-surface border border-border font-mono font-medium tracking-wider uppercase text-text-secondary"
+                >
+                    <span
+                        className="w-1.5 h-1.5 rounded-full bg-emerald shrink-0"
                         aria-hidden="true"
                     />
-
-                    {/* Real Android HomeScreen Device Mockup */}
-                    <div
-                        data-hero-phone
-                        className="relative z-10 w-[236px] sm:w-[272px] mockup-shadow will-change-transform"
-                    >
-                        <DeviceMockupPicture
-                            name="screen-home"
-                            alt="Shuriko VPN Android app showing Stealth Active Ensō dial connected to Switzerland ch-zrh-01"
-                            priority
-                        />
-                    </div>
-
-                    {/* Floating Status Chip 1 (Fast Parallax) */}
-                    <div
-                        data-chip-fast
-                        className="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-card navbar-glass border border-border shadow-[var(--shadow-elevated)] absolute z-20 left-0 lg:-left-4 top-12 will-change-transform"
-                    >
-                        <img
-                            src="/icons/flags/ch.svg"
-                            alt=""
-                            width="20"
-                            height="20"
-                            className="rounded-[4px] shrink-0"
-                        />
-                        <div>
-                            <div className="font-display text-xs font-bold text-text-primary">
-                                Zurich · ch-zrh-01
-                            </div>
-                            <div className="font-mono text-[10px] text-emerald">
-                                ● 24 ms · RAM-Only
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Floating Status Chip 2 (Medium Parallax) */}
-                    <div
-                        data-chip-mid
-                        className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-card navbar-glass border border-border shadow-[var(--shadow-elevated)] absolute z-20 right-0 lg:-right-2 top-24 will-change-transform"
-                    >
-                        <KeyRound size={14} className="text-crimson shrink-0" />
-                        <span className="font-mono text-[11px] font-medium text-text-primary">
-                            RSAPBSSA-SHA384-PSS
-                        </span>
-                    </div>
-
-                    {/* Floating Status Chip 3 (Reverse/Slow Parallax) */}
-                    <div
-                        data-chip-slow
-                        className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-card navbar-glass border border-border shadow-[var(--shadow-elevated)] absolute z-20 left-2 lg:-left-2 bottom-12 will-change-transform"
-                    >
-                        <ShieldCheck size={15} className="text-emerald shrink-0" />
-                        <span className="font-mono text-[11px] text-text-primary">
-                            2 GB/mo Free · 0 Ad SDKs
-                        </span>
-                    </div>
+                    <span>No-Logs VPN, WireGuard®, Free Forever</span>
                 </div>
+
+                <h1
+                    aria-label="Privacy that doesn’t ask for trust."
+                    className="font-display text-4xl sm:text-5xl lg:text-7xl font-bold leading-none tracking-[-0.03em] m-0"
+                >
+                    <span aria-hidden="true" className="inline">
+                        {HEADLINE_WORDS.map((word) => (
+                            <span
+                                key={word.text}
+                                className="inline-block overflow-hidden align-bottom mx-[0.11em] py-0.5"
+                            >
+                                <span
+                                    data-hero-word
+                                    className={`inline-block ${
+                                        word.tone === 'crimson'
+                                            ? 'text-crimson'
+                                            : 'text-text-primary'
+                                    }`}
+                                >
+                                    {word.text}
+                                </span>
+                            </span>
+                        ))}
+                    </span>
+                </h1>
+
+                <p
+                    data-hero-fade
+                    className="text-base sm:text-[17px] leading-[1.6] text-text-secondary max-w-[54ch] m-0"
+                >
+                    Fast WireGuard® encryption with unlinkable blind-token privacy that
+                    mathematically prevents us from tying your account to your browsing. Start with
+                    an ad-free 2&nbsp;GB/month Free plan, no credit card or email required.
+                </p>
+
+                <div
+                    data-hero-fade
+                    className="flex flex-wrap items-center justify-center gap-3 pt-1"
+                >
+                    <a
+                        href="#download"
+                        className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display font-semibold tracking-wide no-underline transition-colors"
+                    >
+                        <span>
+                            {detectedPlatformName
+                                ? `Download Free for ${detectedPlatformName}`
+                                : 'Download Shuriko Free'}
+                        </span>
+                        <ArrowRight size={15} />
+                    </a>
+
+                    <a
+                        href="#privacy"
+                        className="btn-lg rounded-inner bg-surface hover:bg-surface-high border border-border text-text-primary font-display font-semibold no-underline transition-colors"
+                    >
+                        <ShieldCheck size={15} className="text-crimson" />
+                        <span>How Blind Privacy Works</span>
+                    </a>
+                </div>
+
+                <ul
+                    data-hero-fade
+                    className="m-0 pt-3 p-0 list-none flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-text-secondary"
+                    aria-label="Key Shuriko guarantees"
+                >
+                    {HERO_GUARANTEES.map((item) => (
+                        <li key={item} className="inline-flex items-center gap-1.5">
+                            <Check size={13} className="text-emerald shrink-0" />
+                            <span>{item}</span>
+                        </li>
+                    ))}
+                </ul>
             </div>
+
+            {/* Bottom Scroll Cue anchored cleanly inside the full-height hero */}
+            <a
+                href="#privacy"
+                data-hero-fade
+                aria-label="Scroll to see how Shuriko works"
+                className="relative z-10 mt-10 sm:mt-0 sm:absolute sm:bottom-8 sm:left-1/2 sm:-translate-x-1/2 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-text-muted hover:text-text-primary no-underline transition-colors"
+            >
+                <span>Scroll to explore</span>
+                <ArrowDown size={12} className="text-crimson" />
+            </a>
         </section>
     );
 }

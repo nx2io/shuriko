@@ -2,7 +2,7 @@
 @import "tailwindcss";
 @source "../**/*.{ts,tsx}";
 
-@theme {
+@theme static {
     --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono:
@@ -17,6 +17,7 @@
     --color-glass-surface: var(--glass-surface);
 
     --color-crimson: var(--crimson);
+    --color-crimson-text: var(--crimson-text);
     --color-crimson-bright: var(--crimson-bright);
     --color-crimson-container: var(--crimson-container);
     --color-on-crimson-container: var(--on-crimson-container);
@@ -114,7 +115,22 @@
     font-display: swap;
 }
 
-/* Sumi-e (墨絵) Dark Palette — extracted 1:1 from clients/android/.../Color.kt */
+/* Spacing System (4px base unit / 8px primary rhythm) & Motion Curves */
+:root {
+    --space-2xs: 2px;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Sumi-e (墨絵) Dark Palette */
 :root,
 [data-theme="dark"] {
     color-scheme: dark;
@@ -124,9 +140,10 @@
     --surface: #1b1816;
     --surface-high: #24201d;
     --surface-highest: #2f2a26;
-    --glass-surface: rgba(27, 24, 22, 0.86);
+    --glass-surface: rgba(27, 24, 22, 0.88);
 
     --crimson: #d4382a;
+    --crimson-text: #f06354;
     --crimson-bright: #f04e3e;
     --crimson-container: #381410;
     --on-crimson-container: #ffb8ad;
@@ -143,7 +160,9 @@
 
     --border: rgba(244, 239, 230, 0.11);
     --border-subtle: rgba(244, 239, 230, 0.06);
+    --border-emphasis: rgba(244, 239, 230, 0.22);
     --selected-row-tint: rgba(212, 56, 42, 0.14);
+    --dot-color: rgba(244, 239, 230, 0.085);
 
     --map-ocean: #0e0d0c;
     --map-land: #1e1c1a;
@@ -151,16 +170,8 @@
 
     --shadow-elevated: 0 24px 64px rgba(0, 0, 0, 0.62);
     --glow-crimson: rgba(212, 56, 42, 0.22);
-    --asanoha-img: image-set(
-        url("/images/asanoha-dark.avif") type("image/avif"),
-        url("/images/asanoha-dark.webp") type("image/webp"),
-        url("/images/asanoha-dark.png") type("image/png")
-    );
-    --seigaiha-img: image-set(
-        url("/images/seigaiha-dark.avif") type("image/avif"),
-        url("/images/seigaiha-dark.webp") type("image/webp"),
-        url("/images/seigaiha-dark.png") type("image/png")
-    );
+    --hero-cursor-glow: rgba(212, 56, 42, 0.19);
+    --hero-cursor-dot: rgba(240, 99, 84, 0.36);
 }
 
 /* Washi (和紙) Light Palette — extracted 1:1 from clients/android/.../Color.kt */
@@ -172,9 +183,10 @@
     --surface: #fcfbf7;
     --surface-high: #e6dfd2;
     --surface-highest: #d9d0c0;
-    --glass-surface: rgba(252, 251, 247, 0.88);
+    --glass-surface: rgba(252, 251, 247, 0.9);
 
     --crimson: #bf2d1f;
+    --crimson-text: #b3261a;
     --crimson-bright: #d4382a;
     --crimson-container: #fce9e6;
     --on-crimson-container: #7a160d;
@@ -191,7 +203,9 @@
 
     --border: rgba(28, 25, 23, 0.12);
     --border-subtle: rgba(28, 25, 23, 0.07);
+    --border-emphasis: rgba(28, 25, 23, 0.24);
     --selected-row-tint: rgba(191, 45, 31, 0.09);
+    --dot-color: rgba(28, 25, 23, 0.1);
 
     --map-ocean: #e8e2d8;
     --map-land: #faf7f2;
@@ -199,23 +213,15 @@
 
     --shadow-elevated: 0 20px 56px rgba(28, 25, 23, 0.12);
     --glow-crimson: rgba(191, 45, 31, 0.11);
-    --asanoha-img: image-set(
-        url("/images/asanoha-light.avif") type("image/avif"),
-        url("/images/asanoha-light.webp") type("image/webp"),
-        url("/images/asanoha-light.png") type("image/png")
-    );
-    --seigaiha-img: image-set(
-        url("/images/seigaiha-light.avif") type("image/avif"),
-        url("/images/seigaiha-light.webp") type("image/webp"),
-        url("/images/seigaiha-light.png") type("image/png")
-    );
+    --hero-cursor-glow: rgba(191, 45, 31, 0.11);
+    --hero-cursor-dot: rgba(179, 38, 26, 0.26);
 }
 
 html,
 body {
     max-width: 100%;
     overflow-x: clip;
-    scroll-padding-top: 84px;
+    scroll-padding-top: 96px;
 }
 
 html.lenis,
@@ -238,28 +244,187 @@ html.lenis body {
     -webkit-backdrop-filter: blur(18px);
 }
 
-.bg-asanoha::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: var(--asanoha-img);
-    background-size: cover;
-    background-position: center;
-    opacity: 0.36;
-    pointer-events: none;
-    mask-image: radial-gradient(ellipse 85% 78% at 50% 42%, #000 32%, transparent 100%);
+.bg-dot-grid {
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 20px 20px;
 }
 
-.bg-seigaiha::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: var(--seigaiha-img);
-    background-size: cover;
-    background-position: center;
-    opacity: 0.38;
-    pointer-events: none;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+@layer components {
+    .bento-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-section);
+        transition:
+            border-color 180ms ease,
+            background-color 180ms ease;
+    }
+
+    .bento-card:hover {
+        border-color: var(--border-emphasis);
+    }
+
+    [data-theme="light"] .bento-card {
+        box-shadow:
+            0 1px 2px rgba(28, 25, 23, 0.04),
+            0 4px 12px rgba(28, 25, 23, 0.03);
+    }
+
+    /* Signature Vermilion Seal Rail & Architectural Step Badges */
+    .seal-rail-track {
+        background: var(--border-subtle);
+        overflow: hidden;
+    }
+
+    .seal-rail-fill {
+        background: var(--crimson);
+        will-change: transform;
+    }
+
+    .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-2xs) var(--space-sm);
+        border-radius: var(--radius-xs);
+        border: 1px solid var(--border-subtle);
+        background: var(--band);
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.25;
+        transition:
+            background-color 180ms var(--ease-out),
+            border-color 180ms var(--ease-out),
+            color 180ms var(--ease-out);
+    }
+
+    .step-badge[data-active="true"] {
+        background: var(--crimson);
+        border-color: var(--crimson);
+        color: #fcfbf7;
+    }
+
+    /* Spacing-System Button & Control Primitives (proportional to font size) */
+    .btn-lg {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-sm);
+        padding: var(--space-sm) var(--space-md);
+        min-height: 40px;
+        font-size: 0.875rem;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .btn-md {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xs);
+        padding: var(--space-sm) var(--space-md);
+        min-height: 36px;
+        font-size: 0.8125rem;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    @media (min-width: 640px) {
+        .btn-lg,
+        .btn-md {
+            white-space: nowrap;
+        }
+    }
+
+    .btn-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xs);
+        padding: var(--space-xs) var(--space-sm);
+        min-height: 32px;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .btn-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-xs);
+        padding: var(--space-xs) var(--space-sm);
+        min-height: 28px;
+        font-size: 0.75rem;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .btn-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        padding: var(--space-sm);
+    }
+
+    .btn-lg,
+    .btn-md,
+    .btn-tab,
+    .btn-sm,
+    .btn-icon {
+        transition:
+            transform 150ms var(--ease-out),
+            background-color 150ms ease,
+            border-color 150ms ease,
+            color 150ms ease;
+    }
+
+    .btn-lg:active:not(:disabled),
+    .btn-md:active:not(:disabled),
+    .btn-tab:active:not(:disabled),
+    .btn-sm:active:not(:disabled),
+    .btn-icon:active:not(:disabled) {
+        transform: scale(0.97);
+    }
+
+    .segmented-track {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2xs);
+        padding: var(--space-xs);
+        max-width: 100%;
+        min-inline-size: 0;
+    }
+
+    .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: var(--space-xs) var(--space-sm);
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pin-hover-dot:hover,
+    .group:hover .pin-hover-dot {
+        transform: scale(1.25);
+    }
 }
 
 .hero-spotlight::after {
@@ -272,11 +437,63 @@ html.lenis body {
     pointer-events: none;
 }
 
-.mockup-shadow {
-    filter: drop-shadow(0 26px 48px rgba(0, 0, 0, 0.52));
+.hero-cursor-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 320ms var(--ease-out);
+}
+
+[data-cursor-active="true"] .hero-cursor-layer {
+    opacity: 1;
+}
+
+.hero-cursor-glow {
+    background: radial-gradient(
+        520px circle at var(--cursor-x, 50%) var(--cursor-y, 45%),
+        var(--hero-cursor-glow),
+        transparent 70%
+    );
+}
+
+.hero-cursor-grid {
+    background-image: radial-gradient(var(--hero-cursor-dot) 1.25px, transparent 1.25px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(
+        320px circle at var(--cursor-x, 50%) var(--cursor-y, 45%),
+        #000 0%,
+        rgba(0, 0, 0, 0.45) 48%,
+        transparent 100%
+    );
+    mask-image: radial-gradient(
+        320px circle at var(--cursor-x, 50%) var(--cursor-y, 45%),
+        #000 0%,
+        rgba(0, 0, 0, 0.45) 48%,
+        transparent 100%
+    );
+}
+
+@media (hover: none), (pointer: coarse) {
+    .hero-cursor-layer {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .hero-cursor-layer {
+        display: none;
+    }
+    [data-hero-eyebrow],
+    [data-hero-word],
+    [data-hero-fade],
+    [data-hero-content],
+    main > section:not(#top),
+    footer {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
     *,
     *::before,
     *::after {

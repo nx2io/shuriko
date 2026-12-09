@@ -46,7 +46,7 @@ watch(srcDir, { recursive: true }, () => {
     timer = setTimeout(() => {
         timer = undefined;
         void rebuild();
-    }, 100);
+    }, 1000);
 });
 
 console.log(`[Shuriko Landing] Live Bun SSR dev server at http://127.0.0.1:${handle.port}`);
