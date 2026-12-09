@@ -28,12 +28,12 @@ interface FeaturePillar {
 const FEATURE_PILLARS: FeaturePillar[] = [
     {
         id: 'free-guest',
-        label: 'Free Forever, Zero Ads',
-        title: '2 GB/month free. Guest mode in one tap.',
+        label: 'Ad-Free Guest Mode',
+        title: 'Connect in one tap without an account.',
         description:
-            'Most free VPNs monetize your traffic with ads or trackers. Shuriko keeps every app ad-free and lets you connect immediately in Guest Mode without an email address or card.',
+            'Most free VPNs monetize traffic with ads or trackers. Shuriko ships zero ad SDKs and lets you open a tunnel immediately in Guest Mode.',
         points: [
-            '2 GB/month encrypted data resetting automatically every month',
+            '2 GB/month encrypted quota resetting automatically each month',
             'Start immediately in Guest Mode, no email address required',
             'Identical WireGuard® encryption and blind-token privacy as Pro',
         ],
@@ -41,10 +41,10 @@ const FEATURE_PILLARS: FeaturePillar[] = [
     },
     {
         id: 'ram-only',
-        label: 'Diskless RAM-Only Servers',
+        label: 'Diskless Servers',
         title: 'Nothing written to disk. Nothing tied to you.',
         description:
-            'Every Shuriko VPN exit runs strictly in volatile memory with no user databases or activity log files. Rebooting or disconnecting wipes active state immediately.',
+            'Every Shuriko exit runs strictly in volatile memory with no user databases or activity log files. Rebooting or disconnecting wipes active state immediately.',
         points: [
             'Active tunnels run strictly in volatile RAM with zero disk writes',
             'Exit servers never store names, emails, or billing records',
@@ -57,7 +57,7 @@ const FEATURE_PILLARS: FeaturePillar[] = [
         label: 'WireGuard® & Private DNS',
         title: 'Low-latency encryption with in-tunnel DNS.',
         description:
-            'Every tunnel uses modern WireGuard® for instant handshakes and resolves DNS directly inside your encrypted connection, preventing ISP or public Wi-Fi snooping.',
+            'Every tunnel uses modern WireGuard® for instant handshakes and resolves DNS directly inside your encrypted connection, preventing ISP or Wi-Fi snooping.',
         points: [
             'Modern WireGuard® protocol built for fast handshakes and battery life',
             'Private DNS resolution runs inside your encrypted tunnel with zero leaks',
@@ -70,7 +70,7 @@ const FEATURE_PILLARS: FeaturePillar[] = [
         label: 'App & Leak Controls',
         title: 'Per-app split tunneling & always-on Kill Switch.',
         description:
-            'Choose which apps route through Shuriko, keep local home printers and smart devices reachable on Wi-Fi, and lock down traffic if a connection drops.',
+            'Choose which apps route through Shuriko, keep local home printers and smart devices reachable on Wi-Fi, and block traffic if a connection drops.',
         points: [
             'Route selected apps through the VPN while local tools stay direct',
             'Keep home printers and smart devices accessible on local Wi-Fi',
@@ -104,14 +104,14 @@ export function FeatureShowcase() {
     return (
         <section
             id="features"
-            className="bg-canvas border-b border-border-subtle py-14 sm:py-20 overflow-x-clip"
+            className="bg-canvas border-b border-border-subtle py-16 sm:py-24 overflow-x-clip"
         >
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col gap-10">
-                <div className="max-w-[62ch] flex flex-col gap-3">
-                    <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
-                        Core Privacy Architecture
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col gap-12">
+                <div className="max-w-[58ch] flex flex-col gap-3">
+                    <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
+                        Architecture
                     </p>
-                    <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
+                    <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
                         Built for everyday speed and verifiable privacy.
                     </h2>
                     <p className="text-base text-text-secondary m-0">
@@ -120,14 +120,16 @@ export function FeatureShowcase() {
                     </p>
                 </div>
 
-                {/* Flat 2x2 Ruled Architectural Ledger (Zero Fake Numbering, Zero Nested Cards) */}
-                <div className="rounded-section bg-surface border border-border overflow-hidden grid grid-cols-1 md:grid-cols-2">
+                {/* Open 2x2 Hairline-Ruled Grid Directly on Canvas (Zero Outer Box Chrome) */}
+                <div className="border-t border-border grid grid-cols-1 md:grid-cols-2">
                     {FEATURE_PILLARS.map((pillar, idx) => {
                         const PillarIcon = pillar.icon;
-                        const borderClasses = [
+                        const cellBorder = [
                             idx >= 1 ? 'border-t border-border-subtle' : '',
                             idx === 1 ? 'md:border-t-0' : '',
-                            idx % 2 === 1 ? 'md:border-l md:border-border-subtle' : '',
+                            idx % 2 === 1
+                                ? 'md:border-l md:border-border-subtle md:pl-10'
+                                : 'md:pr-10',
                         ]
                             .filter(Boolean)
                             .join(' ');
@@ -135,10 +137,14 @@ export function FeatureShowcase() {
                         return (
                             <article
                                 key={pillar.id}
-                                className={`p-6 sm:p-8 flex flex-col gap-4 ${borderClasses}`}
+                                className={`py-8 flex flex-col gap-4 ${cellBorder}`}
                             >
-                                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-crimson-text">
-                                    <PillarIcon size={14} className="shrink-0" aria-hidden="true" />
+                                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
+                                    <PillarIcon
+                                        size={14}
+                                        className="text-crimson-text shrink-0"
+                                        aria-hidden="true"
+                                    />
                                     <span>{pillar.label}</span>
                                 </div>
 
@@ -146,19 +152,19 @@ export function FeatureShowcase() {
                                     {pillar.title}
                                 </h3>
 
-                                <p className="text-sm leading-relaxed text-text-secondary m-0">
+                                <p className="text-sm leading-relaxed text-text-secondary m-0 max-w-[52ch]">
                                     {pillar.description}
                                 </p>
 
-                                <ul className="m-0 p-0 pt-2 list-none flex flex-col gap-2">
+                                <ul className="m-0 p-0 pt-1 list-none flex flex-col gap-2">
                                     {pillar.points.map((point) => (
                                         <li
                                             key={point}
-                                            className="flex items-start gap-2.5 text-xs sm:text-sm text-text-primary"
+                                            className="flex items-start gap-2.5 text-xs sm:text-sm text-text-secondary"
                                         >
                                             <Check
                                                 size={14}
-                                                className="text-emerald shrink-0 mt-0.5"
+                                                className="text-text-muted shrink-0 mt-0.5"
                                                 aria-hidden="true"
                                             />
                                             <span>{point}</span>
@@ -170,14 +176,14 @@ export function FeatureShowcase() {
                     })}
                 </div>
 
-                {/* Single Flat Interactive Split-Tunnel & Kill Switch Preview */}
+                {/* Framed Interactive Instrument: Per-App Split Tunneling & Leak Controls */}
                 <div className="rounded-section bg-surface border border-border overflow-hidden grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] divide-y lg:divide-y-0 lg:divide-x divide-border-subtle">
                     <div className="p-6 flex flex-col gap-4">
                         <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle">
-                            <span className="font-display text-base font-bold text-text-primary">
+                            <span className="text-sm font-semibold text-text-primary">
                                 Try Per-App Split Tunneling
                             </span>
-                            <span className="font-mono text-xs font-semibold text-crimson-text tabular-nums">
+                            <span className="font-mono text-xs font-semibold text-text-muted tabular-nums">
                                 {activeCount} of {SPLIT_TUNNEL_APPS.length} via VPN
                             </span>
                         </div>
@@ -192,20 +198,20 @@ export function FeatureShowcase() {
                                         type="button"
                                         aria-pressed={routed}
                                         onClick={() => toggleAppRoute(app.id)}
-                                        className="w-full py-3 first:pt-1 last:pb-1 bg-transparent border-0 flex items-center justify-between gap-3 text-left cursor-pointer group"
+                                        className="split-row w-full -mx-2 px-2 py-3 rounded-inner bg-transparent border-0 flex items-center justify-between gap-3 text-left cursor-pointer group"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
                                             <AppIcon
                                                 size={16}
                                                 className={
                                                     routed
-                                                        ? 'text-crimson-text shrink-0'
+                                                        ? 'text-text-primary shrink-0'
                                                         : 'text-text-muted shrink-0'
                                                 }
                                                 aria-hidden="true"
                                             />
                                             <div className="min-w-0">
-                                                <div className="font-display text-sm font-bold text-text-primary truncate group-hover:text-crimson-text transition-colors">
+                                                <div className="text-sm font-semibold text-text-primary truncate group-hover:text-crimson-text transition-colors">
                                                     {app.name}
                                                 </div>
                                                 <div className="text-xs text-text-muted truncate">
@@ -215,7 +221,7 @@ export function FeatureShowcase() {
                                         </div>
 
                                         <span
-                                            className={`badge-pill rounded-xs font-mono text-xs font-bold shrink-0 transition-colors ${
+                                            className={`split-row-badge badge-pill rounded-xs font-mono text-xs font-bold shrink-0 ${
                                                 routed
                                                     ? 'bg-emerald-container text-emerald'
                                                     : 'bg-band text-text-muted border border-border-subtle'
@@ -231,7 +237,7 @@ export function FeatureShowcase() {
 
                     <div className="p-6 bg-band/45 flex flex-col justify-between gap-6">
                         <div className="flex flex-col gap-1">
-                            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
                                 Native Client Safeguards
                             </span>
                             <h3 className="font-display text-lg font-bold text-text-primary m-0">
@@ -258,9 +264,9 @@ export function FeatureShowcase() {
                                     type="button"
                                     onClick={() => setKillSwitchOn((prev) => !prev)}
                                     aria-pressed={killSwitchOn}
-                                    className={`btn-sm rounded-xs font-mono text-xs font-bold border cursor-pointer transition-colors ${
+                                    className={`btn-sm rounded-xs font-mono text-xs font-bold border cursor-pointer ${
                                         killSwitchOn
-                                            ? 'bg-crimson text-[#fcfbf7] border-crimson'
+                                            ? 'bg-ink-pill-bg text-ink-pill-fg border-transparent'
                                             : 'bg-surface border-border text-text-muted'
                                     }`}
                                 >
@@ -281,7 +287,7 @@ export function FeatureShowcase() {
                                     type="button"
                                     onClick={() => setAllowLanOn((prev) => !prev)}
                                     aria-pressed={allowLanOn}
-                                    className={`btn-sm rounded-xs font-mono text-xs font-bold border cursor-pointer transition-colors ${
+                                    className={`btn-sm rounded-xs font-mono text-xs font-bold border cursor-pointer ${
                                         allowLanOn
                                             ? 'bg-emerald-container text-emerald border-emerald/40'
                                             : 'bg-surface border-border text-text-muted'

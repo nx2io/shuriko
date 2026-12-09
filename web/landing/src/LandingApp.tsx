@@ -78,23 +78,20 @@ export function LandingApp({ initialState = INITIAL_LANDING_STATE }: LandingAppP
         <div className="min-h-screen flex flex-col bg-canvas text-text-primary font-sans antialiased overflow-x-clip">
             <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-md rounded-inner bg-crimson text-[#fcfbf7] font-display font-semibold no-underline"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-md rounded-inner bg-crimson text-[#fcfbf7] font-semibold no-underline"
             >
                 Skip to main content
             </a>
-            <Navbar theme={theme} onToggleTheme={handleToggleTheme} reducedMotion={reducedMotion} />
+            <Navbar theme={theme} onToggleTheme={handleToggleTheme} />
             <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
                 <HeroShowcase theme={theme} />
-                <WhyBlindSection reducedMotion={reducedMotion} />
+                <WhyBlindSection />
                 <FeatureShowcase />
                 <GlobalNetworkMap reducedMotion={reducedMotion} />
                 <ComparisonSection />
-                <MultiplatformShowcase
-                    reducedMotion={reducedMotion}
-                    availableDownloads={initialState.availableDownloads}
-                />
-                <PricingSection reducedMotion={reducedMotion} />
-                <SecurityAndFaqSection reducedMotion={reducedMotion} />
+                <MultiplatformShowcase availableDownloads={initialState.availableDownloads} />
+                <PricingSection />
+                <SecurityAndFaqSection />
             </main>
             <FinalCtaFooter />
         </div>

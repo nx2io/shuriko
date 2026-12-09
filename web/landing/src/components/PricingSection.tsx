@@ -4,41 +4,34 @@ import { Check, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { FREE_PLAN_FEATURES, PRO_PLAN_FEATURES } from '../data/landingData.ts';
 
-interface PricingSectionProps {
-    reducedMotion: boolean;
-}
-
-export function PricingSection({ reducedMotion: _reducedMotion }: PricingSectionProps) {
+export function PricingSection() {
     const [cadence, setCadence] = useState<'monthly' | 'yearly'>('yearly');
 
     return (
         <section
             id="pricing"
-            className="bg-band border-b border-border-subtle py-14 sm:py-20 overflow-x-clip"
+            className="bg-band border-b border-border-subtle py-16 sm:py-24 overflow-x-clip"
         >
-            <div className="max-w-[1140px] mx-auto px-4 sm:px-8 flex flex-col gap-10">
+            <div className="max-w-[1080px] mx-auto px-4 sm:px-8 flex flex-col gap-10">
                 <div className="flex flex-wrap items-end justify-between gap-6">
-                    <div className="max-w-[54ch] flex flex-col gap-3">
-                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
-                            Simple Plans · No Surprise Renewals
+                    <div className="max-w-[52ch] flex flex-col gap-3">
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
+                            Transparent Pricing
                         </p>
-                        <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
                             Start Free Forever. Upgrade for Unlimited.
                         </h2>
                     </div>
 
-                    <div
-                        role="group"
-                        className="segmented-track flex-wrap rounded-inner bg-canvas border border-border"
-                        aria-label="Pro billing cadence"
-                    >
+                    <fieldset className="segmented-track flex-wrap rounded-inner bg-canvas border border-border m-0">
+                        <legend className="sr-only">Pro billing cadence</legend>
                         <button
                             type="button"
                             onClick={() => setCadence('monthly')}
                             aria-pressed={cadence === 'monthly'}
-                            className={`btn-tab rounded-xs font-display text-xs font-semibold border-0 cursor-pointer transition-colors ${
+                            className={`btn-tab rounded-xs text-xs font-semibold border-0 cursor-pointer ${
                                 cadence === 'monthly'
-                                    ? 'bg-crimson text-[#fcfbf7]'
+                                    ? 'bg-ink-pill-bg text-ink-pill-fg'
                                     : 'bg-transparent text-text-secondary hover:text-text-primary'
                             }`}
                         >
@@ -49,24 +42,24 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
                             type="button"
                             onClick={() => setCadence('yearly')}
                             aria-pressed={cadence === 'yearly'}
-                            className={`btn-tab gap-2 rounded-xs font-display text-xs font-semibold border-0 cursor-pointer transition-colors ${
+                            className={`btn-tab gap-2 rounded-xs text-xs font-semibold border-0 cursor-pointer ${
                                 cadence === 'yearly'
-                                    ? 'bg-crimson text-[#fcfbf7]'
+                                    ? 'bg-ink-pill-bg text-ink-pill-fg'
                                     : 'bg-transparent text-text-secondary hover:text-text-primary'
                             }`}
                         >
                             <span>Yearly</span>
                             <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-xs font-mono text-xs font-bold leading-none ${
+                                className={`inline-flex items-center px-1.5 py-0.5 rounded-xs font-mono text-[11px] font-bold leading-none ${
                                     cadence === 'yearly'
-                                        ? 'bg-[#fcfbf7]/20 text-[#fcfbf7]'
+                                        ? 'bg-crimson text-[#fcfbf7]'
                                         : 'bg-emerald-container text-emerald'
                                 }`}
                             >
                                 -40%
                             </span>
                         </button>
-                    </div>
+                    </fieldset>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -74,10 +67,10 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
                     <div className="rounded-section bg-surface border border-border p-6 sm:p-8 flex flex-col justify-between gap-8">
                         <div className="flex flex-col gap-4">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="font-display text-sm font-bold uppercase tracking-wider text-text-secondary">
+                                <span className="text-xs font-bold uppercase tracking-[0.08em] text-text-secondary">
                                     Free Tier
                                 </span>
-                                <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-xs font-bold tracking-wider">
+                                <span className="badge-pill rounded-xs bg-band text-text-secondary font-mono text-xs font-semibold">
                                     AD-FREE FOREVER
                                 </span>
                             </div>
@@ -100,11 +93,11 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
                                 {FREE_PLAN_FEATURES.map((item) => (
                                     <li
                                         key={item}
-                                        className="flex items-start gap-2 text-sm text-text-secondary"
+                                        className="flex items-start gap-2.5 text-sm text-text-secondary"
                                     >
                                         <Check
-                                            size={16}
-                                            className="text-emerald shrink-0 mt-0.5"
+                                            size={15}
+                                            className="text-text-muted shrink-0 mt-0.5"
                                             aria-hidden="true"
                                         />
                                         <span>{item}</span>
@@ -115,7 +108,7 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
 
                         <a
                             href="#download"
-                            className="btn-lg w-full rounded-inner bg-surface-high hover:bg-surface-highest border border-border font-display text-sm font-semibold text-text-primary no-underline transition-colors"
+                            className="btn-lg w-full rounded-inner bg-surface-high hover:bg-surface-highest border border-border text-sm font-semibold text-text-primary no-underline"
                         >
                             Download Free
                         </a>
@@ -125,10 +118,10 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
                     <div className="rounded-section bg-surface border border-crimson p-6 sm:p-8 flex flex-col justify-between gap-8">
                         <div className="flex flex-col gap-4">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="font-display text-sm font-bold uppercase tracking-wider text-crimson-text">
+                                <span className="text-xs font-bold uppercase tracking-[0.08em] text-crimson-text">
                                     Shuriko Pro
                                 </span>
-                                <span className="badge-pill rounded-xs bg-crimson-container text-on-crimson-container font-mono text-xs font-bold tracking-wider">
+                                <span className="badge-pill rounded-xs bg-crimson-container text-on-crimson-container font-mono text-xs font-bold">
                                     {cadence === 'yearly' ? 'SAVE 40% YEARLY' : 'FLEXIBLE MONTHLY'}
                                 </span>
                             </div>
@@ -159,10 +152,10 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
                                 {PRO_PLAN_FEATURES.map((item) => (
                                     <li
                                         key={item}
-                                        className="flex items-start gap-2 text-sm text-text-secondary"
+                                        className="flex items-start gap-2.5 text-sm text-text-primary"
                                     >
                                         <Check
-                                            size={16}
+                                            size={15}
                                             className="text-crimson-text shrink-0 mt-0.5"
                                             aria-hidden="true"
                                         />
@@ -174,7 +167,7 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
 
                         <a
                             href="#download"
-                            className="btn-lg w-full rounded-inner bg-crimson hover:bg-crimson-bright font-display text-sm font-semibold text-[#fcfbf7] no-underline transition-colors"
+                            className="btn-lg w-full rounded-inner bg-crimson hover:bg-crimson-bright text-sm font-semibold text-[#fcfbf7] no-underline"
                         >
                             Get Shuriko Pro
                         </a>
@@ -185,7 +178,7 @@ export function PricingSection({ reducedMotion: _reducedMotion }: PricingSection
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs text-text-secondary">
                     <span className="inline-flex items-center gap-2 font-medium text-text-primary">
                         <ShieldCheck
-                            size={16}
+                            size={15}
                             className="text-emerald shrink-0"
                             aria-hidden="true"
                         />

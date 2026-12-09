@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import ShurikoMark from './ShurikoMark.tsx';
@@ -8,7 +7,6 @@ import ShurikoMark from './ShurikoMark.tsx';
 interface NavbarProps {
     theme: 'dark' | 'light';
     onToggleTheme: () => void;
-    reducedMotion: boolean;
 }
 
 const NAV_LINKS = [
@@ -20,13 +18,10 @@ const NAV_LINKS = [
     { href: '#pricing', id: 'pricing', label: 'Pricing' },
 ];
 
-export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme }: NavbarProps) {
     const [mobileOpen, setMobileOpen] = useState(false);
-    const [hidden, setHidden] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState<string>('');
-    const lastScrollY = useRef(0);
-    const headerRef = useRef<HTMLElement | null>(null);
     const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
@@ -49,36 +44,17 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
     useEffect(() => {
         const handleScroll = () => {
             const currentY = window.scrollY;
-            const delta = currentY - lastScrollY.current;
             setScrolled(currentY > 24);
-
             if (currentY <= 120) {
                 setActiveSection('');
             }
-
-            const hasFocusInside = Boolean(
-                headerRef.current && headerRef.current.contains(document.activeElement),
-            );
-
-            if (!reducedMotion && !mobileOpen && !hasFocusInside) {
-                if (currentY > 180 && delta > 6) {
-                    setHidden(true);
-                } else if (delta < -5 || currentY <= 80) {
-                    setHidden(false);
-                }
-            } else {
-                setHidden(false);
-            }
-
-            lastScrollY.current = currentY;
         };
 
         handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
-    }, [reducedMotion, mobileOpen]);
+    }, []);
 
-    // Highlight active section in desktop nav
     useEffect(() => {
         const sections = NAV_LINKS.map((link) => document.getElementById(link.id)).filter(
             (el): el is HTMLElement => el !== null,
@@ -104,14 +80,7 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
     }, []);
 
     return (
-        <header
-            ref={headerRef}
-            onFocusCapture={() => setHidden(false)}
-            className={`fixed top-0 inset-x-0 z-50 w-full transition-transform duration-300 [transition-timing-function:var(--ease-out)] ${
-                hidden ? '-translate-y-full' : 'translate-y-0'
-            }`}
-        >
-            {/* Full-Width Solid Bar */}
+        <header className="fixed top-0 inset-x-0 z-50 w-full">
             <div
                 className={`relative w-full border-b transition-colors duration-200 ${
                     scrolled || mobileOpen
@@ -144,7 +113,7 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
                                     key={link.href}
                                     href={link.href}
                                     aria-current={isActive ? 'location' : undefined}
-                                    className={`btn-sm rounded-inner text-[13px] font-medium no-underline transition-colors ${
+                                    className={`btn-sm rounded-inner text-[13px] font-medium no-underline ${
                                         isActive
                                             ? 'bg-band text-text-primary'
                                             : 'text-text-secondary hover:text-text-primary hover:bg-band/60'
@@ -160,7 +129,7 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
                         <button
                             type="button"
                             onClick={onToggleTheme}
-                            className="btn-icon rounded-inner bg-band border border-border text-text-secondary hover:text-text-primary hover:border-text-muted cursor-pointer transition-colors"
+                            className="btn-icon rounded-inner bg-band border border-border text-text-secondary hover:text-text-primary hover:border-text-muted cursor-pointer"
                             aria-label={
                                 theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
                             }
@@ -170,7 +139,7 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
 
                         <a
                             href="#download"
-                            className="hidden sm:inline-flex btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display text-xs font-semibold tracking-wide no-underline transition-colors"
+                            className="hidden sm:inline-flex btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-xs font-semibold no-underline"
                         >
                             Download Free
                         </a>
@@ -190,52 +159,31 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
                 </div>
             </div>
 
-            <AnimatePresence>
-                {mobileOpen && (
-                    <motion.nav
-                        id="mobile-nav-panel"
-                        aria-label="Mobile navigation"
-                        initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
-                        animate={{
-                            opacity: 1,
-                            y: 0,
-                            transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] },
-                        }}
-                        exit={
-                            reducedMotion
-                                ? { opacity: 0 }
-                                : {
-                                      opacity: 0,
-                                      y: -4,
-                                      transition: { duration: 0.14, ease: [0.23, 1, 0.32, 1] },
-                                  }
-                        }
-                        className="lg:hidden origin-top bg-surface border-b border-border p-4"
-                    >
-                        <div className="max-w-[1280px] mx-auto grid grid-cols-2 gap-3">
-                            {[...NAV_LINKS, { href: '#faq', id: 'faq', label: 'FAQ' }].map(
-                                (link) => (
-                                    <a
-                                        key={link.href}
-                                        href={link.href}
-                                        onClick={() => setMobileOpen(false)}
-                                        className="btn-md justify-start rounded-inner bg-band border border-border-subtle text-xs font-medium text-text-secondary hover:text-text-primary no-underline"
-                                    >
-                                        {link.label}
-                                    </a>
-                                ),
-                            )}
+            {mobileOpen && (
+                <nav
+                    id="mobile-nav-panel"
+                    aria-label="Mobile navigation"
+                    className="enter-drawer lg:hidden bg-surface border-b border-border p-4"
+                >
+                    <div className="max-w-[1280px] mx-auto grid grid-cols-2 gap-3">
+                        {[...NAV_LINKS, { href: '#faq', id: 'faq', label: 'FAQ' }].map((link) => (
                             <a
-                                href="#download"
-                                onClick={() => setMobileOpen(false)}
-                                className="col-span-2 btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display text-xs font-semibold tracking-wide no-underline"
+                                key={link.href}
+                                href={link.href}
+                                className="btn-md justify-start rounded-inner bg-band border border-border-subtle text-xs font-medium text-text-secondary hover:text-text-primary no-underline"
                             >
-                                Download Shuriko Free, 2 GB/mo
+                                {link.label}
                             </a>
-                        </div>
-                    </motion.nav>
-                )}
-            </AnimatePresence>
+                        ))}
+                        <a
+                            href="#download"
+                            className="col-span-2 btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-xs font-semibold no-underline"
+                        >
+                            Download Shuriko Free
+                        </a>
+                    </div>
+                </nav>
+            )}
         </header>
     );
 }

@@ -115,7 +115,7 @@ ${PRE_PAINT_THEME_SCRIPT}
 <div class="font-display text-xs font-bold tracking-[0.12em] uppercase text-crimson-text">404 · NOT FOUND</div>
 <h1 class="font-display text-2xl font-bold m-0">Page not found</h1>
 <p class="text-sm text-text-secondary m-0">No Shuriko VPN page matches <code class="font-mono">${safePath}</code>.</p>
-<a href="/" class="btn-md w-full rounded-inner bg-crimson hover:bg-crimson-bright text-white font-display text-sm font-semibold no-underline transition-colors">Return Home</a>
+<a href="/" class="btn-md w-full rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline">Return Home</a>
 </main>
 </body>
 </html>`;

@@ -1,13 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ChevronDown, ShieldCheck } from 'lucide-react';
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react';
 import { FAQ_ITEMS, THREAT_MODEL_LIMITS, THREAT_MODEL_PROTECTED } from '../data/landingData.ts';
-
-interface SecurityAndFaqSectionProps {
-    reducedMotion: boolean;
-}
 
 type FaqCategory = 'all' | 'privacy' | 'plans' | 'apps';
 
@@ -18,9 +13,7 @@ const FAQ_CATEGORIES: { id: FaqCategory; label: string }[] = [
     { id: 'apps', label: 'Apps' },
 ];
 
-const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
-
-export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionProps) {
+export function SecurityAndFaqSection() {
     const [tab, setTab] = useState<'protected' | 'limits'>('protected');
     const [faqCategory, setFaqCategory] = useState<FaqCategory>('all');
     const [openFaqId, setOpenFaqId] = useState<string>(FAQ_ITEMS[0]?.id ?? '');
@@ -92,15 +85,15 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
     };
 
     return (
-        <section id="faq" className="bg-canvas py-14 sm:py-20 overflow-x-clip">
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-                {/* Honest Protections & Limits Column */}
+        <section id="faq" className="bg-canvas py-16 sm:py-24 overflow-x-clip">
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-2 gap-14 items-start">
+                {/* Honest Protections & Limits Column (Open Hairline Style Matching FAQ) */}
                 <div id="security" className="flex flex-col gap-6">
                     <div className="flex flex-col gap-2">
-                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
-                            Honest Transparency
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
+                            Threat Model
                         </p>
-                        <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
                             What Shuriko Protects &amp; Honest Limits
                         </h2>
                     </div>
@@ -120,13 +113,13 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                             aria-controls="threat-panel-content"
                             tabIndex={tab === 'protected' ? 0 : -1}
                             onClick={() => setTab('protected')}
-                            className={`btn-tab rounded-xs font-display text-xs font-semibold border-0 cursor-pointer transition-colors ${
+                            className={`btn-tab rounded-xs text-xs font-semibold border-0 cursor-pointer ${
                                 tab === 'protected'
-                                    ? 'bg-emerald-container text-emerald'
+                                    ? 'bg-ink-pill-bg text-ink-pill-fg'
                                     : 'bg-transparent text-text-secondary hover:text-text-primary'
                             }`}
                         >
-                            <ShieldCheck size={14} />
+                            <ShieldCheck size={14} aria-hidden="true" />
                             <span>Protected</span>
                         </button>
                         <button
@@ -138,70 +131,55 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                             aria-controls="threat-panel-content"
                             tabIndex={tab === 'limits' ? 0 : -1}
                             onClick={() => setTab('limits')}
-                            className={`btn-tab rounded-xs font-display text-xs font-semibold border-0 cursor-pointer transition-colors ${
+                            className={`btn-tab rounded-xs text-xs font-semibold border-0 cursor-pointer ${
                                 tab === 'limits'
-                                    ? 'bg-amber-container text-amber'
+                                    ? 'bg-ink-pill-bg text-ink-pill-fg'
                                     : 'bg-transparent text-text-secondary hover:text-text-primary'
                             }`}
                         >
-                            <AlertTriangle size={14} />
+                            <AlertTriangle size={14} aria-hidden="true" />
                             <span>Honest Limits</span>
                         </button>
                     </div>
 
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={tab}
-                            id="threat-panel-content"
-                            role="tabpanel"
-                            aria-labelledby={
-                                tab === 'protected' ? 'threat-tab-protected' : 'threat-tab-limits'
-                            }
-                            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                            animate={{
-                                opacity: 1,
-                                y: 0,
-                                transition: { duration: 0.18, ease: EASE_OUT },
-                            }}
-                            exit={
-                                reducedMotion
-                                    ? { opacity: 0, transition: { duration: 0.01 } }
-                                    : {
-                                          opacity: 0,
-                                          y: -6,
-                                          transition: { duration: 0.14, ease: EASE_OUT },
-                                      }
-                            }
-                            className="rounded-section bg-surface border border-border divide-y divide-border-subtle overflow-hidden"
-                        >
-                            {threatEntries.map((entry) => (
-                                <div key={entry.title} className="p-4 sm:p-5 flex flex-col gap-1.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <h3 className="font-display text-sm font-bold text-text-primary m-0">
-                                            {entry.title}
-                                        </h3>
-                                        <span
-                                            className={`badge-pill rounded-xs font-mono text-xs font-bold tracking-wider shrink-0 ${
-                                                tab === 'protected'
-                                                    ? 'bg-emerald-container text-emerald'
-                                                    : 'bg-amber-container text-amber'
-                                            }`}
-                                        >
-                                            {entry.tag}
-                                        </span>
-                                    </div>
-                                    <p className="text-xs leading-relaxed text-text-secondary m-0">
-                                        {entry.detail}
-                                    </p>
+                    <div
+                        id="threat-panel-content"
+                        role="tabpanel"
+                        aria-labelledby={
+                            tab === 'protected' ? 'threat-tab-protected' : 'threat-tab-limits'
+                        }
+                        className="divide-y divide-border-subtle border-y border-border"
+                    >
+                        {threatEntries.map((entry) => (
+                            <div key={entry.title} className="py-4 flex flex-col gap-1.5">
+                                <div className="flex items-center justify-between gap-3">
+                                    <h3 className="text-sm font-bold text-text-primary m-0">
+                                        {entry.title}
+                                    </h3>
+                                    <span
+                                        className={`badge-pill rounded-xs font-mono text-[11px] font-bold tracking-wider shrink-0 ${
+                                            tab === 'protected'
+                                                ? 'bg-emerald-container text-emerald'
+                                                : 'bg-amber-container text-amber'
+                                        }`}
+                                    >
+                                        {entry.tag}
+                                    </span>
                                 </div>
-                            ))}
-                        </motion.div>
-                    </AnimatePresence>
+                                <p className="text-xs sm:text-sm leading-relaxed text-text-secondary m-0">
+                                    {entry.detail}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
 
-                    {/* Open-Source & Independent Audit Note */}
-                    <div className="pt-2 flex flex-col gap-1.5">
-                        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-crimson-text">
-                            <ShieldCheck size={13} aria-hidden="true" />
+                    <div className="pt-1 flex flex-col gap-1.5">
+                        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-text-primary">
+                            <ShieldCheck
+                                size={13}
+                                className="text-crimson-text"
+                                aria-hidden="true"
+                            />
                             <span>Open-Source &amp; Audit Commitment</span>
                         </div>
                         <p className="text-xs text-text-muted m-0 leading-relaxed">
@@ -216,15 +194,14 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                 {/* Categorized Keyboard-Accessible FAQ Accordion Column */}
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col gap-2">
-                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
-                            Questions &amp; Answers
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
+                            FAQ
                         </p>
-                        <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
                             Frequently Asked Questions
                         </h2>
                     </div>
 
-                    {/* Category Filter Pills */}
                     <div
                         className="segmented-track flex-wrap self-start rounded-inner bg-band border border-border"
                         role="tablist"
@@ -246,9 +223,9 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                                     aria-controls="faq-category-panel"
                                     tabIndex={active ? 0 : -1}
                                     onClick={() => handleCategorySelect(cat.id)}
-                                    className={`btn-tab rounded-xs font-display text-xs font-semibold border-0 cursor-pointer transition-colors ${
+                                    className={`btn-tab rounded-xs text-xs font-semibold border-0 cursor-pointer ${
                                         active
-                                            ? 'bg-crimson text-[#fcfbf7]'
+                                            ? 'bg-ink-pill-bg text-ink-pill-fg'
                                             : 'bg-transparent text-text-secondary hover:text-text-primary'
                                     }`}
                                 >
@@ -262,7 +239,7 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                         id="faq-category-panel"
                         role="tabpanel"
                         aria-labelledby={`faq-category-tab-${faqCategory}`}
-                        className="divide-y divide-border border-y border-border"
+                        className="divide-y divide-border-subtle border-y border-border"
                     >
                         {filteredFaqs.map((item) => {
                             const isOpen = openFaqId === item.id;
@@ -279,13 +256,13 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                                             onClick={() => setOpenFaqId(isOpen ? '' : item.id)}
                                             className="w-full py-4 flex items-center justify-between gap-4 text-left bg-transparent border-0 cursor-pointer"
                                         >
-                                            <span className="font-display text-sm sm:text-base font-bold text-text-primary">
+                                            <span className="text-sm sm:text-base font-semibold text-text-primary">
                                                 {item.question}
                                             </span>
                                             <ChevronDown
                                                 size={17}
-                                                className={`text-text-secondary shrink-0 transition-transform duration-200 ${
-                                                    isOpen ? 'rotate-180 text-crimson' : ''
+                                                className={`faq-chevron text-text-secondary shrink-0 transition-[transform,color] duration-200 [transition-timing-function:var(--ease-out)] ${
+                                                    isOpen ? 'rotate-180 text-crimson-text' : ''
                                                 }`}
                                             />
                                         </button>
@@ -296,10 +273,10 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                                         aria-labelledby={triggerId}
                                         aria-hidden={!isOpen}
                                         inert={!isOpen || undefined}
-                                        className={`grid transition-[grid-template-rows,opacity,visibility] duration-200 [transition-timing-function:var(--ease-out)] ${
+                                        className={`faq-panel grid transition-[grid-template-rows,opacity,visibility] [transition-timing-function:var(--ease-out)] ${
                                             isOpen
-                                                ? 'grid-rows-[1fr] opacity-100 visible'
-                                                : 'grid-rows-[0fr] opacity-0 invisible'
+                                                ? 'duration-[220ms] grid-rows-[1fr] opacity-100 visible'
+                                                : 'duration-[150ms] grid-rows-[0fr] opacity-0 invisible'
                                         }`}
                                     >
                                         <div className="overflow-hidden">

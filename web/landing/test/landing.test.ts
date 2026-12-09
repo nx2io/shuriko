@@ -161,8 +161,9 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         const networkOpenTag = networkHtml.match(/^<section\b[^>]*>/)?.[0] ?? '';
         expect(networkOpenTag).not.toMatch(/\bborder\b/);
         const stripTag =
-            networkHtml.match(/<div\b[^>]*aria-label="Scrollable server locations"[^>]*>/)?.[0] ??
-            '';
+            networkHtml.match(
+                /<(?:div|nav)\b[^>]*aria-label="Scrollable server locations"[^>]*>/,
+            )?.[0] ?? '';
         expect(stripTag).not.toBe('');
         expect(stripTag).not.toMatch(/\bborder\b/);
 
@@ -290,6 +291,8 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             expect(bundleContent).not.toContain('WebGLRenderer');
             expect(bundleContent).not.toContain('ScrollTrigger');
             expect(bundleContent).not.toContain('lenis-smooth');
+            expect(bundleContent).not.toContain('framer-motion');
+            expect(bundleContent).not.toContain('geoNaturalEarth1');
         }
 
         // Deleted raster assets must return 404

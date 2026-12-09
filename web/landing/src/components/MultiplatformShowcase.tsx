@@ -4,7 +4,6 @@ import {
     AlertCircle,
     Check,
     CheckCircle2,
-    ChevronDown,
     Clock,
     Copy,
     Download,
@@ -21,18 +20,13 @@ import {
 } from '../data/landingData.ts';
 
 interface MultiplatformShowcaseProps {
-    reducedMotion: boolean;
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
 }
 
 const PLATFORM_ORDER: ClientPlatform['id'][] = ['android', 'ios', 'macos', 'windows', 'linux'];
 
-export function MultiplatformShowcase({
-    reducedMotion: _reducedMotion,
-    availableDownloads,
-}: MultiplatformShowcaseProps) {
+export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowcaseProps) {
     const [activeId, setActiveId] = useState<ClientPlatform['id']>('android');
-    const [showInstallGuide, setShowInstallGuide] = useState(false);
     const [showChecksum, setShowChecksum] = useState(false);
     const [downloadStartedFor, setDownloadStartedFor] = useState<ClientPlatform['id'] | null>(null);
     const [checksumStatus, setChecksumStatus] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -74,7 +68,6 @@ export function MultiplatformShowcase({
             copyTimerRef.current = null;
         }
         setActiveId(id);
-        setShowInstallGuide(false);
         setShowChecksum(false);
         setChecksumStatus('idle');
     };
@@ -133,24 +126,24 @@ export function MultiplatformShowcase({
     return (
         <section
             id="download"
-            className="bg-canvas border-b border-border-subtle py-14 sm:py-20 overflow-x-clip"
+            className="bg-canvas border-b border-border-subtle py-16 sm:py-24 overflow-x-clip"
         >
             <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col gap-10">
                 <div className="flex flex-wrap items-end justify-between gap-6">
-                    <div className="max-w-[56ch] flex flex-col gap-3">
-                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
-                            Native Apps · 5 Platforms
+                    <div className="max-w-[54ch] flex flex-col gap-3">
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
+                            Native Clients
                         </p>
-                        <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
                             Get Shuriko on Every Device
                         </h2>
                         <p className="text-base text-text-secondary m-0">
-                            Lightweight native apps with one-tap WireGuard® protection and Guest
-                            Mode. Start with 2 GB/month free in under a minute.
+                            Lightweight native apps with one-tap WireGuard® protection across mobile
+                            and desktop.
                         </p>
                     </div>
 
-                    {/* Keyboard-accessible OS Tablist */}
+                    {/* Keyboard-accessible Monochrome OS Tablist */}
                     <div
                         className="segmented-track flex-wrap rounded-inner bg-band border border-border"
                         role="tablist"
@@ -173,9 +166,9 @@ export function MultiplatformShowcase({
                                     aria-controls={`platform-panel-${platform.id}`}
                                     tabIndex={isActive ? 0 : -1}
                                     onClick={() => selectPlatform(platform.id)}
-                                    className={`btn-tab rounded-xs font-display text-xs font-semibold border-0 cursor-pointer transition-colors ${
+                                    className={`btn-tab rounded-xs text-xs font-semibold border-0 cursor-pointer ${
                                         isActive
-                                            ? 'bg-crimson text-[#fcfbf7]'
+                                            ? 'bg-ink-pill-bg text-ink-pill-fg'
                                             : 'bg-transparent text-text-secondary hover:text-text-primary'
                                     }`}
                                 >
@@ -191,14 +184,14 @@ export function MultiplatformShowcase({
                     </div>
                 </div>
 
-                {/* Single Flat Platform Card (Hairline Divided, Zero Fake Progress Rail, Zero Blur) */}
+                {/* Framed Download Instrument (Single Setup Guide, Zero Duplication) */}
                 <div
                     id={`platform-panel-${active.id}`}
                     role="tabpanel"
                     aria-labelledby={`platform-tab-${active.id}`}
                     className="rounded-section bg-surface border border-border overflow-hidden grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] divide-y lg:divide-y-0 lg:divide-x divide-border-subtle"
                 >
-                    {/* Left: Download CTA, Ruled Specs & Expandable Guide / Checksum */}
+                    {/* Left: Download CTA, Ruled Specs & Checksum Verification */}
                     <div className="p-6 sm:p-8 flex flex-col gap-6 min-w-0">
                         <div className="flex flex-col gap-2.5">
                             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald">
@@ -254,11 +247,8 @@ export function MultiplatformShowcase({
                             {isReleaseAvailable ? (
                                 <a
                                     href={`/download/${active.id}`}
-                                    onClick={() => {
-                                        setDownloadStartedFor(active.id);
-                                        setShowInstallGuide(true);
-                                    }}
-                                    className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display text-sm font-semibold no-underline cursor-pointer transition-colors"
+                                    onClick={() => setDownloadStartedFor(active.id)}
+                                    className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline cursor-pointer"
                                 >
                                     <Download size={16} aria-hidden="true" />
                                     <span>{active.primaryCta}</span>
@@ -272,31 +262,12 @@ export function MultiplatformShowcase({
 
                             <button
                                 type="button"
-                                onClick={() => setShowInstallGuide((prev) => !prev)}
-                                aria-expanded={showInstallGuide}
-                                aria-controls={`install-guide-${active.id}`}
-                                className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary font-display text-xs font-semibold cursor-pointer transition-colors"
-                            >
-                                <span>
-                                    {isReleaseAvailable ? 'Setup Guide' : 'Preview Setup Guide'}
-                                </span>
-                                <ChevronDown
-                                    size={14}
-                                    aria-hidden="true"
-                                    className={`transition-transform duration-200 ${
-                                        showInstallGuide ? 'rotate-180' : ''
-                                    }`}
-                                />
-                            </button>
-
-                            <button
-                                type="button"
                                 onClick={() => setShowChecksum((prev) => !prev)}
                                 aria-expanded={showChecksum}
                                 aria-controls={`checksum-panel-${active.id}`}
-                                className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary font-display text-xs font-semibold cursor-pointer transition-colors"
+                                className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary text-xs font-semibold cursor-pointer"
                             >
-                                <span>Verify SHA-256</span>
+                                <span>{showChecksum ? 'Hide SHA-256' : 'Verify SHA-256'}</span>
                             </button>
                         </div>
 
@@ -314,8 +285,8 @@ export function MultiplatformShowcase({
                                     <strong className="text-emerald">
                                         Download started for {active.name}.
                                     </strong>{' '}
-                                    Follow the 3-step guide or verify the SHA-256 checksum before
-                                    installing.
+                                    Follow the 3-step guide on the right or verify the SHA-256
+                                    checksum before installing.
                                 </div>
                             </div>
                         )}
@@ -332,51 +303,16 @@ export function MultiplatformShowcase({
                                 />
                                 <div className="leading-relaxed">
                                     The signed {active.name} package ({active.installerLabel}) is
-                                    preparing for public release. You can preview the setup steps
-                                    and checksum below or select another platform tab.
+                                    preparing for public release. You can inspect its setup steps
+                                    and SHA-256 checksum or switch platforms above.
                                 </div>
-                            </div>
-                        )}
-
-                        {showInstallGuide && (
-                            <div
-                                id={`install-guide-${active.id}`}
-                                className="pt-5 border-t border-border-subtle flex flex-col gap-4"
-                            >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-crimson-text">
-                                        <PackageCheck size={14} aria-hidden="true" />
-                                        <span>Installation Guide · {active.installChannel}</span>
-                                    </span>
-                                    <span className="font-mono text-xs text-text-muted">
-                                        {active.installerLabel}
-                                    </span>
-                                </div>
-
-                                <p className="text-xs text-text-secondary m-0 leading-relaxed">
-                                    {active.releaseNote}
-                                </p>
-
-                                <ol className="m-0 p-0 list-none flex flex-col gap-2.5">
-                                    {active.setupSteps.map((step, idx) => (
-                                        <li
-                                            key={step}
-                                            className="flex items-start gap-3 text-xs sm:text-sm text-text-secondary"
-                                        >
-                                            <span className="font-mono text-xs font-bold text-crimson-text shrink-0 pt-0.5 tabular-nums">
-                                                {idx + 1}.
-                                            </span>
-                                            <span className="leading-relaxed">{step}</span>
-                                        </li>
-                                    ))}
-                                </ol>
                             </div>
                         )}
 
                         {showChecksum && (
                             <div
                                 id={`checksum-panel-${active.id}`}
-                                className="pt-5 border-t border-border-subtle flex flex-col gap-3"
+                                className="enter-disclosure pt-5 border-t border-border-subtle flex flex-col gap-3"
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="text-xs font-bold uppercase tracking-[0.06em] text-text-muted">
@@ -426,42 +362,30 @@ export function MultiplatformShowcase({
                         )}
                     </div>
 
-                    {/* Right: Included Features & 3-Step Quickstart (Hairline Column, No Nested Card) */}
+                    {/* Right: Single Authoritative Install & Highlights Column */}
                     <div className="p-6 sm:p-8 bg-band/45 flex flex-col gap-6 min-w-0">
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border-subtle">
-                            <span className="text-xs font-bold uppercase tracking-[0.06em] text-text-muted">
-                                Included in {active.name} App
+                        <div className="flex flex-col gap-1.5 pb-4 border-b border-border-subtle">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+                                <PackageCheck size={13} aria-hidden="true" />
+                                <span>{active.installChannel}</span>
                             </span>
-                            <span className="text-xs font-semibold text-text-primary">
-                                Guest Mode · No Email
+                            <span className="font-mono text-xs font-semibold text-text-primary break-words">
+                                {active.installerLabel}
                             </span>
+                            <p className="text-xs text-text-secondary m-0 leading-relaxed">
+                                {active.releaseNote}
+                            </p>
                         </div>
 
-                        <ul className="m-0 p-0 list-none flex flex-col divide-y divide-border-subtle">
-                            {active.highlights.map((highlight) => (
-                                <li
-                                    key={highlight}
-                                    className="py-3 first:pt-0 last:pb-0 flex items-start gap-3 text-xs sm:text-sm text-text-primary"
-                                >
-                                    <Check
-                                        size={15}
-                                        className="text-emerald shrink-0 mt-0.5"
-                                        aria-hidden="true"
-                                    />
-                                    <span className="leading-relaxed">{highlight}</span>
-                                </li>
-                            ))}
-                        </ul>
-
-                        <div className="pt-5 border-t border-border-subtle flex flex-col gap-3">
-                            <span className="text-xs font-bold uppercase tracking-[0.06em] text-text-muted">
-                                Ready in 3 Quick Steps
+                        <div className="flex flex-col gap-3">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+                                3-Step Installation
                             </span>
                             <ol className="m-0 p-0 list-none flex flex-col gap-2.5">
                                 {active.setupSteps.map((step, idx) => (
                                     <li
                                         key={step}
-                                        className="flex items-start gap-3 text-xs text-text-secondary"
+                                        className="flex items-start gap-3 text-xs sm:text-sm text-text-primary"
                                     >
                                         <span className="font-mono text-xs font-bold text-crimson-text shrink-0 pt-0.5 tabular-nums">
                                             {idx + 1}.
@@ -471,6 +395,22 @@ export function MultiplatformShowcase({
                                 ))}
                             </ol>
                         </div>
+
+                        <ul className="m-0 p-0 pt-5 border-t border-border-subtle list-none flex flex-col gap-2.5">
+                            {active.highlights.map((highlight) => (
+                                <li
+                                    key={highlight}
+                                    className="flex items-start gap-2.5 text-xs text-text-secondary"
+                                >
+                                    <Check
+                                        size={14}
+                                        className="text-text-muted shrink-0 mt-0.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span className="leading-relaxed">{highlight}</span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
             </div>

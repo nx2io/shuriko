@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { geoNaturalEarth1, geoPath } from 'd3-geo';
-import { AnimatePresence, motion } from 'framer-motion';
-import type { FeatureCollection, Geometry } from 'geojson';
 import { Activity, Lock, Radio, RotateCcw, X, ZoomIn } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { feature } from 'topojson-client';
-import type { GeometryCollection, Topology } from 'topojson-specification';
-import worldDataJson from 'world-atlas/countries-110m.json';
 import { EXIT_NODES } from '../data/landingData.ts';
+import {
+    EXIT_NODE_POSITIONS,
+    MAP_HEIGHT,
+    MAP_WIDTH,
+    WORLD_COUNTRY_PATHS,
+} from '../data/worldMapPaths.ts';
 import CountryFlag from './CountryFlag.tsx';
 
 type TierFilter = 'all' | 'free' | 'pro';
@@ -17,12 +17,6 @@ interface GlobalNetworkMapProps {
     reducedMotion: boolean;
 }
 
-interface CountryProps {
-    name?: string;
-}
-
-const MAP_WIDTH = 960;
-const MAP_HEIGHT = 480;
 const ZOOM_SCALE = 2.45;
 
 export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
@@ -42,65 +36,16 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
     const activeNode =
         visibleNodes.find((n) => n.id === selectedNodeId) ?? visibleNodes[0] ?? EXIT_NODES[0];
 
-    // Precompute flat Natural Earth 110m country polygons & server positions (no curves, no lat/lon grid)
-    const { countryPaths, projectedNodes } = useMemo(() => {
-        const topology = worldDataJson as unknown as Topology<{
-            countries: GeometryCollection<CountryProps>;
-        }>;
-        const allCountries = feature(topology, topology.objects.countries) as FeatureCollection<
-            Geometry,
-            CountryProps
-        >;
-
-        const filteredFeatures = allCountries.features.filter((f) => String(f.id) !== '010');
-        const collection: FeatureCollection<Geometry, CountryProps> = {
-            type: 'FeatureCollection',
-            features: filteredFeatures,
-        };
-
-        const projection = geoNaturalEarth1().fitExtent(
-            [
-                [12, 16],
-                [MAP_WIDTH - 12, MAP_HEIGHT - 16],
-            ],
-            collection,
-        );
-
-        const generator = geoPath(projection);
-
-        const paths = filteredFeatures.map((feat, idx) => ({
-            key: String(feat.id ?? idx),
-            d: generator(feat) ?? '',
-        }));
-
-        const nodesWithXY = EXIT_NODES.map((node) => {
-            const pt = projection(node.coordinates) ?? [0, 0];
-            const yOffset = node.id === 'de-fra-02' ? -4 : node.id === 'ch-zrh-01' ? 4 : 0;
-            return {
-                ...node,
-                x: pt[0],
-                y: pt[1] + yOffset,
-            };
-        });
-
-        return {
-            countryPaths: paths,
-            projectedNodes: nodesWithXY,
-        };
-    }, []);
-
     const visibleProjectedNodes = useMemo(() => {
-        return projectedNodes.filter((node) => {
-            if (filter === 'free') return node.freeTier;
-            if (filter === 'pro') return !node.freeTier;
-            return true;
+        return visibleNodes.map((node) => {
+            const pos = EXIT_NODE_POSITIONS[node.id] ?? { x: 0, y: 0 };
+            return { ...node, x: pos.x, y: pos.y };
         });
-    }, [projectedNodes, filter]);
+    }, [visibleNodes]);
 
     const activeProjectedNode =
         visibleProjectedNodes.find((n) => n.id === activeNode.id) ?? visibleProjectedNodes[0];
 
-    // Smooth auto-zoom camera transform centered on the selected location (clamped to map bounds)
     const cameraTransform = useMemo(() => {
         if (!isZoomed || !activeProjectedNode) {
             return { scale: 1, txPct: 0, tyPct: 0 };
@@ -132,20 +77,20 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
     const invScale = 1 / cameraTransform.scale;
 
     return (
-        <section id="network" className="bg-canvas py-12 sm:py-16 overflow-x-clip">
-            <div className="max-w-[1200px] mx-auto px-4 sm:px-8 flex flex-col gap-6">
+        <section id="network" className="bg-canvas py-16 sm:py-24 overflow-x-clip">
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex flex-col gap-6">
                 {/* Header + Tier Filter */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
-                    <div className="max-w-[56ch] flex flex-col gap-2">
-                        <span className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text">
-                            Global Server Network · 10 Regions
-                        </span>
-                        <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
+                    <div className="max-w-[54ch] flex flex-col gap-2">
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
+                            Server Network
+                        </p>
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
                             10 RAM-Only Locations. Zero Disk Logs.
                         </h2>
                         <p className="text-sm sm:text-base text-text-secondary m-0">
-                            Tap any location to auto-zoom the map and inspect live ping, load, and
-                            throughput. 5 regions are Free forever, and all 10 are unlocked in Pro.
+                            Select any region to zoom in and inspect typical ping, load, and
+                            throughput. 5 regions are Free forever; all 10 unlock in Pro.
                         </p>
                     </div>
 
@@ -154,9 +99,13 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                             <button
                                 type="button"
                                 onClick={() => setIsZoomed(false)}
-                                className="btn-md rounded-inner bg-surface hover:bg-surface-high border border-crimson text-text-primary font-display font-semibold cursor-pointer transition-colors"
+                                className="btn-md rounded-inner bg-surface hover:bg-surface-high border border-border-emphasis text-text-primary font-semibold cursor-pointer"
                             >
-                                <RotateCcw size={13} className="text-crimson" aria-hidden="true" />
+                                <RotateCcw
+                                    size={13}
+                                    className="text-crimson-text"
+                                    aria-hidden="true"
+                                />
                                 <span>Reset World View</span>
                             </button>
                         ) : (
@@ -166,18 +115,19 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                     setIsZoomed(true);
                                     setPopupOpen(true);
                                 }}
-                                className="btn-md rounded-inner bg-band hover:bg-surface border border-border text-text-secondary hover:text-text-primary font-display font-semibold cursor-pointer transition-colors"
+                                className="btn-md rounded-inner bg-band hover:bg-surface border border-border text-text-secondary hover:text-text-primary font-semibold cursor-pointer"
                             >
-                                <ZoomIn size={13} className="text-crimson" aria-hidden="true" />
+                                <ZoomIn
+                                    size={13}
+                                    className="text-text-secondary"
+                                    aria-hidden="true"
+                                />
                                 <span>Zoom {activeNode.city}</span>
                             </button>
                         )}
 
-                        <div
-                            role="group"
-                            className="segmented-track flex-wrap rounded-inner bg-band border border-border"
-                            aria-label="Filter global server locations"
-                        >
+                        <fieldset className="segmented-track flex-wrap rounded-inner bg-band border border-border m-0">
+                            <legend className="sr-only">Filter global server locations</legend>
                             {(
                                 [
                                     { id: 'all', label: 'All (10)' },
@@ -190,16 +140,16 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                     type="button"
                                     onClick={() => handleFilterChange(item.id)}
                                     aria-pressed={filter === item.id}
-                                    className={`btn-tab rounded-xs font-display font-semibold border-0 cursor-pointer transition-colors ${
+                                    className={`btn-tab rounded-xs font-semibold border-0 cursor-pointer ${
                                         filter === item.id
-                                            ? 'bg-crimson text-[#fcfbf7]'
+                                            ? 'bg-ink-pill-bg text-ink-pill-fg'
                                             : 'bg-transparent text-text-secondary hover:text-text-primary'
                                     }`}
                                 >
                                     {item.label}
                                 </button>
                             ))}
-                        </div>
+                        </fieldset>
                     </div>
                 </div>
 
@@ -212,9 +162,9 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                 transform: `translate(${cameraTransform.txPct}%, ${cameraTransform.tyPct}%) scale(${cameraTransform.scale})`,
                                 transition: reducedMotion
                                     ? 'none'
-                                    : 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                    : 'transform 380ms var(--ease-in-out)',
                             }}
-                            className="relative w-full aspect-[2/1] will-change-transform"
+                            className="relative w-full aspect-[2/1]"
                         >
                             <svg
                                 viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
@@ -224,7 +174,7 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                 aria-label="World map showing 10 Shuriko VPN RAM-only server locations"
                             >
                                 <g>
-                                    {countryPaths.map((country) => (
+                                    {WORLD_COUNTRY_PATHS.map((country) => (
                                         <path
                                             key={country.key}
                                             d={country.d}
@@ -235,7 +185,7 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                 </g>
                             </svg>
 
-                            {/* Interactive Location Pins (counter-scaled so they stay crisp when zoomed) */}
+                            {/* Interactive Location Pins */}
                             {visibleProjectedNodes.map((node) => {
                                 const isActive = node.id === activeNode.id;
                                 return (
@@ -249,21 +199,24 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                             left: `${(node.x / MAP_WIDTH) * 100}%`,
                                             top: `${(node.y / MAP_HEIGHT) * 100}%`,
                                             transform: `translate(-50%, -50%) scale(${invScale})`,
+                                            transition: reducedMotion
+                                                ? 'none'
+                                                : 'transform 380ms var(--ease-in-out)',
                                         }}
                                         className={`absolute p-0 bg-transparent border-0 cursor-pointer flex items-center justify-center group ${
-                                            isActive ? 'min-w-7 min-h-7 z-20' : 'w-7 h-7 z-10'
+                                            isActive ? 'min-w-11 min-h-11 z-20' : 'w-11 h-11 z-10'
                                         }`}
                                     >
                                         {isActive ? (
-                                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-surface/95 border border-crimson">
+                                            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-surface border border-crimson">
                                                 <CountryFlag code={node.code} size={14} />
-                                                <span className="font-display text-xs font-bold text-text-primary whitespace-nowrap">
+                                                <span className="text-xs font-semibold text-text-primary whitespace-nowrap">
                                                     {node.city}
                                                 </span>
                                             </span>
                                         ) : (
                                             <span
-                                                className={`pin-hover-dot block w-3 h-3 rounded-full border-[1.5px] transition-transform duration-150 ${
+                                                className={`pin-hover-dot block w-3 h-3 rounded-full border-[1.5px] transition-transform duration-150 [transition-timing-function:var(--ease-out)] ${
                                                     node.freeTier
                                                         ? 'bg-emerald border-canvas'
                                                         : 'bg-crimson-bright border-canvas'
@@ -275,114 +228,88 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                             })}
                         </div>
 
-                        {/* Floating Location Popup Card (no shadow, clear below mobile map stage) */}
-                        <AnimatePresence mode="wait">
-                            {popupOpen && (
-                                <motion.div
-                                    key={activeNode.id}
-                                    initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                                    animate={{
-                                        opacity: 1,
-                                        y: 0,
-                                        transition: {
-                                            duration: reducedMotion ? 0 : 0.18,
-                                            ease: [0.23, 1, 0.32, 1],
-                                        },
-                                    }}
-                                    exit={
-                                        reducedMotion
-                                            ? { opacity: 0, transition: { duration: 0 } }
-                                            : {
-                                                  opacity: 0,
-                                                  y: 6,
-                                                  transition: {
-                                                      duration: 0.14,
-                                                      ease: [0.23, 1, 0.32, 1],
-                                                  },
-                                              }
-                                    }
-                                    className="absolute bottom-2 inset-x-2 sm:inset-x-auto sm:left-3 sm:bottom-3 sm:w-80 z-30 rounded-card bg-surface border border-border p-3.5 flex flex-col gap-3"
-                                >
-                                    <div className="flex items-start justify-between gap-2">
-                                        <div className="flex items-center gap-2.5 min-w-0">
-                                            <CountryFlag code={activeNode.code} size={26} />
-                                            <div className="min-w-0">
-                                                <h3 className="font-display text-sm font-bold text-text-primary m-0 truncate">
-                                                    {activeNode.city}, {activeNode.country}
-                                                </h3>
-                                                <div className="font-mono text-xs text-text-muted truncate">
-                                                    {activeNode.region}, {activeNode.tag},{' '}
-                                                    {activeNode.throughputMbps} Mbps
-                                                </div>
+                        {/* Matte Location Readout Card */}
+                        {popupOpen && (
+                            <div className="enter-popover absolute bottom-2 inset-x-2 sm:inset-x-auto sm:left-3 sm:bottom-3 sm:w-80 z-30 rounded-card bg-surface border border-border p-3.5 flex flex-col gap-3">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                        <CountryFlag code={activeNode.code} size={26} />
+                                        <div className="min-w-0">
+                                            <h3 className="text-sm font-bold text-text-primary m-0 truncate">
+                                                {activeNode.city}, {activeNode.country}
+                                            </h3>
+                                            <div className="font-mono text-xs text-text-muted truncate">
+                                                {activeNode.region}, {activeNode.tag},{' '}
+                                                {activeNode.throughputMbps} Mbps
                                             </div>
                                         </div>
+                                    </div>
 
-                                        <button
-                                            type="button"
-                                            onClick={() => setPopupOpen(false)}
-                                            aria-label="Close location popup"
-                                            className="inline-flex items-center justify-center w-7 h-7 rounded-xs text-text-muted hover:text-text-primary hover:bg-band bg-transparent border-0 cursor-pointer shrink-0 transition-colors"
+                                    <button
+                                        type="button"
+                                        onClick={() => setPopupOpen(false)}
+                                        aria-label="Close location popup"
+                                        className="btn-icon rounded-xs text-text-muted hover:text-text-primary hover:bg-band bg-transparent border-0 cursor-pointer -mr-1.5 -mt-1.5"
+                                    >
+                                        <X size={14} aria-hidden="true" />
+                                    </button>
+                                </div>
+
+                                <div className="pt-2.5 border-t border-border-subtle grid grid-cols-3 divide-x divide-border-subtle">
+                                    <div className="pr-2 flex flex-col gap-0.5">
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                                            <Radio
+                                                size={11}
+                                                className="text-emerald shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <span>Typical</span>
+                                        </span>
+                                        <span className="font-mono text-xs font-bold text-text-primary tabular-nums">
+                                            {activeNode.pingMs} ms
+                                        </span>
+                                    </div>
+
+                                    <div className="px-2.5 flex flex-col gap-0.5">
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                                            <Activity
+                                                size={11}
+                                                className="text-crimson-text shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <span>Load</span>
+                                        </span>
+                                        <span className="font-mono text-xs font-bold text-text-primary tabular-nums">
+                                            {activeNode.load}%
+                                        </span>
+                                    </div>
+
+                                    <div className="pl-2.5 flex flex-col gap-0.5">
+                                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                                            <Lock
+                                                size={11}
+                                                className="text-emerald shrink-0"
+                                                aria-hidden="true"
+                                            />
+                                            <span>Tier</span>
+                                        </span>
+                                        <span
+                                            className={`text-xs font-bold ${
+                                                activeNode.freeTier
+                                                    ? 'text-emerald'
+                                                    : 'text-crimson-text'
+                                            }`}
                                         >
-                                            <X size={14} aria-hidden="true" />
-                                        </button>
+                                            {activeNode.freeTier ? 'Free + Pro' : 'Pro Only'}
+                                        </span>
                                     </div>
-
-                                    <div className="pt-2.5 border-t border-border-subtle grid grid-cols-3 divide-x divide-border-subtle">
-                                        <div className="pr-2 flex flex-col gap-0.5">
-                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                                                <Radio
-                                                    size={11}
-                                                    className="text-emerald shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                <span>Ping</span>
-                                            </span>
-                                            <span className="font-mono text-xs font-bold text-text-primary tabular-nums">
-                                                {activeNode.pingMs} ms
-                                            </span>
-                                        </div>
-
-                                        <div className="px-2.5 flex flex-col gap-0.5">
-                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                                                <Activity
-                                                    size={11}
-                                                    className="text-crimson-text shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                <span>Load</span>
-                                            </span>
-                                            <span className="font-mono text-xs font-bold text-text-primary tabular-nums">
-                                                {activeNode.load}%
-                                            </span>
-                                        </div>
-
-                                        <div className="pl-2.5 flex flex-col gap-0.5">
-                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                                                <Lock
-                                                    size={11}
-                                                    className="text-emerald shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                <span>Tier</span>
-                                            </span>
-                                            <span
-                                                className={`text-xs font-bold ${
-                                                    activeNode.freeTier
-                                                        ? 'text-emerald'
-                                                        : 'text-crimson-text'
-                                                }`}
-                                            >
-                                                {activeNode.freeTier ? 'Free + Pro' : 'Pro Only'}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Horizontal X-Axis Snap-Scrolling Flag Location Strip (seamless, no box) */}
-                    <div
+                    <nav
                         className="flex flex-nowrap items-center gap-2 overflow-x-auto snap-x snap-mandatory no-scrollbar py-1"
                         aria-label="Scrollable server locations"
                     >
@@ -394,21 +321,25 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                     type="button"
                                     onClick={() => handleSelectLocation(node.id)}
                                     aria-pressed={isActive}
-                                    className={`btn-sm shrink-0 snap-start rounded-inner border font-display font-semibold cursor-pointer transition-colors ${
+                                    className={`btn-sm shrink-0 snap-start rounded-inner border font-semibold cursor-pointer ${
                                         isActive
-                                            ? 'bg-selected-row-tint border-crimson text-text-primary'
+                                            ? 'bg-ink-pill-bg border-transparent text-ink-pill-fg'
                                             : 'bg-band/60 border-border-subtle text-text-secondary hover:text-text-primary hover:border-border'
                                     }`}
                                 >
                                     <CountryFlag code={node.code} size={14} />
                                     <span>{node.city}</span>
-                                    <span className="font-mono text-xs text-emerald">
+                                    <span
+                                        className={`font-mono text-xs tabular-nums ${
+                                            isActive ? 'opacity-80' : 'text-text-muted'
+                                        }`}
+                                    >
                                         {node.pingMs}ms
                                     </span>
                                 </button>
                             );
                         })}
-                    </div>
+                    </nav>
                 </div>
             </div>
         </section>

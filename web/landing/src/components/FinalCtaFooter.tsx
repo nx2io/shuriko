@@ -6,33 +6,33 @@ import ShurikoMark from './ShurikoMark.tsx';
 export function FinalCtaFooter() {
     return (
         <footer className="bg-canvas border-t border-border-subtle overflow-x-clip">
-            {/* Direct Final CTA Band */}
-            <div className="py-14 sm:py-16 px-4 sm:px-8 border-b border-border-subtle">
+            {/* Final CTA Band with Flat Uniform Asanoha Linework */}
+            <div className="wagara-asanoha bg-band py-14 sm:py-20 px-4 sm:px-8 border-b border-border-subtle">
                 <div className="max-w-[1280px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                    <div className="max-w-[58ch] flex flex-col gap-3">
-                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
-                            Ready in under a minute
+                    <div className="max-w-[54ch] flex flex-col gap-3">
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
+                            Get Started
                         </p>
-                        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-text-primary m-0">
-                            Stop trusting privacy policies. Switch to verifiable privacy.
+                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
+                            Switch to verifiable privacy.
                         </h2>
                         <p className="text-base text-text-secondary m-0">
-                            Start with 2&nbsp;GB/month ad-free across Android, iOS, macOS, Windows,
-                            and Linux, with no credit card or email required.
+                            Install the native app for Android, iOS, macOS, Windows, or Linux and
+                            connect in Guest Mode right away.
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 shrink-0">
                         <a
                             href="#download"
-                            className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display text-sm font-semibold no-underline transition-colors"
+                            className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline"
                         >
                             <span>Download Shuriko Free</span>
                             <ArrowRight size={16} aria-hidden="true" />
                         </a>
                         <a
                             href="#pricing"
-                            className="btn-lg rounded-inner bg-surface hover:bg-surface-high border border-border text-text-primary font-display text-sm font-semibold no-underline transition-colors"
+                            className="btn-lg rounded-inner bg-surface hover:bg-surface-high border border-border text-text-primary text-sm font-semibold no-underline"
                         >
                             Compare Plans
                         </a>
@@ -57,7 +57,7 @@ export function FinalCtaFooter() {
                         </div>
                         <p className="text-text-secondary leading-relaxed m-0">
                             Fast WireGuard® VPN with RAM-only servers, unlinkable blind-token
-                            privacy, and an ad-free 2 GB/month Free plan across 5 native platforms.
+                            privacy, and an ad-free Free tier across 5 native platforms.
                         </p>
                     </div>
 
