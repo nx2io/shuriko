@@ -90,7 +90,7 @@ export function Navbar({ theme, onToggleTheme, isSubPage = false }: NavbarProps)
                         : 'bg-canvas border-border-subtle'
                 }`}
             >
-                <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+                <div className="max-w-7xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
                     <a
                         href={isSubPage ? '/' : '#top'}
                         className="inline-flex items-center gap-2 select-none no-underline shrink-0"
@@ -98,7 +98,7 @@ export function Navbar({ theme, onToggleTheme, isSubPage = false }: NavbarProps)
                     >
                         <ShurikoMark size={22} />
                         <span className="inline-flex items-baseline gap-1.5">
-                            <span className="font-display text-base font-bold tracking-[0.04em] text-text-primary">
+                            <span className="font-display text-xl font-bold tracking-[0.04em] text-text-primary">
                                 SHURIKO
                             </span>
                             <span className="font-display text-sm font-medium tracking-[0.04em] text-crimson-text">
