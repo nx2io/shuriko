@@ -99,6 +99,7 @@ export async function renderLandingStream(options: {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="google-site-verification" content="xGP-4hok6spRyH_gv472wpgJ4CpvBgNJYINNeeDAXZY" />
 <title>Shuriko VPN — Fast, Private WireGuard® VPN with Unlinkable Sessions</title>
 <meta name="description" content="Private WireGuard® VPN with RAM-only servers, unlinkable blind-token privacy, and an ad-free 2 GB/month Free plan across Android, iOS, macOS, Windows, and Linux." />
 <link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />

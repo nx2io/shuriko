@@ -96,6 +96,9 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
 
         expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
         expect(html).toContain(
+            '<meta name="google-site-verification" content="xGP-4hok6spRyH_gv472wpgJ4CpvBgNJYINNeeDAXZY" />',
+        );
+        expect(html).toContain(
             '<title>Shuriko VPN — Fast, Private WireGuard® VPN with Unlinkable Sessions</title>',
         );
         expect(
@@ -323,6 +326,11 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         const fontRes = await fetch(`${baseUrl}/fonts/space_grotesk.ttf`);
         expect(fontRes.status).toBe(200);
         expect(fontRes.headers.get('content-type')).toContain('font/ttf');
+
+        const gscRes = await fetch(`${baseUrl}/google12b409d2a854f984.html`);
+        expect(gscRes.status).toBe(200);
+        expect(gscRes.headers.get('content-type')).toContain('text/html');
+        expect(await gscRes.text()).toBe('google-site-verification: google12b409d2a854f984.html');
     });
 
     test('rejects path traversal and renders 404 HTML with spacing-system CTA for unknown routes', async () => {
