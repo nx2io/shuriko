@@ -3,6 +3,10 @@
 -renamesourcefileattribute SourceFile
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
+# Keep AndroidX EdgeToEdge helpers un-obfuscated so Play Console recognizes them as
+# official AndroidX backward-compatibility shims rather than direct deprecated API calls
+-keep class androidx.activity.EdgeToEdge* { *; }
+
 # WireGuard Android Tunnel & GoBackend JNI bridge
 # Native libwg-go.so invokes methods across JNI on GoBackend, Tunnel, and InetNetwork/Config classes
 -keep class com.wireguard.** { *; }

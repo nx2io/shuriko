@@ -223,10 +223,6 @@ android {
         buildConfig = true
     }
 
-    lint {
-        disable += "InvalidFragmentVersionForActivityResult"
-    }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -266,8 +262,8 @@ dependencies {
     implementation(project(":core"))
     val composeBom = platform("androidx.compose:compose-bom:2025.01.00")
     implementation(composeBom)
-    implementation("androidx.activity:activity-compose:1.10.0")
-    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.compose.material3:material3")
@@ -287,6 +283,11 @@ dependencies {
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    constraints {
+        implementation("androidx.fragment:fragment:1.8.9") {
+            because("play-services-basement transitively requests 1.1.0, which Google Play flags as outdated")
+        }
+    }
     testImplementation(kotlin("test"))
     testImplementation(kotlin("test-junit5"))
 }
