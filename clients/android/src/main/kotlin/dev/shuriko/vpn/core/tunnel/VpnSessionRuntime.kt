@@ -9,7 +9,7 @@ import android.os.SystemClock
 import com.wireguard.android.backend.Tunnel
 import dev.shuriko.vpn.BuildConfig
 import dev.shuriko.vpn.connect.FREE_MONTHLY_QUOTA_BYTES
-import dev.shuriko.vpn.connect.REWARD_SESSION_SECONDS
+import dev.shuriko.vpn.connect.DEFAULT_SESSION_SECONDS
 import dev.shuriko.vpn.connect.StripeBillingParser
 import dev.shuriko.vpn.core.network.AppCheckTokenProvider
 import dev.shuriko.vpn.core.network.ControlApi
@@ -411,7 +411,7 @@ class VpnSessionRuntime(private val application: Application) {
                 val remainingSec = if (expiresAtMs != null) {
                     ((expiresAtMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
                 } else {
-                    (REWARD_SESSION_SECONDS - elapsedSec).coerceAtLeast(0L)
+                    (DEFAULT_SESSION_SECONDS - elapsedSec).coerceAtLeast(0L)
                 }
                 val currentTotals = trafficTotals()
                 val prev = previousTotals

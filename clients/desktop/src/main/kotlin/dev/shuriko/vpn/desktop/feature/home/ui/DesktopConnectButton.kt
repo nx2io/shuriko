@@ -309,7 +309,7 @@ fun DesktopConnectButton(
             else -> desktopString("connect_hint_failed_retry")
         }
         hasActiveTokenWindow -> desktopString("connect_reconnect_remaining_hint")
-        else -> desktopString("connect_watch_reward_ad_hint")
+        else -> desktopString("connect_free_tier_hint")
     }
 
     val cdAction = when {

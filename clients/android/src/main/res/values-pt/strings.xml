@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">Assista a um anúncio premiado por 6h de conexão</string>
+    <string name="connect_free_tier_hint">Toque para conectar · 2 GB/mês grátis, zero anúncios</string>
     <string name="connect_reconnect_remaining_hint">Toque para reconectar · tempo de sessão ativo</string>
     <string name="cd_open_settings">Abrir configurações</string>
     <string name="cd_navigate_back">Voltar</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">Política de Privacidade</string>
     <string name="legal_privacy_policy_desc">Arquitetura sem registros de atividade, divulgação do Android VpnService e retenção de dados</string>
     <string name="legal_terms_of_use">Termos de Uso</string>
-    <string name="legal_terms_of_use_desc">Sessões premiadas de 6 horas, termos de assinatura e Uso Aceitável</string>
+    <string name="legal_terms_of_use_desc">Franquia gratuita de 2 GB/mês, assinaturas Pro e Uso Aceitável</string>
     <string name="legal_data_safety">Segurança de Dados e Permissões</string>
     <string name="legal_data_safety_desc">Declarações de Segurança de Dados do Google Play e auditoria de permissões</string>
     <string name="legal_web_deletion">Portal Web de Exclusão de Conta</string>
@@ -100,7 +100,7 @@
     <string name="connect_label_tap_to_vanish">TOQUE PARA OCULTAR</string>
     <string name="connect_hint_tap_to_disconnect">toque para desconectar</string>
     <string name="connect_hint_tap_to_cancel">toque para cancelar</string>
-    <string name="connect_hint_session_ready">sessão de 6h pronta · toque para conectar</string>
+    <string name="connect_hint_session_ready">sessão pronta · toque para conectar</string>
     <string name="connect_hint_failed_retry">falha na conexão · toque para repetir</string>
     <string name="connect_hint_server_unreachable">servidor inacessível · toque para repetir</string>
     <string name="connect_hint_token_expired">token expirado · toque para repetir</string>
@@ -166,8 +166,8 @@
     <string name="home_msg_tunnel_stopped">Túnel VPN encerrado</string>
     <string name="home_msg_permission_denied">Permissão de VPN negada. Toque em Conectar para tentar novamente.</string>
     <string name="home_msg_session_expired_disconnecting">Sessão expirada. Desconectando VPN…</string>
-    <string name="home_msg_session_expired">Sessão de 6 horas expirada. Assista a um anúncio para reconectar.</string>
-    <string name="home_msg_session_expired_stop_failed">A sessão de 6 horas expirou, mas não foi possível encerrar o túnel VPN.</string>
+    <string name="home_msg_session_expired">A janela da sessão expirou. Toque em Conectar para iniciar um novo túnel.</string>
+    <string name="home_msg_session_expired_stop_failed">A sessão expirou, mas não foi possível encerrar o túnel VPN.</string>
     <string name="home_msg_disconnect_failed">Não foi possível encerrar o túnel VPN. Tente desconectar novamente.</string>
     <string name="home_msg_tunnel_start_generic_error">Não foi possível iniciar o túnel VPN. Tente novamente.</string>
     <string name="home_msg_prepare_failed_error">Não foi possível preparar a conexão. Verifique o servidor e tente novamente.</string>
@@ -331,5 +331,5 @@
     <string name="notif_connected_title">Conectado · %1$s</string>
     <string name="notif_disconnect_action">Desconectar</string>
     <string name="notif_expired_title">Sessão VPN Expirada · %1$s</string>
-    <string name="notif_expired_message">Sua sessão premiada de 6 horas terminou. Toque para assistir a um anúncio e reconectar.</string>
+    <string name="notif_expired_message">Seu token de sessão expirou. Toque para reconectar instantaneamente.</string>
 </resources>

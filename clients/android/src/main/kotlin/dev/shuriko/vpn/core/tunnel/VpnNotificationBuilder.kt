@@ -11,7 +11,6 @@ import dev.shuriko.vpn.MainActivity
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.theme.AppLanguage
 import dev.shuriko.vpn.format.formatBytesCompact
-import dev.shuriko.vpn.format.formatDurationHms
 import java.util.Locale
 
 internal object VpnNotificationBuilder {
@@ -58,7 +57,6 @@ internal object VpnNotificationBuilder {
         val displayServer = serverLabel.ifBlank { locCtx.getString(R.string.home_stealth_relay) }
         val connectedTitle = locCtx.getString(R.string.notif_connected_title, displayServer)
         val disconnectActionText = locCtx.getString(R.string.notif_disconnect_action)
-        val timerText = formatDurationHms(telemetry.remainingSeconds)
         val downSpeed = String.format(Locale.US, "%.1f Mbps", telemetry.downMbps)
         val upSpeed = String.format(Locale.US, "%.1f Mbps", telemetry.upMbps)
         val downTotal = formatBytesCompact(telemetry.rxTotalBytes)
@@ -66,7 +64,7 @@ internal object VpnNotificationBuilder {
 
         val collapsedText = "↓ $downSpeed ($downTotal)  •  ↑ $upSpeed ($upTotal)"
         val expandedText = buildString {
-            appendLine("$displayServer  •  $timerText")
+            appendLine(displayServer)
             appendLine("↓ $downSpeed ($downTotal)")
             append("↑ $upSpeed ($upTotal)")
         }
@@ -75,7 +73,6 @@ internal object VpnNotificationBuilder {
             .setSmallIcon(R.drawable.ic_symbol_white)
             .setContentTitle(connectedTitle)
             .setContentText(collapsedText)
-            .setSubText(timerText)
             .setStyle(
                 NotificationCompat.BigTextStyle()
                     .setBigContentTitle(connectedTitle)

@@ -71,6 +71,24 @@ class DiagnosticsAndThemeDefaultsTest {
 
         assertTrue(analyticsDisabled, "Manifest must set firebase_analytics_collection_enabled=false")
         assertTrue(crashlyticsDisabled, "Manifest must set firebase_crashlytics_collection_enabled=false")
+
+        val strippedEntries = listOf(
+            "com.google.android.gms.permission.AD_ID",
+            "android.permission.ACCESS_ADSERVICES_AD_ID",
+            "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+            "android.adservices.AD_SERVICES_CONFIG",
+            "android.ext.adservices",
+        )
+        for (entry in strippedEntries) {
+            val stripped = Regex(
+                """android:name="${Regex.escape(entry)}"\s+tools:node="remove"""",
+            ).containsMatchIn(manifest)
+            assertTrue(stripped, "Manifest must explicitly strip $entry with tools:node=\"remove\"")
+        }
+        assertFalse(
+            manifest.contains("ACCESS_ADSERVICES_TOPICS"),
+            "Manifest must not declare ACCESS_ADSERVICES_TOPICS",
+        )
     }
 
     @Test

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">观看激励广告以获取 6 小时连接</string>
+    <string name="connect_free_tier_hint">轻触连接 · 每月免费 2 GB，零广告</string>
     <string name="connect_reconnect_remaining_hint">轻触重新连接 · 会话时间有效</string>
     <string name="cd_open_settings">打开设置</string>
     <string name="cd_navigate_back">返回</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">隐私政策</string>
     <string name="legal_privacy_policy_desc">零活动日志架构、Android VpnService 披露及数据保留说明</string>
     <string name="legal_terms_of_use">使用条款</string>
-    <string name="legal_terms_of_use_desc">6 小时激励会话、订阅条款及可接受使用规范</string>
+    <string name="legal_terms_of_use_desc">每月 2 GB 免费流量、Pro 订阅条款及可接受使用规范</string>
     <string name="legal_data_safety">数据安全与权限</string>
     <string name="legal_data_safety_desc">Google Play 数据安全披露与 Android 清单权限审计</string>
     <string name="legal_web_deletion">网页端账户删除门户</string>
@@ -100,7 +100,7 @@
     <string name="connect_label_tap_to_vanish">轻触开启隐身</string>
     <string name="connect_hint_tap_to_disconnect">轻触断开连接</string>
     <string name="connect_hint_tap_to_cancel">轻触取消</string>
-    <string name="connect_hint_session_ready">6 小时会话已就绪 · 轻触连接</string>
+    <string name="connect_hint_session_ready">会话已就绪 · 轻触连接</string>
     <string name="connect_hint_failed_retry">连接失败 · 轻触重试</string>
     <string name="connect_hint_server_unreachable">服务器无法访问 · 轻触重试</string>
     <string name="connect_hint_token_expired">会话令牌已过期 · 轻触重试</string>
@@ -166,8 +166,8 @@
     <string name="home_msg_tunnel_stopped">VPN 隧道已停止</string>
     <string name="home_msg_permission_denied">VPN 权限被拒绝，请轻触连接重试。</string>
     <string name="home_msg_session_expired_disconnecting">会话已过期，正在断开 VPN…</string>
-    <string name="home_msg_session_expired">6 小时会话已过期，请观看广告重新连接。</string>
-    <string name="home_msg_session_expired_stop_failed">6 小时会话已过期，但无法停止 VPN 隧道。</string>
+    <string name="home_msg_session_expired">会话窗口已过期，请轻触连接以开启新隧道。</string>
+    <string name="home_msg_session_expired_stop_failed">会话已过期，但无法停止 VPN 隧道。</string>
     <string name="home_msg_disconnect_failed">无法停止 VPN 隧道，请再次尝试断开。</string>
     <string name="home_msg_tunnel_start_generic_error">无法启动 VPN 隧道，请重试。</string>
     <string name="home_msg_prepare_failed_error">无法准备连接，请检查服务器并重试。</string>
@@ -331,5 +331,5 @@
     <string name="notif_connected_title">已连接 · %1$s</string>
     <string name="notif_disconnect_action">断开连接</string>
     <string name="notif_expired_title">VPN 会话已到期 · %1$s</string>
-    <string name="notif_expired_message">您的 6 小时激励会话已结束。轻触观看广告并重新连接。</string>
+    <string name="notif_expired_message">您的会话令牌已过期。轻触即可无缝重新连接。</string>
 </resources>

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">برای ۶ ساعت اتصال، یک تبلیغ جایزه‌دار تماشا کنید</string>
+    <string name="connect_free_tier_hint">برای اتصال ضربه بزنید · ۲ گیگابایت رایگان ماهانه، بدون تبلیغات</string>
     <string name="connect_reconnect_remaining_hint">برای اتصال مجدد ضربه بزنید · زمان نشست فعال است</string>
     <string name="cd_open_settings">باز کردن تنظیمات</string>
     <string name="cd_navigate_back">بازگشت</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">سیاست حریم خصوصی</string>
     <string name="legal_privacy_policy_desc">معماری بدون ثبت فعالیت، شفاف‌سازی Android VpnService و نگهداری داده‌ها</string>
     <string name="legal_terms_of_use">شرایط استفاده</string>
-    <string name="legal_terms_of_use_desc">نشست‌های ۶ ساعته جایزه‌دار، شرایط اشتراک و استفاده مجاز</string>
+    <string name="legal_terms_of_use_desc">سهمیه رایگان ۲ گیگابایت ماهانه، اشتراک‌های Pro و استفاده مجاز</string>
     <string name="legal_data_safety">ایمنی داده‌ها و مجوزها</string>
     <string name="legal_data_safety_desc">شفاف‌سازی ایمنی داده‌های Google Play و بررسی مجوزهای مانیفست اندروید</string>
     <string name="legal_web_deletion">پورتال وب حذف حساب</string>
@@ -100,7 +100,7 @@
     <string name="connect_label_tap_to_vanish">برای پنهان شدن ضربه بزنید</string>
     <string name="connect_hint_tap_to_disconnect">برای قطع اتصال ضربه بزنید</string>
     <string name="connect_hint_tap_to_cancel">برای لغو ضربه بزنید</string>
-    <string name="connect_hint_session_ready">نشست ۶ ساعته آماده · برای اتصال ضربه بزنید</string>
+    <string name="connect_hint_session_ready">نشست آماده · برای اتصال ضربه بزنید</string>
     <string name="connect_hint_failed_retry">اتصال ناموفق · برای تلاش مجدد ضربه بزنید</string>
     <string name="connect_hint_server_unreachable">سرور در دسترس نیست · برای تلاش مجدد ضربه بزنید</string>
     <string name="connect_hint_token_expired">توکن نشست منقضی شد · برای تلاش مجدد ضربه بزنید</string>
@@ -166,8 +166,8 @@
     <string name="home_msg_tunnel_stopped">تونل VPN متوقف شد</string>
     <string name="home_msg_permission_denied">مجوز VPN رد شد. برای تلاش مجدد روی اتصال ضربه بزنید.</string>
     <string name="home_msg_session_expired_disconnecting">نشست منقضی شد. در حال قطع اتصال VPN…</string>
-    <string name="home_msg_session_expired">نشست ۶ ساعته منقضی شد. برای اتصال مجدد یک تبلیغ تماشا کنید.</string>
-    <string name="home_msg_session_expired_stop_failed">نشست ۶ ساعته منقضی شد، اما توقف تونل VPN ممکن نشد.</string>
+    <string name="home_msg_session_expired">مهلت نشست منقضی شد. برای شروع تونل جدید روی اتصال ضربه بزنید.</string>
+    <string name="home_msg_session_expired_stop_failed">نشست منقضی شد، اما توقف تونل VPN ممکن نشد.</string>
     <string name="home_msg_disconnect_failed">توقف تونل VPN ممکن نشد. دوباره قطع اتصال را امتحان کنید.</string>
     <string name="home_msg_tunnel_start_generic_error">راه‌اندازی تونل VPN ممکن نشد. دوباره تلاش کنید.</string>
     <string name="home_msg_prepare_failed_error">آماده‌سازی اتصال ممکن نشد. سرور را بررسی کرده و دوباره تلاش کنید.</string>
@@ -331,5 +331,5 @@
     <string name="notif_connected_title">متصل · %1$s</string>
     <string name="notif_disconnect_action">قطع اتصال</string>
     <string name="notif_expired_title">نشست VPN منقضی شد · %1$s</string>
-    <string name="notif_expired_message">نشست جایزه‌دار ۶ ساعته شما به پایان رسید. برای تماشای تبلیغ و اتصال مجدد ضربه بزنید.</string>
+    <string name="notif_expired_message">توکن نشست شما منقضی شد. برای اتصال مجدد بدون وقفه ضربه بزنید.</string>
 </resources>

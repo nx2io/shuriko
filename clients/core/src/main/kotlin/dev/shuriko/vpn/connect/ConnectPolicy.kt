@@ -1,6 +1,6 @@
 package dev.shuriko.vpn.connect
 
-const val REWARD_SESSION_SECONDS = 6L * 60L * 60L
+const val DEFAULT_SESSION_SECONDS = 6L * 60L * 60L
 const val FREE_MONTHLY_QUOTA_BYTES = 2L * 1024L * 1024L * 1024L
 const val QUOTA_WARNING_RATIO = 0.80
 
@@ -34,9 +34,6 @@ fun connectStep(input: ConnectInput): ConnectStep {
     }
     return if (usable) ConnectStep.CONNECT else ConnectStep.REFRESH_FREE
 }
-
-/** Ads are disabled across all tiers; no ad SDK should be initialized. */
-fun mayInitializeAds(plan: String): Boolean = false
 
 /**
  * Kill switch keeps the TUN up when the path drops.

@@ -9,13 +9,13 @@ class ConnectPolicyTest {
     private val now = 1_700_000_000_000L
 
     @Test
-    fun rewardSessionIsSixHoursAndFreeMonthlyQuotaIsTwoGigabytes() {
-        assertEquals(21_600L, REWARD_SESSION_SECONDS)
+    fun defaultSessionWindowIsSixHoursAndFreeMonthlyQuotaIsTwoGigabytes() {
+        assertEquals(21_600L, DEFAULT_SESSION_SECONDS)
         assertEquals(2L * 1024L * 1024L * 1024L, FREE_MONTHLY_QUOTA_BYTES)
     }
 
     @Test
-    fun freeUserWithoutATokenRefreshesDirectlyWithoutAds() {
+    fun freeUserWithoutATokenRefreshesDirectly() {
         assertEquals(ConnectStep.REFRESH_FREE, connectStep(ConnectInput("free", null, now)))
     }
 
@@ -40,12 +40,10 @@ class ConnectPolicyTest {
     }
 
     @Test
-    fun paidUserRefreshesWithoutAdsAndAdsAreDisabledForAllPlans() {
+    fun paidUserRefreshesDirectlyWhenTokenMissingOrExpiring() {
         assertEquals(ConnectStep.REFRESH_PAID, connectStep(ConnectInput("paid", null, now)))
         assertEquals(ConnectStep.CONNECT, connectStep(ConnectInput("paid", now + 2 * 60 * 60 * 1000, now)))
         assertEquals(ConnectStep.REFRESH_PAID, connectStep(ConnectInput("paid", now + 10 * 60 * 1000, now)))
-        assertFalse(mayInitializeAds("paid"))
-        assertFalse(mayInitializeAds("free"))
     }
 
     @Test

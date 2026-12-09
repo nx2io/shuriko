@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">Посмотрите рекламу для подключения на 6 ч</string>
+    <string name="connect_free_tier_hint">Нажмите для подключения · 2 ГБ/мес бесплатно, без рекламы</string>
     <string name="connect_reconnect_remaining_hint">Нажмите для переподключения · сессия активна</string>
     <string name="cd_open_settings">Открыть настройки</string>
     <string name="cd_navigate_back">Назад</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">Политика Конфиденциальности</string>
     <string name="legal_privacy_policy_desc">Архитектура без логов активности, описание Android VpnService и хранение данных</string>
     <string name="legal_terms_of_use">Условия Использования</string>
-    <string name="legal_terms_of_use_desc">6-часовые сессии за рекламу, условия подписки и правила использования</string>
+    <string name="legal_terms_of_use_desc">Бесплатные 2 ГБ/мес, подписки Pro и правила использования</string>
     <string name="legal_data_safety">Безопасность Данных и Разрешения</string>
     <string name="legal_data_safety_desc">Декларация Google Play Data Safety и аудит разрешений Android</string>
     <string name="legal_web_deletion">Веб-портал Удаления Аккаунта</string>
@@ -100,7 +100,7 @@
     <string name="connect_label_tap_to_vanish">НАЖМИТЕ ДЛЯ ЗАЩИТЫ</string>
     <string name="connect_hint_tap_to_disconnect">нажмите для отключения</string>
     <string name="connect_hint_tap_to_cancel">нажмите для отмены</string>
-    <string name="connect_hint_session_ready">сессия 6 ч готова · нажмите для входа</string>
+    <string name="connect_hint_session_ready">сессия готова · нажмите для входа</string>
     <string name="connect_hint_failed_retry">сбой подключения · нажмите для повтора</string>
     <string name="connect_hint_server_unreachable">сервер недоступен · нажмите для повтора</string>
     <string name="connect_hint_token_expired">токен истек · нажмите для повтора</string>
@@ -166,8 +166,8 @@
     <string name="home_msg_tunnel_stopped">VPN-туннель остановлен</string>
     <string name="home_msg_permission_denied">Разрешение VPN отклонено. Нажмите «Подключить», чтобы повторить.</string>
     <string name="home_msg_session_expired_disconnecting">Сессия истекла. Отключение VPN…</string>
-    <string name="home_msg_session_expired">6-часовая сессия истекла. Посмотрите рекламу для переподключения.</string>
-    <string name="home_msg_session_expired_stop_failed">6-часовая сессия истекла, но не удалось остановить VPN-туннель.</string>
+    <string name="home_msg_session_expired">Окно сессии истекло. Нажмите «Подключиться», чтобы открыть новый туннель.</string>
+    <string name="home_msg_session_expired_stop_failed">Сессия истекла, но не удалось остановить VPN-туннель.</string>
     <string name="home_msg_disconnect_failed">Не удалось остановить VPN-туннель. Попробуйте отключиться еще раз.</string>
     <string name="home_msg_tunnel_start_generic_error">Не удалось запустить VPN-туннель. Попробуйте снова.</string>
     <string name="home_msg_prepare_failed_error">Не удалось подготовить подключение. Проверьте сервер и попробуйте снова.</string>
@@ -331,5 +331,5 @@
     <string name="notif_connected_title">Подключено · %1$s</string>
     <string name="notif_disconnect_action">Отключить</string>
     <string name="notif_expired_title">Сессия VPN Истекла · %1$s</string>
-    <string name="notif_expired_message">Ваша 6-часовая сессия завершилась. Нажмите, чтобы посмотреть рекламу и переподключиться.</string>
+    <string name="notif_expired_message">Срок действия токена сессии истёк. Нажмите для быстрого переподключения.</string>
 </resources>

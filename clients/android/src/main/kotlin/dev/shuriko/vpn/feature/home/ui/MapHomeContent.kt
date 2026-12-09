@@ -49,7 +49,6 @@ import dev.shuriko.vpn.core.ui.components.MonthlyQuotaPill
 import dev.shuriko.vpn.core.ui.theme.ShurikoTextStyles
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.home.model.HomeServer
-import dev.shuriko.vpn.format.formatDurationHms
 import java.util.Locale
 
 @Composable
@@ -70,8 +69,6 @@ internal fun MapHomeContent(
     troubleshootingText: String?,
     localizedStatusMsg: String,
     showNetworkSettingsAction: Boolean,
-    countdownSeconds: Long,
-    hasRemainingTime: Boolean,
     downMbps: Double,
     quotaUsedBytes: Long,
     quotaLimitBytes: Long,
@@ -157,7 +154,7 @@ internal fun MapHomeContent(
                     onOpenNetworkSettings = { AndroidNetworkSettingsHelper.openNetworkSettings(context) },
                 )
 
-                // Compact floating status & timer bar over map
+                // Compact floating status & speed bar over map
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -180,7 +177,7 @@ internal fun MapHomeContent(
                         ),
                     )
 
-                    if (active || hasRemainingTime) {
+                    if (active) {
                         Row(
                             modifier = Modifier
                                 .clip(MaterialTheme.shapes.small)
@@ -195,22 +192,12 @@ internal fun MapHomeContent(
                             horizontalArrangement = Arrangement.spacedBy(dimens.sm),
                         ) {
                             Text(
-                                text = formatDurationHms(countdownSeconds),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colors.textPrimary,
+                                text = String.format(Locale.US, "↓%.1f", downMbps),
+                                style = ShurikoTextStyles.metricBadge,
+                                color = colors.emerald,
                                 maxLines = 1,
                                 softWrap = false,
-                                modifier = Modifier.testTag("session_timer_text"),
                             )
-                            if (active) {
-                                Text(
-                                    text = String.format(Locale.US, "↓%.1f", downMbps),
-                                    style = ShurikoTextStyles.metricBadge,
-                                    color = colors.emerald,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                )
-                            }
                         }
                     }
 

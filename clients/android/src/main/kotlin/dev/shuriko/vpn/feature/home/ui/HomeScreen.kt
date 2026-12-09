@@ -30,7 +30,6 @@ import dev.shuriko.vpn.feature.servers.model.ServerNode
 import dev.shuriko.vpn.feature.servers.model.ServersListState
 import dev.shuriko.vpn.feature.servers.ui.SimpleServerBottomSheet
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 
 /**
  * Dual-mode Home Screen:
@@ -125,23 +124,14 @@ fun HomeScreen(
 
     LaunchedEffect(effectiveExpiresAtMs, active) {
         nowMs = System.currentTimeMillis()
-        if (effectiveExpiresAtMs != null && effectiveExpiresAtMs > nowMs) {
-            while (isActive) {
-                val current = System.currentTimeMillis()
-                nowMs = current
-                if (effectiveExpiresAtMs <= current) break
-                delay(1000L)
-            }
+        val remainingMs = (effectiveExpiresAtMs ?: 0L) - nowMs
+        if (remainingMs > 0L) {
+            delay(remainingMs)
+            nowMs = System.currentTimeMillis()
         }
     }
 
-    val countdownSeconds = when {
-        effectiveExpiresAtMs != null && effectiveExpiresAtMs > nowMs ->
-            ((effectiveExpiresAtMs - nowMs) / 1000L).coerceAtLeast(0L)
-        active -> telemetry.remainingSeconds.coerceAtLeast(0L)
-        else -> 0L
-    }
-    val hasRemainingTime = countdownSeconds > 0L
+    val hasRemainingTime = active || (effectiveExpiresAtMs != null && effectiveExpiresAtMs > nowMs)
 
     val troubleshootingText = localizedTroubleshootingGuide(connection)
     val localizedStatusMsg = localizedConnectionMessage(connection)
@@ -187,8 +177,6 @@ fun HomeScreen(
                 troubleshootingText = troubleshootingText,
                 localizedStatusMsg = localizedStatusMsg,
                 showNetworkSettingsAction = showNetworkSettingsAction,
-                countdownSeconds = countdownSeconds,
-                hasRemainingTime = hasRemainingTime,
                 downMbps = telemetry.downMbps,
                 quotaUsedBytes = quotaUsedBytes,
                 quotaLimitBytes = quotaLimitBytes,
@@ -219,7 +207,6 @@ fun HomeScreen(
                 localizedStatusMsg = localizedStatusMsg,
                 localizedHint = localizedHint,
                 showNetworkSettingsAction = showNetworkSettingsAction,
-                countdownSeconds = countdownSeconds,
                 hasRemainingTime = hasRemainingTime,
                 downMbps = telemetry.downMbps,
                 upMbps = telemetry.upMbps,

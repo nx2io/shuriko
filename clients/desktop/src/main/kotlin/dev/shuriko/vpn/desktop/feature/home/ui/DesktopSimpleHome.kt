@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,11 +30,10 @@ import dev.shuriko.vpn.desktop.core.ui.craft.DesktopWagaraMask
 import dev.shuriko.vpn.desktop.core.ui.craft.DesktopWagaraPattern
 import dev.shuriko.vpn.desktop.core.ui.craft.desktopWagaraBackground
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
-import dev.shuriko.vpn.format.formatDurationHms
 
 /**
  * Simple Dial Home Mode — exact visual and functional parity with Android's SimpleHomeContent:
- * Asanoha radial backdrop, centered Enso calligraphy Connect Dial, live session timer,
+ * Asanoha radial backdrop, centered Enso calligraphy Connect Dial,
  * real WireGuard TelemetryStrip, monthly quota pill, and CurrentServerCard opening the server sheet.
  */
 @Composable
@@ -93,14 +90,6 @@ fun DesktopSimpleHomeContent(
             ) {
                 Spacer(Modifier.height(4.dp))
                 DesktopConnectionStatusChip(phase = uiState.connectionPhase)
-
-                if (isConnected) {
-                    Text(
-                        text = formatDurationHms(uiState.telemetry.durationSec),
-                        style = MaterialTheme.typography.displayMedium,
-                        color = colors.textPrimary,
-                    )
-                }
 
                 Spacer(Modifier.height(6.dp))
 

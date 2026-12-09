@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">Tap to connect · 2 GB/month free, zero ads</string>
+    <string name="connect_free_tier_hint">Tap to connect · 2 GB/month free, zero ads</string>
     <string name="connect_reconnect_remaining_hint">Tap to reconnect · session active</string>
     <string name="cd_open_settings">Open settings</string>
     <string name="cd_navigate_back">Navigate back</string>

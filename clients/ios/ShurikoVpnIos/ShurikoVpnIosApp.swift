@@ -203,7 +203,7 @@ struct IosAuthView: View {
     }
 }
 
-// MARK: - 2. HomeView (Ensō Shuriken Dial + 00:00:00 Timer + 60s Monotone Cubic Chart)
+// MARK: - 2. HomeView (Ensō Shuriken Dial + 60s Monotone Cubic Chart)
 
 struct IosHomeView: View {
     @ObservedObject var vpn: ShurikoIosVpnManager
@@ -212,13 +212,6 @@ struct IosHomeView: View {
     let onOpenSettings: () -> Void
     let onOpenPro: () -> Void
     @State private var shurikenAngle: Double = 0
-
-    private var formattedTimer: String {
-        let hrs = vpn.sessionSeconds / 3600
-        let mins = (vpn.sessionSeconds % 3600) / 60
-        let secs = vpn.sessionSeconds % 60
-        return String(format: "%02d:%02d:%02d", hrs, mins, secs)
-    }
 
     var body: some View {
         ScrollView {
@@ -251,20 +244,14 @@ struct IosHomeView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
 
-                // Status Badge + Tabular Timer
-                VStack(spacing: 6) {
-                    Text(vpn.phase.rawValue)
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 5)
-                        .background(vpn.phase == .connected ? palette.emerald.opacity(0.18) : palette.surfaceHigh)
-                        .foregroundColor(vpn.phase == .connected ? palette.emerald : palette.textSecondary)
-                        .cornerRadius(20)
-
-                    Text(formattedTimer)
-                        .font(.system(size: 28, weight: .bold, design: .monospaced))
-                        .foregroundColor(vpn.phase == .connected ? palette.textPrimary : palette.textMuted)
-                }
+                // Status Badge
+                Text(vpn.phase.rawValue)
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 5)
+                    .background(vpn.phase == .connected ? palette.emerald.opacity(0.18) : palette.surfaceHigh)
+                    .foregroundColor(vpn.phase == .connected ? palette.emerald : palette.textSecondary)
+                    .cornerRadius(20)
 
                 // Ensō Shuriken Connect Dial
                 Button {

@@ -44,11 +44,9 @@ import dev.shuriko.vpn.core.ui.components.MonthlyQuotaPill
 import dev.shuriko.vpn.core.ui.components.WagaraMask
 import dev.shuriko.vpn.core.ui.components.WagaraPattern
 import dev.shuriko.vpn.core.ui.components.wagaraBackground
-import dev.shuriko.vpn.core.ui.theme.ShurikoTextStyles
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.home.model.HomeServer
 import dev.shuriko.vpn.feature.servers.ui.CurrentServerCard
-import dev.shuriko.vpn.format.formatDurationHms
 
 @Composable
 internal fun SimpleHomeContent(
@@ -65,7 +63,6 @@ internal fun SimpleHomeContent(
     localizedStatusMsg: String,
     localizedHint: String?,
     showNetworkSettingsAction: Boolean,
-    countdownSeconds: Long,
     hasRemainingTime: Boolean,
     downMbps: Double,
     upMbps: Double,
@@ -137,16 +134,7 @@ internal fun SimpleHomeContent(
             ) {
                 ConnectionStatusChip(phase = phase)
 
-                Spacer(Modifier.height(if (compactHeight) dimens.xs else dimens.md))
-
-                Text(
-                    text = formatDurationHms(countdownSeconds),
-                    style = ShurikoTextStyles.heroTimer,
-                    color = if (active || hasRemainingTime) colors.textPrimary else colors.textMuted,
-                    modifier = Modifier.testTag("session_timer_text"),
-                    maxLines = 1,
-                    softWrap = false,
-                )
+                Spacer(Modifier.height(if (compactHeight) dimens.xs else dimens.sm))
 
                 val showTransientStatus = (busy || failed) && localizedStatusMsg.isNotBlank()
                 var lastStatusMessage by remember { mutableStateOf("") }

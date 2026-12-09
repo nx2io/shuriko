@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">شاهد إعلان مكافأة للاتصال لمدة 6 ساعات</string>
+    <string name="connect_free_tier_hint">اضغط للاتصال · 2 غيغابايت شهرياً مجاناً، بدون إعلانات</string>
     <string name="connect_reconnect_remaining_hint">اضغط لإعادة الاتصال · وقت الجلسة نشط</string>
     <string name="cd_open_settings">فتح الإعدادات</string>
     <string name="cd_navigate_back">الرجوع</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">سياسة الخصوصية</string>
     <string name="legal_privacy_policy_desc">بنية عدم تسجيل النشاط، إفصاح Android VpnService، والاحتفاظ بالبيانات</string>
     <string name="legal_terms_of_use">شروط الاستخدام</string>
-    <string name="legal_terms_of_use_desc">جلسات المكافأة لمدة 6 ساعات، شروط الاشتراك، والاستخدام المقبول</string>
+    <string name="legal_terms_of_use_desc">حصة 2 غيغابايت شهرياً مجاناً، اشتراكات Pro، والاستخدام المقبول</string>
     <string name="legal_data_safety">أمان البيانات والأذونات</string>
     <string name="legal_data_safety_desc">إفصاحات أمان البيانات في Google Play وتدقيق أذونات Android</string>
     <string name="legal_web_deletion">بوابة حذف الحساب عبر الويب</string>
@@ -100,7 +100,7 @@
     <string name="connect_label_tap_to_vanish">اضغط للتخفي</string>
     <string name="connect_hint_tap_to_disconnect">اضغط لقطع الاتصال</string>
     <string name="connect_hint_tap_to_cancel">اضغط للإلغاء</string>
-    <string name="connect_hint_session_ready">جلسة 6 ساعات جاهزة · اضغط للاتصال</string>
+    <string name="connect_hint_session_ready">الجلسة جاهزة · اضغط للاتصال</string>
     <string name="connect_hint_failed_retry">فشل الاتصال · اضغط لإعادة المحاولة</string>
     <string name="connect_hint_server_unreachable">تعذر الوصول للخادم · اضغط لإعادة المحاولة</string>
     <string name="connect_hint_token_expired">انتهت صلاحية رمز الجلسة · اضغط لإعادة المحاولة</string>
@@ -166,8 +166,8 @@
     <string name="home_msg_tunnel_stopped">تم إيقاف نفق VPN</string>
     <string name="home_msg_permission_denied">تم رفض إذن VPN. اضغط للاتصال والمحاولة مجدداً.</string>
     <string name="home_msg_session_expired_disconnecting">انتهت الجلسة. جارٍ قطع اتصال VPN…</string>
-    <string name="home_msg_session_expired">انتهت جلسة الـ 6 ساعات. شاهد إعلاناً لإعادة الاتصال.</string>
-    <string name="home_msg_session_expired_stop_failed">انتهت جلسة الـ 6 ساعات، لكن تعذر إيقاف نفق VPN.</string>
+    <string name="home_msg_session_expired">انتهت مدة الجلسة. اضغط على «اتصال» لبدء نفق جديد.</string>
+    <string name="home_msg_session_expired_stop_failed">انتهت الجلسة، لكن تعذر إيقاف نفق VPN.</string>
     <string name="home_msg_disconnect_failed">تعذر إيقاف نفق VPN. حاول قطع الاتصال مرة أخرى.</string>
     <string name="home_msg_tunnel_start_generic_error">تعذر بدء نفق VPN. حاول مرة أخرى.</string>
     <string name="home_msg_prepare_failed_error">تعذر تجهيز الاتصال. تحقق من الخادم وحاول مرة أخرى.</string>
@@ -331,5 +331,5 @@
     <string name="notif_connected_title">متصل · %1$s</string>
     <string name="notif_disconnect_action">قطع الاتصال</string>
     <string name="notif_expired_title">انتهت جلسة VPN · %1$s</string>
-    <string name="notif_expired_message">انتهت جلسة المكافأة الخاصة بك لمدة 6 ساعات. اضغط لمشاهدة إعلان وإعادة الاتصال.</string>
+    <string name="notif_expired_message">انتهت صلاحية رمز الجلسة الخاص بك. اضغط لإعادة الاتصال بسلاسة.</string>
 </resources>

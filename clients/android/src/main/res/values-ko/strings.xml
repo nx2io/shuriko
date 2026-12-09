@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">리워드 광고를 시청하고 6시간 동안 연결하세요</string>
+    <string name="connect_free_tier_hint">탭하여 연결 · 매월 2GB 무료, 광고 제로</string>
     <string name="connect_reconnect_remaining_hint">탭하여 재연결 · 세션 시간 활성 중</string>
     <string name="cd_open_settings">설정 열기</string>
     <string name="cd_navigate_back">뒤로 이동</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">개인정보처리방침</string>
     <string name="legal_privacy_policy_desc">무로그 아키텍처, Android VpnService 고지 및 데이터 보존 정책</string>
     <string name="legal_terms_of_use">이용약관</string>
-    <string name="legal_terms_of_use_desc">6시간 리워드 세션, 구독 약관 및 허용되는 사용 정책</string>
+    <string name="legal_terms_of_use_desc">월 2GB 무료 데이터, Pro 구독 및 허용되는 사용 정책</string>
     <string name="legal_data_safety">데이터 보안 및 권한</string>
     <string name="legal_data_safety_desc">Google Play 데이터 보안 고지 및 Android 매니페스트 권한 감사</string>
     <string name="legal_web_deletion">웹 계정 삭제 포털</string>
@@ -100,7 +100,7 @@
     <string name="connect_label_tap_to_vanish">탭하여 스텔스 연결</string>
     <string name="connect_hint_tap_to_disconnect">탭하여 연결 해제</string>
     <string name="connect_hint_tap_to_cancel">탭하여 취소</string>
-    <string name="connect_hint_session_ready">6시간 세션 준비 완료 · 탭하여 연결</string>
+    <string name="connect_hint_session_ready">세션 준비 완료 · 탭하여 연결</string>
     <string name="connect_hint_failed_retry">연결 실패 · 탭하여 재시도</string>
     <string name="connect_hint_server_unreachable">서버에 연결할 수 없음 · 탭하여 재시도</string>
     <string name="connect_hint_token_expired">세션 토큰 만료됨 · 탭하여 재시도</string>
@@ -166,8 +166,8 @@
     <string name="home_msg_tunnel_stopped">VPN 터널 중지됨</string>
     <string name="home_msg_permission_denied">VPN 권한이 거부되었습니다. 연결을 탭하여 다시 시도하세요.</string>
     <string name="home_msg_session_expired_disconnecting">세션이 만료되었습니다. VPN 연결 해제 중…</string>
-    <string name="home_msg_session_expired">6시간 세션이 만료되었습니다. 다시 연결하려면 광고를 시청하세요.</string>
-    <string name="home_msg_session_expired_stop_failed">6시간 세션이 만료되었지만 VPN 터널을 중지하지 못했습니다.</string>
+    <string name="home_msg_session_expired">세션 기간이 만료되었습니다. 연결을 탭하여 새 터널을 시작하세요.</string>
+    <string name="home_msg_session_expired_stop_failed">세션이 만료되었지만 VPN 터널을 중지하지 못했습니다.</string>
     <string name="home_msg_disconnect_failed">VPN 터널을 중지할 수 없습니다. 다시 연결 해제를 시도하세요.</string>
     <string name="home_msg_tunnel_start_generic_error">VPN 터널을 시작할 수 없습니다. 다시 시도하세요.</string>
     <string name="home_msg_prepare_failed_error">연결을 준비할 수 없습니다. 서버를 확인하고 다시 시도하세요.</string>
@@ -331,5 +331,5 @@
     <string name="notif_connected_title">연결됨 · %1$s</string>
     <string name="notif_disconnect_action">연결 해제</string>
     <string name="notif_expired_title">VPN 세션 만료됨 · %1$s</string>
-    <string name="notif_expired_message">6시간 리워드 세션이 종료되었습니다. 탭하여 광고를 시청하고 다시 연결하세요.</string>
+    <string name="notif_expired_message">세션 토큰이 만료되었습니다. 탭하여 바로 다시 연결하세요.</string>
 </resources>

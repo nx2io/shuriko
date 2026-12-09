@@ -281,10 +281,10 @@ class VpnConnectionControllerTest {
         )
     }
 
-    @Test fun activeSessionAutoDisconnectsWhenSixHourRewardWindowExpires() {
+    @Test fun activeSessionAutoDisconnectsWhenSessionWindowExpires() {
         val sixHoursMs = 6 * 60 * 60 * 1000L
         val expiresAt = time + sixHoursMs
-        connection.prepare { PreparedTunnel("rewarded-config", expiresAt) }
+        connection.prepare { PreparedTunnel("session-config", expiresAt) }
         connection.permissionResult(true)
         assertEquals(ConnectionPhase.ACTIVE, connection.state.value.phase)
         assertEquals(expiresAt, connection.state.value.expiresAtMs)

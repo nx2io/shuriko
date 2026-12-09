@@ -102,7 +102,7 @@ fun EnsoConnectButton(
         VpnLogoAnimationState.DISCONNECTED -> stringResource(R.string.connect_label_tap_to_vanish)
     }
 
-    val rewardAdHint = stringResource(R.string.connect_watch_reward_ad_hint)
+    val freeTierHint = stringResource(R.string.connect_free_tier_hint)
     val reconnectHint = stringResource(R.string.connect_reconnect_remaining_hint)
     val tapToDisconnectHint = stringResource(R.string.connect_hint_tap_to_disconnect)
     val tapToCancelHint = stringResource(R.string.connect_hint_tap_to_cancel)
@@ -113,7 +113,7 @@ fun EnsoConnectButton(
         isConnecting -> tapToCancelHint
         failed -> failureHint?.takeIf { it.isNotBlank() }
             ?: if (hasRemainingTime) sessionReadyHint else failedRetryHint
-        logoState == VpnLogoAnimationState.DISCONNECTED -> if (hasRemainingTime) reconnectHint else rewardAdHint
+        logoState == VpnLogoAnimationState.DISCONNECTED -> if (hasRemainingTime) reconnectHint else freeTierHint
         else -> null
     }
 

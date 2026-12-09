@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_watch_reward_ad_hint">リワード広告を視聴して6時間接続</string>
+    <string name="connect_free_tier_hint">タップして接続 · 毎月2GB無料、広告ゼロ</string>
     <string name="connect_reconnect_remaining_hint">タップして再接続 · セッション有効期間内</string>
     <string name="cd_open_settings">設定を開く</string>
     <string name="cd_navigate_back">戻る</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">プライバシーポリシー</string>
     <string name="legal_privacy_policy_desc">アクティビティログなしの設計、Android VpnServiceの開示、データ保持</string>
     <string name="legal_terms_of_use">利用規約</string>
-    <string name="legal_terms_of_use_desc">6時間のリワードセッション、サブスクリプション規約、利用規定</string>
+    <string name="legal_terms_of_use_desc">月2GBの無料枠、Proサブスクリプション、利用規定</string>
     <string name="legal_data_safety">データセーフティと権限</string>
     <string name="legal_data_safety_desc">Google Playデータセーフティの開示およびAndroidマニフェスト権限の監査</string>
     <string name="legal_web_deletion">Webアカウント削除ポータル</string>
@@ -100,7 +100,7 @@
     <string name="connect_label_tap_to_vanish">タップしてステルス接続</string>
     <string name="connect_hint_tap_to_disconnect">タップして切断</string>
     <string name="connect_hint_tap_to_cancel">タップしてキャンセル</string>
-    <string name="connect_hint_session_ready">6時間セッション準備完了 · タップして接続</string>
+    <string name="connect_hint_session_ready">セッション準備完了 · タップして接続</string>
     <string name="connect_hint_failed_retry">接続失敗 · タップして再試行</string>
     <string name="connect_hint_server_unreachable">サーバーに到達できません · タップして再試行</string>
     <string name="connect_hint_token_expired">トークン期限切れ · タップして再試行</string>
@@ -166,8 +166,8 @@
     <string name="home_msg_tunnel_stopped">VPNトンネルを停止しました</string>
     <string name="home_msg_permission_denied">VPNの権限が拒否されました。接続をタップして再試行してください。</string>
     <string name="home_msg_session_expired_disconnecting">セッションが期限切れです。VPNを切断中…</string>
-    <string name="home_msg_session_expired">6時間セッションが期限切れになりました。広告を視聴して再接続してください。</string>
-    <string name="home_msg_session_expired_stop_failed">6時間セッションが期限切れになりましたが、VPNトンネルを停止できませんでした。</string>
+    <string name="home_msg_session_expired">セッションの有効期限が切れました。「接続」をタップして新しいトンネルを開始してください。</string>
+    <string name="home_msg_session_expired_stop_failed">セッションが期限切れになりましたが、VPNトンネルを停止できませんでした。</string>
     <string name="home_msg_disconnect_failed">VPNトンネルを停止できませんでした。もう一度切断を試してください。</string>
     <string name="home_msg_tunnel_start_generic_error">VPNトンネルを起動できませんでした。もう一度お試しください。</string>
     <string name="home_msg_prepare_failed_error">接続を準備できませんでした。サーバーを確認して再試行してください。</string>
@@ -331,5 +331,5 @@
     <string name="notif_connected_title">接続中 · %1$s</string>
     <string name="notif_disconnect_action">切断</string>
     <string name="notif_expired_title">VPNセッション期限切れ · %1$s</string>
-    <string name="notif_expired_message">6時間のリワードセッションが終了しました。タップして広告を視聴し、再接続してください。</string>
+    <string name="notif_expired_message">セッショントークンの有効期限が切れました。タップしてシームレスに再接続します。</string>
 </resources>
