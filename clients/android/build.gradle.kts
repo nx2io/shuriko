@@ -169,8 +169,8 @@ android {
         applicationId = "dev.shuriko.vpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.1"
+        versionCode = 6
+        versionName = "2.0.0"
         buildConfigField("String", "LEGAL_BASE_URL", legalBase("https://shuriko.kyrazo.com"))
         buildConfigField("String", "REVENUECAT_API_KEY", revenueCatApiKey())
         buildConfigField("boolean", "PAYWALL_DISMISSIBLE", paywallDismissible())

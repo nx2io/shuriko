@@ -25,6 +25,7 @@
     "desktop:package": "bun run scripts/package-desktop.ts",
     "desktop:package:appimage": "bun run scripts/package-desktop.ts --format appimage",
     "desktop:package:deb": "bun run scripts/package-desktop.ts --format deb",
+    "desktop:package:rpm": "bun run scripts/package-desktop.ts --format rpm",
     "desktop:package:exe": "bun run scripts/package-desktop.ts --format exe",
     "desktop:package:msi": "bun run scripts/package-desktop.ts --format msi",
     "desktop:package:dmg": "bun run scripts/package-desktop.ts --format dmg",

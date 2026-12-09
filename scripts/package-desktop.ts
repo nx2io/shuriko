@@ -4,16 +4,18 @@
  *
  * Automatically detects the host OS and builds native installers:
  *
- * - Linux : .deb (via Gradle jpackage) and .AppImage (via createDistributable + jlink + appimagetool)
+ * - Linux : .deb, .rpm (via Gradle jpackage), and .AppImage (via createDistributable + jlink + appimagetool)
  * - Windows : .exe and .msi (via Gradle jpackage)
  * - MacOS : .dmg (via Gradle jpackage)
+ *
+ * Also writes SHA256SUMS.txt in the output directory unless --no-checksums is passed.
  *
  * Note on Linux .AppImage & OpenJDK 21 (JDK-8348560): OpenJDK 21's jpackage native launcher
  * (libapplauncher.so) aborts with SIGABRT on exit due to JDK-8348560. To avoid this completely, the
  * Linux AppImage strips libapplauncher.so, embeds a jlink runtime that retains bin/java, and
  * launches the bundled JVM directly from AppRun using the generated ShurikoVPN.cfg options and
- * classpath. For .deb builds, the script automatically prefers an installed JDK 22+ jpackage
- * toolchain when available.
+ * classpath. For .deb and .rpm builds, the script automatically prefers an installed JDK 22+
+ * jpackage toolchain when available.
  *
  * Usage: bun run scripts/package-desktop.ts bun run scripts/package-desktop.ts --format appimage
  * bun run scripts/package-desktop.ts --format deb,appimage --skip-tests bun run
@@ -21,6 +23,7 @@
  * --dry-run
  */
 
+import { createHash } from 'node:crypto'
 import {
   chmodSync,
   cpSync,
@@ -34,7 +37,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 
-type PackageFormat = 'appimage' | 'deb' | 'exe' | 'msi' | 'dmg'
+type PackageFormat = 'appimage' | 'deb' | 'rpm' | 'exe' | 'msi' | 'dmg'
 type HostOs = 'linux' | 'windows' | 'macos'
 
 interface CliOptions {
@@ -42,6 +45,7 @@ interface CliOptions {
   outDir: string
   skipTests: boolean
   release: boolean
+  checksums: boolean
   dryRun: boolean
   help: boolean
 }
@@ -51,10 +55,10 @@ interface JdkCandidate {
   major: number
 }
 
-const ALL_FORMATS: readonly PackageFormat[] = ['appimage', 'deb', 'exe', 'msi', 'dmg']
+const ALL_FORMATS: readonly PackageFormat[] = ['appimage', 'deb', 'rpm', 'exe', 'msi', 'dmg']
 
 const HOST_DEFAULT_FORMATS: Record<HostOs, PackageFormat[]> = {
-  linux: ['deb', 'appimage'],
+  linux: ['deb', 'rpm', 'appimage'],
   windows: ['exe', 'msi'],
   macos: ['dmg'],
 }
@@ -62,6 +66,7 @@ const HOST_DEFAULT_FORMATS: Record<HostOs, PackageFormat[]> = {
 const FORMAT_REQUIRED_OS: Record<PackageFormat, HostOs> = {
   appimage: 'linux',
   deb: 'linux',
+  rpm: 'linux',
   exe: 'windows',
   msi: 'windows',
   dmg: 'macos',
@@ -111,7 +116,7 @@ function detectHostOs(): HostOs {
 function readDesktopMetadata(): { packageName: string; packageVersion: string; mainClass: string } {
   const fallback = {
     packageName: 'ShurikoVPN',
-    packageVersion: '1.0.0',
+    packageVersion: '2.0.0',
     mainClass: 'dev.shuriko.vpn.desktop.MainKt',
   }
   if (!existsSync(DESKTOP_BUILD_GRADLE)) return fallback
@@ -134,17 +139,18 @@ Usage:
   bun run scripts/package-desktop.ts [options]
 
 Options:
-  --format <list>   Target format(s): auto | all | appimage | deb | exe | msi | dmg
-                    Comma-separated lists are supported (e.g. --format deb,appimage).
+  --format <list>   Target format(s): auto | all | appimage | deb | rpm | exe | msi | dmg
+                    Comma-separated lists are supported (e.g. --format deb,rpm,appimage).
                     Default on ${hostOs}: ${defaults}
   --out-dir <path>  Output directory for final artifacts (default: dist/desktop)
   --skip-tests      Skip running :core:test and :desktop:test before packaging
   --release         Use ProGuard-minified Compose Desktop release tasks
+  --no-checksums    Skip generating SHA256SUMS.txt in the output directory
   --dry-run         Print resolved OS, targets, and commands without executing builds
   -h, --help        Show this help message
 
 Environment:
-  DESKTOP_JAVA_HOME Override JDK used by Compose jpackage / AppImage jlink (JDK 22+ recommended for .deb)
+  DESKTOP_JAVA_HOME Override JDK used by Compose jpackage / AppImage jlink (JDK 22+ recommended for .deb/.rpm)
   APPIMAGETOOL      Path to a pre-installed appimagetool binary on Linux
 `)
 }
@@ -154,6 +160,7 @@ function parseArgs(argv: string[], hostOs: HostOs): CliOptions {
   let outDir = join(REPO_ROOT, 'dist', 'desktop')
   let skipTests = false
   let release = false
+  let checksums = true
   let dryRun = false
   let help = false
 
@@ -165,6 +172,8 @@ function parseArgs(argv: string[], hostOs: HostOs): CliOptions {
       skipTests = true
     } else if (arg === '--release') {
       release = true
+    } else if (arg === '--no-checksums') {
+      checksums = false
     } else if (arg === '--dry-run') {
       dryRun = true
     } else if (arg === '--format' || arg.startsWith('--format=')) {
@@ -185,7 +194,7 @@ function parseArgs(argv: string[], hostOs: HostOs): CliOptions {
   }
 
   const formats = resolveRequestedFormats(rawFormat, hostOs)
-  return { formats, outDir, skipTests, release, dryRun, help }
+  return { formats, outDir, skipTests, release, checksums, dryRun, help }
 }
 
 function resolveRequestedFormats(rawFormat: string | null, hostOs: HostOs): PackageFormat[] {
@@ -701,6 +710,38 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KB`
 }
 
+function sha256File(filePath: string): string {
+  return createHash('sha256').update(readFileSync(filePath)).digest('hex')
+}
+
+function writeSha256Sums(outDir: string, artifacts: string[]): string {
+  const sumsPath = join(outDir, 'SHA256SUMS.txt')
+  const entries = new Map<string, string>()
+
+  if (existsSync(sumsPath)) {
+    for (const line of readFileSync(sumsPath, 'utf8').split(/\r?\n/)) {
+      const match = line.match(/^([a-f0-9]{64})\s+\*?(.+)$/i)
+      if (!match) continue
+      const [, hash, fileName] = match
+      if (existsSync(join(outDir, fileName))) {
+        entries.set(fileName, hash.toLowerCase())
+      }
+    }
+  }
+
+  for (const artifact of artifacts) {
+    if (!existsSync(artifact)) continue
+    entries.set(basename(artifact), sha256File(artifact))
+  }
+
+  const lines = [...entries.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([fileName, hash]) => `${hash}  ${fileName}`)
+
+  writeFileSync(sumsPath, `${lines.join('\n')}\n`, 'utf8')
+  return sumsPath
+}
+
 function checkLinuxPrerequisites(formats: PackageFormat[], dryRun: boolean): void {
   if (dryRun) return
   const missing: string[] = []
@@ -715,10 +756,15 @@ function checkLinuxPrerequisites(formats: PackageFormat[], dryRun: boolean): voi
       missing.push('fakeroot (package: fakeroot — required for .deb packaging)')
     }
   }
+  if (formats.includes('rpm')) {
+    if (!Bun.which('rpmbuild')) {
+      missing.push('rpmbuild (package: rpm-tools on Arch / rpm on Debian/Ubuntu — required for .rpm packaging)')
+    }
+  }
   if (missing.length > 0) {
     throw new Error(
       `Missing required Linux packaging tools:\n  - ${missing.join('\n  - ')}\n` +
-        `Install them (e.g. 'sudo pacman -S binutils dpkg fakeroot' or 'sudo apt install binutils dpkg fakeroot') and retry.`,
+        `Install them (e.g. 'sudo pacman -S binutils dpkg fakeroot rpm-tools' or 'sudo apt install binutils dpkg fakeroot rpm') and retry.`,
     )
   }
 }
@@ -750,10 +796,14 @@ async function main(): Promise<void> {
 
   if (hostOs === 'linux') {
     checkLinuxPrerequisites(options.formats, options.dryRun)
-    if (options.formats.includes('deb') && desktopJdk && desktopJdk.major === 21) {
+    if (
+      options.formats.some((f) => f === 'deb' || f === 'rpm') &&
+      desktopJdk &&
+      desktopJdk.major === 21
+    ) {
       console.warn(
-        `\n[WARN] Building .deb with JDK 21 (${desktopJdk.home}). OpenJDK 21 jpackage launchers suffer from JDK-8348560 (SIGABRT on exit). ` +
-          `Install JDK 22+ (or set DESKTOP_JAVA_HOME=/path/to/jdk-22+) for .deb builds. ` +
+        `\n[WARN] Building .deb/.rpm with JDK 21 (${desktopJdk.home}). OpenJDK 21 jpackage launchers suffer from JDK-8348560 (SIGABRT on exit). ` +
+          `Install JDK 22+ (or set DESKTOP_JAVA_HOME=/path/to/jdk-22+) for .deb/.rpm builds. ` +
           `The .AppImage build bypasses libapplauncher.so and is unaffected.\n`,
       )
     }
@@ -794,11 +844,25 @@ async function main(): Promise<void> {
     }
   }
 
+  let sumsPath: string | null = null
+  if (options.checksums) {
+    if (options.dryRun) {
+      sumsPath = join(options.outDir, 'SHA256SUMS.txt')
+      console.log(`\n==> [DRY RUN] Would generate ${sumsPath}`)
+    } else if (artifacts.length > 0) {
+      sumsPath = writeSha256Sums(options.outDir, artifacts)
+      console.log(`\n==> Wrote SHA-256 checksums -> ${sumsPath}`)
+    }
+  }
+
   console.log(`\n==> Packaging complete!`)
   for (const artifact of artifacts) {
     const sizeLabel =
       !options.dryRun && existsSync(artifact) ? ` (${formatBytes(statSync(artifact).size)})` : ''
     console.log(`  • ${artifact}${sizeLabel}`)
+  }
+  if (sumsPath) {
+    console.log(`  • ${sumsPath}`)
   }
 }
 

@@ -1,0 +1,162 @@
+name: Release Desktop Installers
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      proguard_release:
+        description: 'Use ProGuard-minified Compose Desktop release tasks (--release)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux (.deb, .rpm, .AppImage)
+            os: ubuntu-latest
+            formats: deb,rpm,appimage
+            artifact_name: desktop-linux
+          - label: Windows (.exe, .msi)
+            os: windows-latest
+            formats: exe,msi
+            artifact_name: desktop-windows
+          - label: macOS (.dmg)
+            os: macos-latest
+            formats: dmg
+            artifact_name: desktop-macos
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 25 for Linux jpackage (avoids JDK-8348560)
+        if: runner.os == 'Linux'
+        id: jdk_package
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup JDK 21 (Gradle toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils dpkg fakeroot rpm
+
+      - name: Ensure WiX Toolset 3.x is available on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            $wixDirs = @(
+              "${env:WIX}bin",
+              "C:\Program Files (x86)\WiX Toolset v3.14\bin",
+              "C:\Program Files (x86)\WiX Toolset v3.11\bin"
+            ) | Where-Object { $_ -and (Test-Path (Join-Path $_ "candle.exe")) }
+
+            if ($wixDirs.Count -gt 0) {
+              $wixDirs[0] | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            } else {
+              choco install wixtoolset --version=3.14.1 -y --no-progress
+              "C:\Program Files (x86)\WiX Toolset v3.14\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            }
+          }
+
+      - name: Package desktop installers
+        shell: bash
+        env:
+          DESKTOP_JAVA_HOME: ${{ runner.os == 'Linux' && steps.jdk_package.outputs.path || '' }}
+        run: |
+          EXTRA_ARGS=""
+          if [[ "${{ inputs.proguard_release }}" == "true" ]]; then
+            EXTRA_ARGS="--release"
+          fi
+          bun run scripts/package-desktop.ts \
+            --format "${{ matrix.formats }}" \
+            --out-dir dist/desktop \
+            --no-checksums \
+            $EXTRA_ARGS
+
+      - name: Upload built installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist/desktop/*
+          if-no-files-found: error
+
+  release:
+    name: Checksums & GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all platform installers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate unified SHA256SUMS.txt
+        run: |
+          cd release-assets
+          LC_ALL=C sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # Optional: configure GPG_PRIVATE_KEY (and optional GPG_PASSPHRASE) in repository
+      # secrets to automatically publish a detached GPG signature (SHA256SUMS.txt.asc).
+      - name: GPG-sign SHA256SUMS.txt (when secret is configured)
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [[ -z "${GPG_PRIVATE_KEY:-}" ]]; then
+            echo "GPG_PRIVATE_KEY secret not set; skipping GPG signature."
+            exit 0
+          fi
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/ {print $5; exit}')
+          if [[ -n "${GPG_PASSPHRASE:-}" ]]; then
+            printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+              --passphrase-fd 0 --local-user "$KEY_ID" --armor --detach-sign release-assets/SHA256SUMS.txt
+          else
+            gpg --batch --yes --local-user "$KEY_ID" --armor --detach-sign release-assets/SHA256SUMS.txt
+          fi
+
+      - name: Upload combined release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuriko-desktop-release
+          path: release-assets/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

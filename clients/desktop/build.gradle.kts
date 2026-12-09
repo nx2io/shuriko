@@ -57,7 +57,7 @@ compose.desktop {
                 TargetFormat.Rpm,
             )
             packageName = "ShurikoVPN"
-            packageVersion = "1.0.0"
+            packageVersion = "2.0.0"
             description = "Privacy-first WireGuard VPN client with unlinkable blind-token authentication"
             vendor = "Shuriko VPN"
 
