@@ -239,7 +239,13 @@ function resolveGradleCommand(hostOs: HostOs): string[] {
   if (hostOs === 'windows') {
     const wrapper = join(CLIENTS_DIR, 'gradlew.bat')
     if (existsSync(wrapper)) return ['cmd.exe', '/c', wrapper]
-    return ['gradle.bat']
+    const systemGradleBat = Bun.which('gradle.bat')
+    if (systemGradleBat) return ['cmd.exe', '/c', systemGradleBat]
+    const systemGradle = Bun.which('gradle')
+    if (systemGradle) {
+      return /\.(bat|cmd)$/i.test(systemGradle) ? ['cmd.exe', '/c', systemGradle] : [systemGradle]
+    }
+    throw new Error('Neither clients/gradlew.bat nor a system `gradle` binary was found on PATH.')
   }
   const wrapper = join(CLIENTS_DIR, 'gradlew')
   if (existsSync(wrapper)) {
@@ -314,6 +320,29 @@ function resolveDesktopJdk(hostOs: HostOs): JdkCandidate | null {
     }
   }
 
+  if (hostOs === 'windows') {
+    const programFiles = process.env.ProgramFiles || 'C:\\Program Files'
+    const localAppData = process.env.LOCALAPPDATA
+    const vendorRoots = [
+      join(programFiles, 'Eclipse Adoptium'),
+      join(programFiles, 'Java'),
+      join(programFiles, 'Microsoft'),
+      join(programFiles, 'BellSoft'),
+      join(programFiles, 'Zulu'),
+      join(programFiles, 'Amazon Corretto'),
+      ...(localAppData ? [join(localAppData, 'Programs', 'Eclipse Adoptium')] : []),
+    ]
+    for (const root of vendorRoots) {
+      if (!existsSync(root)) continue
+      for (const entry of readdirSync(root, { withFileTypes: true })) {
+        if (entry.isDirectory() || entry.isSymbolicLink()) {
+          addCandidate(join(root, entry.name))
+        }
+      }
+    }
+    addCandidate(join(programFiles, 'Android', 'Android Studio', 'jbr'))
+  }
+
   if (candidates.length === 0) return null
 
   // Prefer JDK 22+ on Linux (fixes JDK-8348560 in jpackage libapplauncher.so); pick newest valid JDK.
@@ -336,6 +365,14 @@ function runCommand(
   if (opts.env) {
     for (const [k, v] of Object.entries(opts.env)) {
       if (v !== undefined) {
+        if (process.platform === 'win32') {
+          const existingKey = Object.keys(mergedEnv).find(
+            (key) => key.toLowerCase() === k.toLowerCase(),
+          )
+          if (existingKey && existingKey !== k) {
+            delete mergedEnv[existingKey]
+          }
+        }
         mergedEnv[k] = v
       }
     }
@@ -658,11 +695,12 @@ function buildGradleInstaller(params: {
   format: Exclude<PackageFormat, 'appimage'>
   gradleCmd: string[]
   desktopJdk: JdkCandidate | null
+  gradleEnv?: Record<string, string | undefined>
   outDir: string
   release: boolean
   dryRun: boolean
 }): string[] {
-  const { format, gradleCmd, desktopJdk, outDir, release, dryRun } = params
+  const { format, gradleCmd, desktopJdk, gradleEnv, outDir, release, dryRun } = params
   const cap = format.charAt(0).toUpperCase() + format.slice(1)
   const task = release ? `:desktop:packageRelease${cap}` : `:desktop:package${cap}`
   const variantDir = release ? 'main-release' : 'main'
@@ -682,7 +720,7 @@ function buildGradleInstaller(params: {
   }
 
   console.log(`\n==> Building .${format} installer (${task})...`)
-  runCommand(gradleArgs, { cwd: CLIENTS_DIR, dryRun })
+  runCommand(gradleArgs, { cwd: CLIENTS_DIR, env: gradleEnv, dryRun })
 
   if (dryRun) {
     return [join(outDir, `<generated>.${format}`)]
@@ -742,6 +780,63 @@ function writeSha256Sums(outDir: string, artifacts: string[]): string {
   return sumsPath
 }
 
+function resolveWindowsWixBinDir(): string | null {
+  const candleOnPath = Bun.which('candle')
+  if (candleOnPath && Bun.which('light')) {
+    return dirname(candleOnPath)
+  }
+  const programFilesX86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'
+  const programFiles = process.env.ProgramFiles || 'C:\\Program Files'
+  const candidates = [
+    process.env.WIX ? join(process.env.WIX, 'bin') : null,
+    join(programFilesX86, 'WiX Toolset v3.14', 'bin'),
+    join(programFilesX86, 'WiX Toolset v3.11', 'bin'),
+    join(programFiles, 'WiX Toolset v3.14', 'bin'),
+  ].filter((d): d is string => Boolean(d))
+
+  for (const dir of candidates) {
+    if (existsSync(join(dir, 'candle.exe')) && existsSync(join(dir, 'light.exe'))) {
+      return dir
+    }
+  }
+  return null
+}
+
+function checkWindowsPrerequisites(
+  formats: PackageFormat[],
+  desktopJdk: JdkCandidate | null,
+  dryRun: boolean,
+): Record<string, string | undefined> {
+  const extraEnv: Record<string, string | undefined> = {}
+  const missing: string[] = []
+
+  if (!desktopJdk) {
+    missing.push(
+      'JDK 17+ with jlink.exe and jpackage.exe (install via: winget install EclipseAdoptium.Temurin.21.JDK, or set JAVA_HOME / DESKTOP_JAVA_HOME)',
+    )
+  } else if (!process.env.JAVA_HOME?.trim() || !isValidPackagingJdk(process.env.JAVA_HOME.trim())) {
+    extraEnv.JAVA_HOME = desktopJdk.home
+  }
+
+  const needsWix = formats.includes('exe') || formats.includes('msi')
+  if (needsWix) {
+    const wixBinDir = resolveWindowsWixBinDir()
+    if (!wixBinDir) {
+      missing.push(
+        'WiX Toolset v3.x (candle.exe & light.exe — required by jpackage for .exe/.msi; install via: choco install wixtoolset --version=3.14.1 or WiX v3.14 release)',
+      )
+    } else if (!Bun.which('candle') || !Bun.which('light')) {
+      const currentPath = process.env.PATH ?? process.env.Path ?? ''
+      extraEnv.PATH = `${wixBinDir};${currentPath}`
+    }
+  }
+
+  if (!dryRun && missing.length > 0) {
+    throw new Error(`Missing required Windows packaging tools:\n  - ${missing.join('\n  - ')}`)
+  }
+  return extraEnv
+}
+
 function checkLinuxPrerequisites(formats: PackageFormat[], dryRun: boolean): void {
   if (dryRun) return
   const missing: string[] = []
@@ -794,7 +889,10 @@ async function main(): Promise<void> {
     console.log(`  Mode     : DRY RUN`)
   }
 
-  if (hostOs === 'linux') {
+  let gradleEnv: Record<string, string | undefined> = {}
+  if (hostOs === 'windows') {
+    gradleEnv = checkWindowsPrerequisites(options.formats, desktopJdk, options.dryRun)
+  } else if (hostOs === 'linux') {
     checkLinuxPrerequisites(options.formats, options.dryRun)
     if (
       options.formats.some((f) => f === 'deb' || f === 'rpm') &&
@@ -813,6 +911,7 @@ async function main(): Promise<void> {
     console.log(`\n==> Running core & desktop unit tests...`)
     runCommand([...gradleCmd, ':core:test', ':desktop:test'], {
       cwd: CLIENTS_DIR,
+      env: gradleEnv,
       dryRun: options.dryRun,
     })
   }
@@ -836,6 +935,7 @@ async function main(): Promise<void> {
         format,
         gradleCmd,
         desktopJdk,
+        gradleEnv,
         outDir: options.outDir,
         release: options.release,
         dryRun: options.dryRun,
