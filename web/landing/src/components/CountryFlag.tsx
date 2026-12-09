@@ -44,14 +44,8 @@ export function CountryFlag({
                         fill="#eeeeee"
                         d="M464 512h48v-48L304 256 512 48V0h-48L256 208 48 0H0v48l208 208L0 464v48h48l208-208z"
                     />
-                    <path
-                        fill="#eeeeee"
-                        d="M512 320V192H320V0H192v192H0v128h192v192h128V320z"
-                    />
-                    <path
-                        fill="#d80027"
-                        d="M512 288v-64H288V0h-64v224H0v64h224v224h64V288z"
-                    />
+                    <path fill="#eeeeee" d="M512 320V192H320V0H192v192H0v128h192v192h128V320z" />
+                    <path fill="#d80027" d="M512 288v-64H288V0h-64v224H0v64h224v224h64V288z" />
                     <path
                         fill="#d80027"
                         d="M0 32V0l192 192h-32zm512 448v32L320 320h32zM32 512H0l192-192v32zM480 0h32L320 192v-32z"
@@ -61,14 +55,8 @@ export function CountryFlag({
             {upper === 'IS' && (
                 <>
                     <path fill="#0052b4" d="M0 0h512v512H0z" />
-                    <path
-                        fill="#eeeeee"
-                        d="M512 320V192H224V0H96v192H0v128h96v192h128V320z"
-                    />
-                    <path
-                        fill="#d80027"
-                        d="M512 288v-64H192V0h-64v224H0v64h128v224h64V288z"
-                    />
+                    <path fill="#eeeeee" d="M512 320V192H224V0H96v192H0v128h96v192h128V320z" />
+                    <path fill="#d80027" d="M512 288v-64H192V0h-64v224H0v64h128v224h64V288z" />
                 </>
             )}
             {upper === 'JP' && (
@@ -94,10 +82,7 @@ export function CountryFlag({
             {upper === 'SE' && (
                 <>
                     <path fill="#0052b4" d="M0 0h512v512H0z" />
-                    <path
-                        fill="#ffda44"
-                        d="M512 288v-64H192V0h-64v224H0v64h128v224h64V288z"
-                    />
+                    <path fill="#ffda44" d="M512 288v-64H192V0h-64v224H0v64h128v224h64V288z" />
                 </>
             )}
             {upper === 'SG' && (

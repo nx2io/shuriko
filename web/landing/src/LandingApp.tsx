@@ -10,11 +10,9 @@ import MultiplatformShowcase from './components/MultiplatformShowcase.tsx';
 import Navbar from './components/Navbar.tsx';
 import PricingSection from './components/PricingSection.tsx';
 import SecurityAndFaqSection from './components/SecurityAndFaqSection.tsx';
-import TrustStrip from './components/TrustStrip.tsx';
-import UseCasesSection from './components/UseCasesSection.tsx';
 import WhyBlindSection from './components/WhyBlindSection.tsx';
 import { INITIAL_LANDING_STATE, type LandingInitialState } from './data/landingData.ts';
-import { useLenisGsap, useReducedMotionSafe } from './hooks/useLenisGsap.ts';
+import { useReducedMotionSafe } from './hooks/useReducedMotion.ts';
 
 interface LandingAppProps {
     initialState?: LandingInitialState;
@@ -22,15 +20,10 @@ interface LandingAppProps {
 
 const THEME_STORAGE_KEY = 'shuriko_landing_theme';
 
-export function LandingApp({
-    initialState = INITIAL_LANDING_STATE,
-}: LandingAppProps) {
+export function LandingApp({ initialState = INITIAL_LANDING_STATE }: LandingAppProps) {
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
     const reducedMotion = useReducedMotionSafe();
 
-    useLenisGsap(reducedMotion);
-
-    // Sync theme on mount with saved preference or system prefers-color-scheme
     useEffect(() => {
         const resolveTheme = (): 'dark' | 'light' => {
             try {
@@ -91,13 +84,11 @@ export function LandingApp({
             </a>
             <Navbar theme={theme} onToggleTheme={handleToggleTheme} reducedMotion={reducedMotion} />
             <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-                <HeroShowcase theme={theme} reducedMotion={reducedMotion} />
-                <TrustStrip reducedMotion={reducedMotion} />
+                <HeroShowcase theme={theme} />
                 <WhyBlindSection reducedMotion={reducedMotion} />
-                <FeatureShowcase reducedMotion={reducedMotion} />
+                <FeatureShowcase />
                 <GlobalNetworkMap reducedMotion={reducedMotion} />
-                <ComparisonSection reducedMotion={reducedMotion} />
-                <UseCasesSection reducedMotion={reducedMotion} />
+                <ComparisonSection />
                 <MultiplatformShowcase
                     reducedMotion={reducedMotion}
                     availableDownloads={initialState.availableDownloads}
@@ -105,7 +96,7 @@ export function LandingApp({
                 <PricingSection reducedMotion={reducedMotion} />
                 <SecurityAndFaqSection reducedMotion={reducedMotion} />
             </main>
-            <FinalCtaFooter reducedMotion={reducedMotion} />
+            <FinalCtaFooter />
         </div>
     );
 }

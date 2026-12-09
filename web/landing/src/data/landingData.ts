@@ -130,10 +130,7 @@ export function detectClientPlatform(): ClientPlatform['id'] | null {
     const ua = navigator.userAgent.toLowerCase();
     const platform = (navigator.platform || '').toLowerCase();
 
-    if (
-        /iphone|ipad|ipod/.test(ua) ||
-        (platform === 'macintel' && navigator.maxTouchPoints > 1)
-    ) {
+    if (/iphone|ipad|ipod/.test(ua) || (platform === 'macintel' && navigator.maxTouchPoints > 1)) {
         return 'ios';
     }
     if (/android/.test(ua)) return 'android';

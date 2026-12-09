@@ -92,24 +92,21 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
     };
 
     return (
-        <section
-            id="faq"
-            className="bg-band border-t border-border-subtle py-12 sm:py-16 overflow-x-clip"
-        >
+        <section id="faq" className="bg-canvas py-14 sm:py-20 overflow-x-clip">
             <div className="max-w-[1280px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                 {/* Honest Protections & Limits Column */}
                 <div id="security" className="flex flex-col gap-6">
                     <div className="flex flex-col gap-2">
-                        <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-crimson-text">
-                            HONEST TRANSPARENCY
-                        </span>
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
+                            Honest Transparency
+                        </p>
                         <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
                             What Shuriko Protects &amp; Honest Limits
                         </h2>
                     </div>
 
                     <div
-                        className="segmented-track flex-wrap self-start rounded-inner bg-canvas border border-border"
+                        className="segmented-track flex-wrap self-start rounded-inner bg-band border border-border"
                         role="tablist"
                         aria-label="Shuriko protections and honest limits"
                         onKeyDown={handleThreatKeyDown}
@@ -175,13 +172,10 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                                           transition: { duration: 0.14, ease: EASE_OUT },
                                       }
                             }
-                            className="flex flex-col gap-3"
+                            className="rounded-section bg-surface border border-border divide-y divide-border-subtle overflow-hidden"
                         >
                             {threatEntries.map((entry) => (
-                                <div
-                                    key={entry.title}
-                                    className="p-4 rounded-card bg-surface border border-border-subtle flex flex-col gap-2"
-                                >
+                                <div key={entry.title} className="p-4 sm:p-5 flex flex-col gap-1.5">
                                     <div className="flex items-center justify-between gap-2">
                                         <h3 className="font-display text-sm font-bold text-text-primary m-0">
                                             {entry.title}
@@ -205,9 +199,9 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                     </AnimatePresence>
 
                     {/* Open-Source & Independent Audit Note */}
-                    <div className="p-4 rounded-card bg-canvas border border-border-subtle flex flex-col gap-2">
-                        <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-crimson-text">
-                            <ShieldCheck size={13} />
+                    <div className="pt-2 flex flex-col gap-1.5">
+                        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-crimson-text">
+                            <ShieldCheck size={13} aria-hidden="true" />
                             <span>Open-Source &amp; Audit Commitment</span>
                         </div>
                         <p className="text-xs text-text-muted m-0 leading-relaxed">
@@ -222,9 +216,9 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
                 {/* Categorized Keyboard-Accessible FAQ Accordion Column */}
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col gap-2">
-                        <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-crimson-text">
-                            QUESTIONS &amp; ANSWERS
-                        </span>
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
+                            Questions &amp; Answers
+                        </p>
                         <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
                             Frequently Asked Questions
                         </h2>
@@ -232,7 +226,7 @@ export function SecurityAndFaqSection({ reducedMotion }: SecurityAndFaqSectionPr
 
                     {/* Category Filter Pills */}
                     <div
-                        className="segmented-track flex-wrap self-start rounded-inner bg-canvas border border-border"
+                        className="segmented-track flex-wrap self-start rounded-inner bg-band border border-border"
                         role="tablist"
                         aria-label="Filter questions by topic"
                         onKeyDown={handleFaqCategoryKeyDown}

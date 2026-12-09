@@ -5,8 +5,7 @@
 @theme static {
     --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono:
-        "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 
     --color-canvas: var(--canvas);
     --color-band: var(--band);
@@ -14,7 +13,6 @@
     --color-surface: var(--surface);
     --color-surface-high: var(--surface-high);
     --color-surface-highest: var(--surface-highest);
-    --color-glass-surface: var(--glass-surface);
 
     --color-crimson: var(--crimson);
     --color-crimson-text: var(--crimson-text);
@@ -140,7 +138,6 @@
     --surface: #1b1816;
     --surface-high: #24201d;
     --surface-highest: #2f2a26;
-    --glass-surface: rgba(27, 24, 22, 0.88);
 
     --crimson: #d4382a;
     --crimson-text: #f06354;
@@ -155,26 +152,20 @@
 
     --text-primary: #f4efe6;
     --text-secondary: #c7bfb3;
-    --text-muted: #9e9588;
-    --text-faint: #70685d;
+    --text-muted: #a89f92;
+    --text-faint: #8f8679;
 
     --border: rgba(244, 239, 230, 0.11);
     --border-subtle: rgba(244, 239, 230, 0.06);
     --border-emphasis: rgba(244, 239, 230, 0.22);
     --selected-row-tint: rgba(212, 56, 42, 0.14);
-    --dot-color: rgba(244, 239, 230, 0.085);
 
     --map-ocean: #0e0d0c;
     --map-land: #1e1c1a;
     --map-land-border: #393532;
-
-    --shadow-elevated: 0 24px 64px rgba(0, 0, 0, 0.62);
-    --glow-crimson: rgba(212, 56, 42, 0.22);
-    --hero-cursor-glow: rgba(212, 56, 42, 0.19);
-    --hero-cursor-dot: rgba(240, 99, 84, 0.36);
 }
 
-/* Washi (和紙) Light Palette — extracted 1:1 from clients/android/.../Color.kt */
+/* Washi (和紙) Light Palette — extracted from clients/android/.../Color.kt with WCAG AA contrast */
 [data-theme="light"] {
     color-scheme: light;
     --canvas: #f5f1e8;
@@ -183,7 +174,6 @@
     --surface: #fcfbf7;
     --surface-high: #e6dfd2;
     --surface-highest: #d9d0c0;
-    --glass-surface: rgba(252, 251, 247, 0.9);
 
     --crimson: #bf2d1f;
     --crimson-text: #b3261a;
@@ -191,62 +181,40 @@
     --crimson-container: #fce9e6;
     --on-crimson-container: #7a160d;
 
-    --emerald: #15804d;
+    --emerald: #0f6a3f;
     --emerald-container: #e3f5ec;
-    --amber: #b45309;
+    --amber: #92400e;
     --amber-container: #fdf3dc;
 
     --text-primary: #1c1917;
     --text-secondary: #47413a;
-    --text-muted: #61594f;
-    --text-faint: #8a8074;
+    --text-muted: #575047;
+    --text-faint: #6e655b;
 
     --border: rgba(28, 25, 23, 0.12);
     --border-subtle: rgba(28, 25, 23, 0.07);
     --border-emphasis: rgba(28, 25, 23, 0.24);
     --selected-row-tint: rgba(191, 45, 31, 0.09);
-    --dot-color: rgba(28, 25, 23, 0.1);
 
     --map-ocean: #e8e2d8;
     --map-land: #faf7f2;
     --map-land-border: #cbc3b6;
+}
 
-    --shadow-elevated: 0 20px 56px rgba(28, 25, 23, 0.12);
-    --glow-crimson: rgba(191, 45, 31, 0.11);
-    --hero-cursor-glow: rgba(191, 45, 31, 0.11);
-    --hero-cursor-dot: rgba(179, 38, 26, 0.26);
+html {
+    scroll-behavior: smooth;
 }
 
 html,
 body {
     max-width: 100%;
     overflow-x: clip;
-    scroll-padding-top: 96px;
-}
-
-html.lenis,
-html.lenis body {
-    height: auto;
-}
-
-.lenis.lenis-smooth {
-    scroll-behavior: auto;
+    scroll-padding-top: 72px;
 }
 
 :focus-visible {
     outline: 2px solid var(--crimson-bright);
     outline-offset: 3px;
-}
-
-.navbar-glass {
-    background: var(--glass-surface);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-}
-
-.bg-dot-grid {
-    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
-    background-size: 20px 20px;
 }
 
 .no-scrollbar {
@@ -273,46 +241,7 @@ html.lenis body {
     }
 
     [data-theme="light"] .bento-card {
-        box-shadow:
-            0 1px 2px rgba(28, 25, 23, 0.04),
-            0 4px 12px rgba(28, 25, 23, 0.03);
-    }
-
-    /* Signature Vermilion Seal Rail & Architectural Step Badges */
-    .seal-rail-track {
-        background: var(--border-subtle);
-        overflow: hidden;
-    }
-
-    .seal-rail-fill {
-        background: var(--crimson);
-        will-change: transform;
-    }
-
-    .step-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: var(--space-2xs) var(--space-sm);
-        border-radius: var(--radius-xs);
-        border: 1px solid var(--border-subtle);
-        background: var(--band);
-        color: var(--text-muted);
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.25;
-        transition:
-            background-color 180ms var(--ease-out),
-            border-color 180ms var(--ease-out),
-            color 180ms var(--ease-out);
-    }
-
-    .step-badge[data-active="true"] {
-        background: var(--crimson);
-        border-color: var(--crimson);
-        color: #fcfbf7;
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
     }
 
     /* Spacing-System Button & Control Primitives (proportional to font size) */
@@ -427,71 +356,9 @@ html.lenis body {
     }
 }
 
-.hero-spotlight::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse 64% 46% at 50% 8%, var(--glow-crimson), transparent 72%),
-        radial-gradient(ellipse 46% 36% at 72% 56%, var(--glow-crimson), transparent 74%);
-    pointer-events: none;
-}
-
-.hero-cursor-layer {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 320ms var(--ease-out);
-}
-
-[data-cursor-active="true"] .hero-cursor-layer {
-    opacity: 1;
-}
-
-.hero-cursor-glow {
-    background: radial-gradient(
-        520px circle at var(--cursor-x, 50%) var(--cursor-y, 45%),
-        var(--hero-cursor-glow),
-        transparent 70%
-    );
-}
-
-.hero-cursor-grid {
-    background-image: radial-gradient(var(--hero-cursor-dot) 1.25px, transparent 1.25px);
-    background-size: 22px 22px;
-    -webkit-mask-image: radial-gradient(
-        320px circle at var(--cursor-x, 50%) var(--cursor-y, 45%),
-        #000 0%,
-        rgba(0, 0, 0, 0.45) 48%,
-        transparent 100%
-    );
-    mask-image: radial-gradient(
-        320px circle at var(--cursor-x, 50%) var(--cursor-y, 45%),
-        #000 0%,
-        rgba(0, 0, 0, 0.45) 48%,
-        transparent 100%
-    );
-}
-
-@media (hover: none), (pointer: coarse) {
-    .hero-cursor-layer {
-        display: none;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .hero-cursor-layer {
-        display: none;
-    }
-    [data-hero-eyebrow],
-    [data-hero-word],
-    [data-hero-fade],
-    [data-hero-content],
-    main > section:not(#top),
-    footer {
-        opacity: 1 !important;
-        transform: none !important;
+    html {
+        scroll-behavior: auto;
     }
 
     *,

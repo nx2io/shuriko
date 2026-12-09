@@ -111,7 +111,7 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
                 hidden ? '-translate-y-full' : 'translate-y-0'
             }`}
         >
-            {/* Full-Width Solid Bar (opaque surface, zero glassy bleed-through) */}
+            {/* Full-Width Solid Bar */}
             <div
                 className={`relative w-full border-b transition-colors duration-200 ${
                     scrolled || mobileOpen
@@ -119,12 +119,6 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
                         : 'bg-canvas border-border-subtle'
                 }`}
             >
-                <div
-                    data-scroll-progress
-                    aria-hidden="true"
-                    className="seal-rail-fill absolute bottom-0 left-0 right-0 h-[1.5px] origin-left scale-x-0 pointer-events-none"
-                />
-
                 <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
                     <a
                         href="#top"
@@ -132,14 +126,11 @@ export function Navbar({ theme, onToggleTheme, reducedMotion }: NavbarProps) {
                         aria-label="Shuriko VPN Home"
                     >
                         <ShurikoMark size={22} />
-                        <span className="inline-flex items-baseline">
-                            <span className="font-display text-base font-bold tracking-[0.14em] text-text-primary">
-                                SHURI
+                        <span className="inline-flex items-baseline gap-1.5">
+                            <span className="font-display text-base font-bold tracking-[0.04em] text-text-primary">
+                                SHURIKO
                             </span>
-                            <span className="font-display text-base font-bold tracking-[0.14em] text-crimson">
-                                KO
-                            </span>
-                            <span className="ml-2 font-mono text-xs font-semibold tracking-[0.12em] text-text-muted uppercase">
+                            <span className="font-display text-sm font-medium tracking-[0.04em] text-crimson-text">
                                 VPN
                             </span>
                         </span>

@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { animate } from 'animejs';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { FeatureCollection, Geometry } from 'geojson';
 import { Activity, Lock, Radio, RotateCcw, X, ZoomIn } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import worldDataJson from 'world-atlas/countries-110m.json';
@@ -31,8 +30,6 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
     const [selectedNodeId, setSelectedNodeId] = useState('ch-zrh-01');
     const [isZoomed, setIsZoomed] = useState(false);
     const [popupOpen, setPopupOpen] = useState(true);
-    const activeRingRef = useRef<SVGCircleElement | null>(null);
-    const prevActiveIdRef = useRef<string | null>(null);
 
     const visibleNodes = useMemo(() => {
         return EXIT_NODES.filter((node) => {
@@ -120,33 +117,6 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
         };
     }, [isZoomed, activeProjectedNode]);
 
-    // Single non-infinite selection ring on active node change
-    useEffect(() => {
-        const currentId = activeProjectedNode?.id ?? null;
-        if (!currentId) return;
-
-        if (prevActiveIdRef.current === null) {
-            prevActiveIdRef.current = currentId;
-            return;
-        }
-        if (prevActiveIdRef.current === currentId) return;
-        prevActiveIdRef.current = currentId;
-
-        const ringEl = activeRingRef.current;
-        if (!ringEl || reducedMotion) return;
-
-        const ringAnim = animate(ringEl, {
-            scale: [1, 2.2],
-            opacity: [0.7, 0],
-            duration: 650,
-            ease: 'outCubic',
-        });
-
-        return () => {
-            ringAnim.cancel();
-        };
-    }, [activeProjectedNode?.id, reducedMotion]);
-
     const handleSelectLocation = (nodeId: string) => {
         setSelectedNodeId(nodeId);
         setIsZoomed(true);
@@ -167,8 +137,8 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                 {/* Header + Tier Filter */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="max-w-[56ch] flex flex-col gap-2">
-                        <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-crimson-text">
-                            Global Server Network, 10 Regions
+                        <span className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text">
+                            Global Server Network · 10 Regions
                         </span>
                         <h2 className="font-display text-2xl sm:text-4xl font-bold leading-[1.1] tracking-tight text-text-primary m-0">
                             10 RAM-Only Locations. Zero Disk Logs.
@@ -263,27 +233,6 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                         />
                                     ))}
                                 </g>
-
-                                {activeProjectedNode && (
-                                    <g>
-                                        <circle
-                                            key={`active-ring-${activeProjectedNode.id}`}
-                                            ref={activeRingRef}
-                                            cx={activeProjectedNode.x}
-                                            cy={activeProjectedNode.y}
-                                            r={9 * invScale}
-                                            opacity={0}
-                                            style={{
-                                                transformOrigin: `${activeProjectedNode.x}px ${activeProjectedNode.y}px`,
-                                            }}
-                                            className={
-                                                activeProjectedNode.freeTier
-                                                    ? 'fill-emerald/40'
-                                                    : 'fill-crimson/40'
-                                            }
-                                        />
-                                    </g>
-                                )}
                             </svg>
 
                             {/* Interactive Location Pins (counter-scaled so they stay crisp when zoomed) */}
@@ -352,7 +301,7 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                                   },
                                               }
                                     }
-                                    className="absolute bottom-2 inset-x-2 sm:inset-x-auto sm:left-3 sm:bottom-3 sm:w-80 z-30 rounded-card navbar-glass border border-border p-3 flex flex-col gap-3"
+                                    className="absolute bottom-2 inset-x-2 sm:inset-x-auto sm:left-3 sm:bottom-3 sm:w-80 z-30 rounded-card bg-surface border border-border p-3.5 flex flex-col gap-3"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <div className="flex items-center gap-2.5 min-w-0">
@@ -378,9 +327,9 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                         </button>
                                     </div>
 
-                                    <div className="grid grid-cols-3 gap-2">
-                                        <div className="p-2 rounded-inner bg-band/90 border border-border-subtle flex flex-col gap-0.5">
-                                            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-text-muted">
+                                    <div className="pt-2.5 border-t border-border-subtle grid grid-cols-3 divide-x divide-border-subtle">
+                                        <div className="pr-2 flex flex-col gap-0.5">
+                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                                                 <Radio
                                                     size={11}
                                                     className="text-emerald shrink-0"
@@ -388,27 +337,27 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                                 />
                                                 <span>Ping</span>
                                             </span>
-                                            <span className="font-display text-xs font-bold text-text-primary">
+                                            <span className="font-mono text-xs font-bold text-text-primary tabular-nums">
                                                 {activeNode.pingMs} ms
                                             </span>
                                         </div>
 
-                                        <div className="p-2 rounded-inner bg-band/90 border border-border-subtle flex flex-col gap-0.5">
-                                            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-text-muted">
+                                        <div className="px-2.5 flex flex-col gap-0.5">
+                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                                                 <Activity
                                                     size={11}
-                                                    className="text-crimson shrink-0"
+                                                    className="text-crimson-text shrink-0"
                                                     aria-hidden="true"
                                                 />
                                                 <span>Load</span>
                                             </span>
-                                            <span className="font-display text-xs font-bold text-text-primary">
+                                            <span className="font-mono text-xs font-bold text-text-primary tabular-nums">
                                                 {activeNode.load}%
                                             </span>
                                         </div>
 
-                                        <div className="p-2 rounded-inner bg-band/90 border border-border-subtle flex flex-col gap-0.5">
-                                            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-text-muted">
+                                        <div className="pl-2.5 flex flex-col gap-0.5">
+                                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                                                 <Lock
                                                     size={11}
                                                     className="text-emerald shrink-0"
@@ -417,7 +366,7 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                                 <span>Tier</span>
                                             </span>
                                             <span
-                                                className={`font-mono text-xs font-bold ${
+                                                className={`text-xs font-bold ${
                                                     activeNode.freeTier
                                                         ? 'text-emerald'
                                                         : 'text-crimson-text'

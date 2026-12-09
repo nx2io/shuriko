@@ -101,13 +101,17 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         expect(html).toContain('How Blind Privacy Works');
         expect(html).toMatch(/how blind privacy works/i);
 
-        // Funnel order: UseCasesSection (pinned horizontal) precedes #download, which precedes #pricing
-        const useCasesPos = html.indexOf('data-scroll-pinned="true"');
+        // Funnel order: #compare precedes #download, which precedes #pricing (zero scroll-hijack pins)
+        const comparePos = html.indexOf('id="compare"');
         const downloadPos = html.indexOf('id="download"');
         const pricingPos = html.indexOf('id="pricing"');
-        expect(useCasesPos).toBeGreaterThan(0);
-        expect(downloadPos).toBeGreaterThan(useCasesPos);
+        expect(comparePos).toBeGreaterThan(0);
+        expect(downloadPos).toBeGreaterThan(comparePos);
         expect(pricingPos).toBeGreaterThan(downloadPos);
+        expect(html).not.toContain('data-scroll-pinned');
+        expect(html).not.toContain('hero-spotlight');
+        expect(html).not.toContain('hero-cursor-glow');
+        expect(html).not.toContain('bg-dot-grid');
         expect(html).toContain('World map showing 10 Shuriko VPN RAM-only server locations');
         expect(html).toContain('fill-map-land');
 
@@ -250,10 +254,18 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         expect(cssText).toContain('--crimson-text');
         expect(cssText).toContain('#f06354');
         expect(cssText).toContain('#b3261a');
-        expect(cssText).toMatch(/:active:not\(:disabled\)[\s\S]*?transform:\s*scale\(\s*0?\.97\s*\)/);
-        expect(cssText).toMatch(/@media\s*\(\s*hover:\s*hover\s*\)\s*and\s*\(\s*pointer:\s*fine\s*\)/);
+        expect(cssText).toMatch(
+            /:active:not\(:disabled\)[\s\S]*?transform:\s*scale\(\s*0?\.97\s*\)/,
+        );
+        expect(cssText).toMatch(
+            /@media\s*\(\s*hover:\s*hover\s*\)\s*and\s*\(\s*pointer:\s*fine\s*\)/,
+        );
         expect(cssText).not.toContain('status-pulse');
         expect(cssText).not.toContain('statusPulse');
+        expect(cssText).not.toContain('hero-spotlight');
+        expect(cssText).not.toContain('hero-cursor-glow');
+        expect(cssText).not.toContain('bg-dot-grid');
+        expect(cssText).not.toContain('navbar-glass');
 
         const jsRes = await fetch(`${baseUrl}/dist/client.js`);
         expect(jsRes.status).toBe(200);
@@ -276,6 +288,8 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             expect(bundleContent).not.toContain('MagneticButton');
             expect(bundleContent).not.toContain('@react-three/fiber');
             expect(bundleContent).not.toContain('WebGLRenderer');
+            expect(bundleContent).not.toContain('ScrollTrigger');
+            expect(bundleContent).not.toContain('lenis-smooth');
         }
 
         // Deleted raster assets must return 404

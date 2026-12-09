@@ -1,64 +1,41 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import ShurikoMark from './ShurikoMark.tsx';
 
-interface FinalCtaFooterProps {
-    reducedMotion: boolean;
-}
-
-export function FinalCtaFooter({ reducedMotion: _reducedMotion }: FinalCtaFooterProps) {
+export function FinalCtaFooter() {
     return (
         <footer className="bg-canvas border-t border-border-subtle overflow-x-clip">
-            {/* Architectural Framed Final CTA */}
-            <div className="py-12 sm:py-16 px-4 sm:px-8 border-b border-border-subtle">
-                <div className="max-w-[1280px] mx-auto rounded-section bg-surface border border-border relative overflow-hidden py-12 sm:py-16 px-6 sm:px-10">
-                    <div
-                        aria-hidden="true"
-                        className="seal-rail-fill absolute top-0 left-0 right-0 h-[2px]"
-                    />
-                    <div className="relative z-10 max-w-[760px] mx-auto text-center flex flex-col items-center gap-6">
-                        <span className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-crimson-text">
-                            AD-FREE PRIVACY · ZERO TRACKERS
-                        </span>
-                        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-text-primary m-0">
-                            Stop trusting privacy policies.{' '}
-                            <span className="text-crimson">Switch to real privacy.</span>
-                        </h2>
-                        <p className="text-base text-text-secondary max-w-[52ch] m-0">
-                            Start with 2 GB/month completely ad-free across Android, iOS, macOS,
-                            Windows, and Linux, with no credit card or email required.
+            {/* Direct Final CTA Band */}
+            <div className="py-14 sm:py-16 px-4 sm:px-8 border-b border-border-subtle">
+                <div className="max-w-[1280px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                    <div className="max-w-[58ch] flex flex-col gap-3">
+                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-crimson-text m-0">
+                            Ready in under a minute
                         </p>
-                        <div className="flex flex-wrap justify-center gap-4 pt-2">
-                            <a
-                                href="#download"
-                                className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display text-sm font-semibold no-underline transition-colors"
-                            >
-                                <span>Download Shuriko Free</span>
-                                <ArrowRight size={16} />
-                            </a>
-                            <a
-                                href="#pricing"
-                                className="btn-lg rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary font-display text-sm font-semibold no-underline transition-colors"
-                            >
-                                View Pricing
-                            </a>
-                        </div>
+                        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-text-primary m-0">
+                            Stop trusting privacy policies. Switch to verifiable privacy.
+                        </h2>
+                        <p className="text-base text-text-secondary m-0">
+                            Start with 2&nbsp;GB/month ad-free across Android, iOS, macOS, Windows,
+                            and Linux, with no credit card or email required.
+                        </p>
+                    </div>
 
-                        <div className="pt-2 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-text-secondary">
-                            <span className="inline-flex items-center gap-2">
-                                <Check size={13} className="text-emerald" />
-                                <span>2 GB/mo Free Forever</span>
-                            </span>
-                            <span className="inline-flex items-center gap-2">
-                                <Check size={13} className="text-emerald" />
-                                <span>Guest Mode · No Email</span>
-                            </span>
-                            <span className="inline-flex items-center gap-2">
-                                <Check size={13} className="text-emerald" />
-                                <span>30-Day Money-Back Guarantee</span>
-                            </span>
-                        </div>
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                        <a
+                            href="#download"
+                            className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] font-display text-sm font-semibold no-underline transition-colors"
+                        >
+                            <span>Download Shuriko Free</span>
+                            <ArrowRight size={16} aria-hidden="true" />
+                        </a>
+                        <a
+                            href="#pricing"
+                            className="btn-lg rounded-inner bg-surface hover:bg-surface-high border border-border text-text-primary font-display text-sm font-semibold no-underline transition-colors"
+                        >
+                            Compare Plans
+                        </a>
                     </div>
                 </div>
             </div>
@@ -69,14 +46,11 @@ export function FinalCtaFooter({ reducedMotion: _reducedMotion }: FinalCtaFooter
                     <div className="col-span-2 lg:col-span-1 flex flex-col gap-3 max-w-[34ch]">
                         <div className="inline-flex items-center gap-2 select-none">
                             <ShurikoMark size={20} />
-                            <span className="inline-flex items-baseline">
-                                <span className="font-display text-base font-bold tracking-[0.14em] text-text-primary">
-                                    SHURI
+                            <span className="inline-flex items-baseline gap-1.5">
+                                <span className="font-display text-base font-bold tracking-[0.04em] text-text-primary">
+                                    SHURIKO
                                 </span>
-                                <span className="font-display text-base font-bold tracking-[0.14em] text-crimson">
-                                    KO
-                                </span>
-                                <span className="ml-2 font-mono text-xs font-semibold tracking-[0.14em] text-text-muted">
+                                <span className="font-display text-sm font-medium tracking-[0.04em] text-crimson-text">
                                     VPN
                                 </span>
                             </span>
@@ -88,7 +62,7 @@ export function FinalCtaFooter({ reducedMotion: _reducedMotion }: FinalCtaFooter
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <span className="font-mono font-bold uppercase tracking-wider text-text-primary">
+                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
                             Privacy
                         </span>
                         <a
@@ -112,7 +86,7 @@ export function FinalCtaFooter({ reducedMotion: _reducedMotion }: FinalCtaFooter
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <span className="font-mono font-bold uppercase tracking-wider text-text-primary">
+                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
                             Network &amp; Plans
                         </span>
                         <a
@@ -136,7 +110,7 @@ export function FinalCtaFooter({ reducedMotion: _reducedMotion }: FinalCtaFooter
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <span className="font-mono font-bold uppercase tracking-wider text-text-primary">
+                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
                             Apps
                         </span>
                         <a
@@ -160,7 +134,7 @@ export function FinalCtaFooter({ reducedMotion: _reducedMotion }: FinalCtaFooter
                     </div>
 
                     <div className="flex flex-col gap-3">
-                        <span className="font-mono font-bold uppercase tracking-wider text-text-primary">
+                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
                             Support &amp; Trust
                         </span>
                         <a

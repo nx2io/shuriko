@@ -13,11 +13,8 @@
         "test": "bun test ./test/landing.test.ts"
     },
     "dependencies": {
-        "animejs": "^4.0.2",
         "d3-geo": "^3.1.1",
         "framer-motion": "^12.6.3",
-        "gsap": "^3.12.7",
-        "lenis": "^1.2.3",
         "lucide-react": "^0.546.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
