@@ -1,14 +1,18 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "strict": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "baseUrl": ".",
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "types": ["@types/bun"]
-  }
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "paths": {
+            "@studio/*": ["./public/studio/*"],
+            "@playstore/*": ["./public/studio/images/playstore/*"],
+            "@landing/*": ["./web/landing/src/*"]
+        },
+        "jsx": "react-jsx",
+        "jsxImportSource": "react",
+        "types": ["@types/bun"]
+    }
 }

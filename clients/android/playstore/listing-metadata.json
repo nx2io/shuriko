@@ -1,41 +1,49 @@
 {
-  "generatedAt": "2026-11-28T10:00:00.000Z",
+  "generatedAt": "2026-12-10T14:39:45.210Z",
+  "theme": "washi-light-asanoha-obsidian-v2",
+  "backgroundSource": "public/marketing/shuriko_asanoha_light_*.png",
+  "generator": "bun public/studio/images/playstore/generate.ts",
   "textAssets": {
     "appName": "Shuriko VPN",
     "appNameMaxChars": 30,
-    "shortDescription": "Private WireGuard® VPN with 2 GB/month ad-free tier and blind-token privacy.",
+    "shortDescription": "Private WireGuard® VPN with blind-token privacy & 2 GB/mo ad-free tier.",
     "shortDescriptionMaxChars": 80,
     "fullDescriptionMaxChars": 4000,
-    "fullDescription": "Protect your connection on public Wi-Fi and mobile networks with Shuriko VPN—a WireGuard® VPN engineered for verifiable privacy, clean design, and zero ads.\n\nCORE PRIVACY ARCHITECTURE\n• Unlinkable Blind-Token Access (RFC 9474): Your account and your VPN tunnel are cryptographically separated using partially blind RSA signatures. Exit nodes verify your access token without ever receiving your email address, account ID, or billing record.\n• No Activity Logs: We never log your browsing history, DNS queries, destination IP addresses, or connection timestamps. Active WireGuard® peers live in volatile memory only until session expiry.\n• Encrypted Local Storage: Session tokens and device WireGuard® keys are encrypted at rest with Android Keystore.\n• Start Fast with Guest Mode: Connect right away with one tap—no email sign-up required for the Free Tier.\n\nSIMPLE, AD-FREE PLANS\n• Free Tier (2 GB/Month — Zero Ads): Every account includes 2 GB of full-speed encrypted WireGuard® data per month with zero ads and zero ad-tracking SDKs. Your allowance resets automatically on the 1st of each UTC month.\n• Shuriko Pro (Google Play Billing): Upgrade to a Monthly or discounted Yearly subscription directly through Google Play for unlimited encrypted data and access to all available exit locations.\n\nBUILT FOR EVERYDAY CONTROL\n• Modern WireGuard® Encryption: High-speed ChaCha20-Poly1305 encryption with Curve25519 key exchange.\n• Private On-Node DNS & Custom Resolvers: Uses Shuriko's local no-log Unbound DNS resolver by default, with optional Cloudflare, Quad9, and Google DNS.\n• Per-App Split Tunneling: Choose exactly which apps route through the encrypted VPN tunnel and which apps stay on your regular network.\n• Local Network Access Control: Keep printers, speakers, and LAN devices reachable or block local network access on untrusted Wi-Fi.\n• Android Always-On VPN & Kill Switch: Quick shortcut to Android's OS-enforced Always-on VPN and \"Block connections without VPN\" protection.\n• Optimal Server Selection & Live Switching: Automatically selects the lowest-latency available server, or switch exit locations anytime.\n\nANDROID VPNSERVICE DISCLOSURE\nShuriko VPN uses Android's official VpnService API as its core functionality to create an encrypted device-level WireGuard® tunnel between your Android device and our VPN exit servers. Shuriko VPN does not inspect, modify, inject ads into, sell, or log your network traffic or DNS queries.",
+    "fullDescription": "Protect your connection on public Wi-Fi and mobile networks with Shuriko VPN—a fast, open-source WireGuard® VPN engineered for unlinkable privacy, RAM-only exit servers, and a clean ad-free experience.\n\nWHY SHURIKO VPN\nMost VPNs ask you to trust a privacy promise while linking your billing account directly to every tunnel session. Shuriko VPN separates your account from your VPN traffic mathematically using RFC 9474 partially blind RSA signatures (RSAPBSSA-SHA384-PSS)—so exit servers verify your access without ever knowing who you are.\n\nUNLINKABLE PRIVACY ARCHITECTURE\n• Blind Access Tokens (RFC 9474): Your device seals a connection pass locally before checking your plan, then unseals it offline to sever the link between your account and tunnel. Exit nodes never see your email, account ID, or billing record.\n• RAM-Only Exit Servers: Active WireGuard® peers and spent-token tombstones live strictly in volatile memory and clear on expiry or restart. Exit nodes have no user database and write no browsing or activity logs to disk.\n• Encrypted Local Storage: Session tokens and device WireGuard® keys stay encrypted at rest with Android Keystore.\n• Diagnostics Off by Default: Optional analytics and crash reports stay completely disabled unless you explicitly opt in under Settings.\n\nSTART FAST — ZERO ADS, NO NAG WALLS\n• Free Plan (2 GB/Month — Forever Ad-Free): Includes 2 GB of full-speed encrypted WireGuard® data per UTC month with zero ads, zero ad-tracking SDKs, and no credit card required. Resets automatically on the 1st of each UTC month.\n• Instant Guest Mode: Connect with one tap right away—no email required for the Free tier. Use Google Sign-In or email & password anytime to sync or upgrade.\n• Shuriko Pro (Google Play Billing): Upgrade to a Monthly or discounted Yearly plan through Google Play for unlimited encrypted bandwidth and all global exit locations. Manage or cancel anytime in Google Play.\n\nPRECISION CONTROLS FOR EVERYDAY SECURITY\n• Modern WireGuard® Protocol: High-speed ChaCha20-Poly1305 encryption and Curve25519 key exchange for low latency, fast roaming, and minimal battery use.\n• Private On-Node DNS & Custom Resolvers: Uses our local no-log Unbound recursive DNS inside each exit node by default, or switch to Cloudflare, Cloudflare Shield (malware blocking), Cloudflare Family, Quad9, or Google DNS.\n• Per-App Split Tunneling: Route all apps through the tunnel, or choose exactly which apps to include or exclude.\n• Local Network Control: Keep home printers, speakers, and TVs reachable on trusted Wi-Fi, or block LAN access on untrusted networks.\n• Always-On VPN & Kill Switch: Direct shortcut to Android's OS-enforced Always-on VPN and \"Block connections without VPN\" protection.\n• Optimal Auto-Selection & Live Switching: Picks the fastest available server automatically, or lets you switch exit locations in one tap.\n\nOPEN SOURCE & BUILT FOR EVERYONE\n• Open-Source (AGPL-3.0-only): Inspect our Android app, blind-token crypto, control plane, and exit node code publicly, alongside our threat model and privacy policy.\n• In-App Account Deletion: Permanently erase your account and revoke sessions anytime from Settings.\n• 11 Languages & Adaptive Themes: English, Español, Français, Português, Русский, 日本語, 한국어, 简体中文, العربية, فارسی, and हिन्दी—with full RTL support plus Washi Light, Obsidian Dark, and System themes.\n\nANDROID VPNSERVICE DISCLOSURE\nShuriko VPN uses Android's official VpnService API as its core functionality to create an encrypted device-level WireGuard® tunnel between your Android device and our exit servers. Shuriko VPN does not inspect, modify, inject ads into, sell, or log your network traffic or DNS queries.",
     "appNameLength": 11,
-    "shortDescriptionLength": 76,
-    "fullDescriptionLength": 2443
+    "shortDescriptionLength": 71,
+    "fullDescriptionLength": 3686
   },
   "searchPhrases": [
     {
       "phrase": "WireGuard VPN",
       "intent": "Users searching specifically for fast, modern WireGuard protocol VPN clients on Android.",
-      "placement": "Short Description and Full Description core architecture and control sections."
+      "placement": "Short Description and Full Description opening & protocol sections."
     },
     {
       "phrase": "no logs VPN",
-      "intent": "Privacy-focused users looking for verifiable no-activity-log architecture.",
-      "placement": "Full Description core privacy architecture and VpnService disclosure."
+      "intent": "Privacy-focused users looking for verifiable RAM-only, no-activity-log architecture.",
+      "placement": "Unlinkable Privacy Architecture and VpnService disclosure."
     },
     {
       "phrase": "ad-free VPN",
       "intent": "Users tired of ad-heavy free VPN apps who prefer a clean 2 GB/month free allowance.",
-      "placement": "Short Description and Simple, Ad-Free Plans section."
+      "placement": "Short Description and Start Fast section."
     },
     {
       "phrase": "split tunneling",
       "intent": "Android power users wanting per-app VPN routing control.",
-      "placement": "Built for Everyday Control section."
+      "placement": "Precision Controls section."
     },
     {
       "phrase": "public Wi-Fi security",
       "intent": "Everyday users securing connections at airports, hotels, and cafes.",
       "placement": "Opening hook and Local Network Access Control section."
+    },
+    {
+      "phrase": "open source VPN",
+      "intent": "Privacy-conscious users seeking inspectable AGPL-3.0 client and server code.",
+      "placement": "Opening hook and Open Source section."
     }
   ],
   "imageAssets": [
@@ -49,10 +57,10 @@
       "width": 1024,
       "height": 500,
       "aspectRatio": "1024:500",
-      "format": "PNG (24-bit, no alpha)",
+      "format": "PNG (24-bit RGB, no alpha)",
       "maxSize": "Up to 15 MB",
-      "caption": "Private WireGuard® VPN. Zero Ads.",
-      "description": "Required Google Play Console Feature Graphic (1,024 × 500 px). NOTE: Recapture PNG before Play submission if legacy tagline still shows 'Zero Limits'."
+      "caption": "Turn on real privacy in one tap",
+      "description": "Google Play Console Feature Graphic (1024 × 500 px) on Shuriko Washi light Asanoha background with tilted Obsidian UI showcase."
     },
     {
       "id": "app-icon",
@@ -72,82 +80,82 @@
   ],
   "phoneScreenshots": [
     {
-      "id": "shot-01-home",
+      "id": "shot-01-one-tap",
       "number": "01",
-      "filename": "01_home_protected_1080x1920.png",
-      "publicUrl": "/playstore/01_home_protected_1080x1920.png",
-      "repoPath": "clients/android/playstore/01_home_protected_1080x1920.png",
+      "filename": "01_one_tap_privacy_1080x1920.png",
+      "publicUrl": "/playstore/01_one_tap_privacy_1080x1920.png",
+      "repoPath": "clients/android/playstore/01_one_tap_privacy_1080x1920.png",
       "dimensions": "1080 × 1920 px",
       "width": 1080,
       "height": 1920,
-      "aspectRatio": "9:16 (with 9:19.5 Phone)",
-      "headline": "Instant Privacy in One Tap",
-      "screenName": "HomeScreen (PROTECTED State)"
+      "aspectRatio": "9:16",
+      "headline": "Turn on privacy with one tap",
+      "screenName": "One-Tap WireGuard® & Guest Mode Hero"
     },
     {
-      "id": "shot-02-locations",
+      "id": "shot-02-free-tier",
       "number": "02",
-      "filename": "02_exit_locations_1080x1920.png",
-      "publicUrl": "/playstore/02_exit_locations_1080x1920.png",
-      "repoPath": "clients/android/playstore/02_exit_locations_1080x1920.png",
+      "filename": "02_free_forever_ad_free_1080x1920.png",
+      "publicUrl": "/playstore/02_free_forever_ad_free_1080x1920.png",
+      "repoPath": "clients/android/playstore/02_free_forever_ad_free_1080x1920.png",
       "dimensions": "1080 × 1920 px",
       "width": 1080,
       "height": 1920,
-      "aspectRatio": "9:16 (with 9:19.5 Phone)",
-      "headline": "Switch Exit Locations Anytime",
-      "screenName": "ServerPickerScreen (Exit Locations)"
+      "aspectRatio": "9:16",
+      "headline": "2 GB free every month",
+      "screenName": "Ad-Free Orbital Feature Showcase & Shuriko Pro"
     },
     {
-      "id": "shot-03-settings",
+      "id": "shot-03-blind-tokens",
       "number": "03",
-      "filename": "03_tunnel_cryptography_settings_1080x1920.png",
-      "publicUrl": "/playstore/03_tunnel_cryptography_settings_1080x1920.png",
-      "repoPath": "clients/android/playstore/03_tunnel_cryptography_settings_1080x1920.png",
+      "filename": "03_blind_token_privacy_1080x1920.png",
+      "publicUrl": "/playstore/03_blind_token_privacy_1080x1920.png",
+      "repoPath": "clients/android/playstore/03_blind_token_privacy_1080x1920.png",
       "dimensions": "1080 × 1920 px",
       "width": 1080,
       "height": 1920,
-      "aspectRatio": "9:16 (with 9:19.5 Phone)",
-      "headline": "Private DNS & Split Tunneling",
-      "screenName": "SettingsScreen (Always-On VPN, Private DNS & Split Tunneling)"
+      "aspectRatio": "9:16",
+      "headline": "Account never linked to traffic",
+      "screenName": "RFC 9474 Unlinkable Blind-Token Architecture"
     },
     {
-      "id": "shot-04-pro",
+      "id": "shot-04-ram-servers",
       "number": "04",
-      "filename": "04_shuriko_pro_entitlement_1080x1920.png",
-      "publicUrl": "/playstore/04_shuriko_pro_entitlement_1080x1920.png",
-      "repoPath": "clients/android/playstore/04_shuriko_pro_entitlement_1080x1920.png",
+      "filename": "04_ram_only_servers_1080x1920.png",
+      "publicUrl": "/playstore/04_ram_only_servers_1080x1920.png",
+      "repoPath": "clients/android/playstore/04_ram_only_servers_1080x1920.png",
       "dimensions": "1080 × 1920 px",
       "width": 1080,
       "height": 1920,
-      "aspectRatio": "9:16 (with 9:19.5 Phone)",
-      "headline": "2 GB/Mo Free or Unlimited Pro",
-      "screenName": "ProScreen (2 GB/Month Ad-Free Tier & Google Play Pro)"
+      "aspectRatio": "9:16",
+      "headline": "Fast RAM-only global servers",
+      "screenName": "Global World Map & Optimal Server Picker"
     },
     {
-      "id": "shot-05-auth",
+      "id": "shot-05-kill-switch",
       "number": "05",
-      "filename": "05_blind_signature_auth_1080x1920.png",
-      "publicUrl": "/playstore/05_blind_signature_auth_1080x1920.png",
-      "repoPath": "clients/android/playstore/05_blind_signature_auth_1080x1920.png",
+      "filename": "05_kill_switch_split_tunnel_1080x1920.png",
+      "publicUrl": "/playstore/05_kill_switch_split_tunnel_1080x1920.png",
+      "repoPath": "clients/android/playstore/05_kill_switch_split_tunnel_1080x1920.png",
       "dimensions": "1080 × 1920 px",
       "width": 1080,
       "height": 1920,
-      "aspectRatio": "9:16 (with 9:19.5 Phone)",
-      "headline": "Start Instantly with Guest Mode",
-      "screenName": "AuthScreen (One-Tap Guest & Account Sign-In)"
+      "aspectRatio": "9:16",
+      "headline": "Always-on protection",
+      "screenName": "Kill Switch, Per-App Split Tunneling, Private DNS & LAN Guard"
     },
     {
-      "id": "shot-06-disclosure",
+      "id": "shot-06-open-source",
       "number": "06",
-      "filename": "06_vpn_disclosure_zero_log_1080x1920.png",
-      "publicUrl": "/playstore/06_vpn_disclosure_zero_log_1080x1920.png",
-      "repoPath": "clients/android/playstore/06_vpn_disclosure_zero_log_1080x1920.png",
+      "filename": "06_open_source_honest_privacy_1080x1920.png",
+      "publicUrl": "/playstore/06_open_source_honest_privacy_1080x1920.png",
+      "repoPath": "clients/android/playstore/06_open_source_honest_privacy_1080x1920.png",
       "dimensions": "1080 × 1920 px",
       "width": 1080,
       "height": 1920,
-      "aspectRatio": "9:16 (with 9:19.5 Phone)",
-      "headline": "Transparent Zero-Log Disclosure",
-      "screenName": "VPN Service & Zero-Log Disclosure Modal"
+      "aspectRatio": "9:16",
+      "headline": "Open source. Honest privacy.",
+      "screenName": "AGPL-3.0 Transparency, Opt-In Diagnostics & 11 Languages"
     }
   ],
   "renderedFiles": [
@@ -155,43 +163,43 @@
       "filename": "feature_graphic_1024x500.png",
       "width": 1024,
       "height": 500,
-      "bytes": 136455
+      "bytes": 253391
     },
     {
-      "filename": "01_home_protected_1080x1920.png",
+      "filename": "01_one_tap_privacy_1080x1920.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 234124
+      "bytes": 380511
     },
     {
-      "filename": "02_exit_locations_1080x1920.png",
+      "filename": "02_free_forever_ad_free_1080x1920.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 200967
+      "bytes": 406183
     },
     {
-      "filename": "03_tunnel_cryptography_settings_1080x1920.png",
+      "filename": "03_blind_token_privacy_1080x1920.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 213938
+      "bytes": 432105
     },
     {
-      "filename": "04_shuriko_pro_entitlement_1080x1920.png",
+      "filename": "04_ram_only_servers_1080x1920.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 202169
+      "bytes": 345588
     },
     {
-      "filename": "05_blind_signature_auth_1080x1920.png",
+      "filename": "05_kill_switch_split_tunnel_1080x1920.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 186420
+      "bytes": 340613
     },
     {
-      "filename": "06_vpn_disclosure_zero_log_1080x1920.png",
+      "filename": "06_open_source_honest_privacy_1080x1920.png",
       "width": 1080,
       "height": 1920,
-      "bytes": 178717
+      "bytes": 376801
     }
   ]
 }
