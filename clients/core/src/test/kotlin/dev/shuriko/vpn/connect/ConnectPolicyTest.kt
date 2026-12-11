@@ -223,6 +223,39 @@ class ConnectPolicyTest {
         )
         assertTrue(macDriver.stop())
         assertTrue(macCmds.any { it.firstOrNull() == "osascript" })
+
+        // Windows start & stop fall back to elevated PowerShell (Start-Process -Verb RunAs) when direct wireguard.exe fails
+        var winUp = false
+        val winCmds = mutableListOf<List<String>>()
+        val winElevatedDriver = DesktopWgCliDriver(
+            interfaceName = "shuriko0",
+            os = TargetOs.WINDOWS,
+            commandRunner = { cmd ->
+                winCmds += cmd
+                when {
+                    cmd.firstOrNull() == "powershell.exe" && cmd.any { it.contains("/installtunnelservice") && it.contains("-Verb RunAs") } -> {
+                        winUp = true
+                        DesktopWgCliDriver.CommandOutput(0, "", "")
+                    }
+                    cmd.firstOrNull() == "powershell.exe" && cmd.any { it.contains("/uninstalltunnelservice") && it.contains("-Verb RunAs") } -> {
+                        winUp = false
+                        DesktopWgCliDriver.CommandOutput(0, "", "")
+                    }
+                    cmd.contains("show") -> {
+                        if (winUp) {
+                            DesktopWgCliDriver.CommandOutput(0, "interface: shuriko0", "")
+                        } else {
+                            DesktopWgCliDriver.CommandOutput(1, "", "Access is denied")
+                        }
+                    }
+                    else -> DesktopWgCliDriver.CommandOutput(1, "", "Access is denied")
+                }
+            },
+        )
+        assertTrue(winElevatedDriver.start("[Interface]\nPrivateKey = test\n"))
+        assertTrue(winElevatedDriver.stop())
+        assertTrue(winCmds.any { it.firstOrNull() == "powershell.exe" && it.any { arg -> arg.contains("/installtunnelservice") } })
+        assertTrue(winCmds.any { it.firstOrNull() == "powershell.exe" && it.any { arg -> arg.contains("/uninstalltunnelservice") } })
     }
 
     @Test

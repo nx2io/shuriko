@@ -108,6 +108,13 @@ class DesktopWgCliDriver(
             if (osa != null && osa.exitCode == 0) {
                 return true
             }
+        } else if (os == TargetOs.WINDOWS) {
+            val elevated = runWindowsElevatedWireGuard(
+                listOf("/installtunnelservice", confFile.absolutePath),
+            )
+            if (elevated != null && elevated.exitCode == 0) {
+                return true
+            }
         }
         shredConfigFile(confFile)
         activeConfigFile = null
@@ -129,12 +136,7 @@ class DesktopWgCliDriver(
         val target = confFile?.absolutePath ?: interfaceName
 
         val stopped = when (os) {
-            TargetOs.WINDOWS -> {
-                val res = runCatching {
-                    commandRunner(listOf(resolveWindowsBinary("wireguard.exe"), "/uninstalltunnelservice", interfaceName))
-                }.getOrNull()
-                (res != null && res.exitCode == 0) || isTunnelActive() == false
-            }
+            TargetOs.WINDOWS -> stopWindows()
 
             TargetOs.MACOS -> stopMacOs(target)
 
@@ -181,6 +183,43 @@ class DesktopWgCliDriver(
         }.getOrNull() ?: return null
         if (out.exitCode != 0 || out.stdout.isBlank()) return null
         return parseWgTransferOutput(out.stdout)
+    }
+
+    private fun stopWindows(): Boolean {
+        val direct = runCatching {
+            commandRunner(listOf(resolveWindowsBinary("wireguard.exe"), "/uninstalltunnelservice", interfaceName))
+        }.getOrNull()
+        if (direct != null && direct.exitCode == 0) return true
+        if (isTunnelActive() == false) return true
+
+        val elevated = runWindowsElevatedWireGuard(
+            listOf("/uninstalltunnelservice", interfaceName),
+        )
+        return (elevated != null && elevated.exitCode == 0) || isTunnelActive() == false
+    }
+
+    private fun runWindowsElevatedWireGuard(args: List<String>): CommandOutput? {
+        val wgExe = resolveWindowsBinary("wireguard.exe").replace("'", "''")
+        val psArgs = args.joinToString(", ") { arg ->
+            val escaped = arg.replace("'", "''")
+            if (escaped.any { it.isWhitespace() }) "'\"$escaped\"'" else "'$escaped'"
+        }
+        val script =
+            "try { \$p = Start-Process -FilePath '$wgExe' -ArgumentList @($psArgs) -Verb RunAs -WindowStyle Hidden -Wait -PassThru; " +
+                "if (\$null -eq \$p) { exit 1 }; exit \$p.ExitCode } catch { exit 1 }"
+        return runCatching {
+            commandRunner(
+                listOf(
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command",
+                    script,
+                ),
+            )
+        }.getOrNull()
     }
 
     private fun stopLinux(target: String): Boolean {

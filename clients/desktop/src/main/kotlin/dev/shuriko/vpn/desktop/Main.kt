@@ -18,8 +18,10 @@ import dev.shuriko.vpn.desktop.app.ShurikoDesktopApp
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.core.platform.DesktopTrayHost
 import dev.shuriko.vpn.desktop.core.platform.ShurikoTrayIconPainter
+import dev.shuriko.vpn.desktop.core.platform.applyDesktopAppWindowIcon
 import dev.shuriko.vpn.desktop.core.platform.enforceMinimumWindowSize
 import dev.shuriko.vpn.desktop.core.platform.isDesktopSystemTraySupported
+import dev.shuriko.vpn.desktop.core.platform.loadDesktopAppIconPainter
 
 /**
  * Entry point for the Shuriko VPN Desktop application (Windows, macOS & Linux).
@@ -42,6 +44,7 @@ fun main() = application {
     val isBusy = uiState.connectionPhase == DesktopConnectionPhase.PREPARING ||
         uiState.connectionPhase == DesktopConnectionPhase.STARTING
     val activeServer = controller.effectiveSelectedServer(uiState)
+    val appWindowIconPainter = remember { loadDesktopAppIconPainter() }
     val trayIconPainter = remember(isConnected, isBusy) {
         ShurikoTrayIconPainter(connected = isConnected, connecting = isBusy)
     }
@@ -81,11 +84,12 @@ fun main() = application {
         },
         visible = isWindowVisible,
         title = "Shuriko VPN",
-        icon = trayIconPainter,
+        icon = appWindowIconPainter ?: trayIconPainter,
         state = windowState,
     ) {
         LaunchedEffect(window) {
             enforceMinimumWindowSize(window)
+            applyDesktopAppWindowIcon(window)
         }
         ShurikoDesktopApp(controller = controller)
     }

@@ -6,20 +6,63 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.rememberTrayState
 import dev.shuriko.vpn.desktop.core.ui.craft.drawShurikoLogo
 import java.awt.Dimension
+import java.awt.Image
 import java.awt.SystemTray
+import java.awt.Taskbar
 import java.awt.Window
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
 
 /**
  * Checks whether the current desktop OS environment supports AWT [SystemTray].
  */
 fun isDesktopSystemTraySupported(): Boolean =
     runCatching { SystemTray.isSupported() }.getOrDefault(false)
+
+private const val DESKTOP_APP_ICON_RESOURCE = "icons/shuriko-app-icon.png"
+
+private fun loadDesktopAppIconBufferedImage(): BufferedImage? = runCatching {
+    val stream = Thread.currentThread().contextClassLoader
+        ?.getResourceAsStream(DESKTOP_APP_ICON_RESOURCE)
+        ?: object {}.javaClass.classLoader?.getResourceAsStream(DESKTOP_APP_ICON_RESOURCE)
+    stream?.use { ImageIO.read(it) }
+}.getOrNull()
+
+/**
+ * Loads the rounded dark Shuriko app icon as a Compose [Painter] for the desktop window.
+ */
+fun loadDesktopAppIconPainter(): Painter? = runCatching {
+    loadDesktopAppIconBufferedImage()?.toComposeImageBitmap()?.let { BitmapPainter(it) }
+}.getOrNull()
+
+/**
+ * Applies multi-resolution AWT window icon images (for Windows taskbar/Alt+Tab and Linux WMs)
+ * and sets the OS taskbar/dock icon when supported (e.g. macOS Dock).
+ */
+fun applyDesktopAppWindowIcon(window: Window) {
+    val base = loadDesktopAppIconBufferedImage() ?: return
+    val sizes = listOf(16, 24, 32, 48, 64, 128, 256)
+    val scaled: List<Image> = sizes.map { size ->
+        base.getScaledInstance(size, size, Image.SCALE_SMOOTH)
+    }
+    runCatching { window.setIconImages(scaled) }
+    runCatching {
+        if (Taskbar.isTaskbarSupported()) {
+            val taskbar = Taskbar.getTaskbar()
+            if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+                taskbar.iconImage = base
+            }
+        }
+    }
+}
 
 /**
  * Applies the enforced minimum window dimensions via AWT [Dimension].

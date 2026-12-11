@@ -74,15 +74,18 @@ compose.desktop {
                 "jdk.unsupported",
             )
 
-            val pngIcon = project.file("../android/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+            val desktopIconsDir = project.file("src/main/resources/icons")
+            val linuxPngIcon = desktopIconsDir.resolve("shuriko-app-icon.png")
+            val windowsIcoIcon = desktopIconsDir.resolve("shuriko-app-icon.ico")
+            val macIcnsIcon = desktopIconsDir.resolve("shuriko-app-icon.icns")
 
             linux {
                 shortcut = true
                 menuGroup = "Network"
                 appCategory = "Network"
                 debMaintainer = "dev@shuriko.dev"
-                if (pngIcon.exists()) {
-                    iconFile.set(pngIcon)
+                if (linuxPngIcon.exists()) {
+                    iconFile.set(linuxPngIcon)
                 }
             }
             windows {
@@ -90,10 +93,16 @@ compose.desktop {
                 shortcut = true
                 perUserInstall = true
                 upgradeUuid = "8f4b2c1a-9d6e-4e73-a1b2-5c3d9e0f4a12"
+                if (windowsIcoIcon.exists()) {
+                    iconFile.set(windowsIcoIcon)
+                }
             }
             macOS {
                 bundleID = "dev.shuriko.vpn.desktop"
                 dockName = "Shuriko VPN"
+                if (macIcnsIcon.exists()) {
+                    iconFile.set(macIcnsIcon)
+                }
             }
         }
     }

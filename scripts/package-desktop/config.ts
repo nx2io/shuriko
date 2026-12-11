@@ -45,12 +45,12 @@ export const CLIENTS_DIR = join(REPO_ROOT, 'clients');
 export const DESKTOP_BUILD_GRADLE = join(CLIENTS_DIR, 'desktop', 'build.gradle.kts');
 export const ICON_PNG_SOURCE = join(
     CLIENTS_DIR,
-    'android',
+    'desktop',
     'src',
     'main',
-    'res',
-    'mipmap-xxxhdpi',
-    'ic_launcher.png',
+    'resources',
+    'icons',
+    'shuriko-app-icon.png',
 );
 export const APPIMAGE_TOOL_CACHE_DIR = join(REPO_ROOT, '.cache', 'appimagetool');
 export const WIX_CACHE_DIR = join(REPO_ROOT, '.cache', 'wix314');
