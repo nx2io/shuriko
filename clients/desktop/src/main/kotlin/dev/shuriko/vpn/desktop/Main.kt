@@ -25,8 +25,8 @@ import dev.shuriko.vpn.desktop.core.platform.loadDesktopAppIconPainter
 
 /**
  * Entry point for the Shuriko VPN Desktop application (Windows, macOS & Linux).
- * - Compact Android-like default window (440x840dp) with enforced minimum size (380x680dp).
- * - Expands into a split-pane desktop layout when resized >= 840dp wide.
+ * - 4:3 default desktop window (960x720dp) with enforced 4:3 minimum size (640x480dp).
+ * - Uses a split-pane desktop layout when >= 840dp wide and collapses cleanly when narrower.
  * - Closing the window hides it to the system tray while keeping the WireGuard tunnel connected.
  */
 fun main() = application {
@@ -36,7 +36,7 @@ fun main() = application {
     var isWindowVisible by remember { mutableStateOf(true) }
 
     val windowState = rememberWindowState(
-        size = DpSize(440.dp, 840.dp),
+        size = DpSize(960.dp, 720.dp),
         position = WindowPosition(Alignment.Center),
     )
 

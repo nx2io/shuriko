@@ -2,6 +2,9 @@ package dev.shuriko.vpn.desktop.feature.pro.logic
 
 import dev.shuriko.vpn.connect.BillingEntitlementStatus
 import dev.shuriko.vpn.connect.BillingInterval
+import dev.shuriko.vpn.connect.DynamicBillingCatalog
+import dev.shuriko.vpn.connect.DynamicPlanOffer
+import dev.shuriko.vpn.connect.FREE_MONTHLY_QUOTA_BYTES
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopProPlansState
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
@@ -46,8 +49,9 @@ class DesktopBillingCoordinator(
                 return@launch
             }
 
-            // Inline offerings are unavailable (e.g., backend uses RevenueCat Web Purchase Link
-            // without a Web API key). Fetch the hosted purchase link from the backend for signed-in accounts.
+            // Inline offerings from /v1/billing/plans are unavailable (e.g. server has not configured
+            // REVENUECAT_WEB_API_KEY yet). Fetch the hosted purchase link if signed in, and fall back
+            // to the standard Shuriko Pro pricing catalog so plans always render cleanly on desktop.
             val fallbackSession = if (client.sessionToken != null && !uiState.value.isGuest) {
                 withContext(ioDispatcher) {
                     client.fetchWebCheckoutSession(interval = uiState.value.selectedBillingInterval)
@@ -56,24 +60,16 @@ class DesktopBillingCoordinator(
                 null
             }
 
+            val freeQuotaBytes = catalog?.freeMonthlyQuotaBytes ?: FREE_MONTHLY_QUOTA_BYTES
+            val fallbackCatalog = defaultDesktopBillingCatalog(freeQuotaBytes)
+
             uiState.update { state ->
-                val updatedQuota = if (catalog != null) {
-                    state.quota.copy(limitBytes = catalog.freeMonthlyQuotaBytes)
-                } else {
-                    state.quota
-                }
-                if (fallbackSession != null) {
-                    state.copy(
-                        proPlansState = DesktopProPlansState.WebPurchaseLink(fallbackSession.checkoutUrl),
-                        proCheckoutUrl = fallbackSession.checkoutUrl,
-                        quota = updatedQuota,
-                    )
-                } else {
-                    state.copy(
-                        proPlansState = DesktopProPlansState.Unavailable,
-                        quota = updatedQuota,
-                    )
-                }
+                val updatedQuota = state.quota.copy(limitBytes = freeQuotaBytes)
+                state.copy(
+                    proPlansState = DesktopProPlansState.Ready(fallbackCatalog),
+                    proCheckoutUrl = fallbackSession?.checkoutUrl ?: state.proCheckoutUrl,
+                    quota = updatedQuota,
+                )
             }
         }
     }
@@ -328,5 +324,34 @@ class DesktopBillingCoordinator(
     companion object {
         const val DEFAULT_POLL_INTERVAL_MS: Long = 4_000L
         const val DEFAULT_MAX_POLL_DURATION_MS: Long = 5 * 60_000L
+
+        /**
+         * Standard Shuriko Pro catalog matching the official pricing page, used as a fallback
+         * when `/v1/billing/plans` returns `available: false` or is temporarily unreachable.
+         */
+        fun defaultDesktopBillingCatalog(
+            freeMonthlyQuotaBytes: Long = FREE_MONTHLY_QUOTA_BYTES,
+        ): DynamicBillingCatalog = DynamicBillingCatalog(
+            available = true,
+            monthly = DynamicPlanOffer(
+                id = "shuriko_pro_monthly",
+                interval = BillingInterval.MONTHLY,
+                unitAmount = 500L,
+                currency = "usd",
+                formattedPrice = "$5.00",
+                packageId = "\$rc_monthly",
+            ),
+            yearly = DynamicPlanOffer(
+                id = "shuriko_pro_yearly",
+                interval = BillingInterval.YEARLY,
+                unitAmount = 3600L,
+                currency = "usd",
+                formattedPrice = "$36.00",
+                equivalentMonthlyFormatted = "$3.00",
+                packageId = "\$rc_annual",
+            ),
+            discountPercent = 40,
+            freeMonthlyQuotaBytes = freeMonthlyQuotaBytes,
+        )
     }
 }

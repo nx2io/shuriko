@@ -69,8 +69,8 @@ fun applyDesktopAppWindowIcon(window: Window) {
  */
 fun enforceMinimumWindowSize(
     window: Window,
-    minWidthPx: Int = 380,
-    minHeightPx: Int = 680,
+    minWidthPx: Int = 640,
+    minHeightPx: Int = 480,
 ) {
     window.minimumSize = Dimension(minWidthPx, minHeightPx)
 }

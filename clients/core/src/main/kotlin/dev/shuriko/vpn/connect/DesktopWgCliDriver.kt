@@ -68,8 +68,9 @@ class DesktopWgCliDriver(
                 }
                 probeWithWgShow("wg")
             }
-            TargetOs.MACOS -> probeWithWgShow(resolveMacBinary("wg"))
-            TargetOs.WINDOWS -> probeWithWgShow(resolveWindowsBinary("wg.exe"))
+            TargetOs.MACOS -> probeWithWgShow(resolveMacBinary("wg"), resolveMacInterfaceName())
+            TargetOs.WINDOWS -> probeWithWgShow(resolveWindowsBinary("wg.exe"), interfaceName)
+                ?: probeWindowsAdapterActive()
             else -> null
         }
     }
@@ -170,19 +171,112 @@ class DesktopWgCliDriver(
     }
 
     /**
-     * Queries `wg show <interface> transfer` and sums `<rx_bytes>` and `<tx_bytes>` across peers.
+     * Queries tunnel transfer counters `(rxBytes, txBytes)` across all desktop OSes without
+     * requiring root/administrator privileges:
+     * - Linux: reads `/sys/class/net/<interface>/statistics/{rx,tx}_bytes`, falling back to `wg show`.
+     * - macOS: tries `wg show <utun> transfer`, falling back to unprivileged `netstat -ibn -I <utun>`.
+     * - Windows: tries `wg.exe show <interface> transfer`, falling back to unprivileged PowerShell
+     *   `Get-NetAdapterStatistics -Name <interface>`.
      */
     fun trafficTotals(): Pair<Long, Long>? {
-        val wgBin = when (os) {
-            TargetOs.WINDOWS -> resolveWindowsBinary("wg.exe")
-            TargetOs.MACOS -> resolveMacBinary("wg")
-            else -> "wg"
+        return when (os) {
+            TargetOs.LINUX -> {
+                readLinuxSysfsTransfer(interfaceName)
+                    ?: queryWgShowTransfer("wg", interfaceName)
+            }
+            TargetOs.MACOS -> {
+                val resolvedIf = resolveMacInterfaceName()
+                queryWgShowTransfer(resolveMacBinary("wg"), resolvedIf)
+                    ?: queryMacNetstatTransfer(resolvedIf)
+            }
+            TargetOs.WINDOWS -> {
+                queryWgShowTransfer(resolveWindowsBinary("wg.exe"), interfaceName)
+                    ?: queryWindowsAdapterTransfer()
+            }
+            else -> null
         }
+    }
+
+    private fun queryWgShowTransfer(wgBin: String, targetInterface: String): Pair<Long, Long>? {
         val out = runCatching {
-            commandRunner(listOf(wgBin, "show", interfaceName, "transfer"))
+            commandRunner(listOf(wgBin, "show", targetInterface, "transfer"))
         }.getOrNull() ?: return null
         if (out.exitCode != 0 || out.stdout.isBlank()) return null
         return parseWgTransferOutput(out.stdout)
+    }
+
+    private fun readLinuxSysfsTransfer(targetInterface: String): Pair<Long, Long>? {
+        val statsDir = File("/sys/class/net/$targetInterface/statistics")
+        val rxFile = File(statsDir, "rx_bytes")
+        val txFile = File(statsDir, "tx_bytes")
+        if (!rxFile.isFile || !txFile.isFile) return null
+        val rx = runCatching { rxFile.readText().trim().toLongOrNull() }.getOrNull() ?: return null
+        val tx = runCatching { txFile.readText().trim().toLongOrNull() }.getOrNull() ?: return null
+        return rx to tx
+    }
+
+    private fun queryMacNetstatTransfer(targetInterface: String): Pair<Long, Long>? {
+        val out = runCatching {
+            commandRunner(listOf("netstat", "-ibn", "-I", targetInterface))
+        }.getOrNull() ?: return null
+        if (out.exitCode != 0 || out.stdout.isBlank()) return null
+        return parseMacNetstatOutput(out.stdout)
+    }
+
+    private fun queryWindowsAdapterTransfer(): Pair<Long, Long>? {
+        val escapedIf = interfaceName.replace("'", "''")
+        val script =
+            "\$s = Get-NetAdapterStatistics -Name '$escapedIf' -ErrorAction SilentlyContinue | Select-Object -First 1; " +
+                "if (\$s) { Write-Output \"\$(\$s.ReceivedBytes) \$(\$s.SentBytes)\" }"
+        val out = runCatching {
+            commandRunner(
+                listOf(
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command",
+                    script,
+                ),
+            )
+        }.getOrNull() ?: return null
+        if (out.exitCode != 0 || out.stdout.isBlank()) return null
+        return parseWindowsAdapterStatsOutput(out.stdout)
+    }
+
+    private fun probeWindowsAdapterActive(): Boolean? {
+        val escapedIf = interfaceName.replace("'", "''")
+        val script =
+            "(Get-NetAdapter -Name '$escapedIf' -ErrorAction SilentlyContinue | Select-Object -First 1).Status"
+        val out = runCatching {
+            commandRunner(
+                listOf(
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command",
+                    script,
+                ),
+            )
+        }.getOrNull() ?: return null
+        if (out.exitCode != 0) return null
+        val status = out.stdout.trim().lowercase()
+        return when {
+            status == "up" -> true
+            status.isEmpty() || status == "disconnected" || status == "disabled" || status == "not present" -> false
+            else -> null
+        }
+    }
+
+    private fun resolveMacInterfaceName(): String {
+        val nameFile = File("/var/run/wireguard/$interfaceName.name")
+        val resolved = runCatching {
+            if (nameFile.isFile) nameFile.readText().trim() else null
+        }.getOrNull()
+        return resolved?.takeIf { it.isNotEmpty() } ?: interfaceName
     }
 
     private fun stopWindows(): Boolean {
@@ -268,9 +362,9 @@ class DesktopWgCliDriver(
         return (osa != null && osa.exitCode == 0) || isTunnelActive() == false
     }
 
-    private fun probeWithWgShow(wgBin: String): Boolean? {
+    private fun probeWithWgShow(wgBin: String, targetInterface: String = interfaceName): Boolean? {
         val out = runCatching {
-            commandRunner(listOf(wgBin, "show", interfaceName))
+            commandRunner(listOf(wgBin, "show", targetInterface))
         }.getOrNull() ?: return null
         if (out.exitCode == 0) return true
         val err = out.stderr.lowercase()
@@ -360,6 +454,47 @@ class DesktopWgCliDriver(
                 }
             }
             return if (matched) totalRx to totalTx else null
+        }
+
+        /**
+         * Parses BSD/macOS `netstat -ibn -I <utun>` output and extracts `(Ibytes, Obytes)`
+         * from the `<Link#...>` row (or the first valid interface data row).
+         */
+        fun parseMacNetstatOutput(stdout: String): Pair<Long, Long>? {
+            var fallback: Pair<Long, Long>? = null
+            for (line in stdout.lineSequence()) {
+                val trimmed = line.trim()
+                if (trimmed.isEmpty() || trimmed.startsWith("Name")) continue
+                val parts = trimmed.split(Regex("\\s+"))
+                // Trailing columns are always: Ipkts Ierrs Ibytes Opkts Oerrs Obytes Coll (7 columns)
+                if (parts.size < 9) continue
+                val rx = parts[parts.size - 5].toLongOrNull() ?: continue
+                val tx = parts[parts.size - 2].toLongOrNull() ?: continue
+                if (parts.any { it.startsWith("<Link#") }) {
+                    return rx to tx
+                }
+                if (fallback == null) {
+                    fallback = rx to tx
+                }
+            }
+            return fallback
+        }
+
+        /**
+         * Parses `<receivedBytes> <sentBytes>` emitted by Windows `Get-NetAdapterStatistics`.
+         */
+        fun parseWindowsAdapterStatsOutput(stdout: String): Pair<Long, Long>? {
+            for (line in stdout.lineSequence()) {
+                val parts = line.trim().split(Regex("\\s+"))
+                if (parts.size >= 2) {
+                    val rx = parts[0].toLongOrNull()
+                    val tx = parts[1].toLongOrNull()
+                    if (rx != null && tx != null) {
+                        return rx to tx
+                    }
+                }
+            }
+            return null
         }
 
         internal const val MACOS_EXTRA_PATH = "/opt/homebrew/bin:/usr/local/bin"

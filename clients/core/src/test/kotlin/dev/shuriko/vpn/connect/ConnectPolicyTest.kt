@@ -256,6 +256,39 @@ class ConnectPolicyTest {
         assertTrue(winElevatedDriver.stop())
         assertTrue(winCmds.any { it.firstOrNull() == "powershell.exe" && it.any { arg -> arg.contains("/installtunnelservice") } })
         assertTrue(winCmds.any { it.firstOrNull() == "powershell.exe" && it.any { arg -> arg.contains("/uninstalltunnelservice") } })
+
+        // Unprivileged Windows traffic fallback via Get-NetAdapterStatistics when wg.exe show is denied
+        val winTrafficDriver = DesktopWgCliDriver(
+            interfaceName = "shuriko0",
+            os = TargetOs.WINDOWS,
+            commandRunner = { cmd ->
+                if (cmd.firstOrNull() == "powershell.exe" && cmd.any { it.contains("Get-NetAdapterStatistics") }) {
+                    DesktopWgCliDriver.CommandOutput(0, "9876543 1234567\r\n", "")
+                } else {
+                    DesktopWgCliDriver.CommandOutput(1, "", "Access is denied")
+                }
+            },
+        )
+        assertEquals(9876543L to 1234567L, winTrafficDriver.trafficTotals())
+
+        // Unprivileged macOS traffic fallback via netstat -ibn when wg show is denied
+        val macTrafficDriver = DesktopWgCliDriver(
+            interfaceName = "utun4",
+            os = TargetOs.MACOS,
+            commandRunner = { cmd ->
+                if (cmd.firstOrNull() == "netstat") {
+                    val sample = """
+                        Name       Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll
+                        utun4      1420  <Link#18>                          412     0     524288      310     0     262144     0
+                        utun4      1420  10.66.0.2     10.66.0.2            412     -     524288      310     -     262144     -
+                    """.trimIndent()
+                    DesktopWgCliDriver.CommandOutput(0, sample, "")
+                } else {
+                    DesktopWgCliDriver.CommandOutput(1, "", "Operation not permitted")
+                }
+            },
+        )
+        assertEquals(524288L to 262144L, macTrafficDriver.trafficTotals())
     }
 
     @Test

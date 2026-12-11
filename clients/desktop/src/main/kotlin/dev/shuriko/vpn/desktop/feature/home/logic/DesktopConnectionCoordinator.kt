@@ -385,6 +385,7 @@ class DesktopConnectionCoordinator(
         telemetryJob = scope.launch {
             var prevRx = 0L
             var prevTx = 0L
+            var prevSampleAtMs = 0L
             var hasBaseline = false
             var elapsedSec = 0L
             var ticksSinceReport = 0
@@ -421,13 +422,20 @@ class DesktopConnectionCoordinator(
                     consecutiveInactivePolls = 0
                 }
 
+                val sampleAtMs = System.currentTimeMillis()
                 val rx = totals?.first ?: prevRx
                 val tx = totals?.second ?: prevTx
-                val downBps = if (hasBaseline) (rx - prevRx).coerceAtLeast(0L).toDouble() else 0.0
-                val upBps = if (hasBaseline) (tx - prevTx).coerceAtLeast(0L).toDouble() else 0.0
+                val deltaSec = if (hasBaseline && prevSampleAtMs > 0L) {
+                    ((sampleAtMs - prevSampleAtMs) / 1000.0).coerceAtLeast(0.25)
+                } else {
+                    1.0
+                }
+                val downBps = if (hasBaseline) (rx - prevRx).coerceAtLeast(0L).toDouble() / deltaSec else 0.0
+                val upBps = if (hasBaseline) (tx - prevTx).coerceAtLeast(0L).toDouble() / deltaSec else 0.0
                 if (totals != null) {
                     prevRx = rx
                     prevTx = tx
+                    prevSampleAtMs = sampleAtMs
                     hasBaseline = true
                 }
 

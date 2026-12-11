@@ -314,8 +314,12 @@ class DesktopWebBillingTest {
             coordinator.loadBillingPlans()
             val expectedLink = "https://pay.rev.cat/shuriko_token/11111111-1111-4111-8111-111111111111"
             awaitCondition {
-                uiState.value.proPlansState == DesktopProPlansState.WebPurchaseLink(expectedLink)
+                uiState.value.proPlansState is DesktopProPlansState.Ready &&
+                    uiState.value.proCheckoutUrl == expectedLink
             }
+            val fallbackCatalog = (uiState.value.proPlansState as DesktopProPlansState.Ready).catalog
+            assertEquals("$36.00", fallbackCatalog.yearly?.formattedPrice)
+            assertEquals("$5.00", fallbackCatalog.monthly?.formattedPrice)
             assertEquals(expectedLink, uiState.value.proCheckoutUrl)
             assertTrue(coordinator.copyCheckoutLink())
             assertEquals(expectedLink, bridge.copiedTexts.firstOrNull())
@@ -369,7 +373,11 @@ class DesktopWebBillingTest {
 
         try {
             coordinator.loadBillingPlans()
-            awaitCondition { uiState.value.proPlansState == DesktopProPlansState.Unavailable }
+            awaitCondition { uiState.value.proPlansState is DesktopProPlansState.Ready }
+            val fallbackCatalog = (uiState.value.proPlansState as DesktopProPlansState.Ready).catalog
+            assertEquals("$36.00", fallbackCatalog.yearly?.formattedPrice)
+            assertEquals("$5.00", fallbackCatalog.monthly?.formattedPrice)
+            assertEquals(40, fallbackCatalog.discountPercent)
             assertEquals(null, uiState.value.proCheckoutUrl)
         } finally {
             scope.cancel()
