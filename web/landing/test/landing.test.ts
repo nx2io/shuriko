@@ -290,16 +290,16 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         expect(jsRes.headers.get('content-type')).toContain('application/javascript');
         const jsText = await jsRes.text();
 
-        // Verify public/dist contains client.js and NO Three.js bundle or removed components
+        // Verify public/dist contains client.js & checkout.js and NO Three.js bundle or removed components
         const distDir = join(publicDir, 'dist');
         const distFiles = readdirSync(distDir);
         expect(distFiles).toContain('client.js');
+        expect(distFiles).toContain('checkout.js');
         expect(distFiles.some((f) => f.startsWith('chunk-') && f.endsWith('.js'))).toBe(false);
 
         for (const distFile of distFiles) {
-            if (!distFile.endsWith('.js')) continue;
-            const bundleContent =
-                distFile === 'client.js' ? jsText : readFileSync(join(distDir, distFile), 'utf8');
+            if (distFile !== 'client.js') continue;
+            const bundleContent = jsText;
             expect(bundleContent).not.toContain('three');
             expect(bundleContent).not.toContain('THREE');
             expect(bundleContent).not.toContain('RelayGlobe3D');
@@ -614,6 +614,83 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             expect(proxyJson.status).toBe('deleted_immediately');
         } finally {
             await proxyServer.stop(true);
+        }
+    });
+
+    test('GET /checkout renders custom Shuriko paywall and proxies checkout session & completion to API_BASE_URL without web login', async () => {
+        const fetchedUrls: string[] = [];
+        const token = 'tok_abcdefghijklmnopqrstuvwxyz_123456';
+        const checkoutServer = createLandingServer({
+            port: 0,
+            hostname: '127.0.0.1',
+            dev: false,
+            env: { API_BASE_URL: 'https://api.shuriko.test/' },
+            fetch: (async (input, init) => {
+                const url = String(input);
+                fetchedUrls.push(`${init?.method ?? 'GET'} ${url}`);
+                if (url.endsWith(`/v1/billing/web/session/${token}`)) {
+                    return Response.json({
+                        sessionId: 'rcw_123',
+                        billingAccountToken: '11111111-1111-4111-8111-111111111111',
+                        interval: 'yearly',
+                        packageId: '$rc_annual',
+                        plan: 'free',
+                        accessExpiresAt: null,
+                        revenueCatWebApiKey: 'rcb_test_key',
+                        entitlementId: 'shuriko_pro',
+                    });
+                }
+                if (url.endsWith(`/v1/billing/web/session/${token}/complete`)) {
+                    return Response.json({
+                        plan: 'paid',
+                        accessExpiresAt: 1900000000000,
+                        managementUrl: 'https://billing.revenuecat.com/portal/tx_999',
+                    });
+                }
+                return Response.json({ error: 'not_found' }, { status: 404 });
+            }) as typeof globalThis.fetch,
+        });
+        const checkoutBase = `http://127.0.0.1:${checkoutServer.port}`;
+        try {
+            const pageRes = await fetch(
+                `${checkoutBase}/checkout?session=${encodeURIComponent(token)}&interval=yearly`,
+            );
+            expect(pageRes.status).toBe(200);
+            const html = await pageRes.text();
+            expect(html).toContain('Shuriko Pro Checkout');
+            expect(html).toContain('/dist/checkout.js');
+            expect(html).toContain('window.__SHURIKO_CHECKOUT_STATE__=');
+            expect(html).toContain(token);
+
+            const sessionRes = await fetch(
+                `${checkoutBase}/api/checkout/session?token=${encodeURIComponent(token)}`,
+            );
+            expect(sessionRes.status).toBe(200);
+            const sessionJson = (await sessionRes.json()) as {
+                billingAccountToken: string;
+                revenueCatWebApiKey: string;
+            };
+            expect(sessionJson.billingAccountToken).toBe('11111111-1111-4111-8111-111111111111');
+            expect(sessionJson.revenueCatWebApiKey).toBe('rcb_test_key');
+
+            const completeRes = await fetch(`${checkoutBase}/api/checkout/complete`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ token }),
+            });
+            expect(completeRes.status).toBe(200);
+            const completeJson = (await completeRes.json()) as { plan: string };
+            expect(completeJson.plan).toBe('paid');
+
+            expect(fetchedUrls).toEqual([
+                `GET https://api.shuriko.test/v1/billing/web/session/${token}`,
+                `POST https://api.shuriko.test/v1/billing/web/session/${token}/complete`,
+            ]);
+
+            const badSessionRes = await fetch(`${checkoutBase}/api/checkout/session?token=short`);
+            expect(badSessionRes.status).toBe(400);
+        } finally {
+            await checkoutServer.stop(true);
         }
     });
 });

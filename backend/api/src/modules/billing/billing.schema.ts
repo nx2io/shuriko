@@ -30,6 +30,8 @@ export const webCheckoutSchema = z
   })
   .strict()
 
+export const webCheckoutSessionTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{24,128}$/)
+
 export const quotaReportSchema = z
   .object({
     deltaBytes: z
@@ -314,6 +316,35 @@ export const webCheckoutResponseTypeBox = t.NoValidate(
       }),
     },
     { description: 'RevenueCat Web Billing checkout session URL' },
+  ),
+)
+
+export const webCheckoutSessionParamsTypeBox = t.NoValidate(
+  t.Object({
+    token: t.String({
+      minLength: 24,
+      maxLength: 128,
+      description: 'Opaque single-session web checkout capability token',
+    }),
+  }),
+)
+
+export const webCheckoutSessionStateTypeBox = t.NoValidate(
+  t.Object(
+    {
+      sessionId: t.String(),
+      billingAccountToken: t.String({ format: 'uuid' }),
+      interval: t.Union([t.Literal('monthly'), t.Literal('yearly')]),
+      packageId: t.Optional(t.String()),
+      plan: t.Union([t.Literal('free'), t.Literal('paid')]),
+      accessExpiresAt: t.Nullable(t.Number()),
+      revenueCatWebApiKey: t.String(),
+      offeringId: t.Optional(t.String()),
+      entitlementId: t.String(),
+      customerPortalUrl: t.Optional(t.Nullable(t.String())),
+      managementUrl: t.Optional(t.Nullable(t.String())),
+    },
+    { description: 'Anonymous web checkout session payload for the landing page paywall' },
   ),
 )
 

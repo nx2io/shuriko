@@ -64,6 +64,7 @@ export type AppConfig = {
   googleOAuthClientId?: string
   googleOAuthClientSecret?: string
   publicApiBaseUrl?: string
+  publicWebBaseUrl?: string
   ipSalt: string
   deviceQuotaSalt: string
 }
@@ -143,6 +144,11 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   const googleOAuthClientId = explicitGoogleOAuthClientId ?? googleClientIds[0]
   const googleOAuthClientSecret = cleanEnv(env.GOOGLE_OAUTH_CLIENT_SECRET)
   const publicApiBaseUrl = normalizePublicBaseUrl(cleanEnv(env.PUBLIC_API_BASE_URL))
+  const publicWebBaseUrl = normalizePublicBaseUrl(
+    cleanEnv(env.PUBLIC_WEB_BASE_URL) ??
+      cleanEnv(env.LANDING_BASE_URL) ??
+      cleanEnv(env.WEB_PAYWALL_URL),
+  )
   const explicitIpSalt = cleanEnv(env.IP_HASH_SALT)
   const ipSalt = explicitIpSalt ?? crypto.randomUUID()
   const firebaseProjectId = cleanEnv(env.FIREBASE_PROJECT_ID) ?? cleanEnv(env.FIRESTORE_PROJECT_ID)
@@ -213,6 +219,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     googleOAuthClientId,
     googleOAuthClientSecret,
     publicApiBaseUrl,
+    publicWebBaseUrl,
     ipSalt,
     deviceQuotaSalt: cleanEnv(env.DEVICE_QUOTA_SALT) ?? explicitIpSalt ?? fallbackDeviceQuotaSalt,
   }

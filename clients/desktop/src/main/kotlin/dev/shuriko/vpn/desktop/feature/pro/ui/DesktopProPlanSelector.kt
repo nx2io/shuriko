@@ -148,12 +148,12 @@ fun DesktopProPlanSelector(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "RevenueCat Web Billing",
+                    text = "Shuriko Web Checkout",
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = "View live plans and complete your Pro subscription securely through RevenueCat in your browser.",
+                    text = "View live localized pricing, introductory discounts, and complete your Pro upgrade on the Shuriko web paywall — no separate web login required.",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )

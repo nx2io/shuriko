@@ -728,6 +728,110 @@ describe('ads and tokens', () => {
     expect(synced.managementUrl).toBe('https://billing.revenuecat.com/portal/tx_123')
   })
 
+  test('landing paywall checkout session resolves without web login and syncs directly with RevenueCat', async () => {
+    const { StubRevenueCatVerifier } = await import('./infra/revenuecat')
+    const fixedNow = Date.parse('2026-10-16T00:00:00Z')
+    let subscriberActive = false
+
+    const verifier = new StubRevenueCatVerifier(() => fixedNow, 'rc_hook', 'shuriko_pro', {
+      subscriberStatus: {
+        active: false,
+        expiresAt: null,
+      },
+    })
+    verifier.verifySubscriber = async () =>
+      subscriberActive
+        ? {
+            active: true,
+            expiresAt: fixedNow + 30 * 86_400_000,
+            productId: 'shuriko_web_yearly',
+            managementUrl: 'https://billing.revenuecat.com/portal/landing_123',
+          }
+        : { active: false, expiresAt: null }
+
+    const landingPayApi = await createTestApi({
+      env: {
+        PUBLIC_WEB_BASE_URL: 'https://shuriko.kyrazo.test',
+        REVENUECAT_WEB_API_KEY: 'rcb_test_public_web_key',
+        REVENUECAT_WEB_OFFERING_ID: 'default',
+        REVENUECAT_WEB_CUSTOMER_PORTAL_URL: 'https://billing.revenuecat.com/portal/fallback',
+      },
+      revenuecat: verifier,
+    })
+
+    const created = await call(landingPayApi.app, 'POST', '/v1/accounts', {
+      body: { email: 'landing-pay@example.com', password },
+    })
+    const { token } = (await created.json()) as { token: string }
+    const statusBefore = await call(landingPayApi.app, 'GET', '/v1/billing/status', { token })
+    const { billingAccountToken } = (await statusBefore.json()) as {
+      billingAccountToken: string
+    }
+
+    const checkoutRes = await call(landingPayApi.app, 'POST', '/v1/billing/web/checkout', {
+      token,
+      body: { interval: 'yearly', packageId: '$rc_annual' },
+    })
+    expect(checkoutRes.status).toBe(200)
+    const checkoutBody = (await checkoutRes.json()) as {
+      sessionId: string
+      checkoutUrl: string
+      provider: string
+    }
+    expect(checkoutBody.provider).toBe('revenuecat_web')
+    const parsedUrl = new URL(checkoutBody.checkoutUrl)
+    expect(parsedUrl.origin).toBe('https://shuriko.kyrazo.test')
+    expect(parsedUrl.pathname).toBe('/checkout')
+    const capabilityToken = parsedUrl.searchParams.get('session') ?? ''
+    expect(capabilityToken.length).toBeGreaterThanOrEqual(24)
+    expect(checkoutBody.checkoutUrl).not.toContain('landing-pay@example.com')
+
+    // Landing page fetches session state without web login
+    const sessionRes = await call(
+      landingPayApi.app,
+      'GET',
+      `/v1/billing/web/session/${encodeURIComponent(capabilityToken)}`,
+    )
+    expect(sessionRes.status).toBe(200)
+    const sessionJson = (await sessionRes.json()) as {
+      billingAccountToken: string
+      interval: string
+      packageId?: string
+      plan: string
+      revenueCatWebApiKey: string
+      offeringId?: string
+      entitlementId: string
+    }
+    expect(sessionJson.billingAccountToken).toBe(billingAccountToken)
+    expect(sessionJson.interval).toBe('yearly')
+    expect(sessionJson.packageId).toBe('$rc_annual')
+    expect(sessionJson.plan).toBe('free')
+    expect(sessionJson.revenueCatWebApiKey).toBe('rcb_test_public_web_key')
+    expect(sessionJson.offeringId).toBe('default')
+    expect(sessionJson.entitlementId).toBe('shuriko_pro')
+
+    // Simulate RevenueCat purchase completing, then landing page posts completion
+    subscriberActive = true
+    const completeRes = await call(
+      landingPayApi.app,
+      'POST',
+      `/v1/billing/web/session/${encodeURIComponent(capabilityToken)}/complete`,
+    )
+    expect(completeRes.status).toBe(200)
+    const completeJson = (await completeRes.json()) as {
+      plan: string
+      accessExpiresAt: number | null
+      managementUrl?: string | null
+    }
+    expect(completeJson.plan).toBe('paid')
+    expect(completeJson.accessExpiresAt).toBe(fixedNow + 30 * 86_400_000)
+    expect(completeJson.managementUrl).toBe('https://billing.revenuecat.com/portal/landing_123')
+
+    // Desktop account is now paid
+    const statusAfter = await call(landingPayApi.app, 'GET', '/v1/billing/status', { token })
+    expect(((await statusAfter.json()) as { plan: string }).plan).toBe('paid')
+  })
+
   test('when ADS_ENABLED=true, free grant requires an earned nonce and refuses a second grant', async () => {
     const adApi = await createTestApi({ env: { ADS_ENABLED: 'true', ADS_MODE: 'stub' } })
     const created = await call(adApi.app, 'POST', '/v1/accounts', {

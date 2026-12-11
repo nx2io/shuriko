@@ -1,4 +1,7 @@
+import { randomBytes } from 'node:crypto'
+
 import type { ApiDeps } from '../../deps'
+import { validateSafeHttpsUrl } from '../../infra/revenuecat'
 import type { Account } from '../../infra/store'
 import { isGuestAccount } from '../../shared/access'
 import { BillingUnavailable } from '../../shared/billing'
@@ -34,16 +37,65 @@ export async function createStripeCheckout(
   return session
 }
 
+const WEB_CHECKOUT_SESSION_PREFIX = 'web:checkout:'
+const WEB_CHECKOUT_SESSION_TTL_SECONDS = 15 * 60
+const DEFAULT_LANDING_WEB_BASE_URL = 'https://shuriko.kyrazo.com'
+
+export type StoredWebCheckoutSession = {
+  sessionId: string
+  accountId: string
+  billingAccountToken: string
+  interval: BillingInterval
+  packageId?: string
+  createdAt: number
+}
+
 export async function createWebBillingCheckout(
   deps: ApiDeps,
   account: Account,
   input: { interval?: BillingInterval; packageId?: string },
 ) {
   const ensured = await deps.entitlements.ensureBillingToken(account)
+  const interval: BillingInterval = input.interval ?? 'yearly'
+
+  if (deps.config.revenueCatWebApiKey) {
+    const webBase =
+      deps.config.publicWebBaseUrl ??
+      (deps.config.revenueCatWebPurchaseLinkUrl ? undefined : DEFAULT_LANDING_WEB_BASE_URL)
+    if (webBase) {
+      const checkoutToken = randomBytes(32).toString('base64url')
+      const sessionId = `rcw_${crypto.randomUUID()}`
+      const record: StoredWebCheckoutSession = {
+        sessionId,
+        accountId: ensured.id,
+        billingAccountToken: ensured.billingAccountToken,
+        interval,
+        ...(input.packageId ? { packageId: input.packageId } : {}),
+        createdAt: deps.clock.now(),
+      }
+      await deps.kv.set(
+        `${WEB_CHECKOUT_SESSION_PREFIX}${checkoutToken}`,
+        JSON.stringify(record),
+        WEB_CHECKOUT_SESSION_TTL_SECONDS,
+      )
+      const url = new URL('/checkout', webBase)
+      url.searchParams.set('session', checkoutToken)
+      url.searchParams.set('interval', interval)
+      if (input.packageId) {
+        url.searchParams.set('package_id', input.packageId)
+      }
+      return {
+        sessionId,
+        checkoutUrl: url.toString(),
+        provider: 'revenuecat_web' as const,
+      }
+    }
+  }
+
   const session = await deps.billing.revenuecat.startCheckout?.({
     accountId: ensured.id,
     billingAccountToken: ensured.billingAccountToken,
-    interval: input.interval,
+    interval,
     packageId: input.packageId,
   })
   if (!session) {
@@ -54,6 +106,76 @@ export async function createWebBillingCheckout(
     checkoutUrl: session.checkoutUrl,
     provider: session.provider ?? ('revenuecat_web' as const),
   }
+}
+
+export async function getWebCheckoutSession(deps: ApiDeps, checkoutToken: string) {
+  const raw = await deps.kv.get(`${WEB_CHECKOUT_SESSION_PREFIX}${checkoutToken}`)
+  if (!raw) {
+    return { error: 'checkout_session_not_found' as const }
+  }
+  let stored: StoredWebCheckoutSession
+  try {
+    stored = JSON.parse(raw) as StoredWebCheckoutSession
+  } catch {
+    return { error: 'checkout_session_not_found' as const }
+  }
+  const account = await deps.accounts.findById(stored.accountId)
+  if (!account) {
+    return { error: 'checkout_session_not_found' as const }
+  }
+  const ensured = await deps.entitlements.ensureBillingToken(account)
+  const current = deps.entitlements.current(ensured, deps.clock.now())
+  const webApiKey = deps.config.revenueCatWebApiKey
+  if (!webApiKey) {
+    return { error: 'web_checkout_unavailable' as const }
+  }
+  const portalUrl = validateSafeHttpsUrl(deps.config.revenueCatWebCustomerPortalUrl)
+  return {
+    sessionId: stored.sessionId,
+    billingAccountToken: ensured.billingAccountToken,
+    interval: stored.interval,
+    ...(stored.packageId ? { packageId: stored.packageId } : {}),
+    plan: current.plan,
+    accessExpiresAt: current.accessExpiresAt,
+    revenueCatWebApiKey: webApiKey,
+    ...(deps.config.revenueCatWebOfferingId
+      ? { offeringId: deps.config.revenueCatWebOfferingId }
+      : {}),
+    entitlementId: deps.config.revenueCatEntitlementId,
+    ...(portalUrl ? { customerPortalUrl: portalUrl } : {}),
+    ...(current.plan === 'paid' && portalUrl ? { managementUrl: portalUrl } : {}),
+  }
+}
+
+export async function completeWebCheckoutSession(deps: ApiDeps, checkoutToken: string) {
+  const raw = await deps.kv.get(`${WEB_CHECKOUT_SESSION_PREFIX}${checkoutToken}`)
+  if (!raw) {
+    return { error: 'checkout_session_not_found' as const }
+  }
+  let stored: StoredWebCheckoutSession
+  try {
+    stored = JSON.parse(raw) as StoredWebCheckoutSession
+  } catch {
+    return { error: 'checkout_session_not_found' as const }
+  }
+  const account = await deps.accounts.findById(stored.accountId)
+  if (!account) {
+    return { error: 'checkout_session_not_found' as const }
+  }
+  const ensured = await deps.entitlements.ensureBillingToken(account)
+  if (deps.config.revenueCatMode === 'live' && !deps.config.revenueCatSecretKey) {
+    const current = deps.entitlements.current(ensured, deps.clock.now())
+    const fallbackPortal =
+      current.plan === 'paid'
+        ? validateSafeHttpsUrl(deps.config.revenueCatWebCustomerPortalUrl)
+        : null
+    return {
+      plan: current.plan,
+      accessExpiresAt: current.accessExpiresAt,
+      ...(fallbackPortal ? { managementUrl: fallbackPortal } : {}),
+    }
+  }
+  return applyRevenueCatSync(deps, ensured)
 }
 
 export async function listBillingPlans(deps: ApiDeps): Promise<{

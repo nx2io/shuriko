@@ -18,6 +18,7 @@ import {
   quotaReportSchema,
   stripeCheckoutSchema,
   webCheckoutSchema,
+  webCheckoutSessionTokenSchema,
 } from './billing.schema'
 import {
   applyAppStoreNotification,
@@ -28,9 +29,11 @@ import {
   applyRevenueCatSync,
   applyRevenueCatWebhook,
   applyStripeWebhook,
+  completeWebCheckoutSession,
   createStripeCheckout,
   createWebBillingCheckout,
   getAccountQuota,
+  getWebCheckoutSession,
   listBillingPlans,
   reportAccountQuota,
 } from './billing.service'
@@ -133,6 +136,49 @@ export function billingController(deps: ApiDeps) {
       const result = await createWebBillingCheckout(deps, session.account, parsed.data)
       if ('error' in result) {
         return fail(set, 502, result.error)
+      }
+      return result
+    },
+
+    async webCheckoutSession({
+      params,
+      set,
+    }: {
+      params: { token?: string }
+      set: Status
+    }) {
+      const parsed = webCheckoutSessionTokenSchema.safeParse(params?.token)
+      if (!parsed.success) {
+        return fail(set, 400, 'invalid_request')
+      }
+      const result = await getWebCheckoutSession(deps, parsed.data)
+      if ('error' in result) {
+        return fail(
+          set,
+          result.error === 'checkout_session_not_found' ? 404 : 502,
+          result.error,
+        )
+      }
+      return result
+    },
+
+    async webCheckoutComplete({
+      params,
+      set,
+    }: {
+      params: { token?: string }
+      set: Status
+    }) {
+      const parsed = webCheckoutSessionTokenSchema.safeParse(params?.token)
+      if (!parsed.success) {
+        return fail(set, 400, 'invalid_request')
+      }
+      const result = await completeWebCheckoutSession(deps, parsed.data)
+      if ('error' in result) {
+        if (result.error === 'checkout_session_not_found') {
+          return fail(set, 404, result.error)
+        }
+        return purchaseResult(set, result)
       }
       return result
     },

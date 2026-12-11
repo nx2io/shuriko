@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
 import { renderToReadableStream } from 'react-dom/server';
+import CheckoutApp, { type CheckoutInitialState } from './components/checkout/CheckoutApp.tsx';
 import LegalApp from './components/legal/LegalApp.tsx';
 import type { LandingInitialState } from './data/landingData.ts';
 import LandingApp from './LandingApp.tsx';
@@ -161,6 +162,40 @@ ${PRE_PAINT_THEME_SCRIPT}
     const tailHtml = `</div>
 <script>window.__SHURIKO_LEGAL_STATE__=${serializeJsonScript(legalState)};</script>
 <script type="module" src="/dist/client.js"></script>
+${dev ? DEV_RELOAD_SCRIPT : ''}
+</body>
+</html>`;
+
+    return wrapReactStream(reactStream, headHtml, tailHtml);
+}
+
+export async function renderCheckoutStream(options: {
+    initialState: CheckoutInitialState;
+    dev?: boolean;
+}): Promise<ReadableStream<Uint8Array>> {
+    const { initialState, dev = false } = options;
+    const reactStream = await renderToReadableStream(<CheckoutApp initialState={initialState} />);
+
+    const headHtml = `<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Shuriko Pro Checkout — Shuriko VPN</title>
+<meta name="description" content="Upgrade to Shuriko Pro without a separate web login." />
+<link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
+<link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+${PRE_PAINT_THEME_SCRIPT}
+</head>
+<body class="bg-canvas text-text-primary antialiased overflow-x-clip">
+<div id="root">`;
+
+    const tailHtml = `</div>
+<script>window.__SHURIKO_CHECKOUT_STATE__=${serializeJsonScript(initialState)};</script>
+<script type="module" src="/dist/checkout.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>
 </html>`;

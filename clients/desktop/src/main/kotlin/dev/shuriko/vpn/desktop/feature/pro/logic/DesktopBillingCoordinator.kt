@@ -131,7 +131,7 @@ class DesktopBillingCoordinator(
                         } else {
                             it.proPlansState
                         },
-                        proMessage = "RevenueCat Web Billing opened in your browser. Waiting automatically for confirmation…",
+                        proMessage = "Shuriko Pro checkout opened in your browser. Waiting automatically for confirmation…",
                         proError = false,
                     )
                 }
@@ -241,7 +241,7 @@ class DesktopBillingCoordinator(
                 uiState.update {
                     it.copy(
                         proPolling = true,
-                        proMessage = "RevenueCat Web Billing opened in your browser. Waiting automatically for confirmation…",
+                        proMessage = "Shuriko Pro checkout opened in your browser. Waiting automatically for confirmation…",
                         proError = false,
                     )
                 }
@@ -250,7 +250,7 @@ class DesktopBillingCoordinator(
                 uiState.update {
                     it.copy(
                         proPolling = false,
-                        proMessage = "Could not open the RevenueCat checkout link automatically. Copy the link below and open it in your browser.",
+                        proMessage = "Could not open the checkout page automatically. Copy the link below and open it in your browser.",
                         proError = true,
                     )
                 }

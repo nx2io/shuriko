@@ -26,6 +26,8 @@ import {
   stripeWebhookHeadersTypeBox,
   webCheckoutBodyTypeBox,
   webCheckoutResponseTypeBox,
+  webCheckoutSessionParamsTypeBox,
+  webCheckoutSessionStateTypeBox,
 } from './billing.schema'
 
 export function billingRouter(deps: ApiDeps) {
@@ -142,6 +144,51 @@ export function billingRouter(deps: ApiDeps) {
         ]),
       },
     })
+    .get('/v1/billing/web/session/:token', (context) => billing.webCheckoutSession(context), {
+      detail: {
+        tags: ['Billing'],
+        operationId: 'webBillingCheckoutSession',
+        summary: 'Get landing-page web checkout session details',
+        description:
+          'Resolves an opaque short-lived web checkout capability token issued for the desktop client into non-PII billing context for the landing page paywall.',
+      },
+      params: webCheckoutSessionParamsTypeBox,
+      response: {
+        200: webCheckoutSessionStateTypeBox,
+        400: errorResponseTypeBox('Invalid checkout token format', ['invalid_request']),
+        404: errorResponseTypeBox('Checkout session expired or not found', [
+          'checkout_session_not_found',
+        ]),
+        502: errorResponseTypeBox('Web billing configuration unavailable', [
+          'web_checkout_unavailable',
+        ]),
+      },
+    })
+    .post(
+      '/v1/billing/web/session/:token/complete',
+      (context) => billing.webCheckoutComplete(context),
+      {
+        detail: {
+          tags: ['Billing'],
+          operationId: 'webBillingCheckoutComplete',
+          summary: 'Verify and activate completed landing-page web checkout',
+          description:
+            'Reconciles the web checkout capability token directly against RevenueCat REST API and immediately activates Pro entitlement on the linked account.',
+        },
+        params: webCheckoutSessionParamsTypeBox,
+        response: {
+          200: entitlementResponseTypeBox,
+          400: errorResponseTypeBox('Invalid checkout token or unverified purchase', [
+            'invalid_request',
+            'invalid_purchase',
+          ]),
+          404: errorResponseTypeBox('Checkout session expired or not found', [
+            'checkout_session_not_found',
+          ]),
+          502: errorResponseTypeBox('RevenueCat API unavailable', ['billing_unavailable']),
+        },
+      },
+    )
     .post('/v1/billing/stripe/webhook', (context) => billing.stripeWebhook(context), {
       parse: 'text',
       detail: {

@@ -19,7 +19,12 @@ import {
     resolveLegalOperatorConfig,
 } from './src/legal/legalConfig.ts';
 import { createIpRateLimiter } from './src/legal/rateLimit.ts';
-import { renderLandingStream, renderLegalStream, renderNotFoundHtml } from './src/render.tsx';
+import {
+    renderCheckoutStream,
+    renderLandingStream,
+    renderLegalStream,
+    renderNotFoundHtml,
+} from './src/render.tsx';
 
 export {
     createDeletionStore,
@@ -294,6 +299,118 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         'cache-control': 'no-cache',
                     },
                 });
+            }
+
+            if (request.method === 'GET' && (pathname === '/checkout' || pathname === '/pay')) {
+                const rawToken = url.searchParams.get('session')?.trim() ?? '';
+                const sessionToken = /^[A-Za-z0-9_-]{24,128}$/.test(rawToken) ? rawToken : null;
+                const rawInterval = url.searchParams.get('interval')?.trim().toLowerCase();
+                const interval = rawInterval === 'monthly' ? 'monthly' : 'yearly';
+                const rawPkg = url.searchParams.get('package_id')?.trim() ?? '';
+                const packageId = /^[a-zA-Z0-9_$.-]{1,128}$/.test(rawPkg) ? rawPkg : null;
+                const stream = await renderCheckoutStream({
+                    initialState: {
+                        sessionToken,
+                        interval,
+                        packageId,
+                    },
+                    dev,
+                });
+                return new Response(stream, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'text/html; charset=utf-8',
+                        'cache-control': 'no-store',
+                    },
+                });
+            }
+
+            if (request.method === 'GET' && pathname === '/api/checkout/session') {
+                const jsonHeaders = {
+                    'content-type': 'application/json; charset=utf-8',
+                    'cache-control': 'no-store',
+                };
+                const rawToken = url.searchParams.get('token')?.trim() ?? '';
+                if (!/^[A-Za-z0-9_-]{24,128}$/.test(rawToken)) {
+                    return Response.json(
+                        { error: 'Invalid checkout session token.' },
+                        { status: 400, headers: jsonHeaders },
+                    );
+                }
+                if (!apiBaseUrl) {
+                    return Response.json(
+                        { error: 'Control API is not configured on this landing server.' },
+                        { status: 501, headers: jsonHeaders },
+                    );
+                }
+                try {
+                    const upstream = await fetchImpl(
+                        `${apiBaseUrl}/v1/billing/web/session/${encodeURIComponent(rawToken)}`,
+                        { method: 'GET', headers: { accept: 'application/json' } },
+                    );
+                    const text = await upstream.text();
+                    return new Response(text || '{}', {
+                        status: upstream.status,
+                        headers: jsonHeaders,
+                    });
+                } catch {
+                    return Response.json(
+                        { error: 'Control API is unavailable for web checkout.' },
+                        { status: 502, headers: jsonHeaders },
+                    );
+                }
+            }
+
+            if (request.method === 'POST' && pathname === '/api/checkout/complete') {
+                const jsonHeaders = {
+                    'content-type': 'application/json; charset=utf-8',
+                    'cache-control': 'no-store',
+                };
+                let payload: Record<string, unknown> = {};
+                try {
+                    const parsed = await request.json();
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        payload = parsed as Record<string, unknown>;
+                    }
+                } catch {
+                    return Response.json(
+                        { error: 'Invalid JSON body.' },
+                        { status: 400, headers: jsonHeaders },
+                    );
+                }
+                const rawToken = typeof payload.token === 'string' ? payload.token.trim() : '';
+                if (!/^[A-Za-z0-9_-]{24,128}$/.test(rawToken)) {
+                    return Response.json(
+                        { error: 'Invalid checkout session token.' },
+                        { status: 400, headers: jsonHeaders },
+                    );
+                }
+                if (!apiBaseUrl) {
+                    return Response.json(
+                        { error: 'Control API is not configured on this landing server.' },
+                        { status: 501, headers: jsonHeaders },
+                    );
+                }
+                try {
+                    const upstream = await fetchImpl(
+                        `${apiBaseUrl}/v1/billing/web/session/${encodeURIComponent(rawToken)}/complete`,
+                        {
+                            method: 'POST',
+                            headers: { 'content-type': 'application/json' },
+                            body: '{}',
+                        },
+                    );
+                    const text = await upstream.text();
+                    return new Response(text || '{}', {
+                        status: upstream.status,
+                        headers: jsonHeaders,
+                    });
+                } catch {
+                    return Response.json(
+                        { error: 'Control API is unavailable to verify checkout.' },
+                        { status: 502, headers: jsonHeaders },
+                    );
+                }
             }
 
             const matchedLegalDoc = LEGAL_ROUTE_MAP[pathname];

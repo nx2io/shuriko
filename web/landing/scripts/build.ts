@@ -49,12 +49,11 @@ export async function buildClientBundle(options?: { dev?: boolean }) {
     await rm(distDir, { recursive: true, force: true });
     await mkdir(distDir, { recursive: true });
 
-    const result = await Bun.build({
+    const clientResult = await Bun.build({
         entrypoints: [join(rootDir, 'src', 'client.tsx')],
         outdir: distDir,
         entryNaming: 'client.js',
-        chunkNaming: 'chunk-[hash].[ext]',
-        splitting: true,
+        splitting: false,
         target: 'browser',
         format: 'esm',
         minify: !isDev,
@@ -62,9 +61,26 @@ export async function buildClientBundle(options?: { dev?: boolean }) {
         tsconfig: join(rootDir, 'tsconfig.json'),
     });
 
-    if (!result.success) {
-        const messages = result.logs.map((log) => log.message).join('\n');
+    if (!clientResult.success) {
+        const messages = clientResult.logs.map((log) => log.message).join('\n');
         throw new Error(`Client hydration bundle failed:\n${messages}`);
+    }
+
+    const checkoutResult = await Bun.build({
+        entrypoints: [join(rootDir, 'src', 'checkout.tsx')],
+        outdir: distDir,
+        entryNaming: 'checkout.js',
+        splitting: false,
+        target: 'browser',
+        format: 'esm',
+        minify: !isDev,
+        sourcemap: isDev ? 'inline' : 'none',
+        tsconfig: join(rootDir, 'tsconfig.json'),
+    });
+
+    if (!checkoutResult.success) {
+        const messages = checkoutResult.logs.map((log) => log.message).join('\n');
+        throw new Error(`Checkout hydration bundle failed:\n${messages}`);
     }
 
     // Keep `/client.js` backwards-compatible as a tiny re-export shim to `/dist/client.js`
