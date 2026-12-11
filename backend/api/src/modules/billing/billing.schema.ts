@@ -151,6 +151,24 @@ export const billingPlansResponseTypeBox = t.NoValidate(
           equivalentMonthlyFormatted: t.Optional(
             t.String({ description: 'Monthly equivalent price string for yearly plan' }),
           ),
+          introUnitAmount: t.Optional(
+            t.Number({ description: 'Introductory offer price in smallest currency unit' }),
+          ),
+          introFormattedPrice: t.Optional(
+            t.String({ description: 'Localized formatted introductory offer price' }),
+          ),
+          introPeriodDuration: t.Optional(
+            t.String({ description: 'ISO-8601 duration of each introductory billing cycle (e.g. P1M, P1Y)' }),
+          ),
+          introCycleCount: t.Optional(
+            t.Number({ description: 'Number of introductory billing cycles' }),
+          ),
+          introDiscountPercent: t.Optional(
+            t.Number({ description: 'Percentage discount of introductory price vs base price' }),
+          ),
+          trialPeriodDuration: t.Optional(
+            t.String({ description: 'ISO-8601 duration of free trial phase (e.g. P7D)' }),
+          ),
         }),
       ),
       discountPercent: t.Nullable(

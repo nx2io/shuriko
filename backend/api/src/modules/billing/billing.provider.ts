@@ -22,6 +22,12 @@ export type BillingPlanOffer = {
   currency: string
   formattedPrice: string
   equivalentMonthlyFormatted?: string
+  introUnitAmount?: number
+  introFormattedPrice?: string
+  introPeriodDuration?: string
+  introCycleCount?: number
+  introDiscountPercent?: number
+  trialPeriodDuration?: string
 }
 
 export type CheckoutInput = {

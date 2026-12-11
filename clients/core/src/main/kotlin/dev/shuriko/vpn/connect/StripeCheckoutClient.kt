@@ -20,6 +20,12 @@ data class DynamicPlanOffer(
     val formattedPrice: String,
     val equivalentMonthlyFormatted: String? = null,
     val packageId: String? = null,
+    val introUnitAmount: Long? = null,
+    val introFormattedPrice: String? = null,
+    val introPeriodDuration: String? = null,
+    val introCycleCount: Int? = null,
+    val introDiscountPercent: Int? = null,
+    val trialPeriodDuration: String? = null,
 )
 
 data class DynamicBillingCatalog(
@@ -84,6 +90,12 @@ object StripeBillingParser {
     private val offerCurrencyRegex = Regex(""""currency"\s*:\s*"([^"]+)"""")
     private val offerFormattedRegex = Regex(""""formattedPrice"\s*:\s*"([^"]+)"""")
     private val offerEqMonthlyRegex = Regex(""""equivalentMonthlyFormatted"\s*:\s*"([^"]+)"""")
+    private val offerIntroAmountRegex = Regex(""""introUnitAmount"\s*:\s*([0-9]+)""")
+    private val offerIntroFormattedRegex = Regex(""""introFormattedPrice"\s*:\s*"([^"]+)"""")
+    private val offerIntroPeriodRegex = Regex(""""introPeriodDuration"\s*:\s*"([^"]+)"""")
+    private val offerIntroCyclesRegex = Regex(""""introCycleCount"\s*:\s*([0-9]+)""")
+    private val offerIntroDiscountRegex = Regex(""""introDiscountPercent"\s*:\s*([0-9]+)""")
+    private val offerTrialPeriodRegex = Regex(""""trialPeriodDuration"\s*:\s*"([^"]+)"""")
 
     fun parseCheckoutSession(json: String): StripeCheckoutSession? {
         val sessionId = sessionIdRegex.find(json)?.groupValues?.get(1) ?: return null
@@ -145,6 +157,12 @@ object StripeBillingParser {
             val currency = offerCurrencyRegex.find(obj)?.groupValues?.get(1) ?: continue
             val formatted = offerFormattedRegex.find(obj)?.groupValues?.get(1) ?: continue
             val eqMonthly = offerEqMonthlyRegex.find(obj)?.groupValues?.get(1)
+            val introAmount = offerIntroAmountRegex.find(obj)?.groupValues?.get(1)?.toLongOrNull()
+            val introFormatted = offerIntroFormattedRegex.find(obj)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+            val introPeriod = offerIntroPeriodRegex.find(obj)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+            val introCycles = offerIntroCyclesRegex.find(obj)?.groupValues?.get(1)?.toIntOrNull()
+            val introDiscount = offerIntroDiscountRegex.find(obj)?.groupValues?.get(1)?.toIntOrNull()
+            val trialPeriod = offerTrialPeriodRegex.find(obj)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
             val interval = if (intervalRaw == "year") BillingInterval.YEARLY else BillingInterval.MONTHLY
             val offer = DynamicPlanOffer(
                 id = id,
@@ -154,6 +172,12 @@ object StripeBillingParser {
                 formattedPrice = formatted,
                 equivalentMonthlyFormatted = eqMonthly,
                 packageId = packageId,
+                introUnitAmount = introAmount,
+                introFormattedPrice = introFormatted,
+                introPeriodDuration = introPeriod,
+                introCycleCount = introCycles,
+                introDiscountPercent = introDiscount,
+                trialPeriodDuration = trialPeriod,
             )
             if (interval == BillingInterval.MONTHLY) {
                 monthly = offer

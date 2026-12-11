@@ -222,6 +222,12 @@ type RawPriceObject = {
   formatted_price?: string
 }
 
+type RawSubscriptionPhase = {
+  period_duration?: string
+  cycle_count?: number
+  price?: RawPriceObject | null
+}
+
 type RawWebProductDetail = {
   identifier?: string
   product_identifier?: string
@@ -232,10 +238,10 @@ type RawWebProductDetail = {
   subscription_options?: Record<
     string,
     {
-      base?: {
-        period_duration?: string
-        price?: RawPriceObject
-      }
+      base?: RawSubscriptionPhase
+      trial?: RawSubscriptionPhase | null
+      intro_price?: RawSubscriptionPhase | null
+      introductory_price?: RawSubscriptionPhase | null
     }
   >
 }
@@ -255,21 +261,9 @@ type RawOfferingsResponse = {
   }>
 }
 
-function extractPriceFromProduct(product: RawWebProductDetail): {
-  unitAmount: number
-  currency: string
-  formattedPrice: string
-  periodDuration?: string
-} | null {
-  const defaultOptKey = product.default_purchase_option_id
-  const subscriptionOptions = product.subscription_options
-  const selectedOption =
-    (defaultOptKey && subscriptionOptions?.[defaultOptKey]) ||
-    (subscriptionOptions ? Object.values(subscriptionOptions)[0] : undefined)
-
-  const periodDuration = selectedOption?.base?.period_duration ?? product.duration
-  const rawPrice: RawPriceObject | undefined =
-    selectedOption?.base?.price ?? product.current_price ?? product.pricing
+function parseRawPriceObject(
+  rawPrice: RawPriceObject | undefined | null,
+): { unitAmount: number; currency: string; formattedPrice: string } | null {
   if (!rawPrice || typeof rawPrice.currency !== 'string' || rawPrice.currency.trim().length < 3) {
     return null
   }
@@ -289,11 +283,76 @@ function extractPriceFromProduct(product: RawWebProductDetail): {
     typeof rawPrice.formatted_price === 'string' && rawPrice.formatted_price.trim().length > 0
       ? rawPrice.formatted_price.trim()
       : formatCurrencyMinorUnit(unitAmount, currency)
+  return { unitAmount, currency, formattedPrice }
+}
+
+function extractPriceFromProduct(product: RawWebProductDetail): {
+  unitAmount: number
+  currency: string
+  formattedPrice: string
+  periodDuration?: string
+  introUnitAmount?: number
+  introFormattedPrice?: string
+  introPeriodDuration?: string
+  introCycleCount?: number
+  introDiscountPercent?: number
+  trialPeriodDuration?: string
+} | null {
+  const defaultOptKey = product.default_purchase_option_id
+  const subscriptionOptions = product.subscription_options
+  const selectedOption =
+    (defaultOptKey && subscriptionOptions?.[defaultOptKey]) ||
+    (subscriptionOptions ? Object.values(subscriptionOptions)[0] : undefined)
+
+  const periodDuration = selectedOption?.base?.period_duration ?? product.duration
+  const baseParsed = parseRawPriceObject(
+    selectedOption?.base?.price ?? product.current_price ?? product.pricing,
+  )
+  if (!baseParsed) {
+    return null
+  }
+
+  const introPhase = selectedOption?.intro_price ?? selectedOption?.introductory_price ?? null
+  const introParsed = introPhase ? parseRawPriceObject(introPhase.price) : null
+  const introPeriodDuration = introPhase?.period_duration?.trim() || undefined
+  const introCycleCount =
+    typeof introPhase?.cycle_count === 'number' && Number.isFinite(introPhase.cycle_count) && introPhase.cycle_count > 0
+      ? Math.round(introPhase.cycle_count)
+      : undefined
+
+  let introDiscountPercent: number | undefined
+  if (introParsed && introParsed.currency === baseParsed.currency && baseParsed.unitAmount > 0) {
+    const baseDur = periodDuration?.trim().toUpperCase()
+    const introDur = introPeriodDuration?.toUpperCase()
+    const comparableBase =
+      (baseDur === 'P1Y' || baseDur === 'P12M') && (introDur === 'P1M' || introDur === 'P30D')
+        ? baseParsed.unitAmount / 12
+        : baseParsed.unitAmount
+    if (comparableBase > introParsed.unitAmount) {
+      const pct = Math.round(((comparableBase - introParsed.unitAmount) / comparableBase) * 100)
+      if (pct > 0 && pct < 100) {
+        introDiscountPercent = pct
+      }
+    }
+  }
+
+  const trialPeriodDuration = selectedOption?.trial?.period_duration?.trim() || undefined
+
   return {
-    unitAmount,
-    currency,
-    formattedPrice,
+    unitAmount: baseParsed.unitAmount,
+    currency: baseParsed.currency,
+    formattedPrice: baseParsed.formattedPrice,
     periodDuration,
+    ...(introParsed
+      ? {
+          introUnitAmount: introParsed.unitAmount,
+          introFormattedPrice: introParsed.formattedPrice,
+          introPeriodDuration,
+          introCycleCount,
+          introDiscountPercent,
+        }
+      : {}),
+    ...(trialPeriodDuration ? { trialPeriodDuration } : {}),
   }
 }
 
@@ -637,6 +696,24 @@ export class LiveRevenueCatVerifier implements RevenueCatVerifier {
           unitAmount: extracted.unitAmount,
           currency: extracted.currency,
           formattedPrice: extracted.formattedPrice,
+          ...(extracted.introUnitAmount !== undefined
+            ? { introUnitAmount: extracted.introUnitAmount }
+            : {}),
+          ...(extracted.introFormattedPrice
+            ? { introFormattedPrice: extracted.introFormattedPrice }
+            : {}),
+          ...(extracted.introPeriodDuration
+            ? { introPeriodDuration: extracted.introPeriodDuration }
+            : {}),
+          ...(extracted.introCycleCount !== undefined
+            ? { introCycleCount: extracted.introCycleCount }
+            : {}),
+          ...(extracted.introDiscountPercent !== undefined
+            ? { introDiscountPercent: extracted.introDiscountPercent }
+            : {}),
+          ...(extracted.trialPeriodDuration
+            ? { trialPeriodDuration: extracted.trialPeriodDuration }
+            : {}),
         }
         if (interval === 'year') {
           offer.equivalentMonthlyFormatted = formatCurrencyMinorUnit(

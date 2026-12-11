@@ -92,11 +92,12 @@ fun desktopProSubscribeCtaLabel(
     } else {
         catalog?.monthly ?: catalog?.yearly
     }
+    val displayPrice = activeOffer?.introFormattedPrice ?: activeOffer?.formattedPrice
     return when {
-        activeOffer == null -> desktopString("pro_cta_subscribe")
+        activeOffer == null || displayPrice == null -> desktopString("pro_cta_subscribe")
         activeOffer.interval == BillingInterval.YEARLY ->
-            desktopString("pro_subscribe_yearly_cta", activeOffer.formattedPrice)
-        else -> desktopString("pro_subscribe_monthly_cta", activeOffer.formattedPrice)
+            desktopString("pro_subscribe_yearly_cta", displayPrice)
+        else -> desktopString("pro_subscribe_monthly_cta", displayPrice)
     }
 }
 
@@ -223,15 +224,23 @@ fun DesktopProPlanSelector(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 catalog.yearly?.let { yearly ->
                     val selected = selectedInterval == BillingInterval.YEARLY
-                    val badge = catalog.discountPercent?.takeIf { it > 0 }?.let {
+                    val introBadge = yearly.introDiscountPercent?.takeIf { it > 0 }?.let {
+                        "$it% OFF INTRO"
+                    } ?: yearly.trialPeriodDuration?.let { formatTrialBadge(it) }
+                    val badge = introBadge ?: catalog.discountPercent?.takeIf { it > 0 }?.let {
                         desktopString("pro_plan_save_badge", it)
+                    }
+                    val subtitle = if (!yearly.introFormattedPrice.isNullOrBlank()) {
+                        "Intro offer ${yearly.introFormattedPrice}, then ${desktopString("pro_plan_price_per_year", yearly.formattedPrice)}"
+                    } else {
+                        yearly.equivalentMonthlyFormatted?.let {
+                            desktopString("pro_plan_per_month_equiv", it)
+                        } ?: desktopString("pro_plan_price_per_year", yearly.formattedPrice)
                     }
                     PlanOptionCard(
                         title = desktopString("pro_plan_yearly_title"),
-                        subtitle = yearly.equivalentMonthlyFormatted?.let {
-                            desktopString("pro_plan_per_month_equiv", it)
-                        } ?: desktopString("pro_plan_price_per_year", yearly.formattedPrice),
-                        priceText = desktopString("pro_plan_price_per_year", yearly.formattedPrice),
+                        subtitle = subtitle,
+                        priceText = yearly.introFormattedPrice ?: desktopString("pro_plan_price_per_year", yearly.formattedPrice),
                         badgeText = badge,
                         selected = selected,
                         onClick = { onSelectInterval(BillingInterval.YEARLY) },
@@ -240,11 +249,19 @@ fun DesktopProPlanSelector(
                 }
                 catalog.monthly?.let { monthly ->
                     val selected = selectedInterval == BillingInterval.MONTHLY
+                    val badge = monthly.introDiscountPercent?.takeIf { it > 0 }?.let {
+                        "$it% OFF INTRO"
+                    } ?: monthly.trialPeriodDuration?.let { formatTrialBadge(it) }
+                    val subtitle = if (!monthly.introFormattedPrice.isNullOrBlank()) {
+                        "Intro offer ${monthly.introFormattedPrice}, then ${desktopString("pro_plan_price_per_month", monthly.formattedPrice)}"
+                    } else {
+                        desktopString("pro_plan_monthly_subtitle")
+                    }
                     PlanOptionCard(
                         title = desktopString("pro_plan_monthly_title"),
-                        subtitle = desktopString("pro_plan_monthly_subtitle"),
-                        priceText = desktopString("pro_plan_price_per_month", monthly.formattedPrice),
-                        badgeText = null,
+                        subtitle = subtitle,
+                        priceText = monthly.introFormattedPrice ?: desktopString("pro_plan_price_per_month", monthly.formattedPrice),
+                        badgeText = badge,
                         selected = selected,
                         onClick = { onSelectInterval(BillingInterval.MONTHLY) },
                         testTag = "pro_plan_monthly_card",
@@ -253,6 +270,20 @@ fun DesktopProPlanSelector(
             }
         }
     }
+}
+
+private fun formatTrialBadge(isoDuration: String): String {
+    val clean = isoDuration.trim().uppercase()
+    val match = Regex("""^P(\d+)([DWMY])$""").matchEntire(clean) ?: return "FREE TRIAL"
+    val count = match.groupValues[1].toIntOrNull() ?: return "FREE TRIAL"
+    val unit = when (match.groupValues[2]) {
+        "D" -> "DAY"
+        "W" -> "WEEK"
+        "M" -> "MONTH"
+        "Y" -> "YEAR"
+        else -> return "FREE TRIAL"
+    }
+    return "$count-$unit FREE TRIAL"
 }
 
 @Composable
