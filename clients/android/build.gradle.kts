@@ -275,7 +275,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-svg:2.7.0")
     implementation("org.maplibre.gl:android-sdk-opengl:13.7.1")
-    implementation("com.revenuecat.purchases:purchases:11.2.1")
+    implementation("com.revenuecat.purchases:purchases:11.7.0")
     implementation("com.revenuecat.purchases:purchases-ui:11.2.1")
     implementation("com.google.firebase:firebase-analytics:22.1.2")
     implementation("com.google.firebase:firebase-crashlytics:19.4.1")
