@@ -53,10 +53,10 @@ export function resolveLegalOperatorConfig(
     return {
         operatorName: overrides.operatorName || safeEnv.OPERATOR_LEGAL_NAME || 'Shuriko VPN',
         contactEmail:
-            overrides.contactEmail || safeEnv.OPERATOR_CONTACT_EMAIL || 'privacy@shuriko.dev',
+            overrides.contactEmail || safeEnv.OPERATOR_CONTACT_EMAIL || 'privacy@shuriko.cc',
         supportEmail:
-            overrides.supportEmail || safeEnv.OPERATOR_SUPPORT_EMAIL || 'support@shuriko.dev',
-        abuseEmail: overrides.abuseEmail || safeEnv.OPERATOR_ABUSE_EMAIL || 'abuse@shuriko.dev',
+            overrides.supportEmail || safeEnv.OPERATOR_SUPPORT_EMAIL || 'support@shuriko.cc',
+        abuseEmail: overrides.abuseEmail || safeEnv.OPERATOR_ABUSE_EMAIL || 'abuse@shuriko.cc',
         jurisdiction: overrides.jurisdiction || safeEnv.OPERATOR_JURISDICTION || 'Switzerland',
         effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-11-28',
         appName: overrides.appName || safeEnv.APP_NAME || 'Shuriko VPN',

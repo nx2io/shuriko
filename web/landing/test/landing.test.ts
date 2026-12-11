@@ -99,7 +99,13 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             '<meta name="google-site-verification" content="xGP-4hok6spRyH_gv472wpgJ4CpvBgNJYINNeeDAXZY" />',
         );
         expect(html).toContain(
-            '<title>Shuriko VPN — Fast, Private WireGuard® VPN with Unlinkable Sessions</title>',
+            '<title>Shuriko VPN: free vpn, private vpn and secure vpn for everyday privacy</title>',
+        );
+        expect(html).toContain(
+            '<meta name="description" content="Shuriko: vpn, free vpn, private vpn, secure vpn, wireguard vpn, no log vpn, free vpn no ads, open source vpn, vpn no email, vpn for public wi-fi, 2 GB/mo, ad-free." />',
+        );
+        expect(html).toContain(
+            '<meta name="keywords" content="vpn, free vpn, private vpn, secure vpn, wireguard vpn, no log vpn, free vpn no ads, open source vpn, vpn no email, vpn for public wi-fi, vpn android ios windows linux, privacy vpn switzerland, ram-only vpn, vpn without signup, kill switch vpn" />',
         );
         expect(
             html.includes('Privacy that doesn’t ask for trust.') ||
@@ -444,9 +450,9 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             deletionStore: new MemoryDeletionStore(),
             env: {
                 OPERATOR_LEGAL_NAME: 'Shuriko Privacy Labs AG',
-                OPERATOR_CONTACT_EMAIL: 'dpo@shuriko.dev',
-                OPERATOR_SUPPORT_EMAIL: 'help@shuriko.dev',
-                OPERATOR_ABUSE_EMAIL: 'netsec@shuriko.dev',
+                OPERATOR_CONTACT_EMAIL: 'dpo@shuriko.cc',
+                OPERATOR_SUPPORT_EMAIL: 'help@shuriko.cc',
+                OPERATOR_ABUSE_EMAIL: 'netsec@shuriko.cc',
                 OPERATOR_JURISDICTION: 'Zurich, Switzerland',
                 EFFECTIVE_DATE: '2026-12-01',
                 APP_NAME: 'Shuriko VPN',
@@ -460,8 +466,8 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             const privacyHtml = await privacyRes.text();
             expect(privacyHtml).toContain('android.permission.BIND_VPN_SERVICE');
             expect(privacyHtml).toContain('Shuriko Privacy Labs AG');
-            expect(privacyHtml).toContain('dpo@shuriko.dev');
-            expect(privacyHtml).toContain('help@shuriko.dev');
+            expect(privacyHtml).toContain('dpo@shuriko.cc');
+            expect(privacyHtml).toContain('help@shuriko.cc');
             expect(privacyHtml).toContain('Zurich, Switzerland');
             expect(privacyHtml).toContain('2026-12-01');
             expect(privacyHtml).toContain('window.__SHURIKO_LEGAL_STATE__=');
@@ -474,7 +480,7 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             const termsHtml = await termsRes.text();
             expect(termsHtml).toContain('Terms of Use &amp; Acceptable Use Policy');
             expect(termsHtml).toContain('2 GB Monthly Allowance');
-            expect(termsHtml).toContain('netsec@shuriko.dev');
+            expect(termsHtml).toContain('netsec@shuriko.cc');
 
             const delRes = await fetch(`${legalUrl}/delete-account`);
             expect(delRes.status).toBe(200);

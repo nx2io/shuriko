@@ -83,7 +83,7 @@ compose.desktop {
                 shortcut = true
                 menuGroup = "Network"
                 appCategory = "Network"
-                debMaintainer = "dev@shuriko.dev"
+                debMaintainer = "dev@shuriko.cc"
                 if (linuxPngIcon.exists()) {
                     iconFile.set(linuxPngIcon)
                 }

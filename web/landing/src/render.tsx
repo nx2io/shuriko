@@ -10,6 +10,7 @@ import {
     type LegalDocType,
     type LegalOperatorConfig,
 } from './legal/legalConfig.ts';
+import { SITE_KEYWORDS, SITE_META } from './seo.ts';
 
 const DEV_RELOAD_SCRIPT = `<script>
 (() => {
@@ -101,8 +102,9 @@ export async function renderLandingStream(options: {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="google-site-verification" content="xGP-4hok6spRyH_gv472wpgJ4CpvBgNJYINNeeDAXZY" />
-<title>Shuriko VPN — Fast, Private WireGuard® VPN with Unlinkable Sessions</title>
-<meta name="description" content="Private WireGuard® VPN with RAM-only servers, unlinkable blind-token privacy, and an ad-free 2 GB/month Free plan across Android, iOS, macOS, Windows, and Linux." />
+<title>${escapeHtmlAttr(SITE_META.title)}</title>
+<meta name="description" content="${escapeHtmlAttr(SITE_META.description)}" />
+<meta name="keywords" content="${escapeHtmlAttr(SITE_KEYWORDS)}" />
 <link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
 <link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
 <link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />

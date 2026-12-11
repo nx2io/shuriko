@@ -6,8 +6,8 @@ This policy describes what the Shuriko VPN application (`dev.shuriko.vpn`), cont
 
 **Shuriko VPN** (`OPERATOR_LEGAL_NAME`, default `Shuriko VPN`) operates the Shuriko VPN service.
 
-- Privacy contact: `privacy@shuriko.dev` (`OPERATOR_CONTACT_EMAIL`)
-- Support contact: `support@shuriko.dev` (`OPERATOR_SUPPORT_EMAIL`)
+- Privacy contact: `privacy@shuriko.cc` (`OPERATOR_CONTACT_EMAIL`)
+- Support contact: `support@shuriko.cc` (`OPERATOR_SUPPORT_EMAIL`)
 - Governing jurisdiction: `Switzerland` (`OPERATOR_JURISDICTION`)
 
 ## Android VpnService disclosure
@@ -79,4 +79,4 @@ We do not sell personal information.
 
 ## Contact
 
-`privacy@shuriko.dev` (configurable via `OPERATOR_CONTACT_EMAIL`)
+`privacy@shuriko.cc` (configurable via `OPERATOR_CONTACT_EMAIL`)

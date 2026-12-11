@@ -7,7 +7,7 @@ Please **do not** open a public GitHub issue for security vulnerabilities, crypt
 Report vulnerabilities privately through either of the following channels:
 
 1. **GitHub Security Advisories (preferred):** Use the repository's **Security → Advisories → Report a vulnerability** form to open a private draft advisory directly with the maintainers.
-2. **Email:** Send an encrypted or plain-text report to **`security@shuriko.dev`** with the subject prefix `[SECURITY]`.
+2. **Email:** Send an encrypted or plain-text report to **`security@shuriko.cc`** with the subject prefix `[SECURITY]`.
 
 ### What to Include
 
