@@ -145,8 +145,8 @@ class ConnectPolicyTest {
         )
         assertTrue(winDriver.start("[Interface]\nPrivateKey = test\n"))
         assertTrue(winDriver.stop())
-        assertTrue(winExecuted.any { it.contains("wireguard.exe") && it.contains("/installtunnelservice") })
-        assertTrue(winExecuted.any { it.contains("wireguard.exe") && it.contains("/uninstalltunnelservice") })
+        assertTrue(winExecuted.any { it.any { arg -> arg.endsWith("wireguard.exe", ignoreCase = true) } && it.contains("/installtunnelservice") })
+        assertTrue(winExecuted.any { it.any { arg -> arg.endsWith("wireguard.exe", ignoreCase = true) } && it.contains("/uninstalltunnelservice") })
     }
 
     @Test
