@@ -749,12 +749,15 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                     </button>
                                 )}
 
+                                {/* Definite height (not just min-h-*) is required because @revenuecat/purchases-js
+                                    mounts #layout-query-container with `height: 100%; container-type: size`,
+                                    which collapses to 0px if its parent has `height: auto`. */}
                                 <div
                                     id="shuriko-rc-checkout-mount"
                                     ref={checkoutMountRef}
                                     className={
                                         checkoutMountVisible
-                                            ? 'w-full rounded-card border border-border overflow-hidden bg-surface-low min-h-[360px]'
+                                            ? 'relative w-full h-[680px] sm:h-[760px] rounded-card border border-border overflow-hidden bg-surface-low'
                                             : 'hidden'
                                     }
                                 />
