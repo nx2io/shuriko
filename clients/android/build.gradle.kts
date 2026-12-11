@@ -277,7 +277,7 @@ dependencies {
     implementation("org.maplibre.gl:android-sdk-opengl:13.7.1")
     implementation("com.revenuecat.purchases:purchases:11.2.1")
     implementation("com.revenuecat.purchases:purchases-ui:11.2.1")
-    implementation("com.google.firebase:firebase-analytics:22.1.2")
+    implementation("com.google.firebase:firebase-analytics:24.0.0")
     implementation("com.google.firebase:firebase-crashlytics:19.4.1")
     implementation("com.google.firebase:firebase-appcheck-playintegrity:18.0.0")
     implementation("androidx.credentials:credentials:1.5.0")
