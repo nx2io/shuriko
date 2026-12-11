@@ -59,36 +59,32 @@ export async function createWebBillingCheckout(
   const interval: BillingInterval = input.interval ?? 'yearly'
 
   if (deps.config.revenueCatWebApiKey) {
-    const webBase =
-      deps.config.publicWebBaseUrl ??
-      (deps.config.revenueCatWebPurchaseLinkUrl ? undefined : DEFAULT_LANDING_WEB_BASE_URL)
-    if (webBase) {
-      const checkoutToken = randomBytes(32).toString('base64url')
-      const sessionId = `rcw_${crypto.randomUUID()}`
-      const record: StoredWebCheckoutSession = {
-        sessionId,
-        accountId: ensured.id,
-        billingAccountToken: ensured.billingAccountToken,
-        interval,
-        ...(input.packageId ? { packageId: input.packageId } : {}),
-        createdAt: deps.clock.now(),
-      }
-      await deps.kv.set(
-        `${WEB_CHECKOUT_SESSION_PREFIX}${checkoutToken}`,
-        JSON.stringify(record),
-        WEB_CHECKOUT_SESSION_TTL_SECONDS,
-      )
-      const url = new URL('/checkout', webBase)
-      url.searchParams.set('session', checkoutToken)
-      url.searchParams.set('interval', interval)
-      if (input.packageId) {
-        url.searchParams.set('package_id', input.packageId)
-      }
-      return {
-        sessionId,
-        checkoutUrl: url.toString(),
-        provider: 'revenuecat_web' as const,
-      }
+    const webBase = deps.config.publicWebBaseUrl ?? DEFAULT_LANDING_WEB_BASE_URL
+    const checkoutToken = randomBytes(32).toString('base64url')
+    const sessionId = `rcw_${crypto.randomUUID()}`
+    const record: StoredWebCheckoutSession = {
+      sessionId,
+      accountId: ensured.id,
+      billingAccountToken: ensured.billingAccountToken,
+      interval,
+      ...(input.packageId ? { packageId: input.packageId } : {}),
+      createdAt: deps.clock.now(),
+    }
+    await deps.kv.set(
+      `${WEB_CHECKOUT_SESSION_PREFIX}${checkoutToken}`,
+      JSON.stringify(record),
+      WEB_CHECKOUT_SESSION_TTL_SECONDS,
+    )
+    const url = new URL('/checkout', webBase)
+    url.searchParams.set('session', checkoutToken)
+    url.searchParams.set('interval', interval)
+    if (input.packageId) {
+      url.searchParams.set('package_id', input.packageId)
+    }
+    return {
+      sessionId,
+      checkoutUrl: url.toString(),
+      provider: 'revenuecat_web' as const,
     }
   }
 
