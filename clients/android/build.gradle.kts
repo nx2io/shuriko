@@ -282,7 +282,7 @@ dependencies {
     implementation("com.google.firebase:firebase-appcheck-playintegrity:18.0.0")
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
-    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     constraints {
         implementation("androidx.fragment:fragment:1.8.9") {
             because("play-services-basement transitively requests 1.1.0, which Google Play flags as outdated")
