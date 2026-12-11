@@ -2,6 +2,7 @@ package dev.shuriko.vpn.desktop.core
 
 import dev.shuriko.vpn.connect.BillingEntitlementStatus
 import dev.shuriko.vpn.connect.BillingInterval
+import dev.shuriko.vpn.connect.DesktopWgInstallResult
 import dev.shuriko.vpn.connect.DynamicBillingCatalog
 import dev.shuriko.vpn.connect.QuotaSnapshot
 import dev.shuriko.vpn.connect.StripeCheckoutSession
@@ -90,6 +91,7 @@ class DesktopVpnClient(
     val tokenExpiresAtMs: Long? get() = settingsStore.tokenExpiresAtMs
 
     fun isWireGuardInstalled(): Boolean = tunnelManager.isWireGuardInstalled()
+    fun installWireGuard(): DesktopWgInstallResult = tunnelManager.installWireGuard()
     fun trafficTotals(): Pair<Long, Long>? = tunnelManager.trafficTotals()
     fun isWarnSoon(nowMs: Long = System.currentTimeMillis()): Boolean = tunnelManager.isWarnSoon(nowMs)
     fun resetSettingsToDefaults() = settingsStore.resetSettingsToDefaults()

@@ -36,11 +36,19 @@ class DesktopWgCliDriver(
 
     fun isWireGuardInstalled(): Boolean {
         val checkCmd = when (os) {
-            TargetOs.WINDOWS -> listOf("wg.exe", "--version")
+            TargetOs.WINDOWS -> listOf(resolveWindowsBinary("wg.exe"), "--version")
             TargetOs.MACOS -> listOf(resolveMacBinary("wg"), "--version")
             else -> listOf("wg", "--version")
         }
         return runCatching { commandRunner(checkCmd).exitCode == 0 }.getOrDefault(false)
+    }
+
+    fun installWireGuard(): DesktopWgInstallResult {
+        return DesktopWgCliInstaller(
+            os = os,
+            commandRunner = commandRunner,
+            isInstalledCheck = ::isWireGuardInstalled,
+        ).install()
     }
 
     /**
@@ -61,7 +69,7 @@ class DesktopWgCliDriver(
                 probeWithWgShow("wg")
             }
             TargetOs.MACOS -> probeWithWgShow(resolveMacBinary("wg"))
-            TargetOs.WINDOWS -> probeWithWgShow("wg.exe")
+            TargetOs.WINDOWS -> probeWithWgShow(resolveWindowsBinary("wg.exe"))
             else -> null
         }
     }
@@ -70,7 +78,7 @@ class DesktopWgCliDriver(
         val confFile = writeSecureConfigFile(configText)
         activeConfigFile = confFile
         val upCmd = when (os) {
-            TargetOs.WINDOWS -> listOf("wireguard.exe", "/installtunnelservice", confFile.absolutePath)
+            TargetOs.WINDOWS -> listOf(resolveWindowsBinary("wireguard.exe"), "/installtunnelservice", confFile.absolutePath)
             TargetOs.MACOS -> listOf(resolveMacBinary("wg-quick"), "up", confFile.absolutePath)
             else -> listOf("pkexec", "wg-quick", "up", confFile.absolutePath)
         }
@@ -93,7 +101,7 @@ class DesktopWgCliDriver(
                     listOf(
                         "osascript",
                         "-e",
-                        "do shell script \"$wgQuick up '$escapedPath'\" with administrator privileges",
+                        "do shell script \"PATH=$MACOS_EXTRA_PATH:\$PATH '$wgQuick' up '$escapedPath'\" with administrator privileges",
                     ),
                 )
             }.getOrNull()
@@ -123,7 +131,7 @@ class DesktopWgCliDriver(
         val stopped = when (os) {
             TargetOs.WINDOWS -> {
                 val res = runCatching {
-                    commandRunner(listOf("wireguard.exe", "/uninstalltunnelservice", interfaceName))
+                    commandRunner(listOf(resolveWindowsBinary("wireguard.exe"), "/uninstalltunnelservice", interfaceName))
                 }.getOrNull()
                 (res != null && res.exitCode == 0) || isTunnelActive() == false
             }
@@ -164,7 +172,7 @@ class DesktopWgCliDriver(
      */
     fun trafficTotals(): Pair<Long, Long>? {
         val wgBin = when (os) {
-            TargetOs.WINDOWS -> "wg.exe"
+            TargetOs.WINDOWS -> resolveWindowsBinary("wg.exe")
             TargetOs.MACOS -> resolveMacBinary("wg")
             else -> "wg"
         }
@@ -214,7 +222,7 @@ class DesktopWgCliDriver(
                 listOf(
                     "osascript",
                     "-e",
-                    "do shell script \"$wgQuick down '$escapedTarget'\" with administrator privileges",
+                    "do shell script \"PATH=$MACOS_EXTRA_PATH:\$PATH '$wgQuick' down '$escapedTarget'\" with administrator privileges",
                 ),
             )
         }.getOrNull()
@@ -245,6 +253,16 @@ class DesktopWgCliDriver(
             "/usr/bin/$name",
         )
         return candidates.firstOrNull { File(it).canExecute() } ?: name
+    }
+
+    private fun resolveWindowsBinary(name: String): String {
+        val programFiles = System.getenv("ProgramFiles")?.takeIf { it.isNotBlank() } ?: "C:\\Program Files"
+        val programFilesX86 = System.getenv("ProgramFiles(x86)")?.takeIf { it.isNotBlank() } ?: "C:\\Program Files (x86)"
+        val candidates = listOf(
+            File(File(programFiles, "WireGuard"), name),
+            File(File(programFilesX86, "WireGuard"), name),
+        )
+        return candidates.firstOrNull { it.isFile }?.absolutePath ?: name
     }
 
     private fun defaultConfigFile(): File {
@@ -305,8 +323,18 @@ class DesktopWgCliDriver(
             return if (matched) totalRx to totalTx else null
         }
 
-        private fun defaultRunCommand(command: List<String>): CommandOutput {
-            val process = ProcessBuilder(command).start()
+        internal const val MACOS_EXTRA_PATH = "/opt/homebrew/bin:/usr/local/bin"
+
+        internal fun defaultRunCommand(command: List<String>): CommandOutput {
+            val pb = ProcessBuilder(command)
+            if (detectHostOs() == TargetOs.MACOS) {
+                val env = pb.environment()
+                val existingPath = env["PATH"].orEmpty()
+                if (!existingPath.contains("/opt/homebrew/bin")) {
+                    env["PATH"] = if (existingPath.isBlank()) MACOS_EXTRA_PATH else "$MACOS_EXTRA_PATH:$existingPath"
+                }
+            }
+            val process = pb.start()
             val stdout = process.inputStream.bufferedReader().use { it.readText() }
             val stderr = process.errorStream.bufferedReader().use { it.readText() }
             val code = process.waitFor()

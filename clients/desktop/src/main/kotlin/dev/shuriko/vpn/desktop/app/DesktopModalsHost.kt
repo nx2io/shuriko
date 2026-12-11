@@ -1,11 +1,27 @@
 package dev.shuriko.vpn.desktop.app
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.shuriko.vpn.connect.TargetOs
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
+import dev.shuriko.vpn.desktop.core.ui.components.DesktopAnimatedModal
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopConfirmModal
+import dev.shuriko.vpn.desktop.core.ui.craft.DesktopActionButton
+import dev.shuriko.vpn.desktop.core.ui.craft.DesktopButtonTier
+import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
 import dev.shuriko.vpn.desktop.feature.auth.ui.DesktopUpgradeGuestModal
 import dev.shuriko.vpn.desktop.feature.home.ui.DesktopHomeLayoutChooserModal
 import dev.shuriko.vpn.desktop.feature.home.ui.DesktopQuotaExceededModal
@@ -90,4 +106,84 @@ internal fun DesktopModalsHost(
         onConfirm = controller::confirmDisconnect,
         onDismiss = controller::dismissDisconnectConfirm,
     )
+
+    // WireGuard CLI Auto-Install Modal (shown when Connect is tapped without WireGuard installed)
+    DesktopWireGuardInstallModal(
+        visible = uiState.showWireGuardInstallModal,
+        hostOs = controller.client.hostOs,
+        installing = uiState.wireGuardInstalling,
+        message = uiState.wireGuardInstallMessage,
+        isError = uiState.wireGuardInstallError,
+        onInstall = controller::installWireGuardAndReconnect,
+        onDismiss = controller::dismissWireGuardInstallModal,
+    )
+}
+
+@Composable
+private fun DesktopWireGuardInstallModal(
+    visible: Boolean,
+    hostOs: TargetOs,
+    installing: Boolean,
+    message: String?,
+    isError: Boolean,
+    onInstall: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = ShurikoDesktopThemeTokens.colors
+    val methodHint = when (hostOs) {
+        TargetOs.WINDOWS -> "Windows (via winget, Chocolatey, or the official WireGuard installer)"
+        TargetOs.MACOS -> "macOS (via Homebrew wireguard-tools)"
+        else -> "Linux (via your system package manager with administrator authorization)"
+    }
+    DesktopAnimatedModal(
+        visible = visible,
+        onDismissRequest = { if (!installing) onDismiss() },
+    ) {
+        Text(
+            text = "Install WireGuard® Engine",
+            style = MaterialTheme.typography.headlineMedium,
+            color = colors.textPrimary,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "Shuriko VPN needs the native WireGuard CLI to create an encrypted system tunnel. " +
+                "Shuriko can install it automatically for $methodHint.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textSecondary,
+        )
+        if (!message.isNullOrBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = when {
+                    installing -> colors.textSecondary
+                    isError -> colors.crimson
+                    else -> colors.emerald
+                },
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            DesktopActionButton(
+                text = desktopString("common_cancel"),
+                tier = DesktopButtonTier.SECONDARY_OUTLINED,
+                enabled = !installing,
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f),
+            )
+            DesktopActionButton(
+                text = if (installing) "Installing…" else "Install & Connect",
+                tier = DesktopButtonTier.PRIMARY,
+                leadingIcon = Icons.Filled.Download,
+                loading = installing,
+                enabled = !installing,
+                onClick = onInstall,
+                modifier = Modifier.weight(1.25f),
+            )
+        }
+    }
 }

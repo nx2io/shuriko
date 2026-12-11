@@ -31,8 +31,45 @@ class DesktopOnboardingCoordinator(
     fun recheckWireGuard() {
         scope.launch {
             val installed = withContext(ioDispatcher) { client.isWireGuardInstalled() }
-            uiState.update { it.copy(wireGuardInstalled = installed) }
+            uiState.update {
+                it.copy(
+                    wireGuardInstalled = installed,
+                    wireGuardInstallMessage = if (installed) null else it.wireGuardInstallMessage,
+                    wireGuardInstallError = if (installed) false else it.wireGuardInstallError,
+                    showWireGuardInstallModal = if (installed) false else it.showWireGuardInstallModal,
+                )
+            }
         }
+    }
+
+    fun installWireGuard(onInstalled: (() -> Unit)? = null) {
+        if (uiState.value.wireGuardInstalling) return
+        uiState.update {
+            it.copy(
+                wireGuardInstalling = true,
+                wireGuardInstallMessage = "Installing WireGuard CLI engine…",
+                wireGuardInstallError = false,
+            )
+        }
+        scope.launch {
+            val result = withContext(ioDispatcher) { client.installWireGuard() }
+            uiState.update {
+                it.copy(
+                    wireGuardInstalled = result.installed,
+                    wireGuardInstalling = false,
+                    wireGuardInstallMessage = result.message,
+                    wireGuardInstallError = !result.installed,
+                    showWireGuardInstallModal = if (result.installed) false else it.showWireGuardInstallModal,
+                )
+            }
+            if (result.installed) {
+                onInstalled?.invoke()
+            }
+        }
+    }
+
+    fun dismissWireGuardInstallModal() {
+        uiState.update { it.copy(showWireGuardInstallModal = false) }
     }
 
     fun setOnboardingStep(step: DesktopOnboardingStep) {

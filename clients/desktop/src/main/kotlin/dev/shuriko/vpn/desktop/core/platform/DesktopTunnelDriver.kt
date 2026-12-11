@@ -1,6 +1,7 @@
 package dev.shuriko.vpn.desktop.core.platform
 
 import dev.shuriko.vpn.connect.DesktopWgCliDriver
+import dev.shuriko.vpn.connect.DesktopWgInstallResult
 import dev.shuriko.vpn.connect.TargetOs
 
 /**
@@ -9,6 +10,10 @@ import dev.shuriko.vpn.connect.TargetOs
 interface DesktopTunnelDriver {
     val hostOs: TargetOs
     fun isWireGuardInstalled(): Boolean
+    fun installWireGuard(): DesktopWgInstallResult = DesktopWgInstallResult(
+        installed = isWireGuardInstalled(),
+        message = "Automatic installation is not supported by this tunnel driver.",
+    )
     fun isTunnelActive(): Boolean?
     fun start(configText: String): Boolean
     fun reconfigure(configText: String): Boolean
@@ -27,6 +32,8 @@ class WgCliDesktopTunnelDriver(
         get() = delegate.os
 
     override fun isWireGuardInstalled(): Boolean = delegate.isWireGuardInstalled()
+
+    override fun installWireGuard(): DesktopWgInstallResult = delegate.installWireGuard()
 
     override fun isTunnelActive(): Boolean? = delegate.isTunnelActive()
 

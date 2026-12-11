@@ -2,6 +2,7 @@ package dev.shuriko.vpn.desktop.core.tunnel
 
 import dev.shuriko.vpn.connect.ConnectInput
 import dev.shuriko.vpn.connect.ConnectStep
+import dev.shuriko.vpn.connect.DesktopWgInstallResult
 import dev.shuriko.vpn.connect.WgKeyPair
 import dev.shuriko.vpn.connect.buildMultiplatformWireGuardConfig
 import dev.shuriko.vpn.connect.connectStep
@@ -39,6 +40,8 @@ class DesktopTunnelManager(
 
     fun isWireGuardInstalled(): Boolean = tunnelDriver.isWireGuardInstalled()
 
+    fun installWireGuard(): DesktopWgInstallResult = tunnelDriver.installWireGuard()
+
     fun isTunnelActive(): Boolean? = tunnelDriver.isTunnelActive()
 
     fun trafficTotals(): Pair<Long, Long>? = tunnelDriver.trafficTotals()
@@ -51,6 +54,9 @@ class DesktopTunnelManager(
         dnsOverride: String? = settingsStore.dnsValue,
         lanBypassEnabled: Boolean = settingsStore.lanBypass,
     ): DesktopConnectResult {
+        if (!tunnelDriver.isWireGuardInstalled()) {
+            return DesktopConnectResult(false, DesktopFailureReason.WIREGUARD_MISSING)
+        }
         val expiresAt = settingsStore.tokenExpiresAtMs
         val step = connectStep(ConnectInput(settingsStore.plan, expiresAt, System.currentTimeMillis()))
         if (step != ConnectStep.CONNECT || settingsStore.readCachedBlindToken() == null) {

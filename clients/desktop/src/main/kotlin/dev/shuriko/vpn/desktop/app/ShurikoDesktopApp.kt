@@ -64,6 +64,7 @@ fun ShurikoDesktopApp(
                         hostOs = controller.client.hostOs,
                         onStepChange = controller::setOnboardingStep,
                         onToggleUseCase = controller::toggleUseCase,
+                        onInstallWireGuard = controller::installWireGuard,
                         onRecheckWireGuard = controller::recheckWireGuard,
                         onSelectInterval = controller::selectBillingInterval,
                         onRetryPlans = controller::loadBillingPlans,

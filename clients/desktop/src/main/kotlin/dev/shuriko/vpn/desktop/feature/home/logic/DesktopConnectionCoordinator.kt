@@ -155,12 +155,15 @@ class DesktopConnectionCoordinator(
                     }
                     startTelemetryLoop(expectedOpId = opId)
                 } else {
+                    val wgMissing = result.failureReason == DesktopFailureReason.WIREGUARD_MISSING
                     uiState.update {
                         it.copy(
                             connectionPhase = DesktopConnectionPhase.ERROR,
                             failureReason = result.failureReason,
                             statusMessage = failureMessageFor(result.failureReason),
                             showQuotaExceededModal = result.quotaExceeded,
+                            wireGuardInstalled = if (wgMissing) false else it.wireGuardInstalled,
+                            showWireGuardInstallModal = wgMissing,
                         )
                     }
                 }

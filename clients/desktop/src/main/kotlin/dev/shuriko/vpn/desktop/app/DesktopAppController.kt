@@ -189,8 +189,13 @@ class DesktopAppController(
         serversCoordinator.selectServer(server, connectImmediatelyIfActive)
     fun refreshServers() = serversCoordinator.refreshServers()
 
-    // Onboarding
+    // Onboarding & WireGuard engine
     fun recheckWireGuard() = onboardingCoordinator.recheckWireGuard()
+    fun installWireGuard() = onboardingCoordinator.installWireGuard()
+    fun installWireGuardAndReconnect() = onboardingCoordinator.installWireGuard(
+        onInstalled = { connectionCoordinator.quickConnect() },
+    )
+    fun dismissWireGuardInstallModal() = onboardingCoordinator.dismissWireGuardInstallModal()
     fun setOnboardingStep(step: DesktopOnboardingStep) = onboardingCoordinator.setOnboardingStep(step)
     fun toggleUseCase(useCase: DesktopVpnUseCase) = onboardingCoordinator.toggleUseCase(useCase)
     fun completeOnboardingFree() = onboardingCoordinator.completeOnboardingFree()

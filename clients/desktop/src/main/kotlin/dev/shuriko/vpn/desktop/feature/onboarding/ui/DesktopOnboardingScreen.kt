@@ -41,6 +41,7 @@ fun DesktopOnboardingScreen(
     hostOs: TargetOs,
     onStepChange: (DesktopOnboardingStep) -> Unit,
     onToggleUseCase: (DesktopVpnUseCase) -> Unit,
+    onInstallWireGuard: () -> Unit,
     onRecheckWireGuard: () -> Unit,
     onSelectInterval: (BillingInterval) -> Unit,
     onRetryPlans: () -> Unit,
@@ -151,7 +152,11 @@ fun DesktopOnboardingScreen(
                 )
                 DesktopOnboardingStep.PERMISSIONS -> OnboardingDesktopReadinessStep(
                     wireGuardInstalled = uiState.wireGuardInstalled,
+                    wireGuardInstalling = uiState.wireGuardInstalling,
+                    wireGuardInstallMessage = uiState.wireGuardInstallMessage,
+                    wireGuardInstallError = uiState.wireGuardInstallError,
                     hostOs = hostOs,
+                    onInstallWireGuard = onInstallWireGuard,
                     onRecheck = onRecheckWireGuard,
                     onContinue = { onStepChange(DesktopOnboardingStep.PAYWALL) },
                     onSkip = { onStepChange(DesktopOnboardingStep.PAYWALL) },

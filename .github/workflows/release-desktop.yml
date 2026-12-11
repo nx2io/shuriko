@@ -96,7 +96,7 @@ jobs:
           if [[ "${{ inputs.proguard_release }}" == "true" ]]; then
             EXTRA_ARGS="--release"
           fi
-          bun run scripts/package-desktop.ts \
+          bun run scripts/package-desktop/index.ts \
             --format "${{ matrix.formats }}" \
             --out-dir dist/desktop \
             --no-checksums \

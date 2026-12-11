@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.GppGood
 import androidx.compose.material.icons.outlined.Shield
@@ -35,14 +36,18 @@ import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
 @Composable
 internal fun OnboardingDesktopReadinessStep(
     wireGuardInstalled: Boolean,
+    wireGuardInstalling: Boolean,
+    wireGuardInstallMessage: String?,
+    wireGuardInstallError: Boolean,
     hostOs: TargetOs,
+    onInstallWireGuard: () -> Unit,
     onRecheck: () -> Unit,
     onContinue: () -> Unit,
     onSkip: () -> Unit,
 ) {
     val colors = ShurikoDesktopThemeTokens.colors
     val engineCommand = when (hostOs) {
-        TargetOs.WINDOWS -> "wireguard.exe / wg.exe"
+        TargetOs.WINDOWS -> "wireguard.exe / wg.exe (winget, Chocolatey, or official installer)"
         TargetOs.MACOS -> "wg-quick (Homebrew wireguard-tools)"
         else -> "wg-quick / pkexec (wireguard-tools)"
     }
@@ -114,10 +119,33 @@ internal fun OnboardingDesktopReadinessStep(
             style = MaterialTheme.typography.bodySmall,
             color = colors.textMuted,
         )
+        if (!wireGuardInstallMessage.isNullOrBlank()) {
+            Text(
+                text = wireGuardInstallMessage,
+                style = MaterialTheme.typography.bodySmall,
+                color = when {
+                    wireGuardInstalling -> colors.textSecondary
+                    wireGuardInstallError -> colors.crimson
+                    else -> colors.emerald
+                },
+            )
+        }
+        if (!wireGuardInstalled) {
+            DesktopActionButton(
+                text = if (wireGuardInstalling) "Installing WireGuard…" else "Install WireGuard Automatically",
+                tier = DesktopButtonTier.PRIMARY,
+                leadingIcon = Icons.Filled.Download,
+                loading = wireGuardInstalling,
+                enabled = !wireGuardInstalling,
+                onClick = onInstallWireGuard,
+                testTag = "onboarding_install_wg_button",
+            )
+        }
         DesktopActionButton(
             text = "Re-check WireGuard Engine",
             tier = DesktopButtonTier.SECONDARY_OUTLINED,
             leadingIcon = Icons.Filled.Refresh,
+            enabled = !wireGuardInstalling,
             onClick = onRecheck,
             testTag = "onboarding_recheck_wg_button",
         )
