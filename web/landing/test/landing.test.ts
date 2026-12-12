@@ -623,6 +623,100 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
         }
     });
 
+    test('GET / renders live billing prices and the welcome offer, with no hardcoded Pro amounts', async () => {
+        const catalog = {
+            available: true,
+            discountPercent: 40,
+            freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+            plans: [
+                {
+                    id: 'price_monthly_live',
+                    interval: 'month',
+                    unitAmount: 500,
+                    currency: 'usd',
+                    formattedPrice: '$5.00',
+                    introUnitAmount: 100,
+                    introFormattedPrice: '$1.00',
+                    introPeriodDuration: 'P1M',
+                    introCycleCount: 1,
+                },
+                {
+                    id: 'price_yearly_live',
+                    interval: 'year',
+                    unitAmount: 4799,
+                    currency: 'usd',
+                    formattedPrice: '$47.99',
+                    equivalentMonthlyFormatted: '$4.00',
+                    introUnitAmount: 3999,
+                    introFormattedPrice: '$39.99',
+                    introPeriodDuration: 'P1Y',
+                    introCycleCount: 1,
+                },
+            ],
+        };
+        let planFetches = 0;
+        const priceServer = createLandingServer({
+            port: 0,
+            hostname: '127.0.0.1',
+            dev: false,
+            env: { API_BASE_URL: 'https://api.shuriko.test' },
+            fetch: (async (input) => {
+                const url = String(input);
+                if (url.endsWith('/v1/billing/plans')) {
+                    planFetches += 1;
+                    return Response.json(catalog);
+                }
+                return Response.json({ error: 'not_found' }, { status: 404 });
+            }) as typeof globalThis.fetch,
+        });
+        const priceBase = `http://127.0.0.1:${priceServer.port}`;
+        try {
+            const pageRes = await fetch(`${priceBase}/`);
+            expect(pageRes.status).toBe(200);
+            const html = await pageRes.text();
+            const pricingHtml = html.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0] ?? '';
+            expect(pricingHtml).toContain('data-pricing="live"');
+            expect(pricingHtml).toContain('$39.99');
+            expect(pricingHtml).toContain('$1.00');
+            expect(pricingHtml).toContain(
+                'Welcome offer: $1.00 for the first month, then $5.00 per month, or $39.99 for the first year, then $47.99 per year.',
+            );
+            expect(pricingHtml).toContain('Then $47.99 / year');
+            expect(pricingHtml).not.toContain('$3.00');
+            expect(pricingHtml).not.toContain('$36.00');
+            expect(pricingHtml).not.toContain('SAVE 40%');
+
+            const plansRes = await fetch(`${priceBase}/api/billing/plans`);
+            expect(plansRes.status).toBe(200);
+            const plansBody = (await plansRes.json()) as {
+                available: boolean;
+                plans: Array<{ introFormattedPrice?: string }>;
+            };
+            expect(plansBody.available).toBe(true);
+            expect(plansBody.plans.map((plan) => plan.introFormattedPrice)).toEqual([
+                '$1.00',
+                '$39.99',
+            ]);
+            expect(planFetches).toBe(1);
+
+            const offline = await fetch(`${baseUrl}/api/billing/plans`);
+            expect(offline.status).toBe(200);
+            expect(await offline.json()).toEqual({
+                available: false,
+                plans: [],
+                discountPercent: null,
+            });
+            const offlinePage = await fetch(`${baseUrl}/`);
+            const offlineHtml = await offlinePage.text();
+            expect(offlineHtml).toContain('data-pricing="unavailable"');
+            expect(offlineHtml).toContain('Welcome price at checkout');
+            expect(offlineHtml).not.toContain('$5.00');
+            expect(offlineHtml).not.toContain('$36.00');
+        } finally {
+            await priceServer.stop(true);
+        }
+    });
+
     test('GET /checkout renders custom Shuriko paywall and proxies checkout session & completion to API_BASE_URL without web login', async () => {
         const fetchedUrls: string[] = [];
         const token = 'tok_abcdefghijklmnopqrstuvwxyz_123456';

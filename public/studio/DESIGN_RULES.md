@@ -75,5 +75,14 @@ Always source the symbol directly from `public/logos/` (never redraw approximate
 | Asset | Aspect Ratio | Resolution | Format | Generator |
 | --- | --- | --- | --- | --- |
 | GitHub / README Banner | `3:1` | `3840 × 1280` (4K) | Lossless PNG | `bun public/studio/images/generate-banner.mjs` |
+| X (Twitter) Header Banners | `3:1` | `1500 × 500` (upload) · `3000 × 1000` (2x) · `3840 × 1280` (4K master) | Lossless PNG | `bun public/studio/images/generate-x-banners.ts` |
 | Landscape Wallpapers | `16:9` | `3840 × 2160` (4K) | Lossless PNG | `public/marketing/shuriko_*_16x9.png` |
 | Portrait / Story Wallpapers | `9:16` | `2160 × 3840` (4K) | Lossless PNG | `public/marketing/shuriko_*_9x16.png` |
+
+### X (Twitter) Header Safe Zone
+
+X renders a `3:1` header as a **centre crop of roughly the middle 600 px of the 1500 px canvas** on mobile, and overlays the profile avatar over the bottom-left corner (roughly the left 335 px / bottom 335 px). The generated banners therefore:
+
+- keep the **wordmark inside x ≈ 450–1050 px**, so the mobile crop never cuts a letter (the cut lands in the gap between words);
+- keep the **mark clear of the avatar zone** (the mark starts at x ≥ 344 px and is vertically centred);
+- reserve the **bottom-left corner** for the avatar.

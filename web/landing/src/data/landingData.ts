@@ -117,12 +117,36 @@ export interface FaqItem {
     answer: string;
 }
 
+export interface LandingPlanOffer {
+    id: string;
+    packageId?: string;
+    interval: 'month' | 'year';
+    unitAmount: number;
+    currency: string;
+    formattedPrice: string;
+    equivalentMonthlyFormatted?: string;
+    introUnitAmount?: number;
+    introFormattedPrice?: string;
+    introPeriodDuration?: string;
+    introCycleCount?: number;
+    introDiscountPercent?: number;
+    trialPeriodDuration?: string;
+}
+
+export interface LandingPricingData {
+    available: boolean;
+    plans: LandingPlanOffer[];
+    discountPercent: number | null;
+    freeMonthlyQuotaBytes?: number;
+}
+
 export interface LandingInitialState {
     defaultNodeId: string;
     protocol: string;
     freeAllowance: string;
     nodeCount: number;
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
+    pricing?: LandingPricingData;
 }
 
 export function detectClientPlatform(): ClientPlatform['id'] | null {

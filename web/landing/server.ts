@@ -5,6 +5,7 @@ import {
     type ClientPlatform,
     EXIT_NODES,
     INITIAL_LANDING_STATE,
+    type LandingPricingData,
 } from './src/data/landingData.ts';
 import {
     createDeletionStore,
@@ -19,6 +20,7 @@ import {
     resolveLegalOperatorConfig,
 } from './src/legal/legalConfig.ts';
 import { createIpRateLimiter } from './src/legal/rateLimit.ts';
+import { parseLandingPricing } from './src/pricingCatalog.ts';
 import {
     renderCheckoutStream,
     renderLandingStream,
@@ -191,6 +193,35 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
 
     const reloadClients = new Set<ReadableStreamDefaultController<Uint8Array>>();
     const encoder = new TextEncoder();
+    let pricingCache: { expiresAt: number; value: LandingPricingData } | null = null;
+
+    async function loadLandingPricing(): Promise<LandingPricingData> {
+        const unavailable: LandingPricingData = {
+            available: false,
+            plans: [],
+            discountPercent: null,
+        };
+        const now = Date.now();
+        if (pricingCache && pricingCache.expiresAt > now) {
+            return pricingCache.value;
+        }
+        if (!apiBaseUrl) return unavailable;
+        try {
+            const upstream = await fetchImpl(`${apiBaseUrl}/v1/billing/plans`, {
+                method: 'GET',
+                headers: { accept: 'application/json' },
+                signal: AbortSignal.timeout(1500),
+            });
+            if (!upstream.ok) return unavailable;
+            const parsed = parseLandingPricing(await upstream.json());
+            if (parsed.available) {
+                pricingCache = { expiresAt: now + 60_000, value: parsed };
+            }
+            return parsed;
+        } catch {
+            return unavailable;
+        }
+    }
 
     async function handleAccountDeletionPost(
         payload: Record<string, unknown>,
@@ -293,10 +324,12 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
             const { pathname } = url;
 
             if (request.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
+                const pricing = await loadLandingPricing();
                 const stream = await renderLandingStream({
                     initialState: {
                         ...INITIAL_LANDING_STATE,
                         availableDownloads,
+                        pricing,
                     },
                     dev,
                     siteOrigin,
@@ -546,6 +579,13 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         'content-type': 'application/xml; charset=utf-8',
                         'cache-control': 'public, max-age=3600',
                     },
+                });
+            }
+
+            if (request.method === 'GET' && pathname === '/api/billing/plans') {
+                const pricing = await loadLandingPricing();
+                return Response.json(pricing, {
+                    headers: { 'cache-control': 'no-store' },
                 });
             }
 

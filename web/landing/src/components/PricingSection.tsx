@@ -1,16 +1,102 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
 import { Check, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
-import { FREE_PLAN_FEATURES, PRO_PLAN_FEATURES } from '../data/landingData.ts';
+import { useEffect, useState } from 'react';
+import {
+    FREE_PLAN_FEATURES,
+    type LandingPricingData,
+    PRO_PLAN_FEATURES,
+} from '../data/landingData.ts';
+import {
+    formatDataAllowance,
+    parseLandingPricing,
+    planForInterval,
+    welcomeOfferLine,
+    welcomeWindowLabel,
+} from '../pricingCatalog.ts';
 
-export function PricingSection() {
+interface PricingSectionProps {
+    pricing?: LandingPricingData;
+    allowanceLabel?: string;
+}
+
+export function PricingSection({ pricing: initialPricing, allowanceLabel }: PricingSectionProps) {
     const [cadence, setCadence] = useState<'monthly' | 'yearly'>('yearly');
+    const [pricing, setPricing] = useState<LandingPricingData | undefined>(initialPricing);
+
+    useEffect(() => {
+        let cancelled = false;
+        fetch('/api/billing/plans', { headers: { accept: 'application/json' } })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((body: unknown) => {
+                if (cancelled || body == null) return;
+                const parsed = parseLandingPricing(body);
+                if (parsed.available) setPricing(parsed);
+            })
+            .catch(() => {
+                // Keep the server-rendered catalog when the refresh fails.
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const plan = planForInterval(pricing, cadence);
+    const welcomeLine = welcomeOfferLine(pricing);
+    const renewalSavings =
+        pricing?.available && !welcomeLine && pricing.discountPercent && pricing.discountPercent > 0
+            ? pricing.discountPercent
+            : null;
+    const quotaBytes = pricing?.freeMonthlyQuotaBytes;
+    const allowance =
+        quotaBytes && quotaBytes > 0
+            ? formatDataAllowance(quotaBytes)
+            : (allowanceLabel ?? '2 GB / month');
+    const freeFeatures = [`${allowance} high-speed encrypted data`, ...FREE_PLAN_FEATURES.slice(1)];
+
+    const heroPrice =
+        plan?.introFormattedPrice ??
+        (cadence === 'yearly'
+            ? (plan?.equivalentMonthlyFormatted ?? plan?.formattedPrice)
+            : plan?.formattedPrice);
+    const heroUnit = plan
+        ? plan.introFormattedPrice
+            ? `for the ${welcomeWindowLabel(plan)}`
+            : cadence === 'yearly' && plan.equivalentMonthlyFormatted
+              ? '/ month'
+              : cadence === 'yearly'
+                ? '/ year'
+                : '/ month'
+        : null;
+    const renewalLabel = plan
+        ? plan.introFormattedPrice
+            ? `Then ${plan.formattedPrice} / ${plan.interval}`
+            : cadence === 'yearly'
+              ? `Billed ${plan.formattedPrice} / year`
+              : 'Billed monthly'
+        : null;
+
+    const proSummary = !plan
+        ? 'Unlimited data, all 10 locations, and 5 devices. The welcome price appears here when live billing responds.'
+        : plan.introFormattedPrice
+          ? `Welcome price for the ${welcomeWindowLabel(plan)}. Renews at ${plan.formattedPrice} per ${plan.interval}. Cancel anytime.`
+          : cadence === 'yearly'
+            ? `Billed ${plan.formattedPrice} once per year for unlimited data on up to 5 devices. 30-day money-back guarantee.`
+            : `${plan.formattedPrice} each month for unlimited data on all 10 locations. Cancel anytime.`;
+
+    const proBadge = plan?.introFormattedPrice
+        ? 'WELCOME OFFER'
+        : cadence === 'yearly'
+          ? renewalSavings
+              ? `SAVE ${renewalSavings}% YEARLY`
+              : 'YEARLY'
+          : 'MONTHLY';
 
     return (
         <section
             id="pricing"
             className="bg-band border-b border-border-subtle py-16 sm:py-24 overflow-x-clip"
+            data-pricing={pricing?.available ? 'live' : 'unavailable'}
         >
             <div className="max-w-[1080px] mx-auto px-4 sm:px-8 flex flex-col gap-10">
                 <div className="flex flex-wrap items-end justify-between gap-6">
@@ -49,21 +135,28 @@ export function PricingSection() {
                             }`}
                         >
                             <span>Yearly</span>
-                            <span
-                                className={`inline-flex items-center px-1.5 py-0.5 rounded-xs font-mono text-[11px] font-bold leading-none ${
-                                    cadence === 'yearly'
-                                        ? 'bg-crimson text-[#fcfbf7]'
-                                        : 'bg-emerald-container text-emerald'
-                                }`}
-                            >
-                                -40%
-                            </span>
+                            {renewalSavings ? (
+                                <span
+                                    className={`inline-flex items-center px-1.5 py-0.5 rounded-xs font-mono text-[11px] font-bold leading-none ${
+                                        cadence === 'yearly'
+                                            ? 'bg-crimson text-[#fcfbf7]'
+                                            : 'bg-emerald-container text-emerald'
+                                    }`}
+                                >
+                                    Save {renewalSavings}%
+                                </span>
+                            ) : null}
                         </button>
                     </fieldset>
                 </div>
 
+                {welcomeLine ? (
+                    <p className="m-0 max-w-[68ch] text-sm leading-relaxed text-text-primary">
+                        {welcomeLine}
+                    </p>
+                ) : null}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Free Tier Card */}
                     <div className="rounded-section bg-surface border border-border p-6 sm:p-8 flex flex-col justify-between gap-8">
                         <div className="flex flex-col gap-4">
                             <div className="flex items-center justify-between gap-2">
@@ -80,7 +173,7 @@ export function PricingSection() {
                                     $0
                                 </span>
                                 <span className="font-mono text-xs text-text-muted">
-                                    / month · 2 GB included
+                                    / month · {allowance.replace(' / month', '')} included
                                 </span>
                             </div>
 
@@ -90,7 +183,7 @@ export function PricingSection() {
                             </p>
 
                             <ul className="m-0 p-0 list-none flex flex-col gap-3 pt-4 border-t border-border-subtle">
-                                {FREE_PLAN_FEATURES.map((item) => (
+                                {freeFeatures.map((item) => (
                                     <li
                                         key={item}
                                         className="flex items-start gap-2.5 text-sm text-text-secondary"
@@ -114,7 +207,6 @@ export function PricingSection() {
                         </a>
                     </div>
 
-                    {/* Shuriko Pro Card */}
                     <div className="rounded-section bg-surface border border-crimson p-6 sm:p-8 flex flex-col justify-between gap-8">
                         <div className="flex flex-col gap-4">
                             <div className="flex items-center justify-between gap-2">
@@ -122,30 +214,39 @@ export function PricingSection() {
                                     Shuriko Pro
                                 </span>
                                 <span className="badge-pill rounded-xs bg-crimson-container text-on-crimson-container font-mono text-xs font-bold">
-                                    {cadence === 'yearly' ? 'SAVE 40% YEARLY' : 'FLEXIBLE MONTHLY'}
+                                    {proBadge}
                                 </span>
                             </div>
 
-                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <div className="flex items-baseline gap-2">
-                                    <span className="font-display text-5xl font-bold text-text-primary tabular-nums">
-                                        {cadence === 'yearly' ? '$3.00' : '$5.00'}
+                            <div
+                                className="flex flex-wrap items-baseline justify-between gap-2"
+                                aria-live="polite"
+                            >
+                                {heroPrice ? (
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="font-display text-5xl font-bold text-text-primary tabular-nums">
+                                            {heroPrice}
+                                        </span>
+                                        {heroUnit ? (
+                                            <span className="font-mono text-xs text-text-muted">
+                                                {heroUnit}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                ) : (
+                                    <span className="font-display text-3xl font-bold text-text-primary">
+                                        Welcome price at checkout
                                     </span>
-                                    <span className="font-mono text-xs text-text-muted">
-                                        / month
+                                )}
+                                {renewalLabel ? (
+                                    <span className="font-mono text-xs font-semibold text-text-secondary">
+                                        {renewalLabel}
                                     </span>
-                                </div>
-                                <span className="font-mono text-xs font-semibold text-text-secondary">
-                                    {cadence === 'yearly'
-                                        ? 'Billed $36.00 / year'
-                                        : 'Billed monthly'}
-                                </span>
+                                ) : null}
                             </div>
 
                             <p className="text-sm text-text-secondary leading-relaxed m-0">
-                                {cadence === 'yearly'
-                                    ? 'Billed $36.00 once per year for unlimited browsing across up to 5 devices, backed by our 30-day money-back guarantee.'
-                                    : 'Flexible $5.00 month-to-month plan with unlimited data across all 10 global locations. Cancel anytime with zero penalties.'}
+                                {proSummary}
                             </p>
 
                             <ul className="m-0 p-0 list-none flex flex-col gap-3 pt-4 border-t border-border-subtle">
@@ -174,7 +275,6 @@ export function PricingSection() {
                     </div>
                 </div>
 
-                {/* Plain Billing Footer Line */}
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs text-text-secondary">
                     <span className="inline-flex items-center gap-2 font-medium text-text-primary">
                         <ShieldCheck
@@ -187,7 +287,7 @@ export function PricingSection() {
                         </span>
                     </span>
                     <span className="text-xs text-text-muted">
-                        Available via App Store, Google Play, or direct checkout
+                        Prices come from live billing. App Store, Google Play, or direct checkout.
                     </span>
                 </div>
             </div>

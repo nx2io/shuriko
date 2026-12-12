@@ -90,7 +90,10 @@ export function LandingApp({ initialState = INITIAL_LANDING_STATE }: LandingAppP
                 <GlobalNetworkMap reducedMotion={reducedMotion} />
                 <ComparisonSection />
                 <MultiplatformShowcase availableDownloads={initialState.availableDownloads} />
-                <PricingSection />
+                <PricingSection
+                    pricing={initialState.pricing}
+                    allowanceLabel={initialState.freeAllowance}
+                />
                 <SecurityAndFaqSection />
             </main>
             <FinalCtaFooter />
