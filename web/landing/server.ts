@@ -25,6 +25,12 @@ import {
     renderLegalStream,
     renderNotFoundHtml,
 } from './src/render.tsx';
+import {
+    buildSitemapEntries,
+    renderRobotsTxt,
+    renderSitemapXml,
+    resolveSiteOrigin,
+} from './src/seo.ts';
 
 export {
     createDeletionStore,
@@ -97,6 +103,7 @@ const MIME_TYPES: Record<string, string> = {
     '.ttf': 'font/ttf',
     '.woff2': 'font/woff2',
     '.txt': 'text/plain; charset=utf-8',
+    '.xml': 'application/xml; charset=utf-8',
 };
 
 function resolvePublicFile(rawPathname: string): string | null {
@@ -150,6 +157,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
     const dev = options?.dev ?? false;
 
     const operatorConfig = resolveLegalOperatorConfig(env, options?.operatorConfig);
+    const siteOrigin = resolveSiteOrigin(env);
     const apiBaseUrl = String(
         options?.apiBaseUrl ?? env.API_BASE_URL ?? env.CONTROL_API_BASE_URL ?? '',
     )
@@ -291,6 +299,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         availableDownloads,
                     },
                     dev,
+                    siteOrigin,
                 });
                 return new Response(stream, {
                     status: 200,
@@ -419,6 +428,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                     docType: matchedLegalDoc,
                     operatorConfig,
                     dev,
+                    siteOrigin,
                 });
                 return new Response(stream, {
                     status: 200,
@@ -502,6 +512,39 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         location: targetUrl,
                         'cache-control': 'no-store',
                         'referrer-policy': 'no-referrer',
+                    },
+                });
+            }
+
+            if (
+                (request.method === 'GET' || request.method === 'HEAD') &&
+                pathname === '/robots.txt'
+            ) {
+                const body = renderRobotsTxt(siteOrigin);
+                return new Response(request.method === 'HEAD' ? null : body, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'text/plain; charset=utf-8',
+                        'cache-control': 'public, max-age=3600',
+                    },
+                });
+            }
+
+            if (
+                (request.method === 'GET' || request.method === 'HEAD') &&
+                pathname === '/sitemap.xml'
+            ) {
+                const body = renderSitemapXml({
+                    origin: siteOrigin,
+                    entries: buildSitemapEntries({
+                        legalEffectiveDate: operatorConfig.effectiveDate,
+                    }),
+                });
+                return new Response(request.method === 'HEAD' ? null : body, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'application/xml; charset=utf-8',
+                        'cache-control': 'public, max-age=3600',
                     },
                 });
             }

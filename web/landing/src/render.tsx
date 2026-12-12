@@ -10,7 +10,7 @@ import {
     type LegalDocType,
     type LegalOperatorConfig,
 } from './legal/legalConfig.ts';
-import { SITE_KEYWORDS, SITE_META } from './seo.ts';
+import { resolveSiteOrigin, SITE_KEYWORDS, SITE_META } from './seo.ts';
 
 const DEV_RELOAD_SCRIPT = `<script>
 (() => {
@@ -92,8 +92,10 @@ function wrapReactStream(
 export async function renderLandingStream(options: {
     initialState: LandingInitialState;
     dev?: boolean;
+    siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
     const { initialState, dev = false } = options;
+    const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
     const reactStream = await renderToReadableStream(<LandingApp initialState={initialState} />);
 
     const headHtml = `<!DOCTYPE html>
@@ -105,6 +107,7 @@ export async function renderLandingStream(options: {
 <title>${escapeHtmlAttr(SITE_META.title)}</title>
 <meta name="description" content="${escapeHtmlAttr(SITE_META.description)}" />
 <meta name="keywords" content="${escapeHtmlAttr(SITE_KEYWORDS)}" />
+<link rel="canonical" href="${escapeHtmlAttr(`${siteOrigin}/`)}" />
 <link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
 <link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
 <link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
@@ -133,8 +136,10 @@ export async function renderLegalStream(options: {
     docType: LegalDocType;
     operatorConfig: LegalOperatorConfig;
     dev?: boolean;
+    siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
     const { docType, operatorConfig, dev = false } = options;
+    const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
     const meta = LEGAL_DOCUMENTS[docType] ?? LEGAL_DOCUMENTS.privacy;
     const reactStream = await renderToReadableStream(
         <LegalApp docType={meta.docType} operatorConfig={operatorConfig} />,
@@ -152,6 +157,7 @@ export async function renderLegalStream(options: {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtmlAttr(meta.metaTitle)}</title>
 <meta name="description" content="${escapeHtmlAttr(meta.metaDescription)}" />
+<link rel="canonical" href="${escapeHtmlAttr(`${siteOrigin}${meta.path}`)}" />
 <link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
 <link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
 <link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />

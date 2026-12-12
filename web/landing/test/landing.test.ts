@@ -699,4 +699,60 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             await checkoutServer.stop(true);
         }
     });
+
+    test('serves robots.txt and sitemap.xml with AI crawler allowances and canonical URLs', async () => {
+        const seoServer = createLandingServer({
+            port: 0,
+            hostname: '127.0.0.1',
+            dev: false,
+            deletionStore: new MemoryDeletionStore(),
+            env: {
+                PUBLIC_SITE_URL: 'https://shuriko.cc',
+                OPERATOR_LEGAL_NAME: 'Shuriko VPN',
+                EFFECTIVE_DATE: '2026-11-28',
+            },
+        });
+        const seoUrl = `http://127.0.0.1:${seoServer.port}`;
+        try {
+            const robotsRes = await fetch(`${seoUrl}/robots.txt`);
+            expect(robotsRes.status).toBe(200);
+            expect(robotsRes.headers.get('content-type')).toContain('text/plain');
+            const robots = await robotsRes.text();
+            expect(robots).toContain('User-agent: *');
+            expect(robots).toContain('Allow: /');
+            expect(robots).toContain('Disallow: /checkout');
+            expect(robots).toContain('Disallow: /api/');
+            expect(robots).toContain('User-agent: GPTBot');
+            expect(robots).toContain('User-agent: ClaudeBot');
+            expect(robots).toContain('User-agent: PerplexityBot');
+            expect(robots).toContain('User-agent: Google-Extended');
+            expect(robots).toContain('Sitemap: https://shuriko.cc/sitemap.xml');
+
+            const sitemapRes = await fetch(`${seoUrl}/sitemap.xml`);
+            expect(sitemapRes.status).toBe(200);
+            expect(sitemapRes.headers.get('content-type')).toContain('application/xml');
+            const sitemap = await sitemapRes.text();
+            expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+            expect(sitemap).toContain('<loc>https://shuriko.cc/</loc>');
+            expect(sitemap).toContain('<loc>https://shuriko.cc/privacy</loc>');
+            expect(sitemap).toContain('<loc>https://shuriko.cc/terms</loc>');
+            expect(sitemap).toContain('<loc>https://shuriko.cc/data-safety</loc>');
+            expect(sitemap).toContain('<loc>https://shuriko.cc/delete-account</loc>');
+            expect(sitemap).not.toContain('/checkout');
+            expect(sitemap).not.toContain('/privacy.html');
+            expect(sitemap).toContain('<lastmod>2026-11-28</lastmod>');
+
+            const homeRes = await fetch(`${seoUrl}/`);
+            const homeHtml = await homeRes.text();
+            expect(homeHtml).toContain('<link rel="canonical" href="https://shuriko.cc/" />');
+
+            const privacyRes = await fetch(`${seoUrl}/privacy`);
+            const privacyHtml = await privacyRes.text();
+            expect(privacyHtml).toContain(
+                '<link rel="canonical" href="https://shuriko.cc/privacy" />',
+            );
+        } finally {
+            await seoServer.stop(true);
+        }
+    });
 });
