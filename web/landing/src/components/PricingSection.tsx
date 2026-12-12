@@ -8,9 +8,11 @@ import {
     PRO_PLAN_FEATURES,
 } from '../data/landingData.ts';
 import {
+    displayedMonthlyPrice,
     formatDataAllowance,
     parseLandingPricing,
     planForInterval,
+    renewalMonthlyPrice,
     welcomeOfferLine,
     welcomeWindowLabel,
 } from '../pricingCatalog.ts';
@@ -43,8 +45,8 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
 
     const plan = planForInterval(pricing, cadence);
     const welcomeLine = welcomeOfferLine(pricing);
-    const renewalSavings =
-        pricing?.available && !welcomeLine && pricing.discountPercent && pricing.discountPercent > 0
+    const yearlySavings =
+        pricing?.available && pricing.discountPercent && pricing.discountPercent > 0
             ? pricing.discountPercent
             : null;
     const quotaBytes = pricing?.freeMonthlyQuotaBytes;
@@ -54,43 +56,36 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
             : (allowanceLabel ?? '2 GB / month');
     const freeFeatures = [`${allowance} high-speed encrypted data`, ...FREE_PLAN_FEATURES.slice(1)];
 
-    const heroPrice =
-        plan?.introFormattedPrice ??
-        (cadence === 'yearly'
-            ? (plan?.equivalentMonthlyFormatted ?? plan?.formattedPrice)
-            : plan?.formattedPrice);
-    const heroUnit = plan
-        ? plan.introFormattedPrice
-            ? `for the ${welcomeWindowLabel(plan)}`
-            : cadence === 'yearly' && plan.equivalentMonthlyFormatted
-              ? '/ month'
-              : cadence === 'yearly'
-                ? '/ year'
-                : '/ month'
-        : null;
-    const renewalLabel = plan
-        ? plan.introFormattedPrice
-            ? `Then ${plan.formattedPrice} / ${plan.interval}`
+    const heroPrice = plan ? displayedMonthlyPrice(plan) : null;
+    const renewalMonthly = plan ? renewalMonthlyPrice(plan) : null;
+    const renewalLabel = !plan
+        ? null
+        : plan.introFormattedPrice && cadence === 'yearly'
+          ? `Billed ${plan.introFormattedPrice} the first year`
+          : plan.introFormattedPrice
+            ? `Then ${plan.formattedPrice} / month`
             : cadence === 'yearly'
               ? `Billed ${plan.formattedPrice} / year`
-              : 'Billed monthly'
-        : null;
+              : 'Billed monthly';
 
     const proSummary = !plan
         ? 'Unlimited data, all 10 locations, and 5 devices. The welcome price appears here when live billing responds.'
-        : plan.introFormattedPrice
-          ? `Welcome price for the ${welcomeWindowLabel(plan)}. Renews at ${plan.formattedPrice} per ${plan.interval}. Cancel anytime.`
-          : cadence === 'yearly'
-            ? `Billed ${plan.formattedPrice} once per year for unlimited data on up to 5 devices. 30-day money-back guarantee.`
-            : `${plan.formattedPrice} each month for unlimited data on all 10 locations. Cancel anytime.`;
+        : plan.introFormattedPrice && cadence === 'yearly'
+          ? `Then ${renewalMonthly} / month, billed ${plan.formattedPrice} / year. Cancel anytime.`
+          : plan.introFormattedPrice
+            ? `Welcome price for the ${welcomeWindowLabel(plan)}. Then ${plan.formattedPrice} / month. Cancel anytime.`
+            : cadence === 'yearly'
+              ? `${heroPrice} / month, billed ${plan.formattedPrice} once per year. 30-day money-back guarantee.`
+              : `${plan.formattedPrice} / month for unlimited data on all 10 locations. Cancel anytime.`;
 
-    const proBadge = plan?.introFormattedPrice
-        ? 'WELCOME OFFER'
-        : cadence === 'yearly'
-          ? renewalSavings
-              ? `SAVE ${renewalSavings}% YEARLY`
-              : 'YEARLY'
-          : 'MONTHLY';
+    const proBadge =
+        cadence === 'yearly' && yearlySavings
+            ? `SAVE ${yearlySavings}% YEARLY`
+            : plan?.introFormattedPrice
+              ? 'WELCOME OFFER'
+              : cadence === 'yearly'
+                ? 'YEARLY'
+                : 'MONTHLY';
 
     return (
         <section
@@ -135,7 +130,7 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
                             }`}
                         >
                             <span>Yearly</span>
-                            {renewalSavings ? (
+                            {yearlySavings ? (
                                 <span
                                     className={`inline-flex items-center px-1.5 py-0.5 rounded-xs font-mono text-[11px] font-bold leading-none ${
                                         cadence === 'yearly'
@@ -143,7 +138,7 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
                                             : 'bg-emerald-container text-emerald'
                                     }`}
                                 >
-                                    Save {renewalSavings}%
+                                    {`-${yearlySavings}%`}
                                 </span>
                             ) : null}
                         </button>
@@ -227,11 +222,9 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
                                         <span className="font-display text-5xl font-bold text-text-primary tabular-nums">
                                             {heroPrice}
                                         </span>
-                                        {heroUnit ? (
-                                            <span className="font-mono text-xs text-text-muted">
-                                                {heroUnit}
-                                            </span>
-                                        ) : null}
+                                        <span className="font-mono text-xs text-text-muted">
+                                            / month
+                                        </span>
                                     </div>
                                 ) : (
                                     <span className="font-display text-3xl font-bold text-text-primary">
