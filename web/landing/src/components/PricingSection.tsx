@@ -8,11 +8,9 @@ import {
     PRO_PLAN_FEATURES,
 } from '../data/landingData.ts';
 import {
-    displayedMonthlyPrice,
     formatDataAllowance,
     parseLandingPricing,
     planForInterval,
-    renewalMonthlyPrice,
     welcomeOfferLine,
     welcomeWindowLabel,
 } from '../pricingCatalog.ts';
@@ -56,27 +54,25 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
             : (allowanceLabel ?? '2 GB / month');
     const freeFeatures = [`${allowance} high-speed encrypted data`, ...FREE_PLAN_FEATURES.slice(1)];
 
-    const heroPrice = plan ? displayedMonthlyPrice(plan) : null;
-    const renewalMonthly = plan ? renewalMonthlyPrice(plan) : null;
+    const heroPrice = plan ? (plan.introFormattedPrice ?? plan.formattedPrice) : null;
+    const heroUnit = cadence === 'yearly' ? '/ year' : '/ month';
     const renewalLabel = !plan
         ? null
-        : plan.introFormattedPrice && cadence === 'yearly'
-          ? `Billed ${plan.introFormattedPrice} the first year`
-          : plan.introFormattedPrice
-            ? `Then ${plan.formattedPrice} / month`
-            : cadence === 'yearly'
-              ? `Billed ${plan.formattedPrice} / year`
-              : 'Billed monthly';
+        : plan.introFormattedPrice
+          ? `Then ${plan.formattedPrice} / ${plan.interval}`
+          : cadence === 'yearly'
+            ? 'Billed once per year'
+            : 'Billed monthly';
 
     const proSummary = !plan
         ? 'Unlimited data, all 10 locations, and 5 devices. The welcome price appears here when live billing responds.'
-        : plan.introFormattedPrice && cadence === 'yearly'
-          ? `Then ${renewalMonthly} / month, billed ${plan.formattedPrice} / year. Cancel anytime.`
-          : plan.introFormattedPrice
-            ? `Welcome price for the ${welcomeWindowLabel(plan)}. Then ${plan.formattedPrice} / month. Cancel anytime.`
-            : cadence === 'yearly'
-              ? `${heroPrice} / month, billed ${plan.formattedPrice} once per year. 30-day money-back guarantee.`
-              : `${plan.formattedPrice} / month for unlimited data on all 10 locations. Cancel anytime.`;
+        : plan.introFormattedPrice
+          ? `Welcome price for the ${welcomeWindowLabel(plan)}. Then ${plan.formattedPrice} per ${plan.interval}. Cancel anytime.`
+          : cadence === 'yearly'
+            ? `Billed ${plan.formattedPrice} once per year${
+                  yearlySavings ? `, ${yearlySavings}% less than paying monthly` : ''
+              }. 30-day money-back guarantee.`
+            : `${plan.formattedPrice} each month for unlimited data on all 10 locations. Cancel anytime.`;
 
     const proBadge =
         cadence === 'yearly' && yearlySavings
@@ -223,7 +219,7 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
                                             {heroPrice}
                                         </span>
                                         <span className="font-mono text-xs text-text-muted">
-                                            / month
+                                            {heroUnit}
                                         </span>
                                     </div>
                                 ) : (

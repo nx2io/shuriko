@@ -676,15 +676,17 @@ describe('@vpn/landing Commercial VPN SSR, Spacing System & Asset Integrity', ()
             const html = await pageRes.text();
             const pricingHtml = html.match(/<section id="pricing"[\s\S]*?<\/section>/)?.[0] ?? '';
             expect(pricingHtml).toContain('data-pricing="live"');
-            expect(pricingHtml).toContain('$3.33');
+            expect(pricingHtml).toContain('$39.99');
             expect(pricingHtml).toContain('$1.00');
             expect(pricingHtml).toContain('-40%');
             expect(pricingHtml).toContain('SAVE 40% YEARLY');
-            expect(pricingHtml).toContain('Billed $39.99 the first year');
+            expect(pricingHtml).toContain('Then $47.99 / year');
+            expect(pricingHtml).toContain('/ year');
             expect(pricingHtml).toContain(
-                'Welcome offer: $1.00 per month for the first month, then $5.00 per month, or $3.33 per month for the first year (billed $39.99), then $4.00 per month.',
+                'Welcome offer: $1.00 for the first month, then $5.00 per month, or $39.99 for the first year, then $47.99 per year.',
             );
-            expect(pricingHtml).toContain('Then $4.00 / month, billed $47.99 / year.');
+            expect(pricingHtml).not.toContain('$3.33');
+            expect(pricingHtml).not.toContain('$4.00');
             expect(pricingHtml).not.toContain('$36.00');
 
             const plansRes = await fetch(`${priceBase}/api/billing/plans`);

@@ -112,67 +112,6 @@ export function parseLandingPricing(raw: unknown): LandingPricingData {
     };
 }
 
-const ZERO_DECIMAL_CURRENCIES = new Set([
-    'bif',
-    'clp',
-    'djf',
-    'gnf',
-    'jpy',
-    'kmf',
-    'krw',
-    'mga',
-    'pyg',
-    'rwf',
-    'ugx',
-    'vnd',
-    'vuv',
-    'xaf',
-    'xof',
-    'xpf',
-]);
-
-/** Formats a provider minor-unit amount the same way the billing API formats list prices. */
-export function formatMinorUnit(unitAmount: number, currency: string): string {
-    const lower = currency.toLowerCase();
-    const divisor = ZERO_DECIMAL_CURRENCIES.has(lower) ? 1 : 100;
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: lower.toUpperCase(),
-    }).format(unitAmount / divisor);
-}
-
-function introCoversYear(plan: LandingPlanOffer): boolean {
-    const duration = plan.introPeriodDuration?.toUpperCase();
-    if (duration === 'P1Y' || duration === 'P12M') return true;
-    if (duration === 'P1M' || duration === 'P30D') return false;
-    return plan.interval === 'year';
-}
-
-/** Price shown large on the card: always one month, including a yearly welcome divided by 12. */
-export function displayedMonthlyPrice(plan: LandingPlanOffer): string {
-    if (plan.introFormattedPrice && plan.introUnitAmount) {
-        if (introCoversYear(plan)) {
-            return formatMinorUnit(Math.round(plan.introUnitAmount / 12), plan.currency);
-        }
-        return plan.introFormattedPrice;
-    }
-    if (plan.interval === 'year') {
-        return (
-            plan.equivalentMonthlyFormatted ??
-            formatMinorUnit(Math.round(plan.unitAmount / 12), plan.currency)
-        );
-    }
-    return plan.formattedPrice;
-}
-
-export function renewalMonthlyPrice(plan: LandingPlanOffer): string | null {
-    if (plan.interval === 'month') return plan.formattedPrice;
-    return (
-        plan.equivalentMonthlyFormatted ??
-        formatMinorUnit(Math.round(plan.unitAmount / 12), plan.currency)
-    );
-}
-
 export function formatDataAllowance(bytes: number): string {
     const gib = bytes / (1024 * 1024 * 1024);
     if (Number.isFinite(gib) && gib >= 1 && Math.abs(gib - Math.round(gib)) < 0.05) {
@@ -209,12 +148,8 @@ export function welcomeOfferLine(pricing: LandingPricingData | undefined): strin
         .sort((a, b) => (a.interval === b.interval ? 0 : a.interval === 'month' ? -1 : 1))
         .map((plan) => {
             const windowLabel = welcomeWindowLabel(plan);
-            const perMonth = displayedMonthlyPrice(plan);
-            const renewalMonthly = renewalMonthlyPrice(plan);
-            if (introCoversYear(plan)) {
-                return `${perMonth} per month for the ${windowLabel} (billed ${plan.introFormattedPrice}), then ${renewalMonthly} per month`;
-            }
-            return `${perMonth} per month for the ${windowLabel}, then ${renewalMonthly} per month`;
+            const period = plan.interval === 'year' ? 'year' : 'month';
+            return `${plan.introFormattedPrice} for the ${windowLabel}, then ${plan.formattedPrice} per ${period}`;
         });
     if (parts.length === 0) return null;
     if (parts.length === 1) return `Welcome offer: ${parts[0]}.`;
