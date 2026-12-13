@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">Disposition de l\'Accueil</string>
     <string name="map_connect_to_server">Se connecter à %1$s</string>
     <string name="map_switch_to_server">Basculer vers %1$s</string>
+    <string name="map_change_server">Changer de serveur</string>
     <string name="map_disconnect_action">Déconnecter</string>
     <string name="map_connecting_action">Connexion…</string>
     <string name="map_connected_badge">CONNECTÉ</string>

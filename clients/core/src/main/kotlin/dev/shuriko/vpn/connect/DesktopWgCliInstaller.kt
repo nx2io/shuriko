@@ -1,12 +1,9 @@
 package dev.shuriko.vpn.connect
 
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
 import java.nio.charset.StandardCharsets
-import java.time.Duration
 import java.util.Base64
 
 data class DesktopWgInstallResult(
@@ -324,16 +321,22 @@ class DesktopWgCliInstaller(
         }
 
         internal fun defaultDownloadFile(url: String, target: File): Boolean {
-            val client = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .connectTimeout(Duration.ofSeconds(15))
-                .build()
-            val req = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(60))
-                .GET()
-                .build()
-            val res = client.send(req, HttpResponse.BodyHandlers.ofFile(target.toPath()))
-            return res.statusCode() in 200..299 && target.length() > 0L
+            // HttpURLConnection is on both desktop JDKs and Android. java.net.http is not
+            // in the Android SDK, and R8 fails the release build when :core references it.
+            val connection = URI.create(url).toURL().openConnection() as HttpURLConnection
+            try {
+                connection.instanceFollowRedirects = true
+                connection.connectTimeout = 15_000
+                connection.readTimeout = 60_000
+                connection.requestMethod = "GET"
+                if (connection.responseCode !in 200..299) return false
+                connection.inputStream.use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                }
+                return target.length() > 0L
+            } finally {
+                connection.disconnect()
+            }
         }
     }
 }

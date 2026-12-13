@@ -59,6 +59,7 @@ class DesktopAuthCoordinator(
                         hasPassword = res.hasPassword,
                         googleLinked = res.googleLinked,
                         plan = res.plan,
+                        subscriptionChecked = true,
                         quota = res.quota?.toDesktopQuota() ?: it.quota,
                         authError = null,
                     )
@@ -214,6 +215,7 @@ class DesktopAuthCoordinator(
                                             hasPassword = completeRes.hasPassword,
                                             googleLinked = completeRes.googleLinked,
                                             plan = completeRes.plan,
+                                            subscriptionChecked = true,
                                             quota = completeRes.quota?.toDesktopQuota() ?: it.quota,
                                         )
                                     }
@@ -232,6 +234,7 @@ class DesktopAuthCoordinator(
                                             hasPassword = completeRes.hasPassword,
                                             googleLinked = completeRes.googleLinked,
                                             plan = completeRes.plan,
+                                            subscriptionChecked = true,
                                             quota = completeRes.quota?.toDesktopQuota() ?: it.quota,
                                             settingsBannerMessage = "settings_upgrade_google_success",
                                         )
@@ -250,6 +253,7 @@ class DesktopAuthCoordinator(
                                             hasPassword = true,
                                             googleLinked = false,
                                             plan = "free",
+                                            subscriptionChecked = false,
                                             proPolling = false,
                                             proCheckoutUrl = null,
                                             proManagementUrl = null,
@@ -327,6 +331,7 @@ class DesktopAuthCoordinator(
                         hasPassword = false,
                         googleLinked = false,
                         plan = res.plan,
+                        subscriptionChecked = true,
                         quota = res.quota?.toDesktopQuota() ?: it.quota,
                         authError = null,
                     )
@@ -364,6 +369,7 @@ class DesktopAuthCoordinator(
                         hasPassword = res.hasPassword,
                         googleLinked = res.googleLinked,
                         plan = res.plan,
+                        subscriptionChecked = true,
                         quota = res.quota?.toDesktopQuota() ?: it.quota,
                         settingsBannerMessage = "Account created — your guest session is now permanently linked.",
                     )
@@ -392,6 +398,7 @@ class DesktopAuthCoordinator(
                     hasPassword = true,
                     googleLinked = false,
                     plan = "free",
+                    subscriptionChecked = false,
                     proPolling = false,
                     proCheckoutUrl = null,
                     proManagementUrl = null,
@@ -437,6 +444,7 @@ class DesktopAuthCoordinator(
                         hasPassword = true,
                         googleLinked = false,
                         plan = "free",
+                        subscriptionChecked = false,
                         proPolling = false,
                         proCheckoutUrl = null,
                         proManagementUrl = null,

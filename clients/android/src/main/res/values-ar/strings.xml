@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">تخطيط الشاشة الرئيسية</string>
     <string name="map_connect_to_server">الاتصال بـ %1$s</string>
     <string name="map_switch_to_server">التبديل إلى %1$s</string>
+    <string name="map_change_server">تغيير الخادم</string>
     <string name="map_disconnect_action">قطع الاتصال</string>
     <string name="map_connecting_action">جارٍ الاتصال…</string>
     <string name="map_connected_badge">متصل</string>

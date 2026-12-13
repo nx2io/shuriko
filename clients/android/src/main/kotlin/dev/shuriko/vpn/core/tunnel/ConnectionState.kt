@@ -9,8 +9,12 @@ enum class ConnectionFailureReason {
     VPN_SERVER_UNREACHABLE,
     TOKEN_EXPIRED,
     TUNNEL_START_FAILED,
+    TUNNEL_STALE,
     UNKNOWN,
 }
+
+const val MSG_RECONNECTING = "Reconnecting VPN…"
+const val MSG_TUNNEL_STALE = "VPN dropped while the phone was asleep. Tap to reconnect."
 
 data class ConnectionState(
     val phase: ConnectionPhase = ConnectionPhase.IDLE,

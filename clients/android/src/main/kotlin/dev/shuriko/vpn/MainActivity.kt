@@ -86,6 +86,14 @@ class MainActivity : ComponentActivity() {
                             appViewModel.onQuotaCutoffTriggered()
                         }
                     },
+                    onTunnelStale = {
+                        runOnUiThread {
+                            appViewModel.connect(
+                                connection = tunnelViewModel.connection,
+                                forceFreshToken = true,
+                            )
+                        }
+                    },
                 )
                 onDispose {
                     tunnelViewModel.setQuotaCallbacks(onDeltaReady = null, onCutoff = null)

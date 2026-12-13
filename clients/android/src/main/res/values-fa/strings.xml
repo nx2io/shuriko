@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">چیدمان صفحه اصلی</string>
     <string name="map_connect_to_server">اتصال به %1$s</string>
     <string name="map_switch_to_server">تغییر به %1$s</string>
+    <string name="map_change_server">تغییر سرور</string>
     <string name="map_disconnect_action">قطع اتصال</string>
     <string name="map_connecting_action">در حال اتصال…</string>
     <string name="map_connected_badge">متصل</string>

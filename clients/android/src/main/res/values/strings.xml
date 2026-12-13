@@ -131,6 +131,7 @@
     <string name="connect_hint_server_unreachable">server unreachable · tap to retry</string>
     <string name="connect_hint_token_expired">session token expired · tap to retry</string>
     <string name="connect_hint_tunnel_failed">tunnel start failed · tap to retry</string>
+    <string name="connect_hint_tunnel_stale">connection dropped · tap to reconnect</string>
     <string name="home_warn_soon_banner">Session token expires in under 15 minutes — reconnect to renew automatically.</string>
     <string name="home_network_settings_button">Network Settings</string>
     <string name="home_downstream_label">DOWNSTREAM</string>
@@ -155,6 +156,7 @@
     <string name="settings_home_layout_title">Home Layout</string>
     <string name="map_connect_to_server">Connect to %1$s</string>
     <string name="map_switch_to_server">Switch to %1$s</string>
+    <string name="map_change_server">Change server</string>
     <string name="map_disconnect_action">Disconnect</string>
     <string name="map_connecting_action">Connecting…</string>
     <string name="map_connected_badge">CONNECTED</string>
@@ -185,12 +187,14 @@
     <string name="home_msg_renewing_session_token">Renewing session token…</string>
     <string name="home_msg_connecting_server">Connecting to VPN server…</string>
     <string name="home_msg_starting_tunnel">Starting VPN tunnel…</string>
+    <string name="home_msg_reconnecting">Reconnecting VPN…</string>
     <string name="home_msg_disconnecting">Disconnecting VPN…</string>
     <string name="home_msg_quota_exceeded_error">Monthly 2 GB free data limit reached. Upgrade to Shuriko Pro for unlimited traffic.</string>
     <string name="home_msg_server_unreachable_error">Could not reach the VPN server. Try again or select another location.</string>
     <string name="home_msg_control_unreachable_error">Cannot reach the control server. Check your internet connection or firewall.</string>
     <string name="home_msg_token_expired_error">Connection token expired. Tap to request a fresh session.</string>
     <string name="home_msg_tunnel_failed_error">WireGuard could not start the VPN tunnel. Tap to retry.</string>
+    <string name="home_msg_tunnel_stale_error">VPN dropped while the phone was asleep. Tap to reconnect.</string>
     <string name="home_msg_disconnected">VPN disconnected</string>
     <string name="home_msg_tunnel_active">VPN tunnel active</string>
     <string name="home_msg_tunnel_stopped">VPN tunnel stopped</string>

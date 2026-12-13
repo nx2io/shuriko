@@ -213,6 +213,7 @@ class DesktopBillingCoordinator(
                     it.copy(
                         proBusy = false,
                         plan = "free",
+                        subscriptionChecked = true,
                         proManagementUrl = status.managementUrl,
                         quota = status.quota?.toDesktopQuota() ?: it.quota,
                         proMessage = "pro_msg_subscription_not_found",
@@ -298,6 +299,7 @@ class DesktopBillingCoordinator(
             uiState.update { state ->
                 state.copy(
                     plan = nextPlan,
+                    subscriptionChecked = status != null || state.subscriptionChecked,
                     proManagementUrl = status?.managementUrl ?: if (nextPlan == "paid") state.proManagementUrl else null,
                     quota = latestQuota?.toDesktopQuota() ?: state.quota,
                 )
@@ -312,6 +314,7 @@ class DesktopBillingCoordinator(
                 proBusy = false,
                 proPolling = false,
                 plan = "paid",
+                subscriptionChecked = true,
                 proCheckoutUrl = null,
                 proManagementUrl = status.managementUrl ?: it.proManagementUrl,
                 quota = status.quota?.toDesktopQuota() ?: it.quota.copy(exceeded = false),

@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">홈 레이아웃</string>
     <string name="map_connect_to_server">%1$s에 연결</string>
     <string name="map_switch_to_server">%1$s(으)로 전환</string>
+    <string name="map_change_server">서버 변경</string>
     <string name="map_disconnect_action">연결 해제</string>
     <string name="map_connecting_action">연결 중…</string>
     <string name="map_connected_badge">연결됨</string>

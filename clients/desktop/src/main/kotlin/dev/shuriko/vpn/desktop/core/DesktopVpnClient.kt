@@ -42,8 +42,8 @@ import dev.shuriko.vpn.desktop.core.tunnel.DesktopTunnelManager
  * blind-token cryptography, and the WireGuard tunnel manager.
  */
 class DesktopVpnClient(
-    val apiBase: String = System.getenv("VPN_API_BASE") ?: "https://api.shuriko.kyrazo.com",
-    val webBaseUrl: String = System.getenv("SHURIKO_WEB_BASE") ?: "https://shuriko.kyrazo.com",
+    val apiBase: String = System.getenv("VPN_API_BASE") ?: "https://api.shuriko.cc",
+    val webBaseUrl: String = System.getenv("SHURIKO_WEB_BASE") ?: "https://shuriko.cc",
     val settingsStore: DesktopSettingsStore = DesktopSettingsStore(),
     val tunnelDriver: DesktopTunnelDriver = WgCliDesktopTunnelDriver(),
     val systemBridge: DesktopSystemBridge = JvmDesktopSystemBridge(tunnelDriver.hostOs),

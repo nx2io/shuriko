@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -104,7 +105,10 @@ internal fun SettingsAccountSection(
                 onClick = onOpenUpgradeDialog,
                 style = ShurikoButtonStyle.PRIMARY,
                 leadingIcon = Icons.Outlined.Key,
-                modifier = Modifier.testTag("upgrade_guest_account_button"),
+                modifier = Modifier
+                    .padding(top = dimens.xl)
+                    .settingsHorizontalInset()
+                    .testTag("upgrade_guest_account_button"),
             )
 
             Spacer(Modifier.height(dimens.lg))
@@ -119,7 +123,10 @@ internal fun SettingsAccountSection(
             onClick = onRequestLogout,
             style = ShurikoButtonStyle.SECONDARY_OUTLINED,
             leadingIcon = Icons.AutoMirrored.Filled.Logout,
-            modifier = Modifier.testTag("logout_button"),
+            modifier = Modifier
+                .padding(top = dimens.md)
+                .settingsHorizontalInset()
+                .testTag("logout_button"),
         )
 
         Spacer(Modifier.height(dimens.lg))
@@ -133,7 +140,10 @@ internal fun SettingsAccountSection(
             onClick = onRequestDeleteAccount,
             style = ShurikoButtonStyle.DESTRUCTIVE_OUTLINED,
             leadingIcon = Icons.Outlined.DeleteForever,
-            modifier = Modifier.testTag("delete_account_button"),
+            modifier = Modifier
+                .settingsHorizontalInset()
+                .padding(bottom = dimens.cardPadding)
+                .testTag("delete_account_button"),
         )
     }
 }
@@ -159,6 +169,7 @@ internal fun SettingsLegalSection(
                     onClickLabel = stringResource(R.string.settings_diagnostics_title),
                     onClick = { onDiagnosticsEnabledChange(!diagnosticsEnabled) },
                 )
+                .settingsRowPadding()
                 .testTag("settings_diagnostics_row"),
             verticalAlignment = Alignment.CenterVertically,
         ) {

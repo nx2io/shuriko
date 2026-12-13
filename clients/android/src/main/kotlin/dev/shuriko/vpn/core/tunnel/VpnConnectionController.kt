@@ -320,6 +320,100 @@ class VpnConnectionController(
         }
     }
 
+    /**
+     * Rebuilds an already-permitted tunnel after the exit node has dropped the peer.
+     * Skips the VPN permission dialog. Failure leaves [ConnectionPhase.ERROR] so the UI
+     * does not keep reporting Connected.
+     */
+    fun recoverFromStale(build: () -> PreparedTunnel) {
+        val phase = state.value.phase
+        if (phase != ConnectionPhase.ACTIVE && phase != ConnectionPhase.ERROR) return
+        if (state.value.busy) return
+        val request = ++generation
+        operation?.cancel()
+        pendingBuild = null
+        permissionRequested = false
+        val retainedExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.PREPARING,
+            message = MSG_RECONNECTING,
+            expiresAtMs = retainedExpiresAt,
+        )
+        operation = scope.launch {
+            try {
+                val prepared = withContext(worker) { build() }
+                if (request != generation) return@launch
+                if (prepared.expiresAtMs <= now()) {
+                    throw ConnectionFailure(
+                        message = "Connection token expired. Tap to request a fresh session.",
+                        reason = ConnectionFailureReason.TOKEN_EXPIRED,
+                        shortHint = "session token expired · tap to retry",
+                    )
+                }
+                mutableState.value = ConnectionState(
+                    phase = ConnectionPhase.STARTING,
+                    message = "Starting VPN tunnel…",
+                    expiresAtMs = prepared.expiresAtMs,
+                )
+                tunnelLock.withLock {
+                    withContext(worker) {
+                        var started = driver.reconfigure(prepared.config)
+                        if (!started) started = driver.start(prepared.config)
+                        if (!started) {
+                            throw ConnectionFailure(
+                                message = MSG_TUNNEL_STALE,
+                                reason = ConnectionFailureReason.TUNNEL_STALE,
+                                shortHint = "connection dropped · tap to reconnect",
+                            )
+                        }
+                    }
+                }
+                if (request == generation) {
+                    mutableState.value = ConnectionState(
+                        phase = ConnectionPhase.ACTIVE,
+                        message = "VPN tunnel active",
+                        expiresAtMs = prepared.expiresAtMs,
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (request == generation) {
+                    fail(error, MSG_TUNNEL_STALE)
+                }
+            }
+        }
+    }
+
+    /**
+     * The interface is still up, but the peer is gone and nobody can redeem a new session yet.
+     * Drops the blackholed tunnel and reports the disconnect.
+     */
+    fun markAsleepDrop() {
+        if (state.value.phase != ConnectionPhase.ACTIVE) return
+        ++generation
+        operation?.cancel()
+        pendingBuild = null
+        permissionRequested = false
+        val retainedExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
+        mutableState.value = ConnectionState(
+            phase = ConnectionPhase.ERROR,
+            message = MSG_TUNNEL_STALE,
+            expiresAtMs = retainedExpiresAt,
+            failureReason = ConnectionFailureReason.TUNNEL_STALE,
+            failureHint = "connection dropped · tap to reconnect",
+        )
+        scope.launch {
+            try {
+                tunnelLock.withLock { withContext(worker) { driver.stop() } }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The UI is already in ERROR. A failed stop must not flip it back to Connected.
+            }
+        }
+    }
+
     fun tunnelStopped() {
         if (state.value.phase == ConnectionPhase.ACTIVE) {
             val currentExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
@@ -335,12 +429,17 @@ class VpnConnectionController(
         pendingBuild = null
         val retainedExpiresAt = state.value.expiresAtMs?.takeIf { it > now() }
         val failure = error as? ConnectionFailure
+        val staleFallback = failure == null && fallback == MSG_TUNNEL_STALE
         mutableState.value = ConnectionState(
             phase = ConnectionPhase.ERROR,
             message = failure?.message?.takeIf { it.isNotBlank() } ?: fallback,
             expiresAtMs = retainedExpiresAt,
-            failureReason = failure?.reason ?: ConnectionFailureReason.UNKNOWN,
-            failureHint = failure?.shortHint,
+            failureReason = failure?.reason ?: if (staleFallback) {
+                ConnectionFailureReason.TUNNEL_STALE
+            } else {
+                ConnectionFailureReason.UNKNOWN
+            },
+            failureHint = failure?.shortHint ?: if (staleFallback) "connection dropped · tap to reconnect" else null,
             troubleshootingGuide = failure?.troubleshootingGuide,
         )
     }

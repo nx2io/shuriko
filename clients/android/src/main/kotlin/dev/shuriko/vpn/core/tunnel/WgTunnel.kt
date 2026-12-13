@@ -60,6 +60,17 @@ class WgTunnel(private val context: Context) : Tunnel {
         null
     }
 
+    /** Newest peer handshake, or null when WireGuard has not completed one. */
+    fun latestHandshakeEpochMillis(): Long? = try {
+        val statistics = backend.getStatistics(this)
+        statistics.peers()
+            .mapNotNull { statistics.peer(it)?.latestHandshakeEpochMillis() }
+            .filter { it > 0L }
+            .maxOrNull()
+    } catch (_: Exception) {
+        null
+    }
+
     fun onPathDropped(userDisconnect: Boolean, tokenExpired: Boolean) {
         if (shouldTearDown(userDisconnect, tokenExpired, killSwitch)) {
             backend.setState(this, Tunnel.State.DOWN, null)

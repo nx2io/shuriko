@@ -553,6 +553,45 @@ class VpnConnectionControllerTest {
         assertEquals(dev.shuriko.vpn.core.ui.theme.NotoSansKrFontFamily, koTypo.bodyLarge.fontFamily)
     }
 
+    @Test fun staleRecoveryReplacesTheActiveTunnelWithoutAskingForPermissionAgain() {
+        connection.prepare { PreparedTunnel("old-config", 9_000) }
+        connection.claimPermissionRequest()
+        connection.permissionResult(true)
+        assertEquals(ConnectionPhase.ACTIVE, connection.state.value.phase)
+
+        connection.recoverFromStale { PreparedTunnel("fresh-config", 9_000) }
+
+        assertEquals(ConnectionPhase.ACTIVE, connection.state.value.phase)
+        assertEquals("fresh-config", driver.config)
+        assertEquals(1, driver.reconfigures)
+        assertEquals(1, driver.starts)
+    }
+
+    @Test fun staleRecoveryFailureStopsClaimingTheTunnelIsConnected() {
+        connection.prepare { PreparedTunnel("old-config", 9_000) }
+        connection.claimPermissionRequest()
+        connection.permissionResult(true)
+
+        connection.recoverFromStale { error("peer removed") }
+
+        assertEquals(ConnectionPhase.ERROR, connection.state.value.phase)
+        assertEquals(ConnectionFailureReason.TUNNEL_STALE, connection.state.value.failureReason)
+        assertEquals(MSG_TUNNEL_STALE, connection.state.value.message)
+    }
+
+    @Test fun asleepDropStaysInErrorWhenTheTunnelInterfaceGoesDown() {
+        connection.prepare { PreparedTunnel("old-config", 9_000) }
+        connection.claimPermissionRequest()
+        connection.permissionResult(true)
+
+        connection.markAsleepDrop()
+        connection.tunnelStopped()
+
+        assertEquals(ConnectionPhase.ERROR, connection.state.value.phase)
+        assertEquals(ConnectionFailureReason.TUNNEL_STALE, connection.state.value.failureReason)
+        assertEquals(1, driver.stops)
+    }
+
     private class FakeDriver : TunnelDriver {
         var starts = 0
         var reconfigures = 0

@@ -39,9 +39,14 @@ class VpnConnectionViewModel(application: Application) : AndroidViewModel(applic
 
     fun resetQuotaState() = runtime.resetQuotaState()
 
-    fun setQuotaCallbacks(onDeltaReady: ((Long) -> Unit)?, onCutoff: (() -> Unit)?) {
+    fun setQuotaCallbacks(
+        onDeltaReady: ((Long) -> Unit)?,
+        onCutoff: (() -> Unit)?,
+        onTunnelStale: (() -> Unit)? = null,
+    ) {
         runtime.onQuotaDeltaReady = onDeltaReady
         runtime.onQuotaCutoff = onCutoff
+        runtime.bindTunnelStaleCallback(onTunnelStale)
     }
 
     fun trafficTotals(): Pair<Long, Long>? = runtime.trafficTotals()

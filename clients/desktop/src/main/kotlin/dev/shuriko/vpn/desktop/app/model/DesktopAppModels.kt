@@ -75,6 +75,7 @@ data class DesktopAppUiState(
     val hasPassword: Boolean = true,
     val googleLinked: Boolean = false,
     val plan: String = "free",
+    val subscriptionChecked: Boolean = false,
     val authLoading: Boolean = false,
     val authError: String? = null,
     val googleBrowserState: DesktopGoogleBrowserState? = null,
@@ -111,6 +112,10 @@ data class DesktopAppUiState(
     val upgradeAccountLoading: Boolean = false,
     val upgradeAccountError: String? = null,
 ) {
+    /** Upgrade badge only. Hidden until billing confirms the account, and hidden again when it is paid. */
+    val showProUpgradeBadge: Boolean
+        get() = subscriptionChecked && plan != "paid"
+
     val authGoogleState: DesktopGoogleBrowserState?
         get() = googleBrowserState?.takeIf { it.purpose == DesktopGoogleOAuthPurpose.LOGIN }
 

@@ -155,11 +155,6 @@ fun ProScreen(
                         Spacer(Modifier.width(dimens.lg))
                         Column {
                             Text(
-                                text = if (isPaid) stringResource(R.string.pro_badge_active) else stringResource(R.string.pro_badge_default),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isPaid) colors.emerald else colors.crimson,
-                            )
-                            Text(
                                 text = if (isPaid) stringResource(R.string.pro_headline_active) else stringResource(R.string.pro_headline_default),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = colors.textPrimary,

@@ -39,7 +39,7 @@ export async function createStripeCheckout(
 
 const WEB_CHECKOUT_SESSION_PREFIX = 'web:checkout:'
 const WEB_CHECKOUT_SESSION_TTL_SECONDS = 15 * 60
-const DEFAULT_LANDING_WEB_BASE_URL = 'https://shuriko.kyrazo.com'
+const DEFAULT_LANDING_WEB_BASE_URL = 'https://shuriko.cc'
 
 export type StoredWebCheckoutSession = {
   sessionId: string

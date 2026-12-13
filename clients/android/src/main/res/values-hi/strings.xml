@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">होम लेआउट</string>
     <string name="map_connect_to_server">%1$s से कनेक्ट करें</string>
     <string name="map_switch_to_server">%1$s पर स्विच करें</string>
+    <string name="map_change_server">सर्वर बदलें</string>
     <string name="map_disconnect_action">डिस्कनेक्ट करें</string>
     <string name="map_connecting_action">कनेक्ट हो रहा है…</string>
     <string name="map_connected_badge">कनेक्टेड</string>

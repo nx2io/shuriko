@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
@@ -50,7 +51,9 @@ internal fun SettingsAppearanceSection(
 
     SettingsSection(title = stringResource(R.string.section_appearance)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .settingsRowPadding(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SettingsIconBadge(
@@ -84,19 +87,25 @@ internal fun SettingsAppearanceSection(
                 )
             }
         }
-        Spacer(Modifier.height(dimens.lg))
         ShurikoSegmentedSelector(
             options = ThemeMode.entries,
             selectedOption = themeMode,
             optionLabel = { mode -> stringResource(mode.labelResId) },
             optionTestTag = { mode -> "theme_mode_${mode.storageKey}" },
             onSelect = onThemeModeChange,
+            modifier = Modifier.padding(
+                start = dimens.cardPadding,
+                end = dimens.cardPadding,
+                bottom = dimens.xl,
+            ),
         )
 
         SettingsDivider()
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .settingsRowPadding(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SettingsIconBadge(
@@ -130,13 +139,17 @@ internal fun SettingsAppearanceSection(
                 )
             }
         }
-        Spacer(Modifier.height(dimens.lg))
         ShurikoSegmentedSelector(
             options = HomeViewMode.entries,
             selectedOption = homeViewMode,
             optionLabel = { mode -> stringResource(mode.labelResId) },
             optionTestTag = { mode -> "settings_home_mode_${mode.storageKey}" },
             onSelect = onHomeViewModeChange,
+            modifier = Modifier.padding(
+                start = dimens.cardPadding,
+                end = dimens.cardPadding,
+                bottom = dimens.xl,
+            ),
         )
 
         SettingsDivider()
@@ -166,6 +179,7 @@ internal fun SettingsAppearanceSection(
                     onClickLabel = stringResource(R.string.settings_haptic_feedback_title),
                     onClick = { onHapticFeedbackChange(!hapticFeedback) },
                 )
+                .settingsRowPadding()
                 .testTag("settings_haptic_feedback_row"),
             verticalAlignment = Alignment.CenterVertically,
         ) {

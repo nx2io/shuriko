@@ -1,10 +1,15 @@
 package dev.shuriko.vpn.desktop.feature.home.ui
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -78,6 +84,7 @@ fun DesktopMapHomeContent(
         ) {
             DesktopHomeTopBar(
                 isPaid = isPaid,
+                showProBadge = uiState.showProUpgradeBadge,
                 onOpenPro = onOpenPro,
                 onOpenSettings = onOpenSettings,
                 glassBackdrop = true,
@@ -116,35 +123,48 @@ fun DesktopMapHomeContent(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            AnimatedVisibility(
-                visible = focusedServer != null,
-                enter = fadeIn() + slideInVertically { it / 3 },
-                exit = fadeOut() + slideOutVertically { it / 3 },
-            ) {
-                if (focusedServer != null) {
+            val popupServerCache = remember { HashMap<String, DesktopServerNode>() }
+            focusedServer?.let { popupServerCache[it.id] = it }
+            AnimatedContent(
+                targetState = focusedServer?.id,
+                transitionSpec = {
+                    (
+                        fadeIn(tween(durationMillis = 220, easing = FastOutSlowInEasing)) +
+                            slideInVertically(tween(durationMillis = 220, easing = FastOutSlowInEasing)) { it / 3 }
+                        ) togetherWith (
+                        fadeOut(tween(durationMillis = 170, easing = FastOutSlowInEasing)) +
+                            slideOutVertically(tween(durationMillis = 170, easing = FastOutSlowInEasing)) { -it / 3 }
+                        ) using SizeTransform(clip = false) { _, _ -> snap() }
+                },
+                contentAlignment = Alignment.BottomCenter,
+                label = "desktop-map-node-popup",
+                modifier = Modifier.fillMaxWidth(),
+            ) { popupServerId ->
+                val popupServer = popupServerId?.let { popupServerCache[it] }
+                if (popupServer != null) {
                     DesktopMapNodeDetailPopup(
-                        node = focusedServer,
-                        isCurrentlyConnectedToThisNode = isConnected && selectedServer?.id == focusedServer.id,
+                        node = popupServer,
+                        isCurrentlyConnectedToThisNode = isConnected && selectedServer?.id == popupServer.id,
                         isAnyConnected = isConnected,
                         isConnecting = isConnecting,
-                        onConnect = { onConnectToNode(focusedServer) },
+                        onConnect = { onConnectToNode(popupServer) },
                         onDisconnect = onDisconnect,
                         onClose = onDismissPopup,
                     )
+                } else {
+                    DesktopMapModeBottomCard(
+                        phase = uiState.connectionPhase,
+                        connectedNode = if (isConnected) selectedServer else null,
+                        quickTargetNode = if (uiState.autoSelectServer) optimalServer ?: selectedServer else selectedServer ?: optimalServer,
+                        telemetry = uiState.telemetry,
+                        showLocationsTrigger = showLocationsTrigger,
+                        onQuickConnect = onQuickConnect,
+                        onCancelConnect = onCancelConnect,
+                        onDisconnect = onDisconnect,
+                        onOpenLocations = onOpenLocations,
+                    )
                 }
             }
-
-            DesktopMapModeBottomCard(
-                phase = uiState.connectionPhase,
-                connectedNode = if (isConnected) selectedServer else null,
-                quickTargetNode = if (uiState.autoSelectServer) optimalServer ?: selectedServer else selectedServer ?: optimalServer,
-                telemetry = uiState.telemetry,
-                showLocationsTrigger = showLocationsTrigger,
-                onQuickConnect = onQuickConnect,
-                onCancelConnect = onCancelConnect,
-                onDisconnect = onDisconnect,
-                onOpenLocations = onOpenLocations,
-            )
         }
     }
 }

@@ -1,5 +1,10 @@
 package dev.shuriko.vpn.desktop.core.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -78,6 +84,7 @@ fun DesktopCircleIconButton(
 @Composable
 fun DesktopHomeTopBar(
     isPaid: Boolean,
+    showProBadge: Boolean,
     onOpenPro: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -86,6 +93,7 @@ fun DesktopHomeTopBar(
     val colors = ShurikoDesktopThemeTokens.colors
     val dimens = ShurikoDesktopThemeTokens.dimens
     val floatingShape = RoundedCornerShape(16.dp)
+    val settingsShape = RoundedCornerShape(10.dp)
 
     Row(
         modifier = modifier
@@ -96,11 +104,12 @@ fun DesktopHomeTopBar(
                         .clip(floatingShape)
                         .background(colors.glassSurface)
                         .border(dimens.hairlineBorder, colors.cardHighlight, floatingShape)
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
                 } else {
-                    Modifier.padding(horizontal = dimens.screenPaddingHorizontal, vertical = 10.dp)
+                    Modifier.padding(horizontal = dimens.screenPaddingHorizontal)
                 },
-            ),
+            )
+            .height(52.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -110,62 +119,73 @@ fun DesktopHomeTopBar(
         ) {
             DesktopShurikoLogo(
                 tint = colors.crimson,
-                size = if (glassBackdrop) 20.dp else 22.dp,
+                size = 26.dp,
             )
             Text(
                 text = "SHURIKO",
-                style = if (glassBackdrop) {
-                    MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.2.sp,
-                    )
-                } else {
-                    MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.4.sp,
-                    )
-                },
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    lineHeight = 24.sp,
+                    letterSpacing = 2.2.sp,
+                ),
                 color = colors.textPrimary,
                 maxLines = 1,
             )
         }
 
-        // Quiet Pro Pill
-        Row(
-            modifier = Modifier
-                .defaultMinSize(minHeight = 30.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(if (isPaid) colors.emeraldContainer else colors.crimsonContainer)
-                .border(
-                    width = dimens.hairlineBorder,
-                    color = if (isPaid) colors.emerald.copy(alpha = 0.45f) else colors.crimson.copy(alpha = 0.45f),
-                    shape = RoundedCornerShape(999.dp),
-                )
-                .clickable(role = Role.Button, onClick = onOpenPro)
-                .padding(horizontal = 10.dp, vertical = 4.dp)
-                .testTag("topbar_pro_button"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        AnimatedVisibility(
+            visible = showProBadge,
+            enter = fadeIn(tween(durationMillis = 180, easing = FastOutSlowInEasing)),
+            exit = fadeOut(tween(durationMillis = 140, easing = FastOutSlowInEasing)),
         ) {
-            Text(
-                text = if (isPaid) desktopString("topbar_pro_active") else desktopString("topbar_pro_upgrade"),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (isPaid) colors.emerald else colors.onCrimsonContainer,
-                maxLines = 1,
-                softWrap = false,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 36.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (isPaid) colors.emeraldContainer else colors.crimsonContainer)
+                        .border(
+                            width = dimens.hairlineBorder,
+                            color = if (isPaid) colors.emerald.copy(alpha = 0.45f) else colors.crimson.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(999.dp),
+                        )
+                        .clickable(role = Role.Button, onClick = onOpenPro)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .testTag("topbar_pro_button"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = if (isPaid) desktopString("topbar_pro_active") else desktopString("topbar_pro_upgrade"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (isPaid) colors.emerald else colors.onCrimsonContainer,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
         }
 
-        Spacer(Modifier.width(8.dp))
 
-        DesktopCircleIconButton(
-            icon = Icons.Filled.Settings,
-            contentDescription = desktopString("cd_open_settings"),
-            onClick = onOpenSettings,
-            size = if (glassBackdrop) 32.dp else dimens.iconButtonSize,
-            iconSize = if (glassBackdrop) 16.dp else 17.dp,
-            testTag = "topbar_settings_button",
-        )
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(settingsShape)
+                .background(colors.glassSurface)
+                .border(dimens.hairlineBorder, colors.cardHighlight, settingsShape)
+                .clickable(role = Role.Button, onClick = onOpenSettings)
+                .testTag("topbar_settings_button"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Settings,
+                contentDescription = desktopString("cd_open_settings"),
+                tint = colors.textPrimary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 

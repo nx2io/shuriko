@@ -33,6 +33,7 @@ internal fun localizedFailureHint(connection: ConnectionState): String? {
         }
         ConnectionFailureReason.TOKEN_EXPIRED -> stringResource(R.string.connect_hint_token_expired)
         ConnectionFailureReason.TUNNEL_START_FAILED -> stringResource(R.string.connect_hint_tunnel_failed)
+        ConnectionFailureReason.TUNNEL_STALE -> stringResource(R.string.connect_hint_tunnel_stale)
         else -> connection.failureHint
     }
 }
@@ -53,6 +54,7 @@ internal fun localizedConnectionMessage(connection: ConnectionState): String {
             }
             ConnectionFailureReason.TOKEN_EXPIRED -> stringResource(R.string.home_msg_token_expired_error)
             ConnectionFailureReason.TUNNEL_START_FAILED -> stringResource(R.string.home_msg_tunnel_failed_error)
+            ConnectionFailureReason.TUNNEL_STALE -> stringResource(R.string.home_msg_tunnel_stale_error)
             else -> when {
                 raw.startsWith("Could not start the VPN tunnel") -> stringResource(R.string.home_msg_tunnel_start_generic_error)
                 raw.startsWith("Could not prepare the connection") -> stringResource(R.string.home_msg_prepare_failed_error)
@@ -72,6 +74,7 @@ internal fun localizedConnectionMessage(connection: ConnectionState): String {
         raw.startsWith("Renewing Pro session token") -> stringResource(R.string.home_msg_renewing_pro_token)
         raw.startsWith("Connecting to VPN") -> stringResource(R.string.home_msg_connecting_server)
         raw.startsWith("Starting VPN tunnel") -> stringResource(R.string.home_msg_starting_tunnel)
+        raw.startsWith("Reconnecting VPN") -> stringResource(R.string.home_msg_reconnecting)
         raw.startsWith("VPN tunnel active") -> stringResource(R.string.home_msg_tunnel_active)
         raw.startsWith("Session expired. Disconnecting") -> stringResource(R.string.home_msg_session_expired_disconnecting)
         raw.startsWith("Session window expired") -> stringResource(R.string.home_msg_session_expired)

@@ -188,7 +188,10 @@ fun HomeScreen(
                 onRequestDisconnectConfirm = { showDisconnectConfirm = true },
                 onCancelConnect = onDisconnect,
                 onFocusServer = { focusedServerId = it },
-                onMapPopupVisibleChange = { mapPopupVisible = it },
+                onMapPopupVisibleChange = { visible ->
+                    mapPopupVisible = visible
+                    if (!visible) focusedServerId = null
+                },
                 onConnectToServer = onConnectToServer,
                 onQuickConnectOptimal = onQuickConnectOptimal,
             )

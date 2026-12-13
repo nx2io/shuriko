@@ -1,10 +1,5 @@
 package dev.shuriko.vpn.feature.home.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,27 +63,22 @@ fun MapNodeDetailPopup(
     val config = LocalConfiguration.current
     val activeLocale = config.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.getDefault()
     val localRelayText = stringResource(R.string.home_local_relay)
+    val node = server ?: return
+    if (!visible) return
 
-    AnimatedVisibility(
-        visible = visible && server != null,
-        enter = fadeIn() + slideInVertically(initialOffsetY = { it / 3 }),
-        exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 3 }),
-        modifier = modifier,
-    ) {
-        val node = server ?: return@AnimatedVisibility
-        val countryName = localizedServerCountry(node, activeLocale, localRelayText)
-        val isActive = phase == ConnectionPhase.ACTIVE
-        val isBusy = phase in setOf(
-            ConnectionPhase.PERMISSION,
-            ConnectionPhase.PREPARING,
-            ConnectionPhase.STARTING,
-            ConnectionPhase.STOPPING,
-        )
-        val isThisNodeConnected = isActive && connectedServerId == node.id
+    val countryName = localizedServerCountry(node, activeLocale, localRelayText)
+    val isActive = phase == ConnectionPhase.ACTIVE
+    val isBusy = phase in setOf(
+        ConnectionPhase.PERMISSION,
+        ConnectionPhase.PREPARING,
+        ConnectionPhase.STARTING,
+        ConnectionPhase.STOPPING,
+    )
+    val isThisNodeConnected = isActive && connectedServerId == node.id
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
                 .clip(MaterialTheme.shapes.large)
                 .background(colors.surface.copy(alpha = if (colors.isDark) 0.96f else 0.98f))
                 .border(
@@ -278,7 +268,7 @@ fun MapNodeDetailPopup(
                         )
                         Spacer(Modifier.width(dimens.sm))
                         Text(
-                            text = stringResource(R.string.map_switch_to_server, countryName),
+                            text = stringResource(R.string.map_change_server),
                             style = MaterialTheme.typography.titleSmall,
                             color = effectiveContentColor,
                             maxLines = 1,
@@ -305,7 +295,6 @@ fun MapNodeDetailPopup(
                 }
             }
         }
-    }
 }
 
 internal fun localizedServerCountry(

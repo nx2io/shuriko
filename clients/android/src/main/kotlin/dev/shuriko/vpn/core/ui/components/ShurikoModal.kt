@@ -9,8 +9,6 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
@@ -56,9 +54,8 @@ private const val MODAL_ENTER_MS = 300
 private const val MODAL_EXIT_MS = 230
 
 /**
- * Animated modal dialog container that coordinates backdrop fade with a vertical slide + scale
- * card transition (`300ms FastOutSlowInEasing`) on both open and close, matching Shuriko's
- * screen motion language.
+ * Animated modal dialog container. The card fades in from below and fades out upward
+ * (`300ms` / `230ms`, FastOutSlowInEasing). The scrim only fades.
  */
 @Composable
 fun ShurikoAnimatedModal(
@@ -153,10 +150,7 @@ fun ShurikoAnimatedModal(
                 } else {
                     slideInVertically(
                         animationSpec = tween(durationMillis = MODAL_ENTER_MS, easing = FastOutSlowInEasing),
-                        initialOffsetY = { fullHeight -> fullHeight / 5 },
-                    ) + scaleIn(
-                        animationSpec = tween(durationMillis = MODAL_ENTER_MS, easing = FastOutSlowInEasing),
-                        initialScale = 0.91f,
+                        initialOffsetY = { fullHeight -> fullHeight / 3 },
                     ) + fadeIn(
                         animationSpec = tween(durationMillis = MODAL_ENTER_MS, easing = FastOutSlowInEasing),
                     )
@@ -166,10 +160,7 @@ fun ShurikoAnimatedModal(
                 } else {
                     slideOutVertically(
                         animationSpec = tween(durationMillis = MODAL_EXIT_MS, easing = FastOutSlowInEasing),
-                        targetOffsetY = { fullHeight -> fullHeight / 6 },
-                    ) + scaleOut(
-                        animationSpec = tween(durationMillis = MODAL_EXIT_MS, easing = FastOutSlowInEasing),
-                        targetScale = 0.93f,
+                        targetOffsetY = { fullHeight -> -fullHeight / 3 },
                     ) + fadeOut(
                         animationSpec = tween(durationMillis = MODAL_EXIT_MS, easing = FastOutSlowInEasing),
                     )

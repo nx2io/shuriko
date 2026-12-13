@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">主屏布局</string>
     <string name="map_connect_to_server">连接到 %1$s</string>
     <string name="map_switch_to_server">切换到 %1$s</string>
+    <string name="map_change_server">更换服务器</string>
     <string name="map_disconnect_action">断开连接</string>
     <string name="map_connecting_action">正在连接…</string>
     <string name="map_connected_badge">已连接</string>

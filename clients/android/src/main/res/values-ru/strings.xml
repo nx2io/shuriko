@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">Макет Главного Экрана</string>
     <string name="map_connect_to_server">Подключиться к %1$s</string>
     <string name="map_switch_to_server">Переключиться на %1$s</string>
+    <string name="map_change_server">Сменить сервер</string>
     <string name="map_disconnect_action">Отключить</string>
     <string name="map_connecting_action">Подключение…</string>
     <string name="map_connected_badge">ПОДКЛЮЧЕНО</string>

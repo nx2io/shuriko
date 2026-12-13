@@ -60,11 +60,26 @@ class VpnSessionRuntime(private val application: Application) {
 
     var onQuotaDeltaReady: ((Long) -> Unit)? = null
     var onQuotaCutoff: (() -> Unit)? = null
+    var onTunnelStale: (() -> Unit)? = null
+
+    @Volatile
+    private var activeConfig: String? = null
+    private val staleWatch = StaleTunnelWatch()
+    private var networkRestoredAtElapsedMs: Long? = null
+    private var lastNetworkAvailable = true
 
     val connection = VpnConnectionController(
         object : TunnelDriver {
-            override fun start(config: String): Boolean = tunnel.connect(config)
-            override fun reconfigure(config: String): Boolean = tunnel.reconfigure(config)
+            override fun start(config: String): Boolean {
+                val started = tunnel.connect(config)
+                if (started) activeConfig = config
+                return started
+            }
+            override fun reconfigure(config: String): Boolean {
+                val updated = tunnel.reconfigure(config)
+                if (updated) activeConfig = config
+                return updated
+            }
             override fun stop() = tunnel.onPathDropped(userDisconnect = true, tokenExpired = false)
             override fun expireActive() = tunnel.onPathDropped(userDisconnect = false, tokenExpired = true)
         },
@@ -311,6 +326,7 @@ class VpnSessionRuntime(private val application: Application) {
 
         appScope.launch {
             connection.state.collectLatest { state ->
+                staleWatch.onPhaseChanged(state.phase)
                 hapticTracker.onPhaseChanged(state.phase)
                 when (state.phase) {
                     ConnectionPhase.ACTIVE -> {
@@ -366,19 +382,17 @@ class VpnSessionRuntime(private val application: Application) {
             cm.registerDefaultNetworkCallback(
                 object : ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: Network) {
-                        mutableNetworkAvailable.value = true
+                        updateNetworkAvailable(true)
                     }
 
                     override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                        mutableNetworkAvailable.value =
-                            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        updateNetworkAvailable(caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
                     }
 
                     override fun onLost(network: Network) {
                         val active = cm.activeNetwork
                         val caps = active?.let { cm.getNetworkCapabilities(it) }
-                        mutableNetworkAvailable.value =
-                            caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                        updateNetworkAvailable(caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true)
                     }
                 },
             )
@@ -400,6 +414,8 @@ class VpnSessionRuntime(private val application: Application) {
         telemetryJob = appScope.launch {
             var previousTotals = trafficTotals()
             while (isActive && connection.state.value.phase == ConnectionPhase.ACTIVE) {
+                pollTunnelHealth()
+                if (connection.state.value.phase != ConnectionPhase.ACTIVE) break
                 if (connection.expireIfNeeded(System.currentTimeMillis())) {
                     ShurikoVpnMonitorService.notifySessionExpired(application, mutableConnectedServerLabel.value)
                     break
@@ -488,6 +504,65 @@ class VpnSessionRuntime(private val application: Application) {
                 previousTotals = currentTotals
                 delay(1000L)
             }
+        }
+    }
+
+    fun bindTunnelStaleCallback(callback: (() -> Unit)?) {
+        onTunnelStale = callback
+        if (callback != null && staleWatch.claimPendingRecovery()) {
+            callback()
+        }
+    }
+
+    private fun updateNetworkAvailable(available: Boolean) {
+        val restored = available && !lastNetworkAvailable
+        if (!available) staleWatch.onNetworkLost()
+        lastNetworkAvailable = available
+        mutableNetworkAvailable.value = available
+        if (!restored) return
+        networkRestoredAtElapsedMs = SystemClock.elapsedRealtime()
+        staleWatch.onNetworkRestored()
+        appScope.launch { pollTunnelHealth() }
+    }
+
+    private fun pollTunnelHealth() {
+        val phase = connection.state.value.phase
+        if (phase == ConnectionPhase.ERROR) {
+            if (staleWatch.consumeNetworkRetry()) dispatchStaleRecovery()
+            return
+        }
+        if (phase != ConnectionPhase.ACTIVE) return
+        val connectedAt = connectedAtRealtimeMs ?: return
+        val nowElapsed = SystemClock.elapsedRealtime()
+        val sinceNetwork = networkRestoredAtElapsedMs?.let { (nowElapsed - it).coerceAtLeast(0L) }
+        when (
+            staleWatch.onActiveTick(
+                nowEpochMs = System.currentTimeMillis(),
+                elapsedSinceConnectMs = (nowElapsed - connectedAt).coerceAtLeast(0L),
+                elapsedSinceNetworkRestoreMs = sinceNetwork,
+                handshakeEpochMs = tunnel.latestHandshakeEpochMillis(),
+                nowElapsedMs = nowElapsed,
+                canBounce = activeConfig != null,
+            )
+        ) {
+            StaleTunnelAction.NONE -> Unit
+            StaleTunnelAction.BOUNCE -> {
+                val config = activeConfig ?: return
+                appScope.launch(Dispatchers.IO) {
+                    runCatching { tunnel.reconfigure(config) }
+                }
+            }
+            StaleTunnelAction.RECOVER -> dispatchStaleRecovery()
+        }
+    }
+
+    private fun dispatchStaleRecovery() {
+        val callback = onTunnelStale
+        if (callback == null) {
+            staleWatch.noteCallbackMissing()
+            connection.markAsleepDrop()
+        } else {
+            callback()
         }
     }
 }

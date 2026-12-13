@@ -101,12 +101,11 @@ data class AppUiState(
     val isPaid: Boolean get() = plan == "paid"
 
     /**
-     * Keeps the Home top-bar Pro pill cleanly hidden while RevenueCat offerings & user
-     * identification are still warming up for free signed-in users, revealing it smoothly once
-     * tapping Pro will present immediately (or once fallback settles).
+     * Upgrade badge stays absent until billing has confirmed this account is not subscribed.
+     * A subscribed account keeps the badge hidden, including while a cached plan is rechecked.
      */
     val proButtonReady: Boolean
-        get() = isPaid || isGuest || !revenueCatConfigured || paywallWarmupSettled
+        get() = !isPaid && paywallWarmupSettled
 
     val allServers: List<ServerNode>
         get() = (serversState as? ServersListState.Success)?.servers.orEmpty()

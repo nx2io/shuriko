@@ -79,6 +79,7 @@ fun InteractiveWorldMap(
             dotStroke = if (isDark) "#11100F" else "#FAF8F5",
             emerald = MapLibreLayerStyler.colorToHex(colors.emerald.toArgb()),
             crimson = MapLibreLayerStyler.colorToHex(colors.crimsonBright.toArgb()),
+            crimsonFill = MapLibreLayerStyler.colorToHex(colors.crimson.toArgb()),
         )
     }
 
@@ -90,6 +91,19 @@ fun InteractiveWorldMap(
     val latestFocusedServerId by rememberUpdatedState(focusedServerId)
     val latestPhase by rememberUpdatedState(phase)
     val latestPalette by rememberUpdatedState(palette)
+    val latestIsDark by rememberUpdatedState(isDark)
+
+    fun pushCountryHighlight(style: Style) {
+        val activeId = latestFocusedServerId ?: latestSelectedServerId
+        val iso = latestServers.firstOrNull { it.id == activeId }?.country
+        MapLibreLayerStyler.applyCountryHighlight(
+            style = style,
+            activeIso = iso,
+            vpnConnected = latestPhase == ConnectionPhase.ACTIVE,
+            isDark = latestIsDark,
+            palette = latestPalette,
+        )
+    }
 
     val mapView = remember(context) {
         MapLibre.getInstance(context.applicationContext)
@@ -173,6 +187,7 @@ fun InteractiveWorldMap(
                 serverCollection = currentServerCollection(),
             )
             MapLibreLayerStyler.applyThemePaletteInPlace(style, latestPalette)
+            pushCountryHighlight(style)
             styleReady = true
         }
     }
@@ -189,6 +204,7 @@ fun InteractiveWorldMap(
                 serverCollection = currentServerCollection(),
             )
             MapLibreLayerStyler.applyThemePaletteInPlace(style, palette)
+            pushCountryHighlight(style)
         }
     }
 
@@ -208,6 +224,7 @@ fun InteractiveWorldMap(
                     serverCollection = currentServerCollection(),
                 )
             }
+            pushCountryHighlight(style)
         }
     }
 

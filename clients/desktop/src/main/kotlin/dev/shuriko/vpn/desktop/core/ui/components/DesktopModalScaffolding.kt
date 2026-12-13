@@ -1,11 +1,13 @@
 package dev.shuriko.vpn.desktop.core.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,27 +47,48 @@ fun DesktopAnimatedModal(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = ShurikoDesktopThemeTokens.colors
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(tween(180)),
-        exit = fadeOut(tween(150)),
-    ) {
+    val transitionState = remember { MutableTransitionState(false) }
+    LaunchedEffect(visible) {
+        transitionState.targetState = visible
+    }
+    if (!transitionState.currentState && !transitionState.targetState) return
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedVisibility(
+            visibleState = transitionState,
+            enter = fadeIn(tween(durationMillis = 180, easing = FastOutSlowInEasing)),
+            exit = fadeOut(tween(durationMillis = 150, easing = FastOutSlowInEasing)),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.modalScrim)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDismissRequest,
+                    ),
+            )
+        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.modalScrim)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismissRequest,
-                )
                 .padding(20.dp),
             contentAlignment = Alignment.Center,
         ) {
             AnimatedVisibility(
-                visible = visible,
-                enter = scaleIn(initialScale = 0.94f, animationSpec = tween(200)) + fadeIn(tween(180)),
-                exit = scaleOut(targetScale = 0.94f, animationSpec = tween(140)) + fadeOut(tween(120)),
+                visibleState = transitionState,
+                enter = fadeIn(tween(durationMillis = 200, easing = FastOutSlowInEasing)) +
+                    slideInVertically(
+                        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                        initialOffsetY = { fullHeight -> fullHeight / 3 },
+                    ),
+                exit = fadeOut(tween(durationMillis = 160, easing = FastOutSlowInEasing)) +
+                    slideOutVertically(
+                        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+                        targetOffsetY = { fullHeight -> -fullHeight / 3 },
+                    ),
             ) {
                 Column(
                     modifier = modifier

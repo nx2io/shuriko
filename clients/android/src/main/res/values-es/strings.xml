@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">Diseño de Inicio</string>
     <string name="map_connect_to_server">Conectar a %1$s</string>
     <string name="map_switch_to_server">Cambiar a %1$s</string>
+    <string name="map_change_server">Cambiar servidor</string>
     <string name="map_disconnect_action">Desconectar</string>
     <string name="map_connecting_action">Conectando…</string>
     <string name="map_connected_badge">CONECTADO</string>

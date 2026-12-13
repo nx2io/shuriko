@@ -72,6 +72,7 @@ class TunnelSessionUseCase(
         onServerSelected: (ServerNode) -> Unit,
         onMeasureMissingPings: (List<ServerNode>) -> Unit,
         replaceActive: Boolean = false,
+        forceFreshToken: Boolean = false,
     ) {
         val currentPlan = currentStateProvider().plan
         val onTokenGranted: (HeldToken) -> Unit = { nextToken ->
@@ -81,7 +82,8 @@ class TunnelSessionUseCase(
 
         val buildTunnel: () -> PreparedTunnel = {
             AppCheckTokenProvider.refresh(api)
-            val ready = when (effectiveStep) {
+            val tokenStep = stepForcingFreshToken(effectiveStep, forceFreshToken, currentPlan)
+            val ready = when (tokenStep) {
                 ConnectStep.QUOTA_EXCEEDED -> {
                     onQuotaExceeded(null)
                     throw ConnectionFailure(
@@ -184,7 +186,10 @@ class TunnelSessionUseCase(
                 onSessionNegotiated = { params -> activeSessionParams = params },
             )
         }
-        if (replaceActive && connection.state.value.phase == ConnectionPhase.ACTIVE) {
+        val phase = connection.state.value.phase
+        if (forceFreshToken && (phase == ConnectionPhase.ACTIVE || phase == ConnectionPhase.ERROR)) {
+            connection.recoverFromStale(buildTunnel)
+        } else if (replaceActive && phase == ConnectionPhase.ACTIVE) {
             connection.switchServer(buildTunnel)
         } else {
             connection.prepare(buildTunnel)
@@ -232,4 +237,13 @@ class TunnelSessionUseCase(
         }
         return included to excluded
     }
+}
+
+internal fun stepForcingFreshToken(
+    effectiveStep: ConnectStep,
+    forceFreshToken: Boolean,
+    plan: String,
+): ConnectStep {
+    if (!forceFreshToken || effectiveStep != ConnectStep.CONNECT) return effectiveStep
+    return if (plan == "paid") ConnectStep.REFRESH_PAID else ConnectStep.REFRESH_FREE
 }

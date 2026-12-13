@@ -151,7 +151,7 @@ internal fun DesktopMapNodeDetailPopup(
             )
         } else {
             val ctaText = if (isAnyConnected) {
-                desktopString("map_switch_to_server", countryName)
+                desktopString("map_change_server")
             } else {
                 desktopString("map_connect_to_server", countryName)
             }

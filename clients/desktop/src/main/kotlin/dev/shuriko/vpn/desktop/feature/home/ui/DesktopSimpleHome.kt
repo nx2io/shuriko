@@ -68,6 +68,7 @@ fun DesktopSimpleHomeContent(
     ) {
         DesktopHomeTopBar(
             isPaid = isPaid,
+            showProBadge = uiState.showProUpgradeBadge,
             onOpenPro = onOpenPro,
             onOpenSettings = onOpenSettings,
             glassBackdrop = false,

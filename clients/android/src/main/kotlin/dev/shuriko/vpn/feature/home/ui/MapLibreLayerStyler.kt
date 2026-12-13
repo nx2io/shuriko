@@ -26,6 +26,7 @@ import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
+import java.util.Locale
 
 internal const val OCEAN_LAYER_ID = "shuriko-ocean-bg"
 internal const val WORLD_SOURCE_ID = "shuriko-world-countries-source"
@@ -54,6 +55,7 @@ internal data class MapPaletteHex(
     val dotStroke: String,
     val emerald: String,
     val crimson: String,
+    val crimsonFill: String,
 )
 
 internal object MapLibreLayerStyler {
@@ -199,6 +201,8 @@ internal object MapLibreLayerStyler {
         )
         style.getLayerAs<LineLayer>(WORLD_BORDER_LAYER_ID)?.setProperties(
             lineColor(palette.border),
+            lineWidth(0.95f),
+            lineOpacity(0.92f),
         )
         style.getLayerAs<CircleLayer>(SERVERS_HALO_LAYER_ID)?.setProperties(
             circleColor(nodeColorExpression(palette)),
@@ -207,6 +211,66 @@ internal object MapLibreLayerStyler {
             circleColor(nodeColorExpression(palette)),
             circleStrokeColor(palette.dotStroke),
         )
+    }
+
+    /**
+     * Paints the active country the way the desktop canvas does: translucent crimson while idle,
+     * translucent emerald while the tunnel is up. Every other country stays on the land palette.
+     * A blank ISO matches nothing, so the highlight clears.
+     */
+    fun applyCountryHighlight(
+        style: Style,
+        activeIso: String?,
+        vpnConnected: Boolean,
+        isDark: Boolean,
+        palette: MapPaletteHex,
+    ) {
+        val iso = activeIso?.trim()?.uppercase(Locale.US).orEmpty().ifBlank { "__none__" }
+        val fillAlpha = when {
+            vpnConnected && isDark -> 0.28f
+            vpnConnected -> 0.22f
+            isDark -> 0.30f
+            else -> 0.22f
+        }
+        val fillHex = if (vpnConnected) palette.emerald else palette.crimsonFill
+        val strokeHex = if (vpnConnected) palette.emerald else palette.crimson
+        val strokeAlpha = if (vpnConnected) 0.75f else 0.72f
+
+        style.getLayerAs<FillLayer>(WORLD_FILL_LAYER_ID)?.setProperties(
+            fillColor(
+                Expression.match(
+                    Expression.get(PROP_COUNTRY_ISO),
+                    Expression.literal(palette.land),
+                    Expression.stop(iso, rgba(fillHex, fillAlpha)),
+                ),
+            ),
+            fillOpacity(1f),
+        )
+        style.getLayerAs<LineLayer>(WORLD_BORDER_LAYER_ID)?.setProperties(
+            lineColor(
+                Expression.match(
+                    Expression.get(PROP_COUNTRY_ISO),
+                    Expression.literal(palette.border),
+                    Expression.stop(iso, rgba(strokeHex, strokeAlpha)),
+                ),
+            ),
+            lineWidth(
+                Expression.match(
+                    Expression.get(PROP_COUNTRY_ISO),
+                    Expression.literal(0.95f),
+                    Expression.stop(iso, 1.35f),
+                ),
+            ),
+            lineOpacity(1f),
+        )
+    }
+
+    private fun rgba(hex: String, alpha: Float): String {
+        val clean = hex.removePrefix("#")
+        val r = clean.substring(0, 2).toInt(16)
+        val g = clean.substring(2, 4).toInt(16)
+        val b = clean.substring(4, 6).toInt(16)
+        return "rgba($r, $g, $b, $alpha)"
     }
 
     fun buildOfflineStyleJson(oceanHex: String): String =

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
@@ -131,19 +130,6 @@ fun DesktopProScreen(
                             sealColor = if (isPaid) colors.emerald else colors.crimson,
                         )
                         Column(Modifier.weight(1f)) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(if (isPaid) colors.emeraldContainer else colors.crimsonContainer)
-                                    .padding(horizontal = 10.dp, vertical = 3.dp),
-                            ) {
-                                Text(
-                                    text = if (isPaid) desktopString("pro_badge_active") else desktopString("pro_badge_default"),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isPaid) colors.emerald else colors.onCrimsonContainer,
-                                )
-                            }
-                            Spacer(Modifier.height(6.dp))
                             Text(
                                 text = if (isPaid) desktopString("pro_headline_active") else desktopString("pro_headline_default"),
                                 style = MaterialTheme.typography.headlineMedium,

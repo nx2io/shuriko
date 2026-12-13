@@ -171,7 +171,7 @@ android {
         targetSdk = 36
         versionCode = 6
         versionName = "2.0.0"
-        buildConfigField("String", "LEGAL_BASE_URL", legalBase("https://shuriko.kyrazo.com"))
+        buildConfigField("String", "LEGAL_BASE_URL", legalBase("https://shuriko.cc"))
         buildConfigField("String", "REVENUECAT_API_KEY", revenueCatApiKey())
         buildConfigField("boolean", "PAYWALL_DISMISSIBLE", paywallDismissible())
     }
@@ -240,13 +240,13 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             buildConfigField("boolean", "DEV", "true")
-            buildConfigField("String", "API_BASE", apiBase("https://api.shuriko.kyrazo.com"))
+            buildConfigField("String", "API_BASE", apiBase("https://api.shuriko.cc"))
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", googleWebClientId("dev", "dev.shuriko.vpn.dev"))
         }
         create("prod") {
             dimension = "env"
             buildConfigField("boolean", "DEV", "false")
-            buildConfigField("String", "API_BASE", apiBase("https://api.shuriko.kyrazo.com"))
+            buildConfigField("String", "API_BASE", apiBase("https://api.shuriko.cc"))
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", googleWebClientId("prod", "dev.shuriko.vpn"))
         }
     }

@@ -129,6 +129,7 @@
     <string name="settings_home_layout_title">ホームレイアウト</string>
     <string name="map_connect_to_server">%1$sに接続</string>
     <string name="map_switch_to_server">%1$sに切り替え</string>
+    <string name="map_change_server">サーバーを変更</string>
     <string name="map_disconnect_action">切断</string>
     <string name="map_connecting_action">接続中…</string>
     <string name="map_connected_badge">接続済み</string>

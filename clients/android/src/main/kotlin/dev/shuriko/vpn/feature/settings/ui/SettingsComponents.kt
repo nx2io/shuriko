@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -30,6 +31,21 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
+
+/**
+ * Full-bleed row padding applied after [clickable], matching the desktop settings rows.
+ * The ripple then covers the card width. Content stays inset by the card padding.
+ */
+internal fun Modifier.settingsRowPadding(): Modifier = composed {
+    val dimens = ShurikoTheme.dimens
+    padding(horizontal = dimens.cardPadding, vertical = dimens.xl)
+}
+
+/** Inset for controls that are not themselves the ripple target (segmented selectors, badges). */
+internal fun Modifier.settingsHorizontalInset(): Modifier = composed {
+    val dimens = ShurikoTheme.dimens
+    padding(horizontal = dimens.cardPadding)
+}
 
 internal enum class ActiveSettingsPicker {
     NONE,
@@ -63,8 +79,7 @@ internal fun SettingsSection(
                     width = dimens.hairlineBorder,
                     color = colors.cardHighlight,
                     shape = MaterialTheme.shapes.large,
-                )
-                .padding(dimens.cardPadding),
+                ),
             content = content,
         )
     }
@@ -86,13 +101,12 @@ internal fun SettingsOptionRow(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = dimens.settingsRowMinHeight)
-            .clip(MaterialTheme.shapes.small)
             .clickable(
                 role = Role.Button,
                 onClickLabel = title,
                 onClick = onClick,
             )
-            .padding(vertical = dimens.xxs)
+            .settingsRowPadding()
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -180,7 +194,7 @@ internal fun SettingsDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = dimens.lg)
+            .settingsHorizontalInset()
             .height(dimens.dividerHeight)
             .background(colors.borderSubtle),
     )

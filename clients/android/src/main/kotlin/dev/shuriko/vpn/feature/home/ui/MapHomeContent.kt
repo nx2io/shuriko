@@ -1,9 +1,19 @@
 package dev.shuriko.vpn.feature.home.ui
 
+import android.animation.ValueAnimator
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -264,52 +275,84 @@ internal fun MapHomeContent(
                 // Open map interaction space — touches pass straight through to MapLibre
                 Spacer(Modifier.weight(1f))
 
-                // Node Details Popup card (appears when tapping a country dot or landmass)
-                MapNodeDetailPopup(
-                    server = focusedServer,
-                    visible = mapPopupVisible,
-                    connectedServerId = server?.id,
-                    phase = phase,
-                    onConnectServer = { target ->
-                        onMapPopupVisibleChange(false)
-                        onConnectToServer(target.id)
-                    },
-                    onDisconnect = {
-                        onMapPopupVisibleChange(false)
-                        onRequestDisconnectConfirm()
-                    },
-                    onDismiss = { onMapPopupVisibleChange(false) },
-                    modifier = Modifier.padding(
-                        horizontal = dimens.screenHorizontal,
-                        vertical = dimens.sm,
-                    ),
-                )
+                val popupServerCache = remember { HashMap<String, HomeServer>() }
+                val activePopupServer = focusedServer?.takeIf { mapPopupVisible }
+                activePopupServer?.let { popupServerCache[it.id] = it }
+                val reduceMotion = remember(context) {
+                    val scale = runCatching {
+                        Settings.Global.getFloat(
+                            context.contentResolver,
+                            Settings.Global.ANIMATOR_DURATION_SCALE,
+                            1f,
+                        )
+                    }.getOrDefault(1f)
+                    scale == 0f || !ValueAnimator.areAnimatorsEnabled()
+                }
+                val popupEnterMs = if (reduceMotion) 0 else 240
+                val popupExitMs = if (reduceMotion) 0 else 180
 
-                // Single full-width bottom card (Quick Connect when idle <-> Connected Node when active)
-                MapModeBottomCard(
-                    phase = phase,
-                    connectedServer = server,
-                    optimalServer = optimalHomeServer,
-                    statusMessage = localizedStatusMsg,
-                    onQuickConnect = {
-                        onMapPopupVisibleChange(false)
-                        onQuickConnectOptimal()
+                AnimatedContent(
+                    targetState = activePopupServer?.id,
+                    transitionSpec = {
+                        (
+                            fadeIn(tween(popupEnterMs, easing = FastOutSlowInEasing)) +
+                                slideInVertically(tween(popupEnterMs, easing = FastOutSlowInEasing)) { it / 3 }
+                            ) togetherWith (
+                            fadeOut(tween(popupExitMs, easing = FastOutSlowInEasing)) +
+                                slideOutVertically(tween(popupExitMs, easing = FastOutSlowInEasing)) { -it / 3 }
+                            ) using SizeTransform(clip = false) { _, _ -> snap() }
                     },
-                    onDisconnect = onRequestDisconnectConfirm,
-                    onCancelConnect = onCancelConnect,
-                    onConnectedCardClick = {
-                        server?.id?.let { connectedId ->
-                            if (hapticFeedback) {
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                            }
-                            onFocusServer(connectedId)
-                            onMapPopupVisibleChange(false)
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = dimens.screenHorizontal),
-                )
+                    contentAlignment = Alignment.BottomCenter,
+                    label = "map-node-popup",
+                    modifier = Modifier.fillMaxWidth(),
+                ) { popupServerId ->
+                    val popupServer = popupServerId?.let { popupServerCache[it] }
+                    if (popupServer != null) {
+                        MapNodeDetailPopup(
+                            server = popupServer,
+                            visible = true,
+                            connectedServerId = server?.id,
+                            phase = phase,
+                            onConnectServer = { target ->
+                                onMapPopupVisibleChange(false)
+                                onConnectToServer(target.id)
+                            },
+                            onDisconnect = {
+                                onMapPopupVisibleChange(false)
+                                onRequestDisconnectConfirm()
+                            },
+                            onDismiss = { onMapPopupVisibleChange(false) },
+                            modifier = Modifier.padding(
+                                horizontal = dimens.screenHorizontal,
+                                vertical = dimens.sm,
+                            ),
+                        )
+                    } else {
+                        MapModeBottomCard(
+                            phase = phase,
+                            connectedServer = server,
+                            optimalServer = optimalHomeServer,
+                            statusMessage = localizedStatusMsg,
+                            onQuickConnect = {
+                                onMapPopupVisibleChange(false)
+                                onQuickConnectOptimal()
+                            },
+                            onDisconnect = onRequestDisconnectConfirm,
+                            onCancelConnect = onCancelConnect,
+                            onConnectedCardClick = {
+                                server?.id?.let { connectedId ->
+                                    if (hapticFeedback) {
+                                        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    }
+                                    onFocusServer(connectedId)
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = dimens.screenHorizontal),
+                        )
+                    }
+                }
 
                 if (plan != "paid") {
                     Spacer(Modifier.height(dimens.cardGapCompact))

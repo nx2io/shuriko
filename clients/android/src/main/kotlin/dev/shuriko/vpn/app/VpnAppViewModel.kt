@@ -413,7 +413,11 @@ class VpnAppViewModel(application: Application) : AndroidViewModel(application) 
     fun quickSelectServer(serverId: String) = serversHandler.quickSelectServer(serverId)
 
     // VPN connection actions
-    fun connect(connection: VpnConnectionController, replaceActive: Boolean = false) {
+    fun connect(
+        connection: VpnConnectionController,
+        replaceActive: Boolean = false,
+        forceFreshToken: Boolean = false,
+    ) {
         val currentState = mutableUiState.value
         val initialServer = currentState.optimalServer?.takeIf { currentState.autoSelectServer }
             ?: currentState.selectedServer
@@ -449,6 +453,7 @@ class VpnAppViewModel(application: Application) : AndroidViewModel(application) 
             },
             onMeasureMissingPings = serversHandler::measureAllServerPings,
             replaceActive = replaceActive,
+            forceFreshToken = forceFreshToken,
         )
     }
 

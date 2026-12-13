@@ -66,13 +66,12 @@ internal fun SettingsConnectionSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = dimens.settingsRowMinHeight)
-                .clip(MaterialTheme.shapes.small)
                 .clickable(
                     role = Role.Button,
                     onClickLabel = killSwitchTitle,
                     onClick = { BatteryOptimizationHelper.openSystemVpnSettings(context) },
                 )
-                .padding(vertical = dimens.xxs)
+                .settingsRowPadding()
                 .testTag("settings_kill_switch_row"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -213,13 +212,12 @@ private fun BatteryOptimizationRow() {
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = dimens.settingsRowMinHeight)
-            .clip(MaterialTheme.shapes.small)
             .clickable(
                 role = Role.Button,
                 onClickLabel = title,
                 onClick = { BatteryOptimizationHelper.openBatteryOptimizationSettings(context, isExcluded) },
             )
-            .padding(vertical = dimens.xxs)
+            .settingsRowPadding()
             .testTag("settings_battery_optimization_row"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

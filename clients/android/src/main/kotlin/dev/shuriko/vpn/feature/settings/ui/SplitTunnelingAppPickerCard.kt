@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -83,13 +82,14 @@ internal fun SplitTunnelAppsCard(
                 color = colors.cardHighlight,
                 shape = MaterialTheme.shapes.large,
             )
-            .padding(dimens.cardPadding)
             .testTag("split_tunnel_apps_card"),
     ) {
         val toggleSysAppsLabel = stringResource(R.string.split_cd_toggle_system)
         val clearAppsLabel = stringResource(R.string.split_cd_clear_apps)
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(dimens.cardPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -181,7 +181,7 @@ internal fun SplitTunnelAppsCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = dimens.xl),
+                    .padding(horizontal = dimens.cardPadding, vertical = dimens.xl),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -195,7 +195,6 @@ internal fun SplitTunnelAppsCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = dimens.splitAppListMaxHeight),
-                verticalArrangement = Arrangement.spacedBy(dimens.xs),
             ) {
                 items(
                     items = visibleApps,
@@ -236,14 +235,13 @@ private fun SplitTunnelAppRow(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = dimens.settingsRowMinHeight)
-            .clip(MaterialTheme.shapes.small)
             .background(if (checked) colors.selectedRowTint else Color.Transparent)
             .clickable(
                 role = Role.Checkbox,
                 onClick = onToggle,
             )
             .padding(
-                horizontal = dimens.xs,
+                horizontal = dimens.cardPadding,
                 vertical = dimens.sm,
             )
             .testTag("split_app_${app.packageName}"),

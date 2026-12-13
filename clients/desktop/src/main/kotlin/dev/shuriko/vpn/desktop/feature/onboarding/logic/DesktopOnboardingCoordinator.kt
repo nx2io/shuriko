@@ -109,6 +109,7 @@ class DesktopOnboardingCoordinator(
                         email = "",
                         isGuest = true,
                         plan = res.plan,
+                        subscriptionChecked = true,
                         quota = res.quota?.toDesktopQuota() ?: it.quota,
                     )
                 }

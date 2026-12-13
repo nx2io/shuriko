@@ -59,7 +59,7 @@ public final class ShurikoIosVpnManager: ObservableObject {
     private static let deviceIdDefaultsKey = "shuriko.vpn.ios.device_id"
     private static let offlineQuotaQueueDefaultsKey = "shuriko.vpn.ios.offline_pending_quota_queue"
 
-    @Published public var apiBaseUrl: String = "https://api.shuriko.kyrazo.com"
+    @Published public var apiBaseUrl: String = "https://api.shuriko.cc"
     @Published public var sessionToken: String? = nil
     @Published public var userEmail: String = ""
     @Published public var plan: String = "free"
