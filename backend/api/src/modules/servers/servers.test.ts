@@ -142,4 +142,43 @@ describe('servers module', () => {
     })
     expect(rejected.status).toBe(400)
   })
+
+  test('heartbeat accepts a display region and lists that node', async () => {
+    const { app, config } = await createTestApi()
+    const heartbeat = {
+      nodeId: 'us-dal-01',
+      label: 'No-Log',
+      region: 'North America',
+      country: 'US',
+      hostname: '203.0.113.10',
+      port: 51820,
+      publicKey: 'A'.repeat(43) + '=',
+      agentUrl: 'https://203.0.113.10:3001',
+      load: 15,
+      activePeers: 3,
+      freeTier: true,
+    }
+
+    const accepted = await call(app, 'POST', '/v1/internal/nodes/heartbeat', {
+      token: config.nodeSecret,
+      body: heartbeat,
+    })
+    expect(accepted.status).toBe(200)
+
+    const signup = await call(app, 'POST', '/v1/accounts', {
+      body: { email: 'region@example.com', password: 'strong-password-123' },
+    })
+    const { token } = (await signup.json()) as { token: string }
+    const listed = await call(app, 'GET', '/v1/servers', { token })
+    const listedBody = (await listed.json()) as { servers: Array<{ id: string; region: string }> }
+    expect(listedBody.servers).toEqual([
+      expect.objectContaining({ id: 'us-dal-01', region: 'North America' }),
+    ])
+
+    const rejected = await call(app, 'POST', '/v1/internal/nodes/heartbeat', {
+      token: config.nodeSecret,
+      body: { ...heartbeat, region: 'North America!' },
+    })
+    expect(rejected.status).toBe(400)
+  })
 })

@@ -308,7 +308,7 @@ API_BASE_URL=https://api.example.com                   # where heartbeats go
 NODE_SECRET=<the same 32+ char secret as the API>
 
 NODE_ID=fra-1                # [a-z0-9-]{1,64}; this is the Redis key suffix
-NODE_REGION=fra              # [a-z0-9-]{1,32}
+NODE_REGION=North America    # 1-32 letters, digits, spaces, or hyphens
 NODE_COUNTRY=DE              # exactly two uppercase letters
 NODE_HOSTNAME=…              # the address clients use for the WireGuard UDP tunnel
 NODE_PORT=51820              # WireGuard UDP port
@@ -326,7 +326,7 @@ Field-by-field where the code enforces a format (`backend/api/src/modules/server
 | Variable         | Rule                                                                   |
 | ---------------- | ---------------------------------------------------------------------- |
 | `NODE_ID`        | `^[a-z0-9-]{1,64}$`. Must be unique per node.                          |
-| `NODE_REGION`    | `^[a-z0-9-]{1,32}$`                                                    |
+| `NODE_REGION`    | 1–32 letters, digits, spaces, or hyphens. Example: `North America`, `europe`, `us-central`. |
 | `NODE_COUNTRY`   | `^[A-Z]{2}$`                                                           |
 | `NODE_HOSTNAME`  | 1–255 chars. Must be an address a **client** can reach over UDP.       |
 | `NODE_PORT`      | 1–65535 (WireGuard UDP)                                                |
