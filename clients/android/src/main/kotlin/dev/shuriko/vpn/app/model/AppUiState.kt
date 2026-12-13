@@ -135,6 +135,7 @@ data class AppUiState(
                     localizedCountry.contains(query) ||
                     node.countryName.lowercase(Locale.US).contains(query) ||
                     node.region.lowercase(Locale.US).contains(query) ||
+                    node.displayName.lowercase(Locale.US).contains(query) ||
                     node.id.lowercase(Locale.US).contains(query) ||
                     node.country.lowercase(Locale.US).contains(query)
                 matchesFilter && matchesQuery

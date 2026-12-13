@@ -4,6 +4,7 @@ import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
 import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
+import dev.shuriko.vpn.desktop.core.network.DesktopServersApi
 import dev.shuriko.vpn.desktop.core.i18n.DesktopStringsLoader
 import dev.shuriko.vpn.desktop.feature.home.map.DesktopWorldGeoJson
 import java.util.Locale
@@ -102,5 +103,27 @@ class DesktopCoreFeaturesTest {
         assertEquals("jp", fastNode.flagCode)
         assertEquals("Japan", fastNode.localizedCountryName(Locale.ENGLISH, "Local Relay"))
         assertEquals("日本", fastNode.localizedCountryName(Locale.JAPANESE, "Local Relay"))
+        assertEquals("jp-tyo-1", fastNode.displayName)
+        assertEquals("Tokyo · jp-tyo-1", fastNode.locationDetail)
+
+        val named = fastNode.copy(label = "No-Log")
+        assertEquals("No-Log", named.displayName)
+        assertEquals("Tokyo · No-Log", named.locationDetail)
+        assertEquals("No-Log", named.copy(region = "local").locationDetail)
+    }
+
+    @Test
+    fun serverListParsesOptionalLabel() {
+        val parsed = DesktopServersApi.parseServerNodes(
+            """{"servers":[{"id":"us-dal-01","label":"No-Log","region":"us-central","country":"US","endpoint":"203.0.113.10:51820","publicKey":"k","load":4,"freeTier":true,"agentUrl":"https://node.example"}]}""",
+        )
+        assertEquals(1, parsed.size)
+        assertEquals("No-Log", parsed[0].displayName)
+        assertEquals("Us-central · No-Log", parsed[0].locationDetail)
+
+        val unlabeled = DesktopServersApi.parseServerNodes(
+            """{"servers":[{"id":"us-dal-01","region":"us-central","country":"US","endpoint":"203.0.113.10:51820","publicKey":"k","load":4,"freeTier":true,"agentUrl":"https://node.example"}]}""",
+        )
+        assertEquals("us-dal-01", unlabeled[0].displayName)
     }
 }

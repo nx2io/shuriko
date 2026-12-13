@@ -38,6 +38,7 @@ class DesktopServersApi(
             return objectBlockRegex.findAll(json).mapNotNull { match ->
                 val block = match.value
                 val id = Regex(""""id"\s*:\s*"([^"]+)"""").find(block)?.groupValues?.get(1) ?: return@mapNotNull null
+                val label = Regex(""""label"\s*:\s*"([^"]*)"""").find(block)?.groupValues?.get(1).orEmpty()
                 val region = Regex(""""region"\s*:\s*"([^"]*)"""").find(block)?.groupValues?.get(1).orEmpty()
                 val country = Regex(""""country"\s*:\s*"([^"]*)"""").find(block)?.groupValues?.get(1) ?: "ZZ"
                 val endpoint = Regex(""""endpoint"\s*:\s*"([^"]*)"""").find(block)?.groupValues?.get(1).orEmpty()
@@ -47,6 +48,7 @@ class DesktopServersApi(
                 val freeTier = Regex(""""freeTier"\s*:\s*(true|false)""").find(block)?.groupValues?.get(1)?.toBoolean() ?: true
                 DesktopServerNode(
                     id = id,
+                    label = label,
                     region = region,
                     country = country,
                     endpoint = endpoint,

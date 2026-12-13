@@ -153,6 +153,20 @@ if [[ ! "${NODE_COUNTRY}" =~ ^[A-Za-z]{2}$ ]]; then
 fi
 NODE_COUNTRY="${NODE_COUNTRY^^}"
 
+# Optional label shown in the apps. Blank keeps the node id as the fallback.
+NODE_LABEL="${NODE_LABEL:-}"
+if [[ -n "${NODE_LABEL}" ]]; then
+    if (( ${#NODE_LABEL} > 48 )) || \
+       [[ "${NODE_LABEL}" =~ [[:cntrl:]] ]] || \
+       [[ "${NODE_LABEL}" == *\'* ]] || \
+       [[ "${NODE_LABEL}" == *\"* ]] || \
+       [[ "${NODE_LABEL}" == *\\* ]] || \
+       [[ "${NODE_LABEL}" == *\$* ]] || \
+       [[ "${NODE_LABEL}" == *\`* ]]; then
+        die "NODE_LABEL must be 1-48 characters and must not contain quotes, backslashes, dollar signs, backticks, or control characters."
+    fi
+fi
+
 # Defaults for optional parameters
 NODE_PORT="${NODE_PORT:-51820}"
 NODE_AGENT_PORT="${NODE_AGENT_PORT:-3001}"
@@ -174,7 +188,7 @@ if [[ ! "${MAX_PEERS}" =~ ^[0-9]+$ ]] || (( MAX_PEERS < 1 || MAX_PEERS > 65000 )
     die "MAX_PEERS must be an integer between 1 and 65000 (got '${MAX_PEERS}')."
 fi
 
-log_info "Validated configuration for node '${NODE_ID}' (${NODE_REGION} / ${NODE_COUNTRY}) at ${NODE_HOSTNAME} (max peers: ${MAX_PEERS})"
+log_info "Validated configuration for node '${NODE_ID}'${NODE_LABEL:+ (${NODE_LABEL})} (${NODE_REGION} / ${NODE_COUNTRY}) at ${NODE_HOSTNAME} (max peers: ${MAX_PEERS})"
 
 # ------------------------------------------------------------------------------
 # Stage 2: Install Packages, Official Caddy & Bun Runtime
@@ -418,6 +432,7 @@ NODE_ENV_OUT="${CONFIG_DIR}/node.env"
 
     cat > "${NODE_ENV_OUT}" <<EOF
 NODE_ID=${NODE_ID}
+NODE_LABEL='${NODE_LABEL}'
 NODE_REGION=${NODE_REGION}
 NODE_COUNTRY=${NODE_COUNTRY}
 NODE_BIND_HOST=${NODE_BIND_HOST}
@@ -600,7 +615,7 @@ cat <<EOF
 ================================================================================
  Shuriko VPN Exit Node Provisioning Complete
 ================================================================================
- Node ID            : ${NODE_ID} (${NODE_REGION} / ${NODE_COUNTRY})
+ Node ID            : ${NODE_ID}${NODE_LABEL:+ (${NODE_LABEL})} (${NODE_REGION} / ${NODE_COUNTRY})
  WireGuard Endpoint : ${NODE_HOSTNAME}:${NODE_PORT}/udp (interface: ${WG_INTERFACE})
  WireGuard PubKey   : ${WG_PUBLIC_KEY}
  Tunnel Gateway/DNS : ${UNBOUND_LISTEN_IP} (Unbound zero-log resolver)

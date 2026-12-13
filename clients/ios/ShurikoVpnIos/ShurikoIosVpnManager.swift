@@ -7,6 +7,7 @@ import CryptoKit
 
 public struct IosServerNode: Identifiable, Equatable, Codable {
     public let id: String
+    public let label: String = ""
     public let region: String
     public let country: String
     public let endpoint: String
@@ -21,9 +22,14 @@ public struct IosServerNode: Identifiable, Equatable, Codable {
         return Locale.current.localizedString(forRegionCode: upper) ?? upper
     }
 
+    public var displayName: String {
+        let clean = label.trimmingCharacters(in: .whitespacesAndNewlines)
+        return clean.isEmpty ? id : clean
+    }
+
     public var regionLabel: String {
         let clean = region.trimmingCharacters(in: .whitespacesAndNewlines)
-        if clean.isEmpty || clean.lowercased() == "local" { return id }
+        if clean.isEmpty || clean.lowercased() == "local" { return displayName }
         return clean.capitalized
     }
 }
@@ -136,6 +142,7 @@ public final class ShurikoIosVpnManager: ObservableObject {
             let matchesQuery = q.isEmpty
                 || srv.countryName.lowercased().contains(q)
                 || srv.regionLabel.lowercased().contains(q)
+                || srv.displayName.lowercased().contains(q)
                 || srv.country.lowercased().contains(q)
             return matchesTier && matchesQuery
         }
@@ -506,6 +513,7 @@ public final class ShurikoIosVpnManager: ObservableObject {
                 guard let id = item["id"] as? String else { return nil }
                 return IosServerNode(
                     id: id,
+                    label: (item["label"] as? String) ?? "",
                     region: (item["region"] as? String) ?? "local",
                     country: (item["country"] as? String) ?? "ZZ",
                     endpoint: (item["endpoint"] as? String) ?? "",

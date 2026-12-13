@@ -81,6 +81,7 @@ fun DesktopLocationsPanel(
                     DesktopServerFilter.LOW_LOAD -> node.load <= 65
                 }
                 val matchesQuery = q.isEmpty() ||
+                    node.displayName.lowercase().contains(q) ||
                     node.id.lowercase().contains(q) ||
                     node.region.lowercase().contains(q) ||
                     node.country.lowercase().contains(q) ||

@@ -49,7 +49,7 @@ sequenceDiagram
     App->>API: POST /v1/accounts  (fallback POST /v1/sessions)
     API-->>App: 201 { token, account }
     App->>API: GET /v1/servers
-    API-->>App: { servers:[ { id, endpoint, publicKey, agentUrl, freeTier, load } ] }
+    API-->>App: { servers:[ { id, label?, endpoint, publicKey, agentUrl, freeTier, load } ] }
 
     alt free account
         App->>API: POST /v1/ads/nonce
@@ -127,6 +127,7 @@ milliseconds since epoch, or `null`.
   "servers": [
     {
       "id": "local-1",
+      "label": "No-Log",
       "region": "local",
       "country": "ZZ",
       "endpoint": "10.0.2.2:51820",
@@ -139,6 +140,7 @@ milliseconds since epoch, or `null`.
 }
 ```
 
+- `label` is optional. When a node sends one, show it instead of `id`. When it is missing, show `id`.
 - Sorted by `load` ascending.
 - A **free** account sees only `freeTier: true` nodes; a **paid** account sees all.
 - `endpoint` is the WireGuard UDP socket; `agentUrl` is the node's HTTP control address;

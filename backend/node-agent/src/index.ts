@@ -48,6 +48,7 @@ async function heartbeat() {
     },
     body: JSON.stringify({
       nodeId: env.nodeId,
+      ...(env.nodeLabel ? { label: env.nodeLabel } : {}),
       region: env.region,
       country: env.country,
       hostname: env.hostname,

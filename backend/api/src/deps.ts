@@ -20,6 +20,7 @@ export type Signer = {
 
 export type NodeRecord = {
   id: string
+  label?: string
   region: string
   country: string
   endpoint: string

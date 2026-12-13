@@ -20,6 +20,7 @@ export function assertNodeEnv(env: Record<string, string | undefined>) {
 
 export type NodeEnv = {
   nodeId: string
+  nodeLabel: string
   region: string
   country: string
   host: string
@@ -44,6 +45,19 @@ export const DEFAULT_FREE_PEER_MAX_BYTES = 2 * 1024 * 1024 * 1024
 export const DEFAULT_MAX_PEERS = 500
 export const MAX_ALLOWED_PEERS = 65_000
 
+const NODE_LABEL_MAX = 48
+
+export function readNodeLabel(raw: string | undefined): string {
+  const label = raw?.trim() ?? ''
+  if (!label) {
+    return ''
+  }
+  if (label.length > NODE_LABEL_MAX || /[\u0000-\u001F\u007F]/.test(label)) {
+    throw new Error('NODE_LABEL must be 1-48 characters with no control characters')
+  }
+  return label
+}
+
 export function calculateLoadPercent(activePeers: number, maxPeers: number): number {
   if (!Number.isFinite(activePeers) || activePeers <= 0) {
     return 0
@@ -67,6 +81,7 @@ export function loadNodeEnv(env: Record<string, string | undefined>): NodeEnv {
       : DEFAULT_MAX_PEERS
   return {
     nodeId: env.NODE_ID ?? 'local-1',
+    nodeLabel: readNodeLabel(env.NODE_LABEL),
     region: env.NODE_REGION ?? 'local',
     country: env.NODE_COUNTRY ?? 'ZZ',
     // Bind address for the agent HTTP server. Keep 0.0.0.0 for local

@@ -54,7 +54,7 @@ fun DesktopOptimalServerCard(
     val titleText = optimalServer?.localizedCountryName(activeLocale, localRelayText)
         ?: desktopString("auto_server_title")
     val subtitleText = if (optimalServer != null) {
-        "${optimalServer.regionLabel} · ${optimalServer.id}"
+        optimalServer.locationDetail
     } else {
         desktopString("servers_optimal_subtitle")
     }

@@ -103,7 +103,7 @@ internal fun MapConnectedNodeCard(
                 }
                 Spacer(Modifier.height(dimens.xxs))
                 Text(
-                    text = "${node.region.ifBlank { countryName }} · ${node.id} · ${node.load}%",
+                    text = "${node.locationDetail} · ${node.load}%",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                     maxLines = 1,

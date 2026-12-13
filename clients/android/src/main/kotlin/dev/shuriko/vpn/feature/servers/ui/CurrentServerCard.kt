@@ -69,7 +69,7 @@ fun CurrentServerCard(
         server == null -> stringResource(R.string.home_select_location_title)
         !countryName.isNullOrBlank() -> countryName
         server.region.isNotBlank() -> server.region
-        else -> server.id
+        else -> server.displayName
     }
 
     Column(
@@ -170,7 +170,7 @@ fun CurrentServerCard(
                         text = if (server == null) {
                             stringResource(R.string.home_select_location_subtitle)
                         } else {
-                            stringResource(R.string.home_node_load_format, server.id, server.load)
+                            stringResource(R.string.home_node_load_format, server.displayName, server.load)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted,

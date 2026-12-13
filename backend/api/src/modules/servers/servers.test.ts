@@ -92,4 +92,54 @@ describe('servers module', () => {
     clock.set(clock.now() + (NODE_TTL + 1) * 1000)
     expect(await listNodes(kv)).toHaveLength(0)
   })
+
+  test('heartbeat stores an optional display label and rejects a control character', async () => {
+    const { app, kv, config } = await createTestApi()
+    const heartbeat = {
+      nodeId: 'us-dal-01',
+      region: 'us-central',
+      country: 'US',
+      hostname: '203.0.113.10',
+      port: 51820,
+      publicKey: 'A'.repeat(43) + '=',
+      agentUrl: 'https://203.0.113.10:3001',
+      load: 15,
+      activePeers: 3,
+      freeTier: true,
+    }
+
+    const named = await call(app, 'POST', '/v1/internal/nodes/heartbeat', {
+      token: config.nodeSecret,
+      body: { ...heartbeat, label: 'No-Log' },
+    })
+    expect(named.status).toBe(200)
+    const stored = await listNodes(kv)
+    expect(stored).toHaveLength(1)
+    expect(stored[0]?.label).toBe('No-Log')
+
+    const signup = await call(app, 'POST', '/v1/accounts', {
+      body: { email: 'label@example.com', password: 'strong-password-123' },
+    })
+    const { token } = (await signup.json()) as { token: string }
+    const listed = await call(app, 'GET', '/v1/servers', { token })
+    const listedBody = (await listed.json()) as { servers: Array<{ id: string; label?: string }> }
+    expect(listedBody.servers).toEqual([expect.objectContaining({ id: 'us-dal-01', label: 'No-Log' })])
+
+    const unlabeled = await call(app, 'POST', '/v1/internal/nodes/heartbeat', {
+      token: config.nodeSecret,
+      body: heartbeat,
+    })
+    expect(unlabeled.status).toBe(200)
+    const cleared = await listNodes(kv)
+    expect(cleared[0]?.label).toBeUndefined()
+    const relisted = await call(app, 'GET', '/v1/servers', { token })
+    const relistedBody = (await relisted.json()) as { servers: Array<Record<string, unknown>> }
+    expect(relistedBody.servers[0]).not.toHaveProperty('label')
+
+    const rejected = await call(app, 'POST', '/v1/internal/nodes/heartbeat', {
+      token: config.nodeSecret,
+      body: { ...heartbeat, label: 'No\u0000Log' },
+    })
+    expect(rejected.status).toBe(400)
+  })
 })

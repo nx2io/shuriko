@@ -27,6 +27,7 @@ enum class ServerFilter(
 @Immutable
 data class ServerNode(
     val id: String,
+    val label: String = "",
     val region: String,
     val country: String,
     val endpoint: String,
@@ -54,13 +55,23 @@ data class ServerNode(
         localRelayLabel = localRelayLabel,
     )
 
+    val displayName: String
+        get() = label.trim().ifBlank { id }
+
     val regionLabel: String
         get() {
             val clean = region.trim()
             if (clean.isBlank() || clean.equals("local", ignoreCase = true)) {
-                return id
+                return displayName
             }
             return clean.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
+        }
+
+    val locationDetail: String
+        get() {
+            val name = displayName
+            val place = regionLabel
+            return if (place.equals(name, ignoreCase = true)) name else "$place · $name"
         }
 
     val autoScore: Double
@@ -76,6 +87,7 @@ data class ServerNode(
 
     fun toHomeServer(): HomeServer = HomeServer(
         id = id,
+        label = label,
         region = region.ifBlank { countryName },
         country = country,
         load = load,
@@ -88,6 +100,7 @@ data class ServerNode(
         } else {
             buildJsonObject {
                 put("id", id)
+                put("label", label)
                 put("region", region)
                 put("country", country)
                 put("endpoint", endpoint)
@@ -101,6 +114,7 @@ data class ServerNode(
     companion object {
         fun fromJson(json: JsonObject, existingPingMs: Int? = null): ServerNode = ServerNode(
             id = json.optString("id", "node"),
+            label = json.optString("label", ""),
             region = json.optString("region", ""),
             country = json.optString("country", "ZZ"),
             endpoint = json.optString("endpoint", ""),

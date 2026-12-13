@@ -6,6 +6,13 @@ const wireGuardKeySchema = z.string().regex(/^[A-Za-z0-9+/]{43}=$/)
 export const heartbeatSchema = z
   .object({
     nodeId: z.string().regex(/^[a-z0-9-]{1,64}$/),
+    label: z
+      .string()
+      .trim()
+      .min(1)
+      .max(48)
+      .refine((value) => !/[\u0000-\u001F\u007F]/.test(value), 'control_character')
+      .optional(),
     region: z.string().regex(/^[a-z0-9-]{1,32}$/),
     country: z.string().regex(/^[A-Z]{2}$/),
     hostname: z.string().min(1).max(255),
@@ -20,6 +27,7 @@ export const heartbeatSchema = z
 
 export const serverNodeTypeBox = t.Object({
   id: t.String(),
+  label: t.Optional(t.String()),
   region: t.String(),
   country: t.String(),
   endpoint: t.String(),
@@ -48,6 +56,13 @@ export const nodeSecretHeadersTypeBox = t.NoValidate(
 export const heartbeatBodyTypeBox = t.NoValidate(
   t.Object({
     nodeId: t.String({ pattern: '^[a-z0-9-]{1,64}$' }),
+    label: t.Optional(
+      t.String({
+        minLength: 1,
+        maxLength: 48,
+        description: 'Human-readable label shown in the apps instead of the node id. Example: No-Log',
+      }),
+    ),
     region: t.String({ pattern: '^[a-z0-9-]{1,32}$' }),
     country: t.String({ pattern: '^[A-Z]{2}$' }),
     hostname: t.String({ minLength: 1, maxLength: 255 }),

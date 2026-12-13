@@ -78,7 +78,7 @@ internal fun DesktopServerListRow(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "${server.regionLabel} · ${server.id}",
+                text = server.locationDetail,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textMuted,
                 maxLines = 1,

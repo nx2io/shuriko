@@ -17,6 +17,7 @@ sealed interface DesktopServersListState {
 
 data class DesktopServerNode(
     val id: String,
+    val label: String = "",
     val region: String,
     val country: String,
     val endpoint: String,
@@ -44,11 +45,21 @@ data class DesktopServerNode(
         return display.takeIf { it.isNotBlank() && it != upper } ?: upper
     }
 
+    val displayName: String
+        get() = label.trim().ifBlank { id }
+
     val regionLabel: String
         get() {
             val clean = region.trim()
-            if (clean.isBlank() || clean.equals("local", ignoreCase = true)) return id
+            if (clean.isBlank() || clean.equals("local", ignoreCase = true)) return displayName
             return clean.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
+        }
+
+    val locationDetail: String
+        get() {
+            val name = displayName
+            val place = regionLabel
+            return if (place.equals(name, ignoreCase = true)) name else "$place · $name"
         }
 }
 

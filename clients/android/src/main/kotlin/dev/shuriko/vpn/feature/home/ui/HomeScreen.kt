@@ -146,6 +146,7 @@ fun HomeScreen(
         optimalServer?.let {
             HomeServer(
                 id = it.id,
+                label = it.label,
                 region = it.region,
                 country = it.country,
                 load = it.load,

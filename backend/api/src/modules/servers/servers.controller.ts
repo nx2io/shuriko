@@ -20,6 +20,7 @@ export function serversController(deps: ApiDeps) {
       return {
         servers: visible.map((node) => ({
           id: node.id,
+          ...(node.label ? { label: node.label } : {}),
           region: node.region,
           country: node.country,
           endpoint: node.endpoint,
@@ -46,6 +47,7 @@ export function serversController(deps: ApiDeps) {
       }
       const record: NodeRecord = {
         id: parsed.data.nodeId,
+        ...(parsed.data.label ? { label: parsed.data.label } : {}),
         region: parsed.data.region,
         country: parsed.data.country,
         endpoint: `${parsed.data.hostname}:${parsed.data.port}`,

@@ -111,7 +111,7 @@ fun ServerListRow(
             )
             Spacer(Modifier.height(dimens.xxs))
             Text(
-                text = "${server.regionLabel} · ${server.id}",
+                text = server.locationDetail,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textMuted,
                 maxLines = 1,

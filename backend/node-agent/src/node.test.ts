@@ -271,6 +271,13 @@ describe('node agent', () => {
   test('enforces MAX_PEERS capacity and computes load percentage from connected peers', async () => {
     const samplePem =
       '-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n-----END PUBLIC KEY-----'
+    expect(loadNodeEnv({ TOKEN_PUBLIC_KEY_PEM: samplePem }).nodeLabel).toBe('')
+    expect(loadNodeEnv({ TOKEN_PUBLIC_KEY_PEM: samplePem, NODE_LABEL: '  No-Log  ' }).nodeLabel).toBe(
+      'No-Log',
+    )
+    expect(() =>
+      loadNodeEnv({ TOKEN_PUBLIC_KEY_PEM: samplePem, NODE_LABEL: 'a'.repeat(49) }),
+    ).toThrow('NODE_LABEL')
     expect(loadNodeEnv({ TOKEN_PUBLIC_KEY_PEM: samplePem }).maxPeers).toBe(DEFAULT_MAX_PEERS)
     expect(loadNodeEnv({ TOKEN_PUBLIC_KEY_PEM: samplePem, MAX_PEERS: '250' }).maxPeers).toBe(250)
     expect(loadNodeEnv({ TOKEN_PUBLIC_KEY_PEM: samplePem, MAX_PEERS: '0' }).maxPeers).toBe(
