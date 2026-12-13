@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -34,6 +33,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import dev.shuriko.vpn.BuildConfig
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.components.ShurikoActionButton
@@ -42,38 +42,18 @@ import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 
 @Composable
 internal fun SettingsAccountSection(
-    isPaid: Boolean,
     isGuest: Boolean,
     showManageSubscription: Boolean,
-    onOpenPro: () -> Unit,
     onManageSubscription: () -> Unit,
     onOpenUpgradeDialog: () -> Unit,
     onRequestLogout: () -> Unit,
     onRequestDeleteAccount: () -> Unit,
 ) {
     val dimens = ShurikoTheme.dimens
+    val hasTopRows = showManageSubscription || isGuest
 
-    SettingsSection(title = stringResource(R.string.section_account_access)) {
-        SettingsOptionRow(
-            icon = Icons.Outlined.WorkspacePremium,
-            title = stringResource(R.string.settings_plan_title),
-            selectedValue = if (isPaid) {
-                stringResource(R.string.settings_plan_pro_value)
-            } else {
-                stringResource(R.string.settings_plan_free_value)
-            },
-            description = if (isPaid) {
-                stringResource(R.string.settings_plan_pro_desc)
-            } else {
-                stringResource(R.string.settings_plan_free_desc)
-            },
-            testTag = "settings_pro_plan_row",
-            onClick = onOpenPro,
-        )
-
+    SettingsSection {
         if (showManageSubscription) {
-            SettingsDivider()
-
             SettingsOptionRow(
                 icon = Icons.Outlined.ManageAccounts,
                 title = stringResource(R.string.settings_manage_subscription_title),
@@ -84,9 +64,11 @@ internal fun SettingsAccountSection(
             )
         }
 
-        SettingsDivider()
-
         if (isGuest) {
+            if (showManageSubscription) {
+                SettingsDivider()
+            }
+
             SettingsOptionRow(
                 icon = Icons.Outlined.Sync,
                 title = stringResource(R.string.settings_sync_account_title),
@@ -95,7 +77,9 @@ internal fun SettingsAccountSection(
                 testTag = "settings_sync_account_row",
                 onClick = onOpenUpgradeDialog,
             )
+        }
 
+        if (hasTopRows) {
             SettingsDivider()
         }
 
@@ -124,7 +108,7 @@ internal fun SettingsAccountSection(
             style = ShurikoButtonStyle.SECONDARY_OUTLINED,
             leadingIcon = Icons.AutoMirrored.Filled.Logout,
             modifier = Modifier
-                .padding(top = dimens.md)
+                .padding(top = if (isGuest) dimens.md else dimens.cardPadding)
                 .settingsHorizontalInset()
                 .testTag("logout_button"),
         )
@@ -159,7 +143,7 @@ internal fun SettingsLegalSection(
     val uriHandler = LocalUriHandler.current
     val legalBaseUrl = BuildConfig.LEGAL_BASE_URL.trimEnd('/')
 
-    SettingsSection(title = stringResource(R.string.section_legal_privacy)) {
+    SettingsSection {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -184,11 +168,16 @@ internal fun SettingsLegalSection(
                     text = stringResource(R.string.settings_diagnostics_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                Spacer(Modifier.height(dimens.xxs))
                 Text(
                     text = stringResource(R.string.settings_diagnostics_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.width(dimens.md))
@@ -240,17 +229,6 @@ internal fun SettingsLegalSection(
             description = stringResource(R.string.legal_data_safety_desc),
             testTag = "settings_data_safety_row",
             onClick = { runCatching { uriHandler.openUri("$legalBaseUrl/data-safety") } },
-        )
-
-        SettingsDivider()
-
-        SettingsOptionRow(
-            icon = Icons.Outlined.DeleteForever,
-            title = stringResource(R.string.legal_web_deletion),
-            selectedValue = stringResource(R.string.legal_open_action),
-            description = stringResource(R.string.legal_web_deletion_desc),
-            testTag = "settings_web_deletion_row",
-            onClick = { runCatching { uriHandler.openUri("$legalBaseUrl/delete-account") } },
         )
 
         if (BuildConfig.DEBUG || BuildConfig.DEV) {

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.components.ShurikoSegmentedSelector
 import dev.shuriko.vpn.core.ui.theme.AppLanguage
@@ -49,7 +50,7 @@ internal fun SettingsAppearanceSection(
     val dimens = ShurikoTheme.dimens
     val themeDescription = stringResource(themeMode.descriptionResId)
 
-    SettingsSection(title = stringResource(R.string.section_appearance)) {
+    SettingsSection {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -72,11 +73,15 @@ internal fun SettingsAppearanceSection(
                         text = stringResource(R.string.settings_theme_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = stringResource(themeMode.labelResId),
                         style = MaterialTheme.typography.labelLarge,
                         color = colors.textSecondary,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
                 Spacer(Modifier.height(dimens.xxs))
@@ -84,6 +89,8 @@ internal fun SettingsAppearanceSection(
                     text = themeDescription,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -124,11 +131,15 @@ internal fun SettingsAppearanceSection(
                         text = stringResource(R.string.settings_home_layout_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = stringResource(homeViewMode.labelResId),
                         style = MaterialTheme.typography.labelLarge,
                         color = colors.textSecondary,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
                 Spacer(Modifier.height(dimens.xxs))
@@ -136,6 +147,8 @@ internal fun SettingsAppearanceSection(
                     text = stringResource(homeViewMode.descriptionResId),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -194,11 +207,15 @@ internal fun SettingsAppearanceSection(
                     text = stringResource(R.string.settings_haptic_feedback_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = stringResource(R.string.settings_haptic_feedback_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.width(dimens.md))
