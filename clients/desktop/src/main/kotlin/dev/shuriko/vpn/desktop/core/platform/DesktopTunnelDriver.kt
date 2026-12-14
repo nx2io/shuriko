@@ -53,3 +53,100 @@ class WgCliDesktopTunnelDriver(
 
     override fun tunnelInterfaceName(): String = delegate.resolvedTunnelInterfaceName()
 }
+
+/**
+ * Multi-protocol desktop tunnel driver backed by the Clean Pure Go `clients/engine`
+ * native shared library (`libshuriko_engine.{so,dylib,dll}`) for VLESS + REALITY,
+ * Hysteria 2, and userspace WireGuard, with seamless fallback to [WgCliDesktopTunnelDriver]
+ * for native WireGuard configs when the shared library is not bundled.
+ */
+class GoEngineTunnelDriver(
+    private val ffi: GoEngineFfi = PanamaGoEngineFfiBridge(),
+    private val wgFallback: DesktopTunnelDriver = WgCliDesktopTunnelDriver(),
+) : DesktopTunnelDriver {
+    @Volatile
+    private var usingGoEngine: Boolean = false
+
+    override val hostOs: TargetOs
+        get() = wgFallback.hostOs
+
+    fun isGoEngineAvailable(): Boolean = ffi.isLibraryLoaded()
+
+    override fun isWireGuardInstalled(): Boolean =
+        ffi.isLibraryLoaded() || wgFallback.isWireGuardInstalled()
+
+    override fun installWireGuard(): DesktopWgInstallResult = wgFallback.installWireGuard()
+
+    override fun isTunnelActive(): Boolean? {
+        if (usingGoEngine) {
+            return GoEngineStatsSnapshot.parse(ffi.getStatsJson())?.running
+        }
+        return wgFallback.isTunnelActive()
+    }
+
+    override fun start(configText: String): Boolean {
+        if (configText.trimStart().startsWith("{")) {
+            if (!ffi.isLibraryLoaded()) return false
+            val err = ffi.start(configText)
+            usingGoEngine = err == null
+            return err == null
+        }
+        if (usingGoEngine) {
+            ffi.stop()
+            usingGoEngine = false
+        }
+        return wgFallback.start(configText)
+    }
+
+    override fun reconfigure(configText: String): Boolean {
+        if (configText.trimStart().startsWith("{")) {
+            if (!ffi.isLibraryLoaded()) return false
+            val err = if (usingGoEngine) ffi.switchProtocol(configText) else ffi.start(configText)
+            usingGoEngine = err == null
+            return err == null
+        }
+        if (usingGoEngine) {
+            ffi.stop()
+            usingGoEngine = false
+        }
+        return wgFallback.reconfigure(configText)
+    }
+
+    override fun stop(): Boolean {
+        val goOk = if (usingGoEngine) {
+            usingGoEngine = false
+            ffi.stop() == null
+        } else {
+            true
+        }
+        val wgOk = if (wgFallback.isTunnelActive() == true) wgFallback.stop() else true
+        return goOk && wgOk
+    }
+
+    override fun cleanupOrphanedTunnel(): Boolean {
+        if (ffi.isLibraryLoaded()) {
+            ffi.stop()
+            usingGoEngine = false
+        }
+        return wgFallback.cleanupOrphanedTunnel()
+    }
+
+    override fun trafficTotals(): Pair<Long, Long>? {
+        if (usingGoEngine) {
+            val s = GoEngineStatsSnapshot.parse(ffi.getStatsJson()) ?: return null
+            return s.rxBytes to s.txBytes
+        }
+        return wgFallback.trafficTotals()
+    }
+
+    override fun latestHandshakeEpochMillis(): Long? {
+        if (usingGoEngine) {
+            val s = GoEngineStatsSnapshot.parse(ffi.getStatsJson()) ?: return null
+            return if (s.running) System.currentTimeMillis() else null
+        }
+        return wgFallback.latestHandshakeEpochMillis()
+    }
+
+    override fun tunnelInterfaceName(): String =
+        if (usingGoEngine) "shuriko0" else wgFallback.tunnelInterfaceName()
+}

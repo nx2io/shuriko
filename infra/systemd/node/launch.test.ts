@@ -1,0 +1,214 @@
+import { describe, expect, test } from 'bun:test'
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+
+import {
+  checkShellSyntax,
+  createHostSandbox,
+  infraPath,
+  withTempDir,
+  writeExecutable,
+} from '../../test-helpers'
+
+const SAMPLE_SSH_KEY = [
+  '-----BEGIN OPENSSH PRIVATE KEY-----',
+  'TESTKEYLINE1\r',
+  'TESTKEYLINE2\r',
+  '-----END OPENSSH PRIVATE KEY-----',
+].join('\n')
+
+function setupLaunchStubs(root: string, opts: { userExists?: boolean; scanOutput?: string } = {}) {
+  const sb = createHostSandbox(root)
+  const targetHome = join(root, 'home', 'ubuntu')
+  const callsLog = sb.callsLog
+  const userExists = opts.userExists ?? true
+  const scanOutput =
+    opts.scanOutput === undefined
+      ? 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKey'
+      : opts.scanOutput
+
+  writeExecutable(
+    sb.binDir,
+    'getent',
+    `#!/usr/bin/env bash
+if [[ "$1" == "passwd" ]] && ${userExists ? 'true' : 'false'}; then
+  echo "ubuntu:x:1000:1000::${targetHome}:/bin/bash"
+  exit 0
+fi
+exit 2
+`,
+  )
+  writeExecutable(
+    sb.binDir,
+    'id',
+    `#!/usr/bin/env bash
+if [[ "$1" == "-un" ]]; then
+  echo "ubuntu"
+elif [[ "$1" == "-gn" ]]; then
+  echo "ubuntu"
+fi
+exit 0
+`,
+  )
+  writeExecutable(
+    sb.binDir,
+    'sudo',
+    `#!/usr/bin/env bash
+echo "sudo $*" >> "${callsLog}"
+exit 0
+`,
+  )
+  writeExecutable(
+    sb.binDir,
+    'ssh-keygen',
+    `#!/usr/bin/env bash
+echo "ssh-keygen $*" >> "${callsLog}"
+if [[ "$1" == "-y" ]]; then
+  echo "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQTestPubKey"
+fi
+exit 0
+`,
+  )
+  writeExecutable(
+    sb.binDir,
+    'ssh-keyscan',
+    `#!/usr/bin/env bash
+echo "ssh-keyscan $*" >> "${callsLog}"
+${scanOutput ? `printf '%s\\n' '${scanOutput}'` : 'true'}
+exit 0
+`,
+  )
+  writeExecutable(
+    sb.binDir,
+    'git',
+    `#!/usr/bin/env bash
+echo "git $*" >> "${callsLog}"
+if [[ "\${1:-}" == "clone" ]]; then
+  dest="\${@: -1}"
+  mkdir -p "$dest/.git"
+  mkdir -p "$dest/infra/systemd/node"
+  printf '#!/usr/bin/env bash\n' > "$dest/infra/systemd/node/node.sh"
+fi
+exit 0
+`,
+  )
+
+  return { sb, targetHome }
+}
+
+describe('infra/systemd/node/launch.sh', () => {
+  const launchScript = infraPath('systemd/node/launch.sh')
+
+  test('passes bash -n syntax validation', () => {
+    const res = checkShellSyntax('systemd/node/launch.sh', 'bash')
+    expect(res.ok, res.stderr).toBe(true)
+  })
+
+  test('rejects placeholder GIT_REPO_SSH_URL, invalid URLs, placeholder SSH key, missing user, and empty ssh-keyscan', async () => {
+    await withTempDir('shuriko-launch-err-', (root) => {
+      const { sb } = setupLaunchStubs(root)
+
+      const run = (extraEnv: Record<string, string>) =>
+        Bun.spawnSync(['bash', launchScript], {
+          env: { ...sb.env, ...extraEnv },
+          stdout: 'pipe',
+          stderr: 'pipe',
+        })
+
+      // Default placeholder repo URL
+      expect(run({ SSH_PRIVATE_KEY: SAMPLE_SSH_KEY }).exitCode).toBe(1)
+
+      // Default placeholder SSH key
+      expect(run({ GIT_REPO_SSH_URL: 'git@github.com:org/shuriko.git' }).exitCode).toBe(1)
+
+      // Non-SSH HTTPS URL
+      const httpsRes = run({
+        GIT_REPO_SSH_URL: 'https://github.com/org/shuriko.git',
+        SSH_PRIVATE_KEY: SAMPLE_SSH_KEY,
+      })
+      expect(httpsRes.exitCode).toBe(1)
+      expect(httpsRes.stderr.toString()).toContain('must be an SSH Git URL')
+
+      // Missing Linux user
+      const { sb: sbNoUser } = setupLaunchStubs(join(root, 'nouser'), { userExists: false })
+      const noUserRes = Bun.spawnSync(['bash', launchScript], {
+        env: {
+          ...sbNoUser.env,
+          GIT_REPO_SSH_URL: 'git@github.com:org/shuriko.git',
+          SSH_PRIVATE_KEY: SAMPLE_SSH_KEY,
+        },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      expect(noUserRes.exitCode).toBe(1)
+      expect(noUserRes.stderr.toString()).toContain('does not exist on this host')
+
+      // Empty ssh-keyscan output after retries
+      const { sb: sbNoScan } = setupLaunchStubs(join(root, 'noscan'), { scanOutput: '' })
+      const noScanRes = Bun.spawnSync(['bash', launchScript], {
+        env: {
+          ...sbNoScan.env,
+          GIT_REPO_SSH_URL: 'git@github.com:org/shuriko.git',
+          SSH_PRIVATE_KEY: SAMPLE_SSH_KEY,
+        },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      expect(noScanRes.exitCode).toBe(1)
+      expect(noScanRes.stderr.toString()).toContain('ssh-keyscan returned no host keys')
+    })
+  })
+
+  test('writes 0600 private key without CRLF, configures known_hosts & SSH config, and clones idempotently', async () => {
+    await withTempDir('shuriko-launch-ok-', (root) => {
+      const { sb, targetHome } = setupLaunchStubs(root)
+      const cloneDir = join(targetHome, 'vpn')
+      mkdirSync(targetHome, { recursive: true })
+
+      const runLaunch = (extraEnv: Record<string, string> = {}) =>
+        Bun.spawnSync(['bash', launchScript], {
+          env: {
+            ...sb.env,
+            GIT_REPO_SSH_URL: 'ssh://git@git.example.com:2222/org/shuriko.git',
+            GIT_BRANCH: 'main',
+            CLONE_DIR: cloneDir,
+            SSH_PRIVATE_KEY: SAMPLE_SSH_KEY,
+            ...extraEnv,
+          },
+          stdout: 'pipe',
+          stderr: 'pipe',
+        })
+
+      const first = runLaunch()
+      expect(first.exitCode, first.stderr.toString()).toBe(0)
+
+      const privPath = join(targetHome, '.ssh', 'id_rsa')
+      const pubPath = join(targetHome, '.ssh', 'id_rsa.pub')
+      const knownHostsPath = join(targetHome, '.ssh', 'known_hosts')
+      const sshCfgPath = join(targetHome, '.ssh', 'config')
+
+      expect(statSync(privPath).mode & 0o777).toBe(0o600)
+      expect(readFileSync(privPath, 'utf8')).not.toContain('\r')
+      expect(statSync(pubPath).mode & 0o777).toBe(0o644)
+      expect(readFileSync(knownHostsPath, 'utf8')).toContain('AAAAC3NzaC1lZDI1NTE5')
+
+      const sshCfg = readFileSync(sshCfgPath, 'utf8')
+      expect(statSync(sshCfgPath).mode & 0o777).toBe(0o600)
+      expect(sshCfg).toContain('Host git.example.com')
+      expect(sshCfg).toContain('Port 2222')
+      expect(sshCfg).toContain('IdentitiesOnly yes')
+      expect(sshCfg).toContain('StrictHostKeyChecking yes')
+
+      expect(existsSync(join(cloneDir, '.git'))).toBe(true)
+      const calls1 = sb.readCalls()
+      expect(calls1.some((c) => c.includes('git clone --branch main --single-branch'))).toBe(true)
+
+      // Second run skips clone and replaces marker block without duplication
+      const second = runLaunch()
+      expect(second.exitCode, second.stderr.toString()).toBe(0)
+      const sshCfg2 = readFileSync(sshCfgPath, 'utf8')
+      expect(sshCfg2.match(/# >>> shuriko-launch-ssh/g)?.length).toBe(1)
+      expect(second.stdout.toString()).toContain('Repository already exists')
+    })
+  })
+})

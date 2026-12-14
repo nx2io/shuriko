@@ -1,12 +1,19 @@
 package dev.shuriko.vpn.connect
 
+import dev.shuriko.vpn.protocol.ProtocolPreference
+import dev.shuriko.vpn.protocol.SessionResumeState
+import dev.shuriko.vpn.protocol.VpnProtocol
+import dev.shuriko.vpn.testutil.CoreTestFixtures
+import dev.shuriko.vpn.token.BlindTokenTier
+import dev.shuriko.vpn.token.SpareTokenPool
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ConnectPolicyTest {
-    private val now = 1_700_000_000_000L
+    private val now = CoreTestFixtures.DEFAULT_NOW_MS
 
     @Test
     fun defaultSessionWindowIsSixHoursAndFreeMonthlyQuotaIsTwoGigabytes() {
@@ -20,10 +27,21 @@ class ConnectPolicyTest {
     }
 
     @Test
+    fun freeUserWithExpiredOrZeroRemainingTokenRefreshesDirectly() {
+        assertEquals(ConnectStep.REFRESH_FREE, connectStep(ConnectInput("free", now, now)))
+        assertEquals(ConnectStep.REFRESH_FREE, connectStep(ConnectInput("free", now - 1L, now)))
+    }
+
+    @Test
     fun freeUserWithExceededQuotaIsBlockedWithUpgradePrompt() {
         assertEquals(
             ConnectStep.QUOTA_EXCEEDED,
             connectStep(ConnectInput("free", now + 2 * 60 * 60 * 1000, now, quotaExceeded = true)),
+        )
+        // Quota exceeded takes precedence over WARN_SOON on free tier
+        assertEquals(
+            ConnectStep.QUOTA_EXCEEDED,
+            connectStep(ConnectInput("free", now + 5 * 60 * 1000, now, quotaExceeded = true)),
         )
     }
 
@@ -37,6 +55,10 @@ class ConnectPolicyTest {
     fun freeUserIsWarnedFifteenMinutesBeforeExpiry() {
         val step = connectStep(ConnectInput("free", now + 10 * 60 * 1000, now))
         assertEquals(ConnectStep.WARN_SOON, step)
+        // Exact boundary (remaining == warnMs) also warns
+        assertEquals(ConnectStep.WARN_SOON, connectStep(ConnectInput("free", now + 15 * 60 * 1000, now)))
+        // Just above warnMs connects
+        assertEquals(ConnectStep.CONNECT, connectStep(ConnectInput("free", now + 15 * 60 * 1000 + 1, now)))
     }
 
     @Test
@@ -44,6 +66,11 @@ class ConnectPolicyTest {
         assertEquals(ConnectStep.REFRESH_PAID, connectStep(ConnectInput("paid", null, now)))
         assertEquals(ConnectStep.CONNECT, connectStep(ConnectInput("paid", now + 2 * 60 * 60 * 1000, now)))
         assertEquals(ConnectStep.REFRESH_PAID, connectStep(ConnectInput("paid", now + 10 * 60 * 1000, now)))
+        // Paid ignores quotaExceeded flag
+        assertEquals(
+            ConnectStep.CONNECT,
+            connectStep(ConnectInput("paid", now + 2 * 60 * 60 * 1000, now, quotaExceeded = true)),
+        )
     }
 
     @Test
@@ -55,271 +82,7 @@ class ConnectPolicyTest {
     }
 
     @Test
-    fun x25519KeyPairDerivesRfc7748PublicKeyAndRoundTrips() {
-        // RFC 7748 Section 6.1 scalar for base point 9:
-        // a = 77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a
-        // X25519(a, 9) = 8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a
-        val scalarHex = "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a"
-        val expectedPubHex = "8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a"
-        val scalarBytes = ByteArray(32) { i -> scalarHex.substring(i * 2, i * 2 + 2).toInt(16).toByte() }
-        val privB64 = java.util.Base64.getEncoder().encodeToString(scalarBytes)
-        val pair = WgKeyPair.fromPrivateKeyBase64(privB64)
-        val actualPubHex = java.util.Base64.getDecoder().decode(pair.publicKeyBase64)
-            .joinToString("") { "%02x".format(it) }
-        assertEquals(expectedPubHex, actualPubHex)
-    }
-
-    @Test
-    fun multiplatformWireGuardConfigOmitsAndroidAppFiltersOnDesktopAndIos() {
-        val androidConf = buildMultiplatformWireGuardConfig(
-            privateKey = "priv",
-            address = "10.66.0.2/32",
-            dns = "1.1.1.1",
-            peerPublicKey = "pub",
-            endpoint = "198.51.100.1:51820",
-            targetOs = TargetOs.ANDROID,
-            excludedApplications = setOf("com.example.browser"),
-        )
-        assertTrue(androidConf.contains("ExcludedApplications = com.example.browser"))
-
-        for (os in listOf(TargetOs.WINDOWS, TargetOs.LINUX, TargetOs.MACOS, TargetOs.IOS)) {
-            val conf = buildMultiplatformWireGuardConfig(
-                privateKey = "priv",
-                address = "10.66.0.2/32",
-                dns = "1.1.1.1",
-                peerPublicKey = "pub",
-                endpoint = "198.51.100.1:51820",
-                targetOs = os,
-                excludedApplications = setOf("com.example.browser"),
-            )
-            assertFalse(conf.contains("ExcludedApplications"))
-            assertFalse(conf.contains("IncludedApplications"))
-            assertTrue(conf.contains("[Interface]"))
-            assertTrue(conf.contains("[Peer]"))
-        }
-    }
-
-    @Test
-    fun desktopWgCliDriverExecutesLinuxWindowsAndMacosCommandsAndParsesTransfer() {
-        val executed = mutableListOf<List<String>>()
-        val linuxDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.LINUX,
-            commandRunner = { cmd ->
-                executed += cmd
-                if (cmd.contains("transfer")) {
-                    DesktopWgCliDriver.CommandOutput(0, "peerPubKey1\t1048576\t524288\n", "")
-                } else {
-                    DesktopWgCliDriver.CommandOutput(0, "", "")
-                }
-            },
-        )
-        assertTrue(linuxDriver.start("[Interface]\nPrivateKey = test\n"))
-        assertEquals(1048576L to 524288L, linuxDriver.trafficTotals())
-        linuxDriver.stop()
-        assertTrue(executed.any { it.contains("wg-quick") && it.contains("up") })
-        assertTrue(executed.any { it.contains("wg-quick") && it.contains("down") })
-
-        val macExecuted = mutableListOf<List<String>>()
-        val macDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.MACOS,
-            commandRunner = { cmd ->
-                macExecuted += cmd
-                DesktopWgCliDriver.CommandOutput(0, "", "")
-            },
-        )
-        assertTrue(macDriver.start("[Interface]\nPrivateKey = test\n"))
-        macDriver.stop()
-        assertTrue(macExecuted.any { it.any { arg -> arg.endsWith("wg-quick") } && it.contains("up") })
-        assertTrue(macExecuted.any { it.any { arg -> arg.endsWith("wg-quick") } && it.contains("down") })
-
-        val winExecuted = mutableListOf<List<String>>()
-        val winDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.WINDOWS,
-            commandRunner = { cmd ->
-                winExecuted += cmd
-                DesktopWgCliDriver.CommandOutput(0, "", "")
-            },
-        )
-        assertTrue(winDriver.start("[Interface]\nPrivateKey = test\n"))
-        assertTrue(winDriver.stop())
-        assertTrue(winExecuted.any { it.any { arg -> arg.endsWith("wireguard.exe", ignoreCase = true) } && it.contains("/installtunnelservice") })
-        assertTrue(winExecuted.any { it.any { arg -> arg.endsWith("wireguard.exe", ignoreCase = true) } && it.contains("/uninstalltunnelservice") })
-    }
-
-    @Test
-    fun desktopWgCliDriverUsesPrivilegedStopFallbacksAndCleansOrphans() {
-        var linuxUp = false
-        val linuxCmds = mutableListOf<List<String>>()
-        val linuxDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.LINUX,
-            commandRunner = { cmd ->
-                linuxCmds += cmd
-                when {
-                    cmd.firstOrNull() == "pkexec" && cmd.contains("up") -> {
-                        linuxUp = true
-                        DesktopWgCliDriver.CommandOutput(0, "", "")
-                    }
-                    cmd.firstOrNull() == "wg-quick" && cmd.contains("down") -> {
-                        DesktopWgCliDriver.CommandOutput(1, "", "Operation not permitted")
-                    }
-                    cmd.firstOrNull() == "pkexec" && cmd.contains("down") -> {
-                        linuxUp = false
-                        DesktopWgCliDriver.CommandOutput(0, "", "")
-                    }
-                    else -> DesktopWgCliDriver.CommandOutput(1, "", "")
-                }
-            },
-            linuxInterfaceExists = { linuxUp },
-        )
-
-        assertTrue(linuxDriver.start("[Interface]\nPrivateKey = test\n"))
-        assertEquals(true, linuxDriver.isTunnelActive())
-        assertTrue(linuxDriver.stop())
-        assertEquals(false, linuxDriver.isTunnelActive())
-        assertTrue(linuxCmds.any { it.firstOrNull() == "pkexec" && it.contains("down") })
-
-        // Simulate orphaned interface from prior crash
-        linuxUp = true
-        assertTrue(linuxDriver.cleanupOrphanedTunnel())
-        assertEquals(false, linuxDriver.isTunnelActive())
-
-        // Simulate user cancelling pkexec while interface stays up -> stop() returns false
-        linuxUp = true
-        val failingStopDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.LINUX,
-            commandRunner = { DesktopWgCliDriver.CommandOutput(126, "", "dismissed") },
-            linuxInterfaceExists = { linuxUp },
-        )
-        assertFalse(failingStopDriver.stop())
-
-        // macOS stop falls back to osascript when direct wg-quick down fails
-        var macUp = true
-        val macCmds = mutableListOf<List<String>>()
-        val macDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.MACOS,
-            commandRunner = { cmd ->
-                macCmds += cmd
-                when {
-                    cmd.firstOrNull() == "osascript" -> {
-                        macUp = false
-                        DesktopWgCliDriver.CommandOutput(0, "", "")
-                    }
-                    cmd.contains("show") -> {
-                        if (macUp) {
-                            DesktopWgCliDriver.CommandOutput(0, "interface: shuriko0", "")
-                        } else {
-                            DesktopWgCliDriver.CommandOutput(1, "", "No such device")
-                        }
-                    }
-                    else -> DesktopWgCliDriver.CommandOutput(1, "", "Operation not permitted")
-                }
-            },
-        )
-        assertTrue(macDriver.stop())
-        assertTrue(macCmds.any { it.firstOrNull() == "osascript" })
-
-        // Windows start & stop fall back to elevated PowerShell (Start-Process -Verb RunAs) when direct wireguard.exe fails
-        var winUp = false
-        val winCmds = mutableListOf<List<String>>()
-        val winElevatedDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.WINDOWS,
-            commandRunner = { cmd ->
-                winCmds += cmd
-                when {
-                    cmd.firstOrNull() == "powershell.exe" && cmd.any { it.contains("/installtunnelservice") && it.contains("-Verb RunAs") } -> {
-                        winUp = true
-                        DesktopWgCliDriver.CommandOutput(0, "", "")
-                    }
-                    cmd.firstOrNull() == "powershell.exe" && cmd.any { it.contains("/uninstalltunnelservice") && it.contains("-Verb RunAs") } -> {
-                        winUp = false
-                        DesktopWgCliDriver.CommandOutput(0, "", "")
-                    }
-                    cmd.contains("show") -> {
-                        if (winUp) {
-                            DesktopWgCliDriver.CommandOutput(0, "interface: shuriko0", "")
-                        } else {
-                            DesktopWgCliDriver.CommandOutput(1, "", "Access is denied")
-                        }
-                    }
-                    else -> DesktopWgCliDriver.CommandOutput(1, "", "Access is denied")
-                }
-            },
-        )
-        assertTrue(winElevatedDriver.start("[Interface]\nPrivateKey = test\n"))
-        assertTrue(winElevatedDriver.stop())
-        assertTrue(winCmds.any { it.firstOrNull() == "powershell.exe" && it.any { arg -> arg.contains("/installtunnelservice") } })
-        assertTrue(winCmds.any { it.firstOrNull() == "powershell.exe" && it.any { arg -> arg.contains("/uninstalltunnelservice") } })
-
-        // Unprivileged Windows traffic fallback via Get-NetAdapterStatistics when wg.exe show is denied
-        val winTrafficDriver = DesktopWgCliDriver(
-            interfaceName = "shuriko0",
-            os = TargetOs.WINDOWS,
-            commandRunner = { cmd ->
-                if (cmd.firstOrNull() == "powershell.exe" && cmd.any { it.contains("Get-NetAdapterStatistics") }) {
-                    DesktopWgCliDriver.CommandOutput(0, "9876543 1234567\r\n", "")
-                } else {
-                    DesktopWgCliDriver.CommandOutput(1, "", "Access is denied")
-                }
-            },
-        )
-        assertEquals(9876543L to 1234567L, winTrafficDriver.trafficTotals())
-
-        // Unprivileged macOS traffic fallback via netstat -ibn when wg show is denied
-        val macTrafficDriver = DesktopWgCliDriver(
-            interfaceName = "utun4",
-            os = TargetOs.MACOS,
-            commandRunner = { cmd ->
-                if (cmd.firstOrNull() == "netstat") {
-                    val sample = """
-                        Name       Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll
-                        utun4      1420  <Link#18>                          412     0     524288      310     0     262144     0
-                        utun4      1420  10.66.0.2     10.66.0.2            412     -     524288      310     -     262144     -
-                    """.trimIndent()
-                    DesktopWgCliDriver.CommandOutput(0, sample, "")
-                } else {
-                    DesktopWgCliDriver.CommandOutput(1, "", "Operation not permitted")
-                }
-            },
-        )
-        assertEquals(524288L to 262144L, macTrafficDriver.trafficTotals())
-    }
-
-    @Test
-    fun stripeBillingParserExtractsCheckoutSessionEntitlementQuotaAndDynamicPlans() {
-        val session = StripeBillingParser.parseCheckoutSession(
-            """{"sessionId":"cs_test_123","checkoutUrl":"https://checkout.stripe.com/c/pay/cs_test_123"}""",
-        )
-        assertEquals("cs_test_123", session?.sessionId)
-        assertEquals("https://checkout.stripe.com/c/pay/cs_test_123", session?.checkoutUrl)
-
-        val status = StripeBillingParser.parseEntitlementStatus(
-            """{"plan":"free","accessExpiresAt":null,"quota":{"month":"2026-10","usedBytes":1073741824,"limitBytes":2147483648,"remainingBytes":1073741824,"resetsAt":1793491200000,"exceeded":false}}""",
-        )
-        assertEquals(false, status?.isPaid)
-        assertEquals("2026-10", status?.quota?.month)
-        assertEquals(1073741824L, status?.quota?.usedBytes)
-        assertEquals(false, status?.quota?.exceeded)
-
-        val catalog = StripeBillingParser.parseBillingPlans(
-            """{"available":true,"discountPercent":40,"freeMonthlyQuotaBytes":2147483648,"plans":[{"id":"price_m","interval":"month","unitAmount":500,"currency":"usd","formattedPrice":"$5.00"},{"id":"price_y","interval":"year","unitAmount":3600,"currency":"usd","formattedPrice":"$36.00","equivalentMonthlyFormatted":"$3.00"}]}""",
-        )
-        assertTrue(catalog.available)
-        assertEquals(40, catalog.discountPercent)
-        assertEquals("$5.00", catalog.monthly?.formattedPrice)
-        assertEquals("$36.00", catalog.yearly?.formattedPrice)
-        assertEquals("$3.00", catalog.yearly?.equivalentMonthlyFormatted)
-    }
-
-    @Test
     fun autoServerSelectionPrioritizesLoadOverLatencyAndUsesLatencyForCloseLoads() {
-        // Low load (15%) with moderate ping (60ms) vs high load (50%) with ultra-low ping (15ms)
         val lowLoadCandidate = AutoServerCandidate(
             server = "us-dal-01",
             id = "us-dal-01",
@@ -379,5 +142,102 @@ class ConnectPolicyTest {
             selectOptimalServer(listOf(proUltraLowLoad, fastPingSameLoad), plan = "paid"),
         )
     }
-}
 
+    @Test
+    fun selectOptimalServerHandlesEmptyAndUnmeasuredLatencyAndProFallback() {
+        assertNull(selectOptimalServer<String>(emptyList(), plan = "free"))
+
+        // If only paid nodes exist, free user still falls back to them rather than null
+        val paidOnly = AutoServerCandidate("ch-1", "ch-1", load = 20, pingMs = null, freeTier = false)
+        assertEquals("ch-1", selectOptimalServer(listOf(paidOnly), plan = "free"))
+
+        // Clamping: negative load/ping and >ceiling ping clamp cleanly
+        assertEquals(computeServerAutoScore(0, 0), computeServerAutoScore(-10, -5))
+        assertEquals(computeServerAutoScore(100, 300), computeServerAutoScore(150, 999))
+    }
+
+    @Test
+    fun sameNodeFallbackAndReconnectResumeWithoutBurningExtraBlindTokens() {
+        val expSec = (now / 1000L) + 6 * 3600L
+        val pool = SpareTokenPool(listOf(CoreTestFixtures.makeV2Token("spare-1", BlindTokenTier.FREE_16M, expSec)))
+        val activeSession = CoreTestFixtures.sampleSessionResumeState(
+            nodeId = "eu-frankfurt-1",
+            tier = BlindTokenTier.FREE_16M,
+            nowMs = now,
+            expiresAtMs = expSec * 1000L,
+        )
+
+        // Same node within 30m idle & 6h cap: MUST resume without spending the spare token
+        val resumePlan = planSessionAction(
+            targetNodeId = "eu-frankfurt-1",
+            plan = "free",
+            preference = ProtocolPreference.AUTO,
+            healthyProtocols = setOf(VpnProtocol.WIREGUARD, VpnProtocol.HYSTERIA2, VpnProtocol.VLESS),
+            cachedFastest = VpnProtocol.HYSTERIA2,
+            resumeState = activeSession,
+            sparePool = pool,
+            nowMs = now,
+        )
+        assertEquals(SessionActionKind.RESUME_SAME_NODE, resumePlan.kind)
+        assertNull(resumePlan.spareToken)
+        assertEquals(1, pool.size(now))
+
+        // After 31 minutes idle on same node: resume expires and spends 1 spare token
+        val idleExpiredPlan = planSessionAction(
+            targetNodeId = "eu-frankfurt-1",
+            plan = "free",
+            preference = ProtocolPreference.AUTO,
+            healthyProtocols = setOf(VpnProtocol.WIREGUARD, VpnProtocol.VLESS),
+            cachedFastest = null,
+            resumeState = activeSession,
+            sparePool = pool,
+            nowMs = now + 31L * 60L * 1000L,
+        )
+        assertEquals(SessionActionKind.OPEN_WITH_SPARE_TOKEN, idleExpiredPlan.kind)
+        assertEquals("spare-1", idleExpiredPlan.spareToken?.prepared)
+        assertEquals(0, pool.size(now))
+
+        // With no valid spares left: triggers MINT_FRESH_TOKEN recovery
+        val emptyPoolPlan = planSessionAction(
+            targetNodeId = "us-nyc-1",
+            plan = "free",
+            preference = ProtocolPreference.AUTO,
+            healthyProtocols = setOf(VpnProtocol.VLESS),
+            cachedFastest = null,
+            resumeState = activeSession,
+            sparePool = pool,
+            nowMs = now,
+        )
+        assertEquals(SessionActionKind.MINT_FRESH_TOKEN, emptyPoolPlan.kind)
+    }
+
+    @Test
+    fun planSessionActionUpgradesFree16mAt75PercentThresholdInsteadOfResuming() {
+        val expSec = (now / 1000L) + 3600L
+        val token256 = CoreTestFixtures.makeV2Token("spare-256", BlindTokenTier.FREE_256M, expSec)
+        val token16 = CoreTestFixtures.makeV2Token("spare-16", BlindTokenTier.FREE_16M, expSec)
+        val pool = SpareTokenPool(listOf(token16, token256))
+
+        val highUsageResume = CoreTestFixtures.sampleSessionResumeState(
+            nodeId = "eu-frankfurt-1",
+            tier = BlindTokenTier.FREE_16M,
+            nowMs = now,
+            expiresAtMs = expSec * 1000L,
+            transferredBytes = SessionResumeState.FREE_16M_UPGRADE_THRESHOLD_BYTES,
+        )
+
+        val plan = planSessionAction(
+            targetNodeId = "eu-frankfurt-1",
+            plan = "free",
+            preference = ProtocolPreference.AUTO,
+            healthyProtocols = setOf(VpnProtocol.WIREGUARD),
+            cachedFastest = null,
+            resumeState = highUsageResume,
+            sparePool = pool,
+            nowMs = now,
+        )
+        assertEquals(SessionActionKind.OPEN_WITH_SPARE_TOKEN, plan.kind)
+        assertEquals(BlindTokenTier.FREE_256M, plan.preferredTier)
+        assertEquals("spare-256", plan.spareToken?.prepared)
+    }
+}

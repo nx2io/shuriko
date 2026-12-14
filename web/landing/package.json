@@ -10,7 +10,7 @@
         "build": "bun ./scripts/build.ts all",
         "dev": "bun --watch ./dev-server.ts",
         "start": "bun ./server.ts",
-        "test": "bun test ./test/landing.test.ts"
+        "test": "bun test ."
     },
     "dependencies": {
         "@revenuecat/purchases-js": "^1.82.0",

@@ -44,6 +44,9 @@ export async function buildApi(env: Record<string, string | undefined> = process
   })
   const metrics = new Metrics()
   const kv = config.redisUrl ? new RedisKv(config.redisUrl, { log }) : new MemoryKv(systemClock)
+  const redeemKv = config.redeemRedisUrl
+    ? new RedisKv(config.redeemRedisUrl, { log })
+    : kv
   const serviceAccount = config.serviceAccountJson
     ? await readServiceAccount(config.serviceAccountJson)
     : null
@@ -119,6 +122,7 @@ export async function buildApi(env: Record<string, string | undefined> = process
     config,
     accounts,
     kv,
+    redeemKv,
     clock: systemClock,
     signer,
     billing,

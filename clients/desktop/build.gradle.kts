@@ -36,9 +36,14 @@ dependencies {
     testImplementation(kotlin("test"))
 }
 
+tasks.withType<Test>().configureEach {
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
+
 compose.desktop {
     application {
         mainClass = "dev.shuriko.vpn.desktop.MainKt"
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
 
         val configuredJavaHome = providers.gradleProperty("desktopJavaHome").orNull
             ?.takeIf { it.isNotBlank() }

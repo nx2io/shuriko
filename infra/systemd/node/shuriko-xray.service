@@ -1,0 +1,25 @@
+[Unit]
+Description=Shuriko VPN Xray-core VLESS + REALITY Server
+After=network-online.target nftables.service unbound.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shuriko-xray
+Group=shuriko-xray
+ExecStart=/usr/local/bin/xray run -config /etc/shuriko-xray/config.json
+Restart=always
+RestartSec=3
+# Zero traffic/client IP logging: Xray config sets loglevel=none and stdout is discarded
+StandardOutput=null
+StandardError=journal
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/etc/shuriko-xray
+
+[Install]
+WantedBy=multi-user.target

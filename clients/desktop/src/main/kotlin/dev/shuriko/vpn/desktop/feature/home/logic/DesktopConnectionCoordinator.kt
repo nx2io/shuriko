@@ -132,6 +132,8 @@ class DesktopConnectionCoordinator(
                         dnsOverride = client.dnsValue,
                         lanBypassEnabled = client.lanBypass,
                         forceFreshToken = forceFreshToken,
+                        nodeId = server.id,
+                        healthyProtocols = server.healthyProtocols(),
                     )
                 }
 

@@ -176,13 +176,33 @@ NODE_AGENT_URL="${NODE_AGENT_URL:-https://${NODE_HOSTNAME}:${NODE_AGENT_PORT}}"
 NODE_FREE_TIER="${NODE_FREE_TIER:-true}"
 MAX_PEERS="${MAX_PEERS:-500}"
 FREE_PEER_MAX_BYTES="${FREE_PEER_MAX_BYTES:-2147483648}"
-PEER_IDLE_MS="${PEER_IDLE_MS:-180000}"
+PEER_IDLE_MS="${PEER_IDLE_MS:-1800000}"
+FREE_SESSION_MAX_TTL_MS="${FREE_SESSION_MAX_TTL_MS:-21600000}"
+PAID_SESSION_MAX_TTL_MS="${PAID_SESSION_MAX_TTL_MS:-86400000}"
+LEGACY_V1_SUNSET_AT="${LEGACY_V1_SUNSET_AT:-}"
 WG_INTERFACE="${WG_INTERFACE:-wg0}"
 WG_ADDRESS="${WG_ADDRESS:-10.8.0.1/16}"
 WG_SUBNET="${WG_SUBNET:-10.8.0.0/16}"
 UNBOUND_LISTEN_IP="${UNBOUND_LISTEN_IP:-10.8.0.1}"
 NODE_DNS="${NODE_DNS:-${UNBOUND_LISTEN_IP}}"
 BUN_VERSION="${BUN_VERSION:-1.4.2}"
+XRAY_VERSION="${XRAY_VERSION:-26.11.9}"
+HYSTERIA2_VERSION="${HYSTERIA2_VERSION:-2.14.0}"
+HYSTERIA2_SHA256="${HYSTERIA2_SHA256:-}"
+VLESS_ENABLED="${VLESS_ENABLED:-false}"
+VLESS_PORT="${VLESS_PORT:-443}"
+XRAY_API_ENDPOINT="${XRAY_API_ENDPOINT:-127.0.0.1:10085}"
+XRAY_INBOUND_TAG="${XRAY_INBOUND_TAG:-vless-reality-in}"
+VLESS_REALITY_DEST="${VLESS_REALITY_DEST:-www.cloudflare.com:443}"
+VLESS_REALITY_SNI="${VLESS_REALITY_SNI:-www.cloudflare.com}"
+VLESS_REALITY_SHORT_IDS="${VLESS_REALITY_SHORT_IDS:-}"
+VLESS_REALITY_FINGERPRINT="${VLESS_REALITY_FINGERPRINT:-chrome}"
+HYSTERIA2_ENABLED="${HYSTERIA2_ENABLED:-false}"
+HYSTERIA2_PORT="${HYSTERIA2_PORT:-443}"
+HYSTERIA2_AUTH_PORT="${HYSTERIA2_AUTH_PORT:-3003}"
+HYSTERIA2_STATS_PORT="${HYSTERIA2_STATS_PORT:-9999}"
+HYSTERIA2_SNI="${HYSTERIA2_SNI:-${NODE_HOSTNAME}}"
+HYSTERIA2_CERT_MODE="${HYSTERIA2_CERT_MODE:-acme}"
 
 if [[ ! "${MAX_PEERS}" =~ ^[0-9]+$ ]] || (( MAX_PEERS < 1 || MAX_PEERS > 65000 )); then
     die "MAX_PEERS must be an integer between 1 and 65000 (got '${MAX_PEERS}')."
@@ -191,9 +211,9 @@ fi
 log_info "Validated configuration for node '${NODE_ID}'${NODE_LABEL:+ (${NODE_LABEL})} (${NODE_REGION} / ${NODE_COUNTRY}) at ${NODE_HOSTNAME} (max peers: ${MAX_PEERS})"
 
 # ------------------------------------------------------------------------------
-# Stage 2: Install Packages, Official Caddy & Bun Runtime
+# Stage 2: Install Packages, Official Caddy, Bun, and Optional VPN Binaries
 # ------------------------------------------------------------------------------
-log_step "2/8" "Installing system packages, WireGuard, Unbound, nftables, Caddy, and Bun"
+log_step "2/8" "Installing system packages, WireGuard, Unbound, nftables, Caddy, Bun, and protocol binaries"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -203,6 +223,7 @@ apt-get install -y --no-install-recommends \
     gnupg \
     debian-archive-keyring \
     apt-transport-https \
+    openssl \
     unzip \
     wireguard-tools \
     iproute2 \
@@ -238,6 +259,95 @@ else
 fi
 
 /usr/local/bin/bun --version >/dev/null || die "Bun installation verification failed."
+
+HOST_ARCH_RAW="$(uname -m)"
+case "${HOST_ARCH_RAW}" in
+    x86_64|amd64)
+        HOST_ARCH="amd64"
+        ;;
+    aarch64|arm64)
+        HOST_ARCH="arm64"
+        ;;
+    *)
+        die "Unsupported CPU architecture: ${HOST_ARCH_RAW}"
+        ;;
+esac
+
+if [[ "${VLESS_ENABLED}" == "true" ]]; then
+    if [[ ! -x /usr/local/bin/xray ]]; then
+        if [[ "${HOST_ARCH}" == "amd64" ]]; then
+            XRAY_ASSET="Xray-linux-64.zip"
+        else
+            XRAY_ASSET="Xray-linux-arm64-v8a.zip"
+        fi
+        XRAY_URL="https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VERSION}/${XRAY_ASSET}"
+        XRAY_TMP_DIR="$(mktemp -d)"
+        log_info "Installing Xray-core v${XRAY_VERSION} (${HOST_ARCH}) to /usr/local/bin/xray..."
+        if ! curl -fsSL "${XRAY_URL}" -o "${XRAY_TMP_DIR}/${XRAY_ASSET}" || \
+           ! curl -fsSL "${XRAY_URL}.dgst" -o "${XRAY_TMP_DIR}/${XRAY_ASSET}.dgst"; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "Failed to download Xray-core v${XRAY_VERSION} (${XRAY_ASSET}) or digest."
+        fi
+        XRAY_EXPECTED_SHA="$(awk -F= '/^(SHA2-256|SHA256)[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print tolower($2); exit}' "${XRAY_TMP_DIR}/${XRAY_ASSET}.dgst")"
+        if [[ ! "${XRAY_EXPECTED_SHA}" =~ ^[0-9a-f]{64}$ ]]; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "Failed to parse SHA2-256 checksum from ${XRAY_ASSET}.dgst."
+        fi
+        if ! printf '%s  %s\n' "${XRAY_EXPECTED_SHA}" "${XRAY_TMP_DIR}/${XRAY_ASSET}" | sha256sum -c - >/dev/null 2>&1; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "SHA-256 verification failed for ${XRAY_ASSET}."
+        fi
+        if ! unzip -o -j "${XRAY_TMP_DIR}/${XRAY_ASSET}" xray -d "${XRAY_TMP_DIR}" >/dev/null || \
+           ! install -m 0755 "${XRAY_TMP_DIR}/xray" /usr/local/bin/xray; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "Failed to extract or install Xray-core binary."
+        fi
+        rm -rf "${XRAY_TMP_DIR}"
+        /usr/local/bin/xray version >/dev/null || die "Xray installation verification failed."
+        log_info "Installed Xray-core v${XRAY_VERSION} to /usr/local/bin/xray."
+    else
+        log_info "Xray-core is already installed at /usr/local/bin/xray."
+    fi
+fi
+
+if [[ "${HYSTERIA2_ENABLED}" == "true" ]]; then
+    if [[ ! -x /usr/local/bin/hysteria ]]; then
+        if [[ "${HOST_ARCH}" == "amd64" ]]; then
+            HY2_ASSET="hysteria-linux-amd64"
+            HY2_DEFAULT_SHA="fc25edff9948708cb00a4ff01f3bccde677660aca050133bb1ad46c6860362d2"
+        else
+            HY2_ASSET="hysteria-linux-arm64"
+            HY2_DEFAULT_SHA="e7c52241299fe85aba11e9d36e85d8d88ddbb5799ac0e33d272219d20e313bab"
+        fi
+        if [[ -n "${HYSTERIA2_SHA256}" ]]; then
+            HY2_EXPECTED_SHA="${HYSTERIA2_SHA256}"
+        elif [[ "${HYSTERIA2_VERSION}" == "2.14.0" ]]; then
+            HY2_EXPECTED_SHA="${HY2_DEFAULT_SHA}"
+        else
+            die "HYSTERIA2_SHA256 is required when installing custom HYSTERIA2_VERSION=${HYSTERIA2_VERSION}."
+        fi
+        HY2_URL="https://github.com/apernet/hysteria/releases/download/app%2Fv${HYSTERIA2_VERSION}/${HY2_ASSET}"
+        HY2_TMP_DIR="$(mktemp -d)"
+        log_info "Installing Hysteria 2 v${HYSTERIA2_VERSION} (${HOST_ARCH}) to /usr/local/bin/hysteria..."
+        if ! curl -fsSL "${HY2_URL}" -o "${HY2_TMP_DIR}/${HY2_ASSET}"; then
+            rm -rf "${HY2_TMP_DIR}"
+            die "Failed to download Hysteria 2 v${HYSTERIA2_VERSION} (${HY2_ASSET})."
+        fi
+        if ! printf '%s  %s\n' "${HY2_EXPECTED_SHA}" "${HY2_TMP_DIR}/${HY2_ASSET}" | sha256sum -c - >/dev/null 2>&1; then
+            rm -rf "${HY2_TMP_DIR}"
+            die "SHA-256 verification failed for ${HY2_ASSET}."
+        fi
+        if ! install -m 0755 "${HY2_TMP_DIR}/${HY2_ASSET}" /usr/local/bin/hysteria; then
+            rm -rf "${HY2_TMP_DIR}"
+            die "Failed to install Hysteria 2 binary."
+        fi
+        rm -rf "${HY2_TMP_DIR}"
+        /usr/local/bin/hysteria version >/dev/null || die "Hysteria 2 installation verification failed."
+        log_info "Installed Hysteria 2 v${HYSTERIA2_VERSION} to /usr/local/bin/hysteria."
+    else
+        log_info "Hysteria 2 is already installed at /usr/local/bin/hysteria."
+    fi
+fi
 
 # ------------------------------------------------------------------------------
 # Stage 3: Zero-Log Hardening (journald volatile) & Kernel IPv4 Forwarding
@@ -333,9 +443,9 @@ table inet vpn {
 		ct state established,related accept
 		icmp type echo-request accept
 		icmpv6 type { echo-request, nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
-		# SSH, ACME HTTP-01, HTTPS, node-agent TLS, and WireGuard UDP only
-		tcp dport { 22, 80, 443, ${NODE_AGENT_PORT} } accept
-		udp dport ${NODE_PORT} accept
+		# SSH, ACME HTTP-01, VLESS+REALITY TCP 443, node-agent TLS, WireGuard UDP, and Hysteria 2 UDP 443 only
+		tcp dport { 22, 80, ${VLESS_PORT}, ${NODE_AGENT_PORT} } accept
+		udp dport { ${NODE_PORT}, ${HYSTERIA2_PORT} } accept
 		# Allow WireGuard tunnel peers to reach the local Unbound DNS resolver only
 		iifname "${WG_INTERFACE}" ip saddr ${WG_SUBNET} udp dport 53 accept
 		iifname "${WG_INTERFACE}" ip saddr ${WG_SUBNET} tcp dport 53 accept
@@ -444,12 +554,27 @@ NODE_FREE_TIER=${NODE_FREE_TIER}
 MAX_PEERS=${MAX_PEERS}
 FREE_PEER_MAX_BYTES=${FREE_PEER_MAX_BYTES}
 PEER_IDLE_MS=${PEER_IDLE_MS}
+FREE_SESSION_MAX_TTL_MS=${FREE_SESSION_MAX_TTL_MS}
+PAID_SESSION_MAX_TTL_MS=${PAID_SESSION_MAX_TTL_MS}
+LEGACY_V1_SUNSET_AT=${LEGACY_V1_SUNSET_AT}
 API_BASE_URL=${API_BASE_URL}
 NODE_SECRET=${NODE_SECRET}
 WG_DRIVER=cli
 WG_INTERFACE=${WG_INTERFACE}
 WG_PUBLIC_KEY=${WG_PUBLIC_KEY}
 NODE_DNS=${NODE_DNS}
+VLESS_ENABLED=${VLESS_ENABLED}
+VLESS_PORT=${VLESS_PORT}
+XRAY_API_ENDPOINT=${XRAY_API_ENDPOINT}
+XRAY_INBOUND_TAG=${XRAY_INBOUND_TAG}
+VLESS_REALITY_SNI=${VLESS_REALITY_SNI}
+VLESS_REALITY_FINGERPRINT=${VLESS_REALITY_FINGERPRINT}
+HYSTERIA2_ENABLED=${HYSTERIA2_ENABLED}
+HYSTERIA2_PORT=${HYSTERIA2_PORT}
+HYSTERIA2_AUTH_PORT=${HYSTERIA2_AUTH_PORT}
+HYSTERIA2_STATS_URL=http://127.0.0.1:${HYSTERIA2_STATS_PORT}
+HYSTERIA2_SNI=${HYSTERIA2_SNI}
+HYSTERIA2_CERT_MODE=${HYSTERIA2_CERT_MODE}
 EOF
     chown root:shuriko-node "${NODE_ENV_OUT}"
     chmod 0640 "${NODE_ENV_OUT}"
@@ -573,6 +698,161 @@ systemctl restart caddy.service
 log_info "Validated /etc/caddy/Caddyfile and restarted caddy.service"
 
 # ------------------------------------------------------------------------------
+# Stage 7b: Optional Xray-core (VLESS + REALITY) & Hysteria 2 + ACME Cert Sync
+# ------------------------------------------------------------------------------
+if [[ "${VLESS_ENABLED}" == "true" ]]; then
+    log_info "Configuring Xray-core VLESS + REALITY on TCP :${VLESS_PORT} (zero-log, loopback gRPC ${XRAY_API_ENDPOINT})"
+    if ! id -u shuriko-xray >/dev/null 2>&1; then
+        useradd --system --no-create-home --shell /usr/sbin/nologin shuriko-xray
+    fi
+    install -d -m 0750 -o root -g shuriko-xray /etc/shuriko-xray
+    if [[ ! -x /usr/local/bin/xray ]]; then
+        die "VLESS_ENABLED=true requires /usr/local/bin/xray (install pinned Xray-core release binary first)."
+    fi
+    REALITY_KEY_FILE="/etc/shuriko-xray/reality.env"
+    if [[ ! -s "${REALITY_KEY_FILE}" ]]; then
+        umask 027
+        XRAY_KEYS="$(/usr/local/bin/xray x25519)"
+        REALITY_PRIV="$(printf '%s\n' "${XRAY_KEYS}" | awk '/Private/ {print $NF; exit}')"
+        REALITY_PUB="$(printf '%s\n' "${XRAY_KEYS}" | awk '/Public|Password/ {print $NF; exit}')"
+        [[ -n "${REALITY_PRIV}" && -n "${REALITY_PUB}" ]] || die "Failed to parse X25519 keys from xray x25519."
+        REALITY_SID="${VLESS_REALITY_SHORT_IDS:-$(openssl rand -hex 8)}"
+        cat > "${REALITY_KEY_FILE}" <<EOF
+VLESS_REALITY_PRIVATE_KEY=${REALITY_PRIV}
+VLESS_REALITY_PUBLIC_KEY=${REALITY_PUB}
+VLESS_REALITY_SHORT_IDS=${REALITY_SID}
+EOF
+        chown root:shuriko-xray "${REALITY_KEY_FILE}"
+        chmod 0640 "${REALITY_KEY_FILE}"
+        umask 022
+    fi
+    # shellcheck disable=SC1090
+    source "${REALITY_KEY_FILE}"
+    grep -q '^VLESS_REALITY_PUBLIC_KEY=' "${NODE_ENV_OUT}" || printf 'VLESS_REALITY_PUBLIC_KEY=%s\n' "${VLESS_REALITY_PUBLIC_KEY}" >> "${NODE_ENV_OUT}"
+    grep -q '^VLESS_REALITY_SHORT_IDS=' "${NODE_ENV_OUT}" || printf 'VLESS_REALITY_SHORT_IDS=%s\n' "${VLESS_REALITY_SHORT_IDS}" >> "${NODE_ENV_OUT}"
+
+    cat > /etc/shuriko-xray/config.json <<EOF
+{
+  "log": {
+    "loglevel": "none",
+    "access": "none",
+    "error": "none"
+  },
+  "stats": {},
+  "policy": {
+    "levels": {
+      "0": {
+        "statsUserUplink": true,
+        "statsUserDownlink": true
+      }
+    }
+  },
+  "api": {
+    "tag": "api",
+    "listen": "${XRAY_API_ENDPOINT}",
+    "services": ["HandlerService", "StatsService"]
+  },
+  "inbounds": [
+    {
+      "tag": "${XRAY_INBOUND_TAG}",
+      "listen": "0.0.0.0",
+      "port": ${VLESS_PORT},
+      "protocol": "vless",
+      "settings": {
+        "clients": [],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "dest": "${VLESS_REALITY_DEST}",
+          "xver": 0,
+          "serverNames": ["${VLESS_REALITY_SNI}"],
+          "privateKey": "${VLESS_REALITY_PRIVATE_KEY}",
+          "shortIds": ["${VLESS_REALITY_SHORT_IDS}"]
+        }
+      }
+    }
+  ],
+  "outbounds": [
+    { "protocol": "freedom", "tag": "direct" },
+    { "protocol": "blackhole", "tag": "block" }
+  ],
+  "routing": {
+    "domainStrategy": "AsIs",
+    "rules": [
+      { "type": "field", "inboundTag": ["api"], "outboundTag": "api" },
+      { "type": "field", "port": "25", "network": "tcp", "outboundTag": "block" }
+    ]
+  }
+}
+EOF
+    chown root:shuriko-xray /etc/shuriko-xray/config.json
+    chmod 0640 /etc/shuriko-xray/config.json
+    install -m 0644 "${SCRIPT_DIR}/shuriko-xray.service" /etc/systemd/system/shuriko-xray.service
+    systemctl daemon-reload
+    systemctl enable --now shuriko-xray.service >/dev/null
+    systemctl restart shuriko-node.service
+fi
+
+if [[ "${HYSTERIA2_ENABLED}" == "true" ]]; then
+    log_info "Configuring Hysteria 2 on UDP :${HYSTERIA2_PORT} with Caddy ACME cert sync and localhost HTTP auth"
+    if ! id -u shuriko-hysteria >/dev/null 2>&1; then
+        useradd --system --no-create-home --shell /usr/sbin/nologin shuriko-hysteria
+    fi
+    if [[ ! -x /usr/local/bin/hysteria ]]; then
+        die "HYSTERIA2_ENABLED=true requires /usr/local/bin/hysteria (install pinned Hysteria 2 release binary first)."
+    fi
+    install -d -m 0750 -o root -g shuriko-hysteria /etc/shuriko-hysteria
+    HY2_STATS_SECRET="$(openssl rand -hex 24)"
+    grep -q '^HYSTERIA2_STATS_SECRET=' "${NODE_ENV_OUT}" || printf 'HYSTERIA2_STATS_SECRET=%s\n' "${HY2_STATS_SECRET}" >> "${NODE_ENV_OUT}"
+    HY2_STATS_SECRET="$(grep -E '^HYSTERIA2_STATS_SECRET=' "${NODE_ENV_OUT}" | head -n 1 | cut -d= -f2-)"
+
+    cat > /etc/shuriko-hysteria/config.yaml <<EOF
+listen: :${HYSTERIA2_PORT}
+tls:
+  cert: /etc/shuriko-hysteria/tls.crt
+  key: /etc/shuriko-hysteria/tls.key
+  sniGuard: disable
+auth:
+  type: http
+  http:
+    url: http://127.0.0.1:${HYSTERIA2_AUTH_PORT}/internal/hysteria/auth
+    insecure: false
+trafficStats:
+  listen: 127.0.0.1:${HYSTERIA2_STATS_PORT}
+  secret: ${HY2_STATS_SECRET}
+outbounds:
+  - name: direct
+    type: direct
+acl:
+  inline:
+    - reject(*:25)
+EOF
+    chown root:shuriko-hysteria /etc/shuriko-hysteria/config.yaml
+    chmod 0640 /etc/shuriko-hysteria/config.yaml
+
+    install -m 0755 "${SCRIPT_DIR}/shuriko-cert-sync.sh" /usr/local/sbin/shuriko-cert-sync.sh
+    install -m 0644 "${SCRIPT_DIR}/shuriko-cert-sync.service" /etc/systemd/system/shuriko-cert-sync.service
+    install -m 0644 "${SCRIPT_DIR}/shuriko-cert-sync.path" /etc/systemd/system/shuriko-cert-sync.path
+    install -m 0644 "${SCRIPT_DIR}/shuriko-cert-sync.timer" /etc/systemd/system/shuriko-cert-sync.timer
+    install -m 0644 "${SCRIPT_DIR}/shuriko-hysteria.service" /etc/systemd/system/shuriko-hysteria.service
+    systemctl daemon-reload
+    systemctl enable --now shuriko-cert-sync.path shuriko-cert-sync.timer >/dev/null
+    for _ in {1..10}; do
+        systemctl start shuriko-cert-sync.service >/dev/null 2>&1 || true
+        if [[ -s /etc/shuriko-hysteria/tls.crt && -s /etc/shuriko-hysteria/tls.key ]]; then
+            break
+        fi
+        sleep 1
+    done
+    systemctl enable --now shuriko-hysteria.service >/dev/null || true
+    systemctl restart shuriko-node.service
+fi
+
+# ------------------------------------------------------------------------------
 # Stage 8: Post-Boot Health Verification & Summary
 # ------------------------------------------------------------------------------
 log_step "8/8" "Verifying systemd services and Node Agent health check"
@@ -584,6 +864,12 @@ SERVICES=(
     "shuriko-node.service"
     "caddy.service"
 )
+if [[ "${VLESS_ENABLED}" == "true" ]]; then
+    SERVICES+=("shuriko-xray.service")
+fi
+if [[ "${HYSTERIA2_ENABLED}" == "true" ]]; then
+    SERVICES+=("shuriko-cert-sync.timer")
+fi
 
 for svc in "${SERVICES[@]}"; do
     if systemctl is-active --quiet "${svc}"; then
@@ -593,6 +879,19 @@ for svc in "${SERVICES[@]}"; do
         die "Service '${svc}' failed to start."
     fi
 done
+
+if [[ "${HYSTERIA2_ENABLED}" == "true" ]]; then
+    if [[ -s /etc/shuriko-hysteria/tls.crt && -s /etc/shuriko-hysteria/tls.key ]]; then
+        if systemctl is-active --quiet shuriko-hysteria.service; then
+            log_info "Service 'shuriko-hysteria.service' is active"
+        else
+            systemctl status shuriko-hysteria.service --no-pager >&2 || true
+            die "Service 'shuriko-hysteria.service' failed to start."
+        fi
+    else
+        log_warn "Caddy ACME cert not yet synced to /etc/shuriko-hysteria/tls.crt; shuriko-cert-sync.path will start/reload Hysteria 2 once Caddy finishes ACME issuance."
+    fi
+fi
 
 HEALTH_URL="http://${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}/healthz"
 HEALTH_OK=0

@@ -3,6 +3,7 @@ package dev.shuriko.vpn.feature.settings.model
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import dev.shuriko.vpn.R
+import dev.shuriko.vpn.protocol.ProtocolPreference
 
 enum class VpnProtocolOption(
     val storageKey: String,
@@ -14,9 +15,9 @@ enum class VpnProtocolOption(
 ) {
     AUTOMATIC(
         storageKey = "automatic",
-        label = "Automatic",
+        label = "Auto",
         labelResId = R.string.protocol_auto_label,
-        description = "Auto-selects the best protocol for your connection",
+        description = "Picks the fastest working protocol and falls back if blocked",
         descriptionResId = R.string.protocol_auto_desc,
         enabled = true,
     ),
@@ -27,7 +28,30 @@ enum class VpnProtocolOption(
         description = "High-speed, modern cryptography (ChaCha20-Poly1305)",
         descriptionResId = R.string.protocol_wg_desc,
         enabled = true,
+    ),
+    VLESS(
+        storageKey = "vless",
+        label = "VLESS + REALITY",
+        labelResId = R.string.protocol_vless_label,
+        description = "TLS 1.3 camouflage on TCP 443 for restrictive networks",
+        descriptionResId = R.string.protocol_vless_desc,
+        enabled = true,
+    ),
+    HYSTERIA2(
+        storageKey = "hysteria2",
+        label = "Hysteria 2",
+        labelResId = R.string.protocol_hy2_label,
+        description = "High-throughput QUIC on UDP 443 for lossy or throttled links",
+        descriptionResId = R.string.protocol_hy2_desc,
+        enabled = true,
     );
+
+    fun toProtocolPreference(): ProtocolPreference = when (this) {
+        AUTOMATIC -> ProtocolPreference.AUTO
+        WIREGUARD -> ProtocolPreference.WIREGUARD
+        VLESS -> ProtocolPreference.VLESS
+        HYSTERIA2 -> ProtocolPreference.HYSTERIA2
+    }
 
     companion object {
         fun fromKey(key: String?): VpnProtocolOption =

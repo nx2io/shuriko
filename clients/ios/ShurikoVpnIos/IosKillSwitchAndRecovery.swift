@@ -3,6 +3,222 @@ import Foundation
 import Security
 #endif
 
+// MARK: - Multi-Protocol Policy, v2 Blind Token Metadata, & Session Resume (portable Swift)
+
+public enum IosBlindTokenTier: String, Codable, Equatable, Sendable {
+    case freeV1 = "free"
+    case free16m = "free_16m"
+    case free256m = "free_256m"
+    case paid = "paid"
+
+    public var isFree: Bool { self != .paid }
+}
+
+public struct IosTokenInfoMetadata: Equatable, Sendable {
+    public let version: Int
+    public let expSeconds: Int64
+    public let kid: String
+    public let tier: IosBlindTokenTier
+
+    public var expiresAtMs: Int64 { expSeconds * 1000 }
+}
+
+public func parseIosTokenInfoMetadata(_ infoBase64OrJson: String) -> IosTokenInfoMetadata? {
+    let trimmed = infoBase64OrJson.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return nil }
+    let data: Data
+    if trimmed.hasPrefix("{") {
+        guard let d = trimmed.data(using: .utf8) else { return nil }
+        data = d
+    } else {
+        guard let d = Data(base64Encoded: trimmed) else { return nil }
+        data = d
+    }
+    guard
+        let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        let v = (obj["v"] as? NSNumber)?.intValue,
+        (v == 1 || v == 2),
+        let exp = (obj["exp"] as? NSNumber)?.int64Value,
+        let kid = obj["kid"] as? String,
+        let tierRaw = obj["tier"] as? String,
+        let tier = IosBlindTokenTier(rawValue: tierRaw)
+    else {
+        return nil
+    }
+    return IosTokenInfoMetadata(version: v, expSeconds: exp, kid: kid, tier: tier)
+}
+
+public enum IosVpnProtocol: String, Codable, Equatable, CaseIterable, Sendable {
+    case wireguard
+    case hysteria2
+    case vless
+
+    public var displayName: String {
+        switch self {
+        case .wireguard: return "WireGuard"
+        case .hysteria2: return "Hysteria 2"
+        case .vless: return "VLESS + REALITY"
+        }
+    }
+}
+
+public enum IosProtocolPreference: String, Codable, Equatable, CaseIterable, Sendable {
+    case auto
+    case wireguard
+    case vless
+    case hysteria2
+
+    public var displayName: String {
+        switch self {
+        case .auto: return "Auto"
+        case .wireguard: return "WireGuard"
+        case .vless: return "VLESS + REALITY"
+        case .hysteria2: return "Hysteria 2"
+        }
+    }
+}
+
+public enum IosAutoProtocolSelector {
+    public static let defaultFallbackOrder: [IosVpnProtocol] = [.wireguard, .hysteria2, .vless]
+
+    public static func buildAttemptOrder(
+        preference: IosProtocolPreference,
+        healthyProtocols: Set<IosVpnProtocol>,
+        cachedFastest: IosVpnProtocol? = nil
+    ) -> [IosVpnProtocol] {
+        switch preference {
+        case .wireguard:
+            return healthyProtocols.contains(.wireguard) ? [.wireguard] : []
+        case .vless:
+            return healthyProtocols.contains(.vless) ? [.vless] : []
+        case .hysteria2:
+            return healthyProtocols.contains(.hysteria2) ? [.hysteria2] : []
+        case .auto:
+            var ordered: [IosVpnProtocol] = []
+            if let fast = cachedFastest, healthyProtocols.contains(fast) {
+                ordered.append(fast)
+            }
+            for proto in defaultFallbackOrder where healthyProtocols.contains(proto) {
+                if !ordered.contains(proto) {
+                    ordered.append(proto)
+                }
+            }
+            return ordered
+        }
+    }
+}
+
+public struct IosSessionResumeState: Equatable, Sendable {
+    public static let idleWindowMs: Int64 = 30 * 60 * 1000
+    public static let freeHardCapMs: Int64 = 6 * 60 * 60 * 1000
+    public static let paidHardCapMs: Int64 = 24 * 60 * 60 * 1000
+
+    public let nodeId: String
+    public let agentUrl: String
+    public let sessionSecret: String
+    public let activeProtocol: IosVpnProtocol
+    public let tier: IosBlindTokenTier
+    public let createdAtMs: Int64
+    public let lastActiveAtMs: Int64
+    public let expiresAtMs: Int64
+
+    public init(
+        nodeId: String,
+        agentUrl: String,
+        sessionSecret: String,
+        activeProtocol: IosVpnProtocol,
+        tier: IosBlindTokenTier,
+        createdAtMs: Int64,
+        lastActiveAtMs: Int64,
+        expiresAtMs: Int64
+    ) {
+        self.nodeId = nodeId
+        self.agentUrl = agentUrl
+        self.sessionSecret = sessionSecret
+        self.activeProtocol = activeProtocol
+        self.tier = tier
+        self.createdAtMs = createdAtMs
+        self.lastActiveAtMs = lastActiveAtMs
+        self.expiresAtMs = expiresAtMs
+    }
+
+    public func canResume(on targetNodeId: String, at nowMs: Int64) -> Bool {
+        guard nodeId == targetNodeId, !sessionSecret.isEmpty else { return false }
+        guard (expiresAtMs - nowMs) > 30_000 else { return false }
+        let capMs = (tier == .paid) ? Self.paidHardCapMs : Self.freeHardCapMs
+        guard (nowMs - createdAtMs) < capMs else { return false }
+        guard (nowMs - lastActiveAtMs) <= Self.idleWindowMs else { return false }
+        return true
+    }
+}
+
+public enum IosEngineConfigBuilder {
+    /// Builds a sanitized `clients/engine` JSON config with `mobile_memory_mode: true`
+    /// (`GOMEMLIMIT=28MiB`, `GOGC=20` for iOS 50 MiB Jetsam compliance).
+    public static func buildVlessConfigJson(
+        tunFd: Int32,
+        endpoint: String,
+        uuid: String,
+        flow: String = "xtls-rprx-vision",
+        sni: String,
+        publicKey: String,
+        shortId: String,
+        fingerprint: String = "ios",
+        dns: [String] = ["1.1.1.1", "1.0.0.1"],
+        mtu: Int = 1280
+    ) -> String? {
+        let payload: [String: Any] = [
+            "protocol": "vless",
+            "tun_fd": Int(tunFd),
+            "local_address": "10.0.0.2/32",
+            "dns": dns,
+            "mtu": mtu,
+            "mobile_memory_mode": true,
+            "vless": [
+                "server_address": endpoint,
+                "uuid": uuid,
+                "flow": flow,
+                "server_name": sni,
+                "public_key": publicKey,
+                "short_id": shortId,
+                "fingerprint": fingerprint
+            ]
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    public static func buildHysteria2ConfigJson(
+        tunFd: Int32,
+        endpoint: String,
+        auth: String,
+        sni: String,
+        certPinSha256: String? = nil,
+        dns: [String] = ["1.1.1.1", "1.0.0.1"],
+        mtu: Int = 1280
+    ) -> String? {
+        var hy2: [String: Any] = [
+            "server_address": endpoint,
+            "auth": auth,
+            "server_name": sni
+        ]
+        if let pin = certPinSha256, !pin.isEmpty {
+            hy2["cert_pin_sha256"] = pin
+        }
+        let payload: [String: Any] = [
+            "protocol": "hysteria2",
+            "tun_fd": Int(tunFd),
+            "local_address": "10.0.0.2/32",
+            "dns": dns,
+            "mtu": mtu,
+            "mobile_memory_mode": true,
+            "hysteria2": hy2
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+}
+
 // MARK: - iOS Spare Blind-Token Pool & UAPI Stats Parser (portable across iOS & Linux swiftc tests)
 
 public struct IosUnusedBlindToken: Codable, Equatable, Sendable {
@@ -10,6 +226,9 @@ public struct IosUnusedBlindToken: Codable, Equatable, Sendable {
     public let signature: String
     public let info: String
     public let expiresAtMs: Int64
+
+    public var metadata: IosTokenInfoMetadata? { parseIosTokenInfoMetadata(info) }
+    public var tier: IosBlindTokenTier? { metadata?.tier }
 
     public init(prepared: String, signature: String, info: String, expiresAtMs: Int64) {
         self.prepared = prepared
@@ -56,6 +275,29 @@ public final class IosSpareTokenPool {
             }
         }
         return tokens.remove(at: earliestIdx)
+    }
+
+    public func popValid(
+        preferredTier: IosBlindTokenTier,
+        at nowMs: Int64,
+        minRemainingMs: Int64 = 60_000,
+        fallbackToAny: Bool = true
+    ) -> IosUnusedBlindToken? {
+        lock.lock()
+        defer { lock.unlock() }
+        pruneExpiredLocked(at: nowMs, minRemainingMs: minRemainingMs)
+        guard !tokens.isEmpty else { return nil }
+        let matching = tokens.indices.filter { tokens[$0].tier == preferredTier }
+        let chosenIdx: Int?
+        if !matching.isEmpty {
+            chosenIdx = matching.min(by: { tokens[$0].expiresAtMs < tokens[$1].expiresAtMs })
+        } else if fallbackToAny {
+            chosenIdx = tokens.indices.min(by: { tokens[$0].expiresAtMs < tokens[$1].expiresAtMs })
+        } else {
+            chosenIdx = nil
+        }
+        guard let idx = chosenIdx else { return nil }
+        return tokens.remove(at: idx)
     }
 
     public func add(_ token: IosUnusedBlindToken, at nowMs: Int64, maxCapacity: Int = 4) {

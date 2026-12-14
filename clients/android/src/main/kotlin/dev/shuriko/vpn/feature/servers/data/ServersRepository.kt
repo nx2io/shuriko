@@ -31,9 +31,9 @@ class ServersRepository(
         on401Retry: () -> Boolean,
     ): FetchServersResult = withContext(Dispatchers.IO) {
         val response = runCatching {
-            val first = api.get("/v1/servers")
+            val first = api.get("/v1/servers?includeMultiProtocol=true")
             if (first.status == 401 && on401Retry()) {
-                api.get("/v1/servers")
+                api.get("/v1/servers?includeMultiProtocol=true")
             } else {
                 first
             }

@@ -22,7 +22,7 @@ internal fun DesktopSettingsConnectionSection(
     SettingsCard {
         ToggleSettingRow(
             title = desktopString("settings_kill_switch_title"),
-            description = "Keeps the WireGuard® route enforced on path drops until you explicitly disconnect or the token expires.",
+            description = "Keeps the VPN route enforced on path drops and protocol switches until you explicitly disconnect or the token expires.",
             checked = uiState.killSwitch,
             onCheckedChange = onToggleKillSwitch,
             testTag = "settings_kill_switch_toggle",

@@ -1,5 +1,13 @@
 package dev.shuriko.vpn.connect
 
+import dev.shuriko.vpn.protocol.AutoProtocolSelector
+import dev.shuriko.vpn.protocol.ProtocolPreference
+import dev.shuriko.vpn.protocol.SessionResumeState
+import dev.shuriko.vpn.protocol.VpnProtocol
+import dev.shuriko.vpn.token.BlindTokenTier
+import dev.shuriko.vpn.token.SpareTokenPool
+import dev.shuriko.vpn.token.UnusedBlindToken
+
 const val DEFAULT_SESSION_SECONDS = 6L * 60L * 60L
 const val FREE_MONTHLY_QUOTA_BYTES = 2L * 1024L * 1024L * 1024L
 const val QUOTA_WARNING_RATIO = 0.80
@@ -96,5 +104,87 @@ fun <T> selectOptimalServer(
             .thenBy { it.pingMs ?: Int.MAX_VALUE }
             .thenBy { it.id },
     )?.server
+}
+
+enum class SessionActionKind {
+    /** Reuse active node session via `POST /v1/session/resume` (0 extra blind tokens). */
+    RESUME_SAME_NODE,
+
+    /** Spend 1 blind token from the local spare pool via `POST /v1/session`. */
+    OPEN_WITH_SPARE_TOKEN,
+
+    /** No resumable session and no valid spare token: mint fresh token(s) under control-plane recovery. */
+    MINT_FRESH_TOKEN,
+}
+
+data class SessionActionPlan(
+    val kind: SessionActionKind,
+    val attemptOrder: List<VpnProtocol>,
+    val preferredTier: BlindTokenTier,
+    val spareToken: UnusedBlindToken? = null,
+)
+
+/**
+ * Unified Stage 3 connect / reconnect / protocol-fallback policy:
+ * 1. Computes healthy protocol attempt order (`AutoProtocolSelector`).
+ * 2. If a valid [resumeState] exists for [targetNodeId] (within 30m idle / 6h free / 24h paid cap)
+ *    and does not require a `free_16m` -> `free_256m` quota upgrade, chooses `RESUME_SAME_NODE`
+ *    (0 extra blind tokens — including when falling back across WG -> Hysteria 2 -> VLESS!).
+ * 3. Otherwise pops 1 valid spare token from [sparePool] (`OPEN_WITH_SPARE_TOKEN`), preferring
+ *    `free_256m` on upgrade, `free_16m` for fresh free sessions, or `paid` for Pro.
+ * 4. If all spare tokens are missing or expired, returns `MINT_FRESH_TOKEN`.
+ */
+fun planSessionAction(
+    targetNodeId: String,
+    plan: String,
+    preference: ProtocolPreference,
+    healthyProtocols: Set<VpnProtocol>,
+    cachedFastest: VpnProtocol?,
+    resumeState: SessionResumeState?,
+    sparePool: SpareTokenPool,
+    nowMs: Long = System.currentTimeMillis(),
+): SessionActionPlan {
+    val attempts = AutoProtocolSelector.buildAttemptOrder(
+        preference = preference,
+        healthyProtocols = healthyProtocols,
+        cachedFastest = cachedFastest,
+    )
+    val preferredTier = when {
+        plan == "paid" -> BlindTokenTier.PAID
+        resumeState?.shouldUpgradeTo256m() == true -> BlindTokenTier.FREE_256M
+        else -> BlindTokenTier.FREE_16M
+    }
+
+    if (
+        resumeState != null &&
+        !resumeState.shouldUpgradeTo256m() &&
+        resumeState.canResumeOn(targetNodeId = targetNodeId, nowMs = nowMs)
+    ) {
+        return SessionActionPlan(
+            kind = SessionActionKind.RESUME_SAME_NODE,
+            attemptOrder = attempts,
+            preferredTier = resumeState.tier,
+        )
+    }
+
+    val spare = sparePool.popValidForTier(
+        preferredTier = preferredTier,
+        nowMs = nowMs,
+        fallbackToAny = true,
+    )
+    return if (spare != null) {
+        SessionActionPlan(
+            kind = SessionActionKind.OPEN_WITH_SPARE_TOKEN,
+            attemptOrder = attempts,
+            preferredTier = spare.tier ?: preferredTier,
+            spareToken = spare,
+        )
+    } else {
+        SessionActionPlan(
+            kind = SessionActionKind.MINT_FRESH_TOKEN,
+            attemptOrder = attempts,
+            preferredTier = preferredTier,
+        )
+    }
 }
 

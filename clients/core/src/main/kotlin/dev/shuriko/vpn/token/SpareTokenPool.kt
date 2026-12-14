@@ -23,6 +23,15 @@ data class UnusedBlindToken(
     val info: String,
     val expiresAtMs: Long,
 ) {
+    val metadata: TokenInfoMetadata?
+        get() = parseTokenInfoMetadata(info)
+
+    val version: Int
+        get() = metadata?.version ?: 1
+
+    val tier: BlindTokenTier?
+        get() = metadata?.tier
+
     fun isValidAt(nowMs: Long, minRemainingMs: Long = DEFAULT_MIN_REMAINING_MS): Boolean =
         prepared.isNotBlank() &&
             signature.isNotBlank() &&
@@ -90,6 +99,36 @@ class SpareTokenPool(
         if (queue.isEmpty()) return null
         val earliestIndex = queue.indices.minByOrNull { queue[it].expiresAtMs } ?: 0
         queue.removeAt(earliestIndex)
+    }
+
+    /**
+     * Pops the earliest-expiring valid spare matching [preferredTier] if present;
+     * when [fallbackToAny] is true, falls back to any valid spare token in the pool.
+     */
+    fun popValidForTier(
+        preferredTier: BlindTokenTier,
+        nowMs: Long = System.currentTimeMillis(),
+        minRemainingMs: Long = UnusedBlindToken.DEFAULT_MIN_REMAINING_MS,
+        fallbackToAny: Boolean = true,
+    ): UnusedBlindToken? = synchronized(lock) {
+        pruneExpiredLocked(nowMs, minRemainingMs)
+        if (queue.isEmpty()) return null
+        val matchingIndices = queue.indices.filter { queue[it].tier == preferredTier }
+        val chosenIndex = when {
+            matchingIndices.isNotEmpty() -> matchingIndices.minByOrNull { queue[it].expiresAtMs }
+            fallbackToAny -> queue.indices.minByOrNull { queue[it].expiresAtMs }
+            else -> null
+        } ?: return null
+        queue.removeAt(chosenIndex)
+    }
+
+    fun countForTier(
+        tier: BlindTokenTier,
+        nowMs: Long = System.currentTimeMillis(),
+        minRemainingMs: Long = UnusedBlindToken.DEFAULT_MIN_REMAINING_MS,
+    ): Int = synchronized(lock) {
+        pruneExpiredLocked(nowMs, minRemainingMs)
+        queue.count { it.tier == tier }
     }
 
     /**
@@ -165,7 +204,7 @@ class SpareTokenPool(
     }
 
     companion object {
-        const val DEFAULT_MAX_CAPACITY = 4
+        const val DEFAULT_MAX_CAPACITY = 8
 
         fun deserialize(raw: String?): SpareTokenPool {
             if (raw.isNullOrBlank()) return SpareTokenPool()

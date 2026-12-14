@@ -1,0 +1,110 @@
+name: Pull Request CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fast-tests:
+    name: Fast Mocked Suite (TS + Infra + Go + Kotlin)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (SHA-256 object format)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git config --local gc.auto 0
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')"
+          if ! git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"; then
+            git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+              "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_REF}"
+          fi
+          git checkout --detach --force FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: clients/engine/go.mod
+
+      - name: Setup JDK 21 (Gradle toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK Platform 36
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+          SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36" "platform-tools"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run all fast mocked tests
+        env:
+          CI: 'true'
+        run: bun run test:fast
+
+      - name: Run portable Swift tests (when swiftc is available on runner)
+        run: |
+          if command -v swiftc >/dev/null 2>&1; then
+            bun run test:swift:portable
+          else
+            echo "swiftc not preinstalled on Linux runner; skipping portable Swift check."
+          fi
+
+  swift-ios-tests:
+    name: Swift / iOS Tests (macOS)
+    if: vars.ENABLE_MACOS_CI == 'true'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository (SHA-256 object format)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git config --local gc.auto 0
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')"
+          if ! git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"; then
+            git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+              "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_REF}"
+          fi
+          git checkout --detach --force FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Run portable Swift tests
+        run: bun run test:swift:portable
+
+      - name: Run Apple-framework Swift tests
+        run: bun run test:swift:apple

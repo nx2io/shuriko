@@ -11,6 +11,9 @@ import dev.shuriko.vpn.core.json.optBoolean
 import dev.shuriko.vpn.core.json.optInt
 import dev.shuriko.vpn.core.json.optString
 import dev.shuriko.vpn.core.json.parseJsonObject
+import dev.shuriko.vpn.protocol.NodeProtocolCapabilities
+import dev.shuriko.vpn.protocol.ServerCapabilitiesParser
+import dev.shuriko.vpn.protocol.VpnProtocol
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -37,7 +40,9 @@ data class ServerNode(
     val agentUrl: String,
     val pingMs: Int? = null,
     val rawJson: String = "",
+    val protocols: NodeProtocolCapabilities = NodeProtocolCapabilities.LEGACY_WIREGUARD_ONLY,
 ) {
+    fun healthyProtocols(): Set<VpnProtocol> = protocols.healthyProtocols(legacyWireGuardFallback = true)
     val flagCode: String?
         get() = country
             .lowercase(Locale.US)
@@ -112,19 +117,25 @@ data class ServerNode(
         }
 
     companion object {
-        fun fromJson(json: JsonObject, existingPingMs: Int? = null): ServerNode = ServerNode(
-            id = json.optString("id", "node"),
-            label = json.optString("label", ""),
-            region = json.optString("region", ""),
-            country = json.optString("country", "ZZ"),
-            endpoint = json.optString("endpoint", ""),
-            publicKey = json.optString("publicKey", ""),
-            load = json.optInt("load", 0).coerceIn(0, 100),
-            freeTier = json.optBoolean("freeTier", true),
-            agentUrl = json.optString("agentUrl", ""),
-            pingMs = existingPingMs,
-            rawJson = json.toString(),
-        )
+        fun fromJson(json: JsonObject, existingPingMs: Int? = null): ServerNode {
+            val protocols = (json["protocols"] as? JsonObject)?.let {
+                runCatching { ServerCapabilitiesParser.parseProtocols(it) }.getOrNull()
+            } ?: NodeProtocolCapabilities.LEGACY_WIREGUARD_ONLY
+            return ServerNode(
+                id = json.optString("id", "node"),
+                label = json.optString("label", ""),
+                region = json.optString("region", ""),
+                country = json.optString("country", "ZZ"),
+                endpoint = json.optString("endpoint", ""),
+                publicKey = json.optString("publicKey", ""),
+                load = json.optInt("load", 0).coerceIn(0, 100),
+                freeTier = json.optBoolean("freeTier", true),
+                agentUrl = json.optString("agentUrl", ""),
+                pingMs = existingPingMs,
+                rawJson = json.toString(),
+                protocols = protocols,
+            )
+        }
     }
 }
 

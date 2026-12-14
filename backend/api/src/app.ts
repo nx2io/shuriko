@@ -135,9 +135,10 @@ function record(
 ) {
   const route = routeTemplate(new URL(request.url).pathname)
   deps.metrics.inc(route, status)
-  // Suppress per-request stdout logs on /v1/tokens/sign (unless an error occurred)
-  // so external log collectors cannot correlate signing timestamps with node /v1/session calls.
-  if (route === '/v1/tokens/sign' && !err) {
+  // Suppress per-request stdout logs on /v1/tokens/sign and /v1/internal/tokens/redeem
+  // (unless an error occurred) so external log collectors cannot correlate signing timestamps
+  // with node redemption / session setup calls.
+  if ((route === '/v1/tokens/sign' || route === '/v1/internal/tokens/redeem') && !err) {
     return
   }
   deps.log.info({

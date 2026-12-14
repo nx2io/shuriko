@@ -11,5 +11,12 @@
         "jsxImportSource": "react",
         "types": ["@types/bun"]
     },
-    "include": ["src/**/*", "scripts/**/*", "server.ts", "dev-server.ts", "test/**/*"]
+    "include": [
+        "src/**/*",
+        "scripts/**/*",
+        "server.ts",
+        "server.*.test.ts",
+        "dev-server.ts",
+        "test/**/*"
+    ]
 }

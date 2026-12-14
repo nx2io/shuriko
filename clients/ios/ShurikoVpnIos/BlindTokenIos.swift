@@ -111,6 +111,34 @@ public enum BlindTokenIos {
         )
     }
 
+    /// Prepares `count` (1..6) independent blind tokens under a single Stage 1 `v: 2` grant.
+    public static func prepareBatch(
+        publicKeyPem: String,
+        infoBase64: String,
+        count: Int
+    ) throws -> [PreparedIosBlindToken] {
+        guard count >= 1 && count <= 6 else {
+            throw BlindTokenIosError.invalidInput
+        }
+        guard let infoData = Data(base64Encoded: infoBase64) else {
+            throw BlindTokenIosError.invalidSpkiPem
+        }
+        let modulusBytes = try modulusFromPem(publicKeyPem)
+        var items: [PreparedIosBlindToken] = []
+        items.reserveCapacity(count)
+        for _ in 0..<count {
+            let message = Data(try secureRandomBytes(count: 32))
+            let prepared = try blind(
+                modulusBytes: modulusBytes,
+                message: message,
+                infoBytes: infoData,
+                nextRandom: secureRandomBytes(count:)
+            )
+            items.append(prepared)
+        }
+        return items
+    }
+
     /// Parses an RSA SubjectPublicKeyInfo PEM/DER string and returns the 256-byte big-endian modulus.
     public static func modulusFromPem(_ publicKeyPem: String) throws -> [UInt8] {
         let stripped = publicKeyPem

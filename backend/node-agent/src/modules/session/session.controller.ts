@@ -1,8 +1,20 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 import type { WireGuard } from '../../infra/wireguard'
-import { sessionSchema } from './session.schema'
-import { type PeerSession, type RedeemDeps, redeemPeer } from './session.service'
+import {
+  closeSessionSchema,
+  hysteriaAuthSchema,
+  resumeSessionSchema,
+  sessionSchema,
+} from './session.schema'
+import {
+  authenticateHysteria,
+  closeSessionBySecret,
+  type RedeemDeps,
+  redeemSession,
+  resumeSession,
+  type SessionStore,
+} from './session.service'
 
 type Status = { status?: number | string }
 
@@ -11,11 +23,8 @@ const RATE_MAX_REQUESTS = 30
 const MAX_RATE_BUCKETS = 4096
 
 export function sessionController(
-  deps: RedeemDeps & { driver: WireGuard },
-  sessions: Map<string, PeerSession>,
-  byToken: Map<string, string>,
-  used: Set<string>,
-  spentTokens: Map<string, number>,
+  deps: RedeemDeps & { driver: WireGuard; idleMs: number },
+  store: SessionStore,
 ) {
   // Ephemeral in-memory salt rotated per process boot; raw IPs are never stored or logged.
   const rateSalt = randomBytes(16).toString('hex')
@@ -66,19 +75,58 @@ export function sessionController(
         set.status = 400
         return { error: 'invalid_request' }
       }
-      const result = await redeemPeer(
-        deps,
-        parsed.data,
-        sessions,
-        byToken,
-        used,
-        deps.driver,
-        spentTokens,
-      )
+      const result = await redeemSession(deps, parsed.data, store, deps.driver)
       if (result.status !== 200) {
         set.status = result.status
       }
       return result.body
+    },
+
+    async resume({ body, request, set }: { body: unknown; request?: Request; set: Status }) {
+      if (isRateLimited(request)) {
+        set.status = 429
+        return { error: 'rate_limited' }
+      }
+      const parsed = resumeSessionSchema.safeParse(body)
+      if (!parsed.success) {
+        set.status = 400
+        return { error: 'invalid_request' }
+      }
+      const result = await resumeSession(deps, parsed.data, store, deps.driver, deps.idleMs)
+      if (result.status !== 200) {
+        set.status = result.status
+      }
+      return result.body
+    },
+
+    async close({ body, set }: { body: unknown; set: Status }) {
+      const parsed = closeSessionSchema.safeParse(body)
+      if (!parsed.success) {
+        set.status = 400
+        return { error: 'invalid_request' }
+      }
+      await closeSessionBySecret(
+        parsed.data.sessionSecret,
+        store,
+        deps.driver,
+        deps.xray,
+        deps.hysteria,
+        deps.clock.now(),
+      )
+      return { ok: true }
+    },
+
+    /**
+     * Localhost-only Hysteria 2 HTTP auth callback (`POST /internal/hysteria/auth`).
+     * Always returns HTTP 200 with `{ ok: boolean, id: string }` per Hysteria 2 HTTP auth spec.
+     * Client IP (`addr`) is never logged or retained.
+     */
+    async hysteriaAuth({ body }: { body: unknown }) {
+      const parsed = hysteriaAuthSchema.safeParse(body)
+      if (!parsed.success) {
+        return { ok: false, id: '' }
+      }
+      return authenticateHysteria(parsed.data.auth, store, deps, deps.driver, deps.idleMs)
     },
   }
 }

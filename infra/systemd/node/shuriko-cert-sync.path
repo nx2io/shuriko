@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Caddy ACME certificates directory for renewals
+
+[Path]
+PathChanged=/var/lib/caddy/.local/share/caddy/certificates
+Unit=shuriko-cert-sync.service
+
+[Install]
+WantedBy=multi-user.target

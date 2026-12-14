@@ -18,6 +18,39 @@ export type Signer = {
   sign(blinded: Uint8Array, info: Uint8Array): Promise<Uint8Array>
 }
 
+export type WireGuardProtocolInfo = {
+  enabled: boolean
+  healthy: boolean
+  port: number
+}
+
+export type VlessProtocolInfo = {
+  enabled: boolean
+  healthy: boolean
+  port: number
+  flow: 'xtls-rprx-vision'
+  realityPublicKey: string
+  shortIds: string[]
+  sni: string
+  fingerprint?: string
+}
+
+export type Hysteria2ProtocolInfo = {
+  enabled: boolean
+  healthy: boolean
+  port: number
+  sni: string
+  obfs?: 'none' | 'salamander'
+  certMode?: 'acme' | 'self-signed'
+  certPinSha256?: string
+}
+
+export type NodeProtocols = {
+  wireguard?: WireGuardProtocolInfo
+  vless?: VlessProtocolInfo
+  hysteria2?: Hysteria2ProtocolInfo
+}
+
 export type NodeRecord = {
   id: string
   label?: string
@@ -28,12 +61,15 @@ export type NodeRecord = {
   load: number
   freeTier: boolean
   agentUrl: string
+  protocols?: NodeProtocols
 }
 
 export type ApiDeps = {
   config: AppConfig
   accounts: AccountStore
   kv: Kv
+  /** Dedicated store for spent:* blind-token tombstones when REDEEM_REDIS_URL is set; defaults to kv. */
+  redeemKv?: Kv
   clock: Clock
   signer: Signer
   billing: BillingGateway

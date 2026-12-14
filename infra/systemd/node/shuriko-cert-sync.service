@@ -1,0 +1,14 @@
+[Unit]
+Description=Sync Caddy ACME certificate into Hysteria 2 TLS directory
+After=caddy.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/shuriko-node/node.env
+ExecStart=/usr/local/sbin/shuriko-cert-sync.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

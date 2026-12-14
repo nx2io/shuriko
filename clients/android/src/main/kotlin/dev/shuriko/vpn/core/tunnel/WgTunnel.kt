@@ -21,6 +21,7 @@ val LAN_BYPASS_ALLOWED_IPS: List<String> = SHARED_LAN_BYPASS_ALLOWED_IPS
  */
 interface AndroidWireGuardEngine {
     fun startOrReplace(config: Config): Boolean
+    fun startOrSwitchGoEngine(engineConfigJson: String, lanBypass: Boolean): Boolean = false
     fun enterBlackholeLockdown(lanBypass: Boolean): Boolean
     fun stopCompletely()
     fun stats(): WireGuardUapiParser.Stats?
@@ -35,6 +36,11 @@ private class ShurikoServiceWireGuardEngine(
     override fun startOrReplace(config: Config): Boolean {
         val service = ShurikoVpnService.ensureRunning(context) ?: return false
         return service.startOrReplaceWireGuard(config)
+    }
+
+    override fun startOrSwitchGoEngine(engineConfigJson: String, lanBypass: Boolean): Boolean {
+        val service = ShurikoVpnService.ensureRunning(context) ?: return false
+        return service.startOrSwitchGoEngine(engineConfigJson = engineConfigJson, lanBypass = lanBypass)
     }
 
     override fun enterBlackholeLockdown(lanBypass: Boolean): Boolean {
@@ -89,15 +95,21 @@ class WgTunnel(
     }
 
     fun connect(configText: String): Boolean {
+        if (configText.trimStart().startsWith("{")) {
+            return engine.startOrSwitchGoEngine(configText, lanBypass)
+        }
         val config = Config.parse(ByteArrayInputStream(configText.toByteArray()))
         return engine.startOrReplace(config)
     }
 
     /**
-     * Atomically replaces the live WireGuard TUN configuration (DNS, LAN bypass, split tunneling,
-     * server switch, or stale reconnect) WITHOUT calling `DOWN` first—eliminating the leak gap.
+     * Atomically replaces the live TUN configuration (WireGuard or Clean Pure Go VLESS/Hysteria 2)
+     * WITHOUT calling `DOWN` first—eliminating the leak gap.
      */
     fun reconfigure(configText: String): Boolean {
+        if (configText.trimStart().startsWith("{")) {
+            return engine.startOrSwitchGoEngine(configText, lanBypass)
+        }
         val config = Config.parse(ByteArrayInputStream(configText.toByteArray()))
         return engine.startOrReplace(config)
     }

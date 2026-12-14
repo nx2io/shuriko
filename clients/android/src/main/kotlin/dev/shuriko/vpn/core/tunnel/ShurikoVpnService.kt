@@ -146,6 +146,8 @@ class ShurikoVpnService : VpnService() {
 
     private val stateLock = Any()
     private var activeHandle: Int = -1
+    private var goEngineActive: Boolean = false
+    private var goEngineTun: ParcelFileDescriptor? = null
     private var blackholeTun: ParcelFileDescriptor? = null
     private var blackholeDrainThread: Thread? = null
 
@@ -257,16 +259,108 @@ class ShurikoVpnService : VpnService() {
         if (sock6 >= 0) protect(sock6)
 
         val previousHandle = activeHandle
+        val previousGoActive = goEngineActive
         activeHandle = newHandle
+        goEngineActive = false
         inBlackholeLockdown = false
 
-        // Now safe to tear down previous handle and blackhole sink with zero leak gap
+        // Now safe to tear down previous handle, Go engine, and blackhole sink with zero leak gap
         stopBlackholeSinkLocked()
+        if (previousGoActive) {
+            runCatching { ShurikoEngineBridge.stop() }
+            runCatching { goEngineTun?.close() }
+            goEngineTun = null
+        }
         if (previousHandle >= 0 && previousHandle != newHandle) {
             runCatching { WireGuardGoBridge.turnOff(previousHandle) }
         }
         return true
     }
+
+    /**
+     * Starts or atomically switches the Clean Pure Go multi-protocol engine (`clients/engine`)
+     * for VLESS + REALITY, Hysteria 2, or WireGuard on a live Android TUN fd.
+     *
+     * When the Go engine is already active on a live TUN fd, swaps protocols in-place via
+     * [ShurikoEngineBridge.switchProtocol] with zero TUN drop or traffic leak.
+     */
+    fun startOrSwitchGoEngine(
+        engineConfigJson: String,
+        dnsServers: List<String> = listOf("1.1.1.1", "1.0.0.1"),
+        lanBypass: Boolean = true,
+        includedApplications: Set<String> = emptySet(),
+        excludedApplications: Set<String> = emptySet(),
+    ): Boolean = synchronized(stateLock) {
+        if (!ShurikoEngineBridge.isAvailable()) return false
+
+        // Fast atomic in-place protocol swap on the already-live TUN fd (zero leak window).
+        val existingTun = goEngineTun
+        if (goEngineActive && existingTun != null && !inBlackholeLockdown) {
+            val injected = injectTunFdIntoEngineJson(engineConfigJson, existingTun.fd)
+            if (ShurikoEngineBridge.switchProtocol(injected)) {
+                return true
+            }
+        }
+
+        val builder = Builder()
+            .setSession(TUNNEL_SESSION_NAME)
+            .addAddress("10.0.0.2", 32)
+            .setMtu(1280)
+            .setBlocking(true)
+
+        for (app in excludedApplications) {
+            runCatching { builder.addDisallowedApplication(app) }
+        }
+        for (app in includedApplications) {
+            runCatching { builder.addAllowedApplication(app) }
+        }
+        for (dns in dnsServers) {
+            val clean = dns.trim()
+            if (clean.isNotEmpty()) runCatching { builder.addDnsServer(clean) }
+        }
+        if (lanBypass) {
+            for (cidr in SHARED_LAN_BYPASS_ALLOWED_IPS) {
+                val parts = cidr.split("/")
+                val prefix = parts.getOrNull(1)?.toIntOrNull() ?: continue
+                runCatching { builder.addRoute(parts[0], prefix) }
+            }
+        } else {
+            builder.addRoute("0.0.0.0", 0)
+            builder.addRoute("::", 0)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            builder.setMetered(false)
+        }
+
+        val newTun = builder.establish() ?: return false
+        val injectedJson = injectTunFdIntoEngineJson(engineConfigJson, newTun.fd)
+        val started = ShurikoEngineBridge.start(injectedJson) { fd ->
+            runCatching { protect(fd) }.getOrDefault(false)
+        }
+        if (!started) {
+            runCatching { newTun.close() }
+            return false
+        }
+
+        val previousHandle = activeHandle
+        val previousTun = goEngineTun
+        activeHandle = -1
+        goEngineActive = true
+        goEngineTun = newTun
+        inBlackholeLockdown = false
+
+        stopBlackholeSinkLocked()
+        if (previousTun != null && previousTun !== newTun) {
+            runCatching { previousTun.close() }
+        }
+        if (previousHandle >= 0) {
+            runCatching { WireGuardGoBridge.turnOff(previousHandle) }
+        }
+        return true
+    }
+
+    private fun injectTunFdIntoEngineJson(configJson: String, tunFd: Int): String =
+        configJson.replace(Regex("\"tun_fd\"\\s*:\\s*-?\\d+"), "\"tun_fd\":$tunFd")
 
     /**
      * Installs (or retains) a blackhole lockdown TUN that captures all device IPv4/IPv6 traffic
@@ -301,10 +395,14 @@ class ShurikoVpnService : VpnService() {
             builder.setMetered(false)
         }
 
-        // Establish lockdown TUN BEFORE shutting down the broken WireGuard handle (zero gap)
+        // Establish lockdown TUN BEFORE shutting down the broken handle / Go engine (zero gap)
         val lockdownTun = builder.establish() ?: return false
         val previousHandle = activeHandle
+        val previousGoActive = goEngineActive
+        val previousGoTun = goEngineTun
         activeHandle = -1
+        goEngineActive = false
+        goEngineTun = null
         stopBlackholeSinkLocked()
 
         blackholeTun = lockdownTun
@@ -325,6 +423,10 @@ class ShurikoVpnService : VpnService() {
             start()
         }
 
+        if (previousGoActive) {
+            runCatching { ShurikoEngineBridge.stop() }
+            runCatching { previousGoTun?.close() }
+        }
         if (previousHandle >= 0) {
             runCatching { WireGuardGoBridge.turnOff(previousHandle) }
         }
@@ -333,19 +435,35 @@ class ShurikoVpnService : VpnService() {
 
     fun stopCompletely() = synchronized(stateLock) {
         val handle = activeHandle
+        val wasGoActive = goEngineActive
+        val prevGoTun = goEngineTun
         activeHandle = -1
+        goEngineActive = false
+        goEngineTun = null
         inBlackholeLockdown = false
         stopBlackholeSinkLocked()
+        if (wasGoActive) {
+            runCatching { ShurikoEngineBridge.stop() }
+            runCatching { prevGoTun?.close() }
+        }
         if (handle >= 0) {
             runCatching { WireGuardGoBridge.turnOff(handle) }
         }
     }
 
-    fun isTunnelActive(): Boolean = activeHandle >= 0
+    fun isTunnelActive(): Boolean = activeHandle >= 0 || goEngineActive
 
     fun isBlackholeActive(): Boolean = inBlackholeLockdown && blackholeTun != null
 
     fun readStats(): WireGuardUapiParser.Stats? = synchronized(stateLock) {
+        if (goEngineActive) {
+            val s = ShurikoEngineBridge.stats() ?: return null
+            return WireGuardUapiParser.Stats(
+                rxBytes = s.rxBytes,
+                txBytes = s.txBytes,
+                latestHandshakeEpochMs = if (s.running) System.currentTimeMillis() else null,
+            )
+        }
         if (activeHandle < 0) return null
         WireGuardUapiParser.parseStats(WireGuardGoBridge.getConfig(activeHandle))
     }

@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto'
 
-import { DEFAULT_EXP_SLOT_SECONDS, normalizePem } from '@vpn/token'
+import {
+  DEFAULT_EXP_SLOT_SECONDS,
+  DEFAULT_FREE_16M_MONTHLY_TOKENS,
+  DEFAULT_FREE_256M_MONTHLY_TOKENS,
+  normalizePem,
+} from '@vpn/token'
 
 export type AppMode = 'development' | 'production'
 
@@ -26,10 +31,19 @@ export type AppConfig = {
   rewardSeconds: number
   paidTokenCapSeconds: number
   freeMonthlyQuotaBytes: number
+  /** Option 3A monthly free-tier token ceilings (base counts at 2 GiB cap). */
+  free16mMonthlyTokens: number
+  free256mMonthlyTokens: number
+  /** Optional UTC timestamp (ms) after which legacy v1 WireGuard tokens are rejected. */
+  legacyV1SunsetAtMs: number | null
+  /** Maximum remaining TTL (seconds) accepted by /v1/internal/tokens/redeem. */
+  maxTokenRedeemTtlSeconds: number
   sessionTtlSeconds: number
   argon2: ArgonParams
   nodeSecret: string
   redisUrl?: string
+  /** Optional dedicated Redis URL for spent:* token tombstones (falls back to REDIS_URL). */
+  redeemRedisUrl?: string
   firebaseProjectId?: string
   firebaseApiKey?: string
   signingKeyPem?: string
@@ -174,6 +188,19 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
       cleanEnv(env.FREE_MONTHLY_QUOTA_BYTES),
       DEFAULT_FREE_MONTHLY_QUOTA_BYTES,
     ),
+    free16mMonthlyTokens: positive(
+      cleanEnv(env.FREE_16M_MONTHLY_TOKENS),
+      DEFAULT_FREE_16M_MONTHLY_TOKENS,
+    ),
+    free256mMonthlyTokens: positive(
+      cleanEnv(env.FREE_256M_MONTHLY_TOKENS),
+      DEFAULT_FREE_256M_MONTHLY_TOKENS,
+    ),
+    legacyV1SunsetAtMs: optionalTimestampMs(cleanEnv(env.LEGACY_V1_SUNSET_AT)),
+    maxTokenRedeemTtlSeconds: positive(
+      cleanEnv(env.MAX_TOKEN_REDEEM_TTL_SECONDS),
+      48 * 3600,
+    ),
     sessionTtlSeconds: positive(cleanEnv(env.SESSION_TTL_SECONDS), 30 * 24 * 3600),
     argon2:
       appEnv === 'production'
@@ -184,6 +211,7 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
           },
     nodeSecret,
     redisUrl: cleanEnv(env.REDIS_URL),
+    redeemRedisUrl: cleanEnv(env.REDEEM_REDIS_URL),
     // FIREBASE_PROJECT_ID is canonical; FIRESTORE_PROJECT_ID is kept as an alias.
     firebaseProjectId,
     firebaseApiKey: cleanEnv(env.FIREBASE_API_KEY),
@@ -290,6 +318,25 @@ function positive(value: string | undefined, fallback: number): number {
   const parsed = Number(value)
   if (!Number.isInteger(parsed) || parsed <= 0) {
     throw new Error('expected a positive integer')
+  }
+  return parsed
+}
+
+function optionalTimestampMs(value: string | undefined): number | null {
+  if (!value) {
+    return null
+  }
+  if (/^\d+$/.test(value)) {
+    const num = Number(value)
+    if (!Number.isSafeInteger(num) || num <= 0) {
+      throw new Error('LEGACY_V1_SUNSET_AT must be a valid ISO timestamp or Unix timestamp')
+    }
+    // Interpret 10-digit values as Unix seconds and 13-digit values as Unix milliseconds
+    return num < 10_000_000_000 ? num * 1000 : num
+  }
+  const parsed = Date.parse(value)
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error('LEGACY_V1_SUNSET_AT must be a valid ISO timestamp or Unix timestamp')
   }
   return parsed
 }

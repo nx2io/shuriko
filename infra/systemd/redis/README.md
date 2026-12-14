@@ -29,8 +29,8 @@ A client on the Redis host can keep using `127.0.0.1`. The same password is requ
 
 - The server's IPv4 address and `127.0.0.1`, `protected-mode yes`, and `requirepass`. The address comes from the default route unless `REDIS_BIND` is set.
 - TCP 6379 to that address. `ufw` gets an allow rule (from `REDIS_ALLOW_FROM` when that is set). If firewalld is already running, the rule is added there instead. nftables input chains whose policy is drop or reject get an accept for the same address. The script does not enable ufw, so an inactive firewall stays inactive and SSH stays as it was. A cloud firewall in front of the host is separate and still has to allow the port.
-- RDB snapshots and AOF are off. Redis holds sessions, grants, nonces, and rate limits, each with a TTL. Accounts live in Firestore. A restart clears Redis.
-- `maxmemory` with `allkeys-lru`, so a full instance evicts ephemeral keys.
+- AOF persistence (`appendonly yes`, `appendfsync everysec`, `aof-use-rdb-preamble yes`) and periodic RDB snapshots (`save 300 100`) are enabled so `spent:<tokenHash>` tombstones and monthly free-tier token budgets survive Redis restarts until their TTL expires.
+- `maxmemory` uses `noeviction` so spent-token tombstones are never silently evicted before expiry; if Redis reaches memory limit, `/v1/internal/tokens/redeem` fails closed (`503`) rather than permitting double-spends.
 - `FLUSHALL`, `FLUSHDB`, `DEBUG`, `CONFIG`, `REPLICAOF`, `SLAVEOF`, `MIGRATE`, and `MODULE` are disabled. `KEYS` stays enabled because the API uses it.
 - `vm.overcommit_memory=1`, `net.core.somaxconn=1024`, and transparent hugepages set to `never` before Redis starts.
 

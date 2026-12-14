@@ -7,8 +7,10 @@
 #   - Opens TCP 6379 to that address in ufw (or firewalld) and in nftables
 #     input chains whose policy is drop or reject
 #   - Requires a password (generated once, reused on later runs)
-#   - No RDB and no AOF. Redis holds TTL state only; accounts live in Firestore
-#   - maxmemory with allkeys-lru so a full instance evicts ephemeral keys
+#   - AOF enabled (everysec) + RDB fallback so spent blind-token hashes survive
+#     restarts until their TTL expires; no user data is persisted in spent:* keys
+#   - maxmemory with noeviction so spent-token tombstones are never silently evicted
+#     before expiry (central token redemption fails closed on OOM)
 #   - Dangerous admin commands disabled (CONFIG, FLUSHALL, FLUSHDB, DEBUG, ...)
 #   - vm.overcommit_memory=1, a larger somaxconn, and transparent hugepages off
 #
@@ -237,16 +239,23 @@ databases 16
 dir /var/lib/redis
 dbfilename dump.rdb
 
-# The API stores sessions, grants, nonces, and rate limits with a TTL.
-# Accounts live in Firestore. A restart drops this data on purpose.
-save ""
-stop-writes-on-bgsave-error no
-appendonly no
+# Persist spent blind-token tombstones ('spent:<sha256>', TTL = token exp) and
+# monthly free-tier token budget counters across restarts. All keys carry explicit
+# TTLs so expired spent-token hashes are automatically deleted by Redis.
+save 300 100
+stop-writes-on-bgsave-error yes
+appendonly yes
+appendfilename "appendonly.aof"
+appendfsync everysec
+aof-use-rdb-preamble yes
+auto-aof-rewrite-percentage 100
+auto-aof-rewrite-min-size 64mb
 
 requirepass ${REDIS_PASSWORD}
 maxclients 10000
 maxmemory ${REDIS_MAXMEMORY}
-maxmemory-policy allkeys-lru
+# Never silently evict spent:* tombstones before expiry; fail closed on OOM.
+maxmemory-policy noeviction
 
 lazyfree-lazy-eviction yes
 lazyfree-lazy-expire yes
@@ -441,9 +450,9 @@ persist_reply="$(printf 'AUTH %s\nINFO persistence\n' "${REDIS_PASSWORD}" | time
 config_reply="$(printf 'AUTH %s\nCONFIG GET maxmemory\n' "${REDIS_PASSWORD}" | timeout 5 redis-cli -h "${SERVER_IP}" -p "${REDIS_PORT}" --no-auth-warning)" || true
 
 printf '%s\n' "${ping_reply}" | grep -q PONG || die "Authenticated PING did not return PONG."
-printf '%s\n' "${persist_reply}" | grep -q 'aof_enabled:0' || die "AOF is enabled."
+printf '%s\n' "${persist_reply}" | grep -q 'aof_enabled:1' || die "AOF is not enabled."
 printf '%s\n' "${config_reply}" | grep -q 'unknown command' || die "CONFIG is still available."
-log_info "Authenticated PING succeeded on ${SERVER_IP}, AOF is off, CONFIG is disabled"
+log_info "Authenticated PING succeeded on ${SERVER_IP}, AOF is enabled, CONFIG is disabled"
 
 local_addrs="$(ss -lntH "sport = :${REDIS_PORT}" | awk '{print $4}' || true)"
 if [[ -z "${local_addrs}" ]]; then
@@ -453,13 +462,13 @@ found_server=0
 found_loopback=0
 while IFS= read -r addr; do
     [[ -z "${addr}" ]] && continue
+    if [[ "${addr}" == "${SERVER_IP}:${REDIS_PORT}" ]]; then
+        found_server=1
+    fi
+    if [[ "${addr}" == "127.0.0.1:${REDIS_PORT}" ]]; then
+        found_loopback=1
+    fi
     case "${addr}" in
-        "${SERVER_IP}:${REDIS_PORT}")
-            found_server=1
-            ;;
-        "127.0.0.1:${REDIS_PORT}")
-            found_loopback=1
-            ;;
         "0.0.0.0:${REDIS_PORT}" | "[::]:${REDIS_PORT}" | "*:${REDIS_PORT}")
             printf '%s\n' "${local_addrs}" >&2
             die "Redis is listening on every interface (${addr})."
