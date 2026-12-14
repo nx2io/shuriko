@@ -107,14 +107,6 @@ describe('infra/systemd/node/node.sh', () => {
       expect(runWithEnv(validNodeEnv({ MAX_PEERS: '0' })).exitCode).toBe(1)
       expect(runWithEnv(validNodeEnv({ MAX_PEERS: '65001' })).exitCode).toBe(1)
       expect(runWithEnv(validNodeEnv({ TOKEN_PUBLIC_KEY_PEM: 'not-a-pem' })).exitCode).toBe(1)
-
-      // 5. Missing xray / hysteria binaries when enabled
-      expect(runWithEnv(validNodeEnv({ VLESS_ENABLED: 'true' })).stderr.toString()).toMatch(
-        /requires .*\/usr\/local\/bin\/xray/,
-      )
-      expect(runWithEnv(validNodeEnv({ HYSTERIA2_ENABLED: 'true' })).stderr.toString()).toMatch(
-        /requires .*\/usr\/local\/bin\/hysteria/,
-      )
     })
   })
 
@@ -269,6 +261,180 @@ exit 0
       expect(existsSync(join(root, 'etc', 'systemd', 'system', 'shuriko-cert-sync.path'))).toBe(true)
       expect(existsSync(join(root, 'etc', 'systemd', 'system', 'shuriko-cert-sync.timer'))).toBe(true)
       expect(existsSync(join(root, 'etc', 'systemd', 'system', 'shuriko-hysteria.service'))).toBe(true)
+
+      // Pre-installed binaries are reused without downloading from GitHub releases
+      const calls = sb.readCalls()
+      expect(calls.some((c) => c.includes('github.com/XTLS/Xray-core'))).toBe(false)
+      expect(calls.some((c) => c.includes('github.com/apernet/hysteria'))).toBe(false)
+    })
+  })
+
+  test('auto-installs and SHA-256-verifies Xray-core and Hysteria 2 in Stage 2 when enabled and missing', async () => {
+    await withTempDir('shuriko-node-autoinstall-', (root) => {
+      const sb = createHostSandbox(root)
+      const script = sb.rewriteAndInstallScript('systemd/node/node.sh')
+
+      const fakeXraySha = 'a'.repeat(64)
+
+      writeExecutable(
+        sb.binDir,
+        'curl',
+        `#!/usr/bin/env bash
+set -euo pipefail
+echo "curl $*" >> "\${SANDBOX_CALLS_LOG}"
+if [[ "$*" == *"/healthz"* ]]; then
+  echo '{"ok":true}'
+  exit 0
+fi
+url=""
+out=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    http://*|https://*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+if [[ -n "$out" ]]; then
+  if [[ "$url" == *.dgst ]]; then
+    printf 'SHA2-256= %s\n' "${fakeXraySha}" > "$out"
+  elif [[ "$url" == *hysteria-linux-* ]]; then
+    cat > "$out" <<'HYEOF'
+#!/usr/bin/env bash
+echo "hysteria $*" >> "\${SANDBOX_CALLS_LOG}"
+exit 0
+HYEOF
+  else
+    printf 'fake-zip-bytes' > "$out"
+  fi
+fi
+exit 0
+`,
+      )
+
+      writeExecutable(
+        sb.binDir,
+        'sha256sum',
+        `#!/usr/bin/env bash
+echo "sha256sum $*" >> "\${SANDBOX_CALLS_LOG}"
+cat >/dev/null
+exit 0
+`,
+      )
+
+      writeExecutable(
+        sb.binDir,
+        'unzip',
+        `#!/usr/bin/env bash
+set -euo pipefail
+echo "unzip $*" >> "\${SANDBOX_CALLS_LOG}"
+dest=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d) dest="$2"; shift 2 ;;
+    *) shift ;;
+  esac
+done
+cat > "\${dest}/xray" <<'XRAYEOF'
+#!/usr/bin/env bash
+echo "xray $*" >> "\${SANDBOX_CALLS_LOG}"
+if [[ "\${1:-}" == "x25519" ]]; then
+  echo "PrivateKey: xray-auto-priv"
+  echo "Password: xray-auto-pub"
+fi
+exit 0
+XRAYEOF
+chmod +x "\${dest}/xray"
+exit 0
+`,
+      )
+
+      const envFile = join(root, 'node.env')
+      writeEnvFile(
+        envFile,
+        validNodeEnv({
+          VLESS_ENABLED: 'true',
+          HYSTERIA2_ENABLED: 'true',
+        }),
+      )
+
+      const res = Bun.spawnSync(['bash', script], {
+        env: { ...sb.env, ENV_FILE: envFile },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+
+      expect(res.exitCode, res.stderr.toString()).toBe(0)
+      expect(existsSync(join(root, 'usr', 'local', 'bin', 'xray'))).toBe(true)
+      expect(existsSync(join(root, 'usr', 'local', 'bin', 'hysteria'))).toBe(true)
+
+      const calls = sb.readCalls()
+      expect(calls.some((c) => c.includes('github.com/XTLS/Xray-core/releases/download/v26.11.9/'))).toBe(true)
+      expect(calls.some((c) => c.includes('github.com/apernet/hysteria/releases/download/app%2Fv2.14.0/'))).toBe(true)
+      expect(calls.filter((c) => c.startsWith('sha256sum ')).length).toBeGreaterThanOrEqual(2)
+
+      const xrayCfg = JSON.parse(
+        readFileSync(join(root, 'etc', 'shuriko-xray', 'config.json'), 'utf8'),
+      ) as {
+        inbounds: Array<{ streamSettings: { realitySettings: { privateKey: string } } }>
+      }
+      expect(xrayCfg.inbounds[0]?.streamSettings.realitySettings.privateKey).toBe('xray-auto-priv')
+    })
+  })
+
+  test('fails closed in Stage 2 on SHA-256 mismatch and does not install xray or hysteria', async () => {
+    await withTempDir('shuriko-node-badsha-', (root) => {
+      const sb = createHostSandbox(root)
+      const script = sb.rewriteAndInstallScript('systemd/node/node.sh')
+
+      writeExecutable(
+        sb.binDir,
+        'curl',
+        `#!/usr/bin/env bash
+set -euo pipefail
+url=""
+out=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    http://*|https://*) url="$1"; shift ;;
+    *) shift ;;
+  esac
+done
+if [[ -n "$out" ]]; then
+  if [[ "$url" == *.dgst ]]; then
+    printf 'SHA2-256= %s\n' "${'b'.repeat(64)}" > "$out"
+  else
+    printf 'tampered-payload' > "$out"
+  fi
+fi
+exit 0
+`,
+      )
+
+      const envFile = join(root, 'node.env')
+
+      // Xray checksum mismatch fails closed
+      writeEnvFile(envFile, validNodeEnv({ VLESS_ENABLED: 'true' }))
+      const xrayRes = Bun.spawnSync(['bash', script], {
+        env: { ...sb.env, ENV_FILE: envFile },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      expect(xrayRes.exitCode).toBe(1)
+      expect(xrayRes.stderr.toString()).toContain('SHA-256 verification failed')
+      expect(existsSync(join(root, 'usr', 'local', 'bin', 'xray'))).toBe(false)
+
+      // Hysteria 2 checksum mismatch fails closed
+      writeEnvFile(envFile, validNodeEnv({ HYSTERIA2_ENABLED: 'true' }))
+      const hy2Res = Bun.spawnSync(['bash', script], {
+        env: { ...sb.env, ENV_FILE: envFile },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      expect(hy2Res.exitCode).toBe(1)
+      expect(hy2Res.stderr.toString()).toContain('SHA-256 verification failed')
+      expect(existsSync(join(root, 'usr', 'local', 'bin', 'hysteria'))).toBe(false)
     })
   })
 })

@@ -131,6 +131,11 @@ func NewMemoryPipeDevice(mtu int) *MemoryPipeDevice {
 }
 
 func (m *MemoryPipeDevice) InjectInbound(pkt []byte) error {
+	select {
+	case <-m.closed:
+		return io.ErrClosedPipe
+	default:
+	}
 	cp := make([]byte, len(pkt))
 	copy(cp, pkt)
 	select {
@@ -161,6 +166,11 @@ func (m *MemoryPipeDevice) ReadPacket(buf []byte) (int, error) {
 }
 
 func (m *MemoryPipeDevice) WritePacket(pkt []byte) (int, error) {
+	select {
+	case <-m.closed:
+		return 0, io.ErrClosedPipe
+	default:
+	}
 	cp := make([]byte, len(pkt))
 	copy(cp, pkt)
 	select {

@@ -239,7 +239,7 @@ databases 16
 dir /var/lib/redis
 dbfilename dump.rdb
 
-# Persist spent blind-token tombstones (`spent:<sha256>`, TTL = token exp) and
+# Persist spent blind-token tombstones ('spent:<sha256>', TTL = token exp) and
 # monthly free-tier token budget counters across restarts. All keys carry explicit
 # TTLs so expired spent-token hashes are automatically deleted by Redis.
 save 300 100
@@ -462,13 +462,13 @@ found_server=0
 found_loopback=0
 while IFS= read -r addr; do
     [[ -z "${addr}" ]] && continue
+    if [[ "${addr}" == "${SERVER_IP}:${REDIS_PORT}" ]]; then
+        found_server=1
+    fi
+    if [[ "${addr}" == "127.0.0.1:${REDIS_PORT}" ]]; then
+        found_loopback=1
+    fi
     case "${addr}" in
-        "${SERVER_IP}:${REDIS_PORT}")
-            found_server=1
-            ;;
-        "127.0.0.1:${REDIS_PORT}")
-            found_loopback=1
-            ;;
         "0.0.0.0:${REDIS_PORT}" | "[::]:${REDIS_PORT}" | "*:${REDIS_PORT}")
             printf '%s\n' "${local_addrs}" >&2
             die "Redis is listening on every interface (${addr})."

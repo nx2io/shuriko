@@ -70,7 +70,7 @@ parse_git_ssh_target() {
         if [[ -n "${BASH_REMATCH[4]}" ]]; then
             port="${BASH_REMATCH[4]}"
         fi
-    elif [[ "${url}" =~ ^([^@]+@)?([^:]+):.+$ ]]; then
+    elif [[ "${url}" != *"://"* && "${url}" =~ ^([^@]+@)?([^:/]+):.+$ ]]; then
         host="${BASH_REMATCH[2]}"
     else
         die "GIT_REPO_SSH_URL must be an SSH Git URL (e.g. git@github.com:org/repo.git or ssh://git@host:22/org/repo.git). Got: '${url}'"

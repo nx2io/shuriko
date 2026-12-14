@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 import {
   buildNodeConfig,
   COUNTRY_PRESETS,
+  DEFAULT_MAX_PEERS,
   DEFAULT_NODE_AGENT_PORT,
   DEFAULT_NODE_PORT,
   DEFAULT_NODE_SECRET_PLACEHOLDER,
@@ -495,6 +496,7 @@ async function promptDeploymentSettings(
     tokenPublicKeyFile,
     nodePort,
     nodeAgentPort,
+    maxPeers: args.maxPeers ? Number.parseInt(args.maxPeers, 10) : DEFAULT_MAX_PEERS,
   }
 }
 
@@ -652,6 +654,7 @@ async function main(): Promise<void> {
           nodeAgentPort: args.nodeAgentPort
             ? Number.parseInt(args.nodeAgentPort, 10)
             : DEFAULT_NODE_AGENT_PORT,
+          maxPeers: args.maxPeers ? Number.parseInt(args.maxPeers, 10) : DEFAULT_MAX_PEERS,
         }
       : undefined
 
