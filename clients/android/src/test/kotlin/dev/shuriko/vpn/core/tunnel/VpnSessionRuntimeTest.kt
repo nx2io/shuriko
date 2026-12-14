@@ -90,6 +90,7 @@ class VpnSessionRuntimeTest {
         }
         runtime.connection.permissionResult(true)
         waitUntil { runtime.connection.state.value.phase == ConnectionPhase.ACTIVE }
+        waitUntil { engine.statsCalls.get() >= 1 }
 
         // Advance traffic above 512 KiB flush threshold so startTelemetryLoop() moves delta to in-flight
         SystemClock.setTestElapsedRealtimeMs(11_000L)
@@ -137,6 +138,7 @@ class VpnSessionRuntimeTest {
         }
         runtime.connection.permissionResult(true)
         waitUntil { runtime.connection.state.value.phase == ConnectionPhase.ACTIVE }
+        waitUntil { engine.statsCalls.get() >= 1 }
 
         // Crossing 2,000,000 byte limit triggers cutoff and disconnects with QUOTA_EXCEEDED
         engine.statsResult = WireGuardUapiParser.Stats(

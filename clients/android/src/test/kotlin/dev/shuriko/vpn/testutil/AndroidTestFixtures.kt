@@ -69,6 +69,7 @@ import java.util.IdentityHashMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 object AndroidTestFixtures {
 
@@ -618,8 +619,10 @@ class RecordingTunnelDriver : TunnelDriver {
 class RecordingAndroidWireGuardEngine : AndroidWireGuardEngine {
     val events = CopyOnWriteArrayList<String>()
     val goEngineConfigs = CopyOnWriteArrayList<Pair<String, Boolean>>()
+    val statsCalls = AtomicInteger(0)
     var blackholeActive = false
     var systemLockdownEnabled = false
+    @Volatile
     var statsResult: WireGuardUapiParser.Stats? = null
     var startOrReplaceResult = true
     var startOrSwitchGoResult = true
@@ -656,7 +659,10 @@ class RecordingAndroidWireGuardEngine : AndroidWireGuardEngine {
         blackholeActive = false
     }
 
-    override fun stats(): WireGuardUapiParser.Stats? = statsResult
+    override fun stats(): WireGuardUapiParser.Stats? {
+        statsCalls.incrementAndGet()
+        return statsResult
+    }
 
     override fun isBlackholeActive(): Boolean = blackholeActive
 
