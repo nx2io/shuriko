@@ -186,6 +186,9 @@ WG_SUBNET="${WG_SUBNET:-10.8.0.0/16}"
 UNBOUND_LISTEN_IP="${UNBOUND_LISTEN_IP:-10.8.0.1}"
 NODE_DNS="${NODE_DNS:-${UNBOUND_LISTEN_IP}}"
 BUN_VERSION="${BUN_VERSION:-1.4.2}"
+XRAY_VERSION="${XRAY_VERSION:-26.11.9}"
+HYSTERIA2_VERSION="${HYSTERIA2_VERSION:-2.14.0}"
+HYSTERIA2_SHA256="${HYSTERIA2_SHA256:-}"
 VLESS_ENABLED="${VLESS_ENABLED:-false}"
 VLESS_PORT="${VLESS_PORT:-443}"
 XRAY_API_ENDPOINT="${XRAY_API_ENDPOINT:-127.0.0.1:10085}"
@@ -208,9 +211,9 @@ fi
 log_info "Validated configuration for node '${NODE_ID}'${NODE_LABEL:+ (${NODE_LABEL})} (${NODE_REGION} / ${NODE_COUNTRY}) at ${NODE_HOSTNAME} (max peers: ${MAX_PEERS})"
 
 # ------------------------------------------------------------------------------
-# Stage 2: Install Packages, Official Caddy & Bun Runtime
+# Stage 2: Install Packages, Official Caddy, Bun, and Optional VPN Binaries
 # ------------------------------------------------------------------------------
-log_step "2/8" "Installing system packages, WireGuard, Unbound, nftables, Caddy, and Bun"
+log_step "2/8" "Installing system packages, WireGuard, Unbound, nftables, Caddy, Bun, and protocol binaries"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
@@ -220,6 +223,7 @@ apt-get install -y --no-install-recommends \
     gnupg \
     debian-archive-keyring \
     apt-transport-https \
+    openssl \
     unzip \
     wireguard-tools \
     iproute2 \
@@ -255,6 +259,95 @@ else
 fi
 
 /usr/local/bin/bun --version >/dev/null || die "Bun installation verification failed."
+
+HOST_ARCH_RAW="$(uname -m)"
+case "${HOST_ARCH_RAW}" in
+    x86_64|amd64)
+        HOST_ARCH="amd64"
+        ;;
+    aarch64|arm64)
+        HOST_ARCH="arm64"
+        ;;
+    *)
+        die "Unsupported CPU architecture: ${HOST_ARCH_RAW}"
+        ;;
+esac
+
+if [[ "${VLESS_ENABLED}" == "true" ]]; then
+    if [[ ! -x /usr/local/bin/xray ]]; then
+        if [[ "${HOST_ARCH}" == "amd64" ]]; then
+            XRAY_ASSET="Xray-linux-64.zip"
+        else
+            XRAY_ASSET="Xray-linux-arm64-v8a.zip"
+        fi
+        XRAY_URL="https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VERSION}/${XRAY_ASSET}"
+        XRAY_TMP_DIR="$(mktemp -d)"
+        log_info "Installing Xray-core v${XRAY_VERSION} (${HOST_ARCH}) to /usr/local/bin/xray..."
+        if ! curl -fsSL "${XRAY_URL}" -o "${XRAY_TMP_DIR}/${XRAY_ASSET}" || \
+           ! curl -fsSL "${XRAY_URL}.dgst" -o "${XRAY_TMP_DIR}/${XRAY_ASSET}.dgst"; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "Failed to download Xray-core v${XRAY_VERSION} (${XRAY_ASSET}) or digest."
+        fi
+        XRAY_EXPECTED_SHA="$(awk -F= '/^(SHA2-256|SHA256)[[:space:]]*=/ {gsub(/[[:space:]]/, "", $2); print tolower($2); exit}' "${XRAY_TMP_DIR}/${XRAY_ASSET}.dgst")"
+        if [[ ! "${XRAY_EXPECTED_SHA}" =~ ^[0-9a-f]{64}$ ]]; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "Failed to parse SHA2-256 checksum from ${XRAY_ASSET}.dgst."
+        fi
+        if ! printf '%s  %s\n' "${XRAY_EXPECTED_SHA}" "${XRAY_TMP_DIR}/${XRAY_ASSET}" | sha256sum -c - >/dev/null 2>&1; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "SHA-256 verification failed for ${XRAY_ASSET}."
+        fi
+        if ! unzip -o -j "${XRAY_TMP_DIR}/${XRAY_ASSET}" xray -d "${XRAY_TMP_DIR}" >/dev/null || \
+           ! install -m 0755 "${XRAY_TMP_DIR}/xray" /usr/local/bin/xray; then
+            rm -rf "${XRAY_TMP_DIR}"
+            die "Failed to extract or install Xray-core binary."
+        fi
+        rm -rf "${XRAY_TMP_DIR}"
+        /usr/local/bin/xray version >/dev/null || die "Xray installation verification failed."
+        log_info "Installed Xray-core v${XRAY_VERSION} to /usr/local/bin/xray."
+    else
+        log_info "Xray-core is already installed at /usr/local/bin/xray."
+    fi
+fi
+
+if [[ "${HYSTERIA2_ENABLED}" == "true" ]]; then
+    if [[ ! -x /usr/local/bin/hysteria ]]; then
+        if [[ "${HOST_ARCH}" == "amd64" ]]; then
+            HY2_ASSET="hysteria-linux-amd64"
+            HY2_DEFAULT_SHA="fc25edff9948708cb00a4ff01f3bccde677660aca050133bb1ad46c6860362d2"
+        else
+            HY2_ASSET="hysteria-linux-arm64"
+            HY2_DEFAULT_SHA="e7c52241299fe85aba11e9d36e85d8d88ddbb5799ac0e33d272219d20e313bab"
+        fi
+        if [[ -n "${HYSTERIA2_SHA256}" ]]; then
+            HY2_EXPECTED_SHA="${HYSTERIA2_SHA256}"
+        elif [[ "${HYSTERIA2_VERSION}" == "2.14.0" ]]; then
+            HY2_EXPECTED_SHA="${HY2_DEFAULT_SHA}"
+        else
+            die "HYSTERIA2_SHA256 is required when installing custom HYSTERIA2_VERSION=${HYSTERIA2_VERSION}."
+        fi
+        HY2_URL="https://github.com/apernet/hysteria/releases/download/app%2Fv${HYSTERIA2_VERSION}/${HY2_ASSET}"
+        HY2_TMP_DIR="$(mktemp -d)"
+        log_info "Installing Hysteria 2 v${HYSTERIA2_VERSION} (${HOST_ARCH}) to /usr/local/bin/hysteria..."
+        if ! curl -fsSL "${HY2_URL}" -o "${HY2_TMP_DIR}/${HY2_ASSET}"; then
+            rm -rf "${HY2_TMP_DIR}"
+            die "Failed to download Hysteria 2 v${HYSTERIA2_VERSION} (${HY2_ASSET})."
+        fi
+        if ! printf '%s  %s\n' "${HY2_EXPECTED_SHA}" "${HY2_TMP_DIR}/${HY2_ASSET}" | sha256sum -c - >/dev/null 2>&1; then
+            rm -rf "${HY2_TMP_DIR}"
+            die "SHA-256 verification failed for ${HY2_ASSET}."
+        fi
+        if ! install -m 0755 "${HY2_TMP_DIR}/${HY2_ASSET}" /usr/local/bin/hysteria; then
+            rm -rf "${HY2_TMP_DIR}"
+            die "Failed to install Hysteria 2 binary."
+        fi
+        rm -rf "${HY2_TMP_DIR}"
+        /usr/local/bin/hysteria version >/dev/null || die "Hysteria 2 installation verification failed."
+        log_info "Installed Hysteria 2 v${HYSTERIA2_VERSION} to /usr/local/bin/hysteria."
+    else
+        log_info "Hysteria 2 is already installed at /usr/local/bin/hysteria."
+    fi
+fi
 
 # ------------------------------------------------------------------------------
 # Stage 3: Zero-Log Hardening (journald volatile) & Kernel IPv4 Forwarding
@@ -622,6 +715,7 @@ if [[ "${VLESS_ENABLED}" == "true" ]]; then
         XRAY_KEYS="$(/usr/local/bin/xray x25519)"
         REALITY_PRIV="$(printf '%s\n' "${XRAY_KEYS}" | awk '/Private/ {print $NF; exit}')"
         REALITY_PUB="$(printf '%s\n' "${XRAY_KEYS}" | awk '/Public|Password/ {print $NF; exit}')"
+        [[ -n "${REALITY_PRIV}" && -n "${REALITY_PUB}" ]] || die "Failed to parse X25519 keys from xray x25519."
         REALITY_SID="${VLESS_REALITY_SHORT_IDS:-$(openssl rand -hex 8)}"
         cat > "${REALITY_KEY_FILE}" <<EOF
 VLESS_REALITY_PRIVATE_KEY=${REALITY_PRIV}
@@ -747,8 +841,14 @@ EOF
     install -m 0644 "${SCRIPT_DIR}/shuriko-hysteria.service" /etc/systemd/system/shuriko-hysteria.service
     systemctl daemon-reload
     systemctl enable --now shuriko-cert-sync.path shuriko-cert-sync.timer >/dev/null
-    systemctl start shuriko-cert-sync.service || true
-    systemctl enable --now shuriko-hysteria.service >/dev/null
+    for _ in {1..10}; do
+        systemctl start shuriko-cert-sync.service >/dev/null 2>&1 || true
+        if [[ -s /etc/shuriko-hysteria/tls.crt && -s /etc/shuriko-hysteria/tls.key ]]; then
+            break
+        fi
+        sleep 1
+    done
+    systemctl enable --now shuriko-hysteria.service >/dev/null || true
     systemctl restart shuriko-node.service
 fi
 
@@ -764,6 +864,12 @@ SERVICES=(
     "shuriko-node.service"
     "caddy.service"
 )
+if [[ "${VLESS_ENABLED}" == "true" ]]; then
+    SERVICES+=("shuriko-xray.service")
+fi
+if [[ "${HYSTERIA2_ENABLED}" == "true" ]]; then
+    SERVICES+=("shuriko-cert-sync.timer")
+fi
 
 for svc in "${SERVICES[@]}"; do
     if systemctl is-active --quiet "${svc}"; then
@@ -773,6 +879,19 @@ for svc in "${SERVICES[@]}"; do
         die "Service '${svc}' failed to start."
     fi
 done
+
+if [[ "${HYSTERIA2_ENABLED}" == "true" ]]; then
+    if [[ -s /etc/shuriko-hysteria/tls.crt && -s /etc/shuriko-hysteria/tls.key ]]; then
+        if systemctl is-active --quiet shuriko-hysteria.service; then
+            log_info "Service 'shuriko-hysteria.service' is active"
+        else
+            systemctl status shuriko-hysteria.service --no-pager >&2 || true
+            die "Service 'shuriko-hysteria.service' failed to start."
+        fi
+    else
+        log_warn "Caddy ACME cert not yet synced to /etc/shuriko-hysteria/tls.crt; shuriko-cert-sync.path will start/reload Hysteria 2 once Caddy finishes ACME issuance."
+    fi
+fi
 
 HEALTH_URL="http://${NODE_BIND_HOST}:${INTERNAL_AGENT_PORT}/healthz"
 HEALTH_OK=0
