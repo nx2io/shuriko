@@ -1,25 +1,25 @@
 package dev.shuriko.vpn.token
 
-import kotlinx.serialization.json.Json
+import dev.shuriko.vpn.testutil.CoreTestFixtures
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.math.BigInteger
+import java.security.SecureRandom
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class BlindTokenTest {
-    private fun loadVector(): JsonObject {
-        val text = checkNotNull(javaClass.getResource("/vector.json")) { "vector.json missing; run bun test first" }
-            .readText()
-        return Json.parseToJsonElement(text).jsonObject
-    }
+    private fun loadVector(): JsonObject = CoreTestFixtures.loadSharedVectorJson()
 
     private fun JsonObject.reqString(key: String): String =
         checkNotNull(this[key]?.jsonPrimitive?.content) { "Missing string key '$key'" }
@@ -193,6 +193,60 @@ class BlindTokenTest {
         assertFailsWith<IllegalArgumentException> {
             xor(byteArrayOf(1, 2), byteArrayOf(1))
         }
+    }
+
+    @Test
+    fun blindBatchAndFinalizeBatchValidateCountsAndRoundTrip() {
+        val vector = loadVector()
+        val modulus = BigInteger(vector.reqString("n"), 16)
+        val info = encodeCanonicalInfoV2(1_800_000_000L, "kid-1", BlindTokenTier.FREE_16M)
+
+        assertFailsWith<IllegalArgumentException> { BlindToken.blindBatch(modulus, info, 0) }
+        assertFailsWith<IllegalArgumentException> { BlindToken.blindBatch(modulus, info, BlindToken.MAX_BATCH_SIGN_COUNT + 1) }
+
+        val items = BlindToken.blindBatch(modulus, info, 3, SecureRandom())
+        assertEquals(3, items.size)
+        val width = (modulus.bitLength() + 7) / 8
+        items.forEach {
+            assertEquals(64, it.prepared.size)
+            assertEquals(width, it.blindedMsg.size)
+            assertEquals(width, it.inverse.size)
+        }
+
+        val dummyBlindSigs = List(3) { ByteArray(width) { 0x02 } }
+        val finalized = BlindToken.finalizeBatch(modulus, dummyBlindSigs, items)
+        assertEquals(3, finalized.size)
+        assertFailsWith<IllegalArgumentException> {
+            BlindToken.finalizeBatch(modulus, listOf(ByteArray(width)), items)
+        }
+    }
+
+    @Test
+    fun tokenInfoMetadataAndTiersParseAndRejectInvalidInputs() {
+        val v2Bytes = encodeCanonicalInfoV2(1_800_000_123L, "k2", BlindTokenTier.FREE_256M)
+        val v2B64 = Base64.getEncoder().encodeToString(v2Bytes)
+        val parsed = parseTokenInfoMetadata(v2B64)
+        assertNotNull(parsed)
+        assertEquals(2, parsed.version)
+        assertEquals(1_800_000_123L, parsed.expSeconds)
+        assertEquals(1_800_000_123_000L, parsed.expiresAtMs)
+        assertEquals("k2", parsed.kid)
+        assertEquals(BlindTokenTier.FREE_256M, parsed.tier)
+
+        assertFailsWith<IllegalArgumentException> {
+            encodeCanonicalInfoV2(1_800_000_000L, "k1", BlindTokenTier.FREE_V1)
+        }
+
+        assertNull(parseTokenInfoMetadata(""))
+        assertNull(parseTokenInfoMetadata("not-base64!!!"))
+        assertNull(parseTokenInfoMetadata("""{"exp":1800000000,"kid":"1","tier":"free","v":99}"""))
+        assertNull(parseTokenInfoMetadata("""{"exp":1800000000,"kid":"1","tier":"unknown","v":2}"""))
+
+        assertTrue(BlindTokenTier.FREE_16M.isFree)
+        assertTrue(BlindTokenTier.FREE_256M.isFree)
+        assertFalse(BlindTokenTier.PAID.isFree)
+        assertNull(BlindTokenTier.PAID.maxSessionBytes)
+        assertEquals(16L * 1024L * 1024L, BlindTokenTier.FREE_16M.maxSessionBytes)
     }
 }
 

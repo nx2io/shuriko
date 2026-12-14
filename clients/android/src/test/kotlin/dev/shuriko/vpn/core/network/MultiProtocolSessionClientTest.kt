@@ -3,30 +3,27 @@ package dev.shuriko.vpn.core.network
 import dev.shuriko.vpn.connect.ControlPlaneAddressCache
 import dev.shuriko.vpn.core.tunnel.ConnectionFailure
 import dev.shuriko.vpn.core.tunnel.ConnectionFailureReason
-import dev.shuriko.vpn.core.tunnel.ShurikoEngineBridge
 import dev.shuriko.vpn.protocol.AutoProtocolSelector
 import dev.shuriko.vpn.protocol.ProtocolPreference
 import dev.shuriko.vpn.protocol.SessionResumeState
 import dev.shuriko.vpn.protocol.VpnProtocol
 import dev.shuriko.vpn.token.BlindTokenTier
+import java.net.Socket
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
-import java.net.Socket
 
 class MultiProtocolSessionClientTest {
 
     private val defaultTransport = MultiProtocolSessionClient.transport
-    private val defaultEngineBackend = ShurikoEngineBridge.backend
 
     @AfterTest
     fun tearDown() {
         MultiProtocolSessionClient.transport = defaultTransport
-        ShurikoEngineBridge.backend = defaultEngineBackend
     }
 
     @Test
@@ -113,7 +110,6 @@ class MultiProtocolSessionClientTest {
             held = held,
             resumeState = null,
             requireHttps = true,
-            // Simulate UDP 51820 (WireGuard) & UDP 443 (Hysteria 2) blocked; TCP 443 (VLESS) succeeds.
             verifyTunnelStart = { negotiated -> negotiated.assignment.protocol == VpnProtocol.VLESS },
         )
         val elapsedMs = (System.nanoTime() - startMs) / 1_000_000L
@@ -121,7 +117,6 @@ class MultiProtocolSessionClientTest {
         assertEquals(VpnProtocol.VLESS, result.assignment.protocol)
         assertTrue(result.usedResume)
         assertFalse(result.tokenSpent)
-        // Strictly ONE /v1/session token redemption, followed by TWO zero-token /v1/session/resume calls!
         assertEquals(1, calls.count { it.second.endsWith("/v1/session") })
         assertEquals(2, calls.count { it.second.endsWith("/v1/session/resume") })
         assertTrue(elapsedMs < 250L, "Fallback reconnect overhead should be fast (<250ms), was ${elapsedMs}ms")
@@ -225,15 +220,108 @@ class MultiProtocolSessionClientTest {
     }
 
     @Test
-    fun `parses Go engine stats JSON cleanly`() {
-        val stats = ShurikoEngineBridge.parseStatsJson(
-            """{"running":true,"protocol":"vless","rx_bytes":12345,"tx_bytes":6789,"switches":3}""",
+    fun `expired resume 404 falls back to openSession when held token is available`() {
+        val calls = mutableListOf<String>()
+        val nowMs = System.currentTimeMillis()
+        val expSec = (nowMs / 1000L) + 3600L
+
+        MultiProtocolSessionClient.transport = object : MultiProtocolSessionClient.Transport {
+            override fun exchange(
+                method: String,
+                url: String,
+                body: String,
+                addressCache: ControlPlaneAddressCache?,
+                protectSocketProvider: () -> ((Socket) -> Boolean)?,
+                isKillSwitchLockdownActive: () -> Boolean,
+            ): Pair<Int, String> {
+                calls += url
+                return if (url.endsWith("/v1/session/resume")) {
+                    404 to """{"error":"session_not_found"}"""
+                } else {
+                    200 to """
+                        {
+                          "protocol":"vless",
+                          "uuid":"11111111-2222-3333-4444-555555555555",
+                          "flow":"xtls-rprx-vision",
+                          "endpoint":"203.0.113.10:443",
+                          "sni":"www.microsoft.com",
+                          "realityPublicKey":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                          "shortId":"a1b2c3d4",
+                          "fingerprint":"chrome",
+                          "expiresAt":$expSec,
+                          "sessionSecret":"fresh-secret-123"
+                        }
+                    """.trimIndent()
+                }
+            }
+        }
+
+        val resumeState = SessionResumeState(
+            nodeId = "eu-1",
+            agentUrl = "https://203.0.113.10:3001",
+            sessionSecret = "stale-secret",
+            activeProtocol = VpnProtocol.VLESS,
+            tier = BlindTokenTier.FREE_16M,
+            createdAtMs = nowMs - 60_000L,
+            lastActiveAtMs = nowMs - 10_000L,
+            expiresAtMs = expSec * 1000L,
         )
-        assertNotNull(stats)
-        assertTrue(stats!!.running)
-        assertEquals("vless", stats.protocol)
-        assertEquals(12345L, stats.rxBytes)
-        assertEquals(6789L, stats.txBytes)
-        assertEquals(3L, stats.switches)
+        val held = HeldToken("prep", "sig", "info", null, expSec * 1000L)
+        val result = MultiProtocolSessionClient.negotiateWithAutoFallback(
+            nodeId = "eu-1",
+            agentUrl = "https://203.0.113.10:3001",
+            attemptOrder = listOf(VpnProtocol.VLESS),
+            held = held,
+            resumeState = resumeState,
+            nowMs = nowMs,
+            requireHttps = true,
+        )
+        assertTrue(result.tokenSpent)
+        assertFalse(result.usedResume)
+        assertEquals(
+            listOf("https://203.0.113.10:3001/v1/session/resume", "https://203.0.113.10:3001/v1/session"),
+            calls,
+        )
+    }
+
+    @Test
+    fun `empty attempt order status 0 502 and blank closeSession handle failures cleanly`() {
+        val emptyErr = assertFailsWith<ConnectionFailure> {
+            MultiProtocolSessionClient.negotiateWithAutoFallback(
+                nodeId = "eu-1",
+                agentUrl = "https://203.0.113.10:3001",
+                attemptOrder = emptyList(),
+                held = null,
+                resumeState = null,
+            )
+        }
+        assertEquals(ConnectionFailureReason.VPN_SERVER_UNREACHABLE, emptyErr.reason)
+
+        assertFalse(
+            MultiProtocolSessionClient.closeSession(
+                agentUrl = "https://203.0.113.10:3001",
+                sessionSecret = "   ",
+            ),
+        )
+
+        MultiProtocolSessionClient.transport = object : MultiProtocolSessionClient.Transport {
+            override fun exchange(
+                method: String,
+                url: String,
+                body: String,
+                addressCache: ControlPlaneAddressCache?,
+                protectSocketProvider: () -> ((Socket) -> Boolean)?,
+                isKillSwitchLockdownActive: () -> Boolean,
+            ): Pair<Int, String> = 0 to ""
+        }
+        val unreachableErr = assertFailsWith<ConnectionFailure> {
+            MultiProtocolSessionClient.openSession(
+                agentUrl = "https://203.0.113.10:3001",
+                held = HeldToken("p", "s", "i", null, null),
+                protocol = VpnProtocol.WIREGUARD,
+                requireHttps = true,
+            )
+        }
+        assertEquals(ConnectionFailureReason.VPN_SERVER_UNREACHABLE, unreachableErr.reason)
     }
 }

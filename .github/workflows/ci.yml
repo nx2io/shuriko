@@ -1,0 +1,75 @@
+name: Pull Request CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  fast-tests:
+    name: Fast Mocked Suite (TS + Infra + Go + Kotlin)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: clients/engine/go.mod
+
+      - name: Setup JDK 21 (Gradle toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 36
+        run: sdkmanager "platforms;android-36"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Install workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run all fast mocked tests
+        env:
+          CI: 'true'
+        run: bun run test:fast
+
+      - name: Run portable Swift tests (when swiftc is available on runner)
+        run: |
+          if command -v swiftc >/dev/null 2>&1; then
+            bun run test:swift:portable
+          else
+            echo "swiftc not preinstalled on Linux runner; skipping portable Swift check."
+          fi
+
+  swift-ios-tests:
+    name: Swift / iOS Tests (macOS)
+    if: vars.ENABLE_MACOS_CI == 'true'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Run portable Swift tests
+        run: bun run test:swift:portable
+
+      - name: Run Apple-framework Swift tests
+        run: bun run test:swift:apple

@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.connect
 
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.charset.StandardCharsets
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,10 +38,10 @@ class LinuxNftablesLeakTest {
 
     @Test
     fun realLinuxKernelNftablesBlocksAllTrafficAndDnsWhileAllowingScopedControlPlaneRecovery() {
-        if (!hasLinuxNetnsAndNft()) {
-            println("SKIP: Linux unshare -Urn + nftables + python3 not available on this host")
-            return
-        }
+        assumeTrue(
+            hasLinuxNetnsAndNft(),
+            "Linux unshare -Urn + nftables + python3 not available on this host",
+        )
 
         // Inside `unshare -Urn`, the mapped UID of the current process is 0 (root in userns).
         val exitEp = KillSwitchEndpoint("198.51.100.10", 51820, KillSwitchProtocol.UDP)

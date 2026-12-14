@@ -1,0 +1,152 @@
+package tun
+
+import (
+	"bytes"
+	"errors"
+	"os"
+	"strings"
+	"sync/atomic"
+	"testing"
+
+	wgtun "golang.zx2c4.com/wireguard/tun"
+)
+
+type fakeWGTunDevice struct {
+	mtu       int
+	readData  []byte
+	readCount int
+	readErr   error
+	writeErr  error
+	shortWr   bool
+	written   [][]byte
+	events    chan wgtun.Event
+	closes    atomic.Int32
+	closeErr  error
+}
+
+func (f *fakeWGTunDevice) File() *os.File { return nil }
+
+func (f *fakeWGTunDevice) Read(bufs [][]byte, sizes []int, offset int) (int, error) {
+	if f.readErr != nil {
+		return 0, f.readErr
+	}
+	if f.readCount == 0 && len(f.readData) == 0 {
+		sizes[0] = 0
+		return 0, nil
+	}
+	n := copy(bufs[0][offset:], f.readData)
+	sizes[0] = n
+	return 1, nil
+}
+
+func (f *fakeWGTunDevice) Write(bufs [][]byte, offset int) (int, error) {
+	if f.writeErr != nil {
+		return 0, f.writeErr
+	}
+	if f.shortWr {
+		return 0, nil
+	}
+	for _, b := range bufs {
+		cp := append([]byte(nil), b[offset:]...)
+		f.written = append(f.written, cp)
+	}
+	return len(bufs), nil
+}
+
+func (f *fakeWGTunDevice) MTU() (int, error)          { return f.mtu, nil }
+func (f *fakeWGTunDevice) Name() (string, error)      { return "fake0", nil }
+func (f *fakeWGTunDevice) Events() <-chan wgtun.Event { return f.events }
+func (f *fakeWGTunDevice) BatchSize() int             { return 1 }
+func (f *fakeWGTunDevice) Close() error {
+	f.closes.Add(1)
+	return f.closeErr
+}
+
+func TestDesktopTunDeviceReadWriteClose(t *testing.T) {
+	fake := &fakeWGTunDevice{
+		mtu:      1280,
+		readData: []byte("ip-packet-payload"),
+		events:   make(chan wgtun.Event, 1),
+	}
+	d := &desktopTunDevice{
+		dev:      fake,
+		mtu:      1280,
+		readBuf:  make([]byte, wgTunOffset+8), // intentionally small to exercise resize
+		writeBuf: make([]byte, wgTunOffset+8), // intentionally small to exercise resize
+	}
+
+	if d.MTU() != 1280 {
+		t.Fatalf("MTU = %d, want 1280", d.MTU())
+	}
+
+	// Read larger than initial readBuf triggers resize cleanly.
+	buf := make([]byte, 64)
+	n, err := d.ReadPacket(buf)
+	if err != nil || string(buf[:n]) != "ip-packet-payload" {
+		t.Fatalf("ReadPacket: n=%d data=%q err=%v", n, buf[:n], err)
+	}
+
+	// Zero-count read returns (0, nil).
+	fake.readData = nil
+	n, err = d.ReadPacket(buf)
+	if err != nil || n != 0 {
+		t.Fatalf("empty ReadPacket: n=%d err=%v", n, err)
+	}
+
+	// Read error propagation.
+	fake.readErr = errors.New("read failed")
+	if _, err := d.ReadPacket(buf); !errors.Is(err, fake.readErr) {
+		t.Fatalf("expected read error, got %v", err)
+	}
+
+	// Write empty packet is no-op.
+	if n, err := d.WritePacket(nil); err != nil || n != 0 {
+		t.Fatalf("empty WritePacket: n=%d err=%v", n, err)
+	}
+
+	// Write larger than initial writeBuf resizes and offsets properly.
+	payload := bytes.Repeat([]byte{0x45}, 40)
+	if n, err := d.WritePacket(payload); err != nil || n != len(payload) {
+		t.Fatalf("WritePacket: n=%d err=%v", n, err)
+	}
+	if len(fake.written) != 1 || !bytes.Equal(fake.written[0], payload) {
+		t.Fatalf("written packet mismatch")
+	}
+
+	// Short write error (n == 0).
+	fake.shortWr = true
+	if _, err := d.WritePacket([]byte{0x45}); err == nil || !strings.Contains(err.Error(), "short write") {
+		t.Fatalf("expected short write error, got %v", err)
+	}
+	fake.shortWr = false
+
+	// Write error propagation.
+	fake.writeErr = errors.New("write failed")
+	if _, err := d.WritePacket([]byte{0x45}); !errors.Is(err, fake.writeErr) {
+		t.Fatalf("expected write error, got %v", err)
+	}
+
+	// Close is idempotent.
+	if err := d.Close(); err != nil {
+		t.Fatalf("first Close: %v", err)
+	}
+	if err := d.Close(); err != nil {
+		t.Fatalf("second Close: %v", err)
+	}
+	if fake.closes.Load() != 1 {
+		t.Fatalf("expected underlying dev.Close once, got %d", fake.closes.Load())
+	}
+}
+
+func TestOpenDesktopTUNWithoutPrivilegesReturnsCleanError(t *testing.T) {
+	// On CI/unprivileged Linux without CAP_NET_ADMIN, openDesktopTUN must fail
+	// cleanly rather than panicking; if running as root, close immediately.
+	dev, err := openDesktopTUN("", 1280)
+	if err == nil {
+		_ = dev.Close()
+		return
+	}
+	if dev != nil {
+		t.Fatal("expected nil PacketDevice when openDesktopTUN fails")
+	}
+}
