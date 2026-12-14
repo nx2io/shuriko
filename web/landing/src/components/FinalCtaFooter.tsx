@@ -67,8 +67,9 @@ export function FinalCtaFooter({ isSubPage = false }: FinalCtaFooterProps) {
                             </span>
                         </a>
                         <p className="text-text-secondary leading-relaxed m-0">
-                            Fast WireGuard® VPN with RAM-only servers, unlinkable blind-token
-                            privacy, and an ad-free Free tier across 5 native platforms.
+                            Small, independent VPN with WireGuard®, Hysteria 2, and VLESS/REALITY,
+                            RAM-only servers, unlinkable blind-token privacy, and an ad-free Free
+                            tier across 5 native platforms.
                         </p>
                     </div>
 
@@ -141,6 +142,12 @@ export function FinalCtaFooter({ isSubPage = false }: FinalCtaFooterProps) {
                             className="text-text-secondary hover:text-text-primary no-underline"
                         >
                             Linux Desktop
+                        </a>
+                        <a
+                            href={resolveHref('#about')}
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            About Us
                         </a>
                         <a
                             href={resolveHref('#faq')}

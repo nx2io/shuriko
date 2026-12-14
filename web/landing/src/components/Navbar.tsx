@@ -17,6 +17,7 @@ const NAV_LINKS = [
     { href: '#compare', id: 'compare', label: 'Compare' },
     { href: '#download', id: 'download', label: 'Download' },
     { href: '#pricing', id: 'pricing', label: 'Pricing' },
+    { href: '#about', id: 'about', label: 'About' },
 ];
 
 export function Navbar({ theme, onToggleTheme, isSubPage = false }: NavbarProps) {

@@ -6,19 +6,21 @@ const CONTRAST_ROWS = [
     {
         dimension: 'Authentication',
         typical: 'Your account ID is checked by the same VPN infrastructure that handles traffic.',
-        shuriko: 'Account server signs a blinded pass offline; exit servers have no user database.',
+        shuriko:
+            'Account server signs blinded passes in batches without seeing your server or protocol; exits have no user database.',
     },
     {
         dimension: 'Server storage',
         typical: 'No-log claims depend on configuration discipline and periodic policy audits.',
-        shuriko: 'Diskless RAM-only exits wipe ephemeral WireGuard® session keys every 30 seconds.',
+        shuriko:
+            'Diskless RAM-only exits hold ephemeral WireGuard®, Hysteria 2, and VLESS keys in memory only and wipe them on disconnect.',
     },
     {
         dimension: 'Subpoena or breach',
         typical:
             'A compromised node or coerced operator could correlate accounts to active tunnels.',
         shuriko:
-            'Even seizing both servers yields nothing that links a billing account to a session.',
+            'Even seizing both servers yields nothing linking a billing account to a tunnel, and in-tunnel replenishment hides your ISP IP.',
     },
 ] as const;
 

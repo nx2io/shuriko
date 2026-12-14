@@ -169,8 +169,9 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
                             </div>
 
                             <p className="text-sm text-text-secondary leading-relaxed m-0">
-                                Full WireGuard® encryption and unlinkable blind-token privacy, with
-                                zero ads, no credit card, and no email required.
+                                Full WireGuard®, Hysteria 2, and VLESS/REALITY encryption with
+                                unlinkable blind-token privacy, zero ads, no credit card, and no
+                                email required.
                             </p>
 
                             <ul className="m-0 p-0 list-none flex flex-col gap-3 pt-4 border-t border-border-subtle">

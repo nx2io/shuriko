@@ -138,8 +138,8 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                             Get Shuriko on Every Device
                         </h2>
                         <p className="text-base text-text-secondary m-0">
-                            Lightweight native apps with one-tap WireGuard® protection across mobile
-                            and desktop.
+                            Lightweight native apps with WireGuard®, Hysteria 2, and VLESS/REALITY,
+                            zero-gap swaps, and a blackhole Kill Switch across mobile and desktop.
                         </p>
                     </div>
 

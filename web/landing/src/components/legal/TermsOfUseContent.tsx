@@ -33,9 +33,10 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     your access to and use of the{' '}
                     <strong className="text-text-primary">{appName}</strong> Android application (
                     <code className="font-mono text-xs text-text-primary">{packageName}</code>), iOS
-                    and desktop clients, APIs, WireGuard® exit nodes, and web portal (collectively,
-                    the &ldquo;Service&rdquo;). By downloading, installing, creating an account, or
-                    connecting to the Service, you agree to abide by these Terms and our{' '}
+                    and desktop clients, APIs, multi-protocol VPN exit nodes (WireGuard®, Hysteria
+                    2, and VLESS/REALITY), and web portal (collectively, the &ldquo;Service&rdquo;).
+                    By downloading, installing, creating an account, or connecting to the Service,
+                    you agree to abide by these Terms and our{' '}
                     <a
                         href="/privacy"
                         className="text-crimson-text underline hover:text-crimson-bright"
@@ -54,32 +55,37 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     </h2>
                 </div>
                 <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
-                    {appName} provides encrypted network routing using the WireGuard® protocol and
-                    authorizes tunnel sessions using IETF RFC 9474 (
-                    <code className="font-mono text-xs">RSAPBSSA-SHA384-PSS</code>) partially blind
-                    RSA signatures. While our architecture prevents linking your account identity to
-                    your VPN exit traffic, you acknowledge that no network security tool can
-                    guarantee immunity from endpoint compromise, user-side malware, or global
-                    traffic-timing correlation.
+                    {appName} provides encrypted network routing across{' '}
+                    <strong className="text-text-primary">
+                        WireGuard®, Hysteria 2, and VLESS/REALITY
+                    </strong>{' '}
+                    with automatic protocol fallback, zero-gap tunnel replacement, and a blackhole
+                    Kill Switch. Tunnel sessions are authorized using IETF RFC 9474 (
+                    <code className="font-mono text-xs">RSAPBSSA-SHA384-PSS-Randomized</code>)
+                    partially blind RSA signatures whose metadata omits your server and protocol
+                    selection. While our architecture prevents linking your account identity to your
+                    VPN exit traffic, you acknowledge that no network security tool can guarantee
+                    immunity from endpoint compromise, user-side malware, or global traffic-timing
+                    correlation.
                 </p>
                 <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
-                    To maintain application stability and measure onboarding reliability without
-                    logging VPN traffic, the Android client includes optional{' '}
-                    <strong className="text-text-primary">Firebase Crashlytics</strong>{' '}
-                    (release-build crash stack traces) and{' '}
-                    <strong className="text-text-primary">Firebase Analytics</strong> (pseudonymous
-                    onboarding/paywall events with Android Advertising ID disabled). Both are
-                    governed by our{' '}
+                    The Android client bundles optional{' '}
+                    <strong className="text-text-primary">Firebase Crashlytics</strong> and{' '}
+                    <strong className="text-text-primary">Firebase Analytics</strong> (with Android
+                    Advertising ID disabled), both{' '}
+                    <strong className="text-text-primary">disabled by default (opt-in only)</strong>
+                    . Neither SDK is initialized unless you explicitly enable{' '}
+                    <code className="font-mono text-xs">
+                        Settings &rarr; Legal &amp; Privacy &rarr; Optional Analytics &amp; Crash
+                        Reports
+                    </code>
+                    , as detailed in our{' '}
                     <a
                         href="/privacy"
                         className="text-crimson-text underline hover:text-crimson-bright"
                     >
                         Privacy Policy
-                    </a>{' '}
-                    and may be disabled at any time in{' '}
-                    <code className="font-mono text-xs">
-                        Settings &rarr; Legal &amp; Privacy &rarr; Crash Reports &amp; Diagnostics
-                    </code>
+                    </a>
                     .
                 </p>
             </section>
@@ -171,23 +177,25 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                 <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">
-                            Google Play Billing (Android):
+                            Google Play, Apple App Store &amp; Stripe Billing:
                         </strong>{' '}
-                        Android subscriptions are billed through your Google Play account at
-                        confirmation of purchase and automatically renew at the end of each billing
-                        cycle unless cancelled at least 24 hours before the renewal date.
+                        Android subscriptions are billed through Google Play (managed via
+                        RevenueCat), iOS subscriptions through the Apple App Store, and desktop/web
+                        subscriptions through Stripe. Where an introductory welcome offer (such as a
+                        discounted first month) is shown before checkout, the subscription
+                        automatically renews at the disclosed standard rate unless cancelled at
+                        least 24 hours before the renewal date.
                     </li>
                     <li>
-                        <strong className="text-text-primary">How to Cancel on Android:</strong> You
-                        can manage or cancel your subscription anytime in the Google Play Store app
-                        under{' '}
+                        <strong className="text-text-primary">Cancel Anytime:</strong> You can
+                        manage or cancel your subscription anytime in Google Play (
                         <code className="font-mono text-xs">
                             Profile &rarr; Payments &amp; subscriptions &rarr; Subscriptions
                         </code>
-                        . Deleting your {appName} account inside the app does <em>not</em>{' '}
-                        automatically cancel an active Google Play or Apple App Store subscription
-                        with the store; you must cancel in the store settings to stop future
-                        recurring charges.
+                        ), Apple App Store account settings, or your Stripe billing portal. Deleting
+                        your {appName} account inside the app does <em>not</em> automatically cancel
+                        an active store subscription; cancel in your store or billing portal to stop
+                        future recurring charges.
                     </li>
                     <li>
                         <strong className="text-text-primary">Refunds:</strong> Google Play
@@ -207,8 +215,8 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     </h2>
                 </div>
                 <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
-                    You agree not to misuse the Service or our WireGuard® exit infrastructure. You
-                    are strictly prohibited from using {appName} to:
+                    You agree not to misuse the Service or our multi-protocol VPN exit
+                    infrastructure. You are strictly prohibited from using {appName} to:
                 </p>
                 <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
                     <li>

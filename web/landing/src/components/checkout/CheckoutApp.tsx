@@ -64,7 +64,10 @@ type CheckoutPhase =
 
 function formatIsoDurationLabel(duration: string | null | undefined): string | null {
     if (!duration) return null;
-    const match = duration.trim().toUpperCase().match(/^P(\d+)([DWMY])$/);
+    const match = duration
+        .trim()
+        .toUpperCase()
+        .match(/^P(\d+)([DWMY])$/);
     if (!match) return null;
     const count = Number(match[1]);
     const unitCode = match[2];
@@ -451,9 +454,9 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                 Start Checkout from Shuriko VPN Desktop
                             </h1>
                             <p className="text-sm text-text-secondary leading-relaxed m-0">
-                                To keep your subscription completely unlinkable from your web browsing
-                                and avoid requiring a separate web login, launch checkout directly
-                                from the Shuriko Pro screen inside the desktop app.
+                                To keep your subscription completely unlinkable from your web
+                                browsing and avoid requiring a separate web login, launch checkout
+                                directly from the Shuriko Pro screen inside the desktop app.
                             </p>
                             <div className="flex flex-wrap gap-3 pt-2">
                                 <a
@@ -645,7 +648,8 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
 
                                 <div className="flex flex-col gap-3">
                                     {packages.map((pkg) => {
-                                        const isSelected = selectedPackage?.identifier === pkg.identifier;
+                                        const isSelected =
+                                            selectedPackage?.identifier === pkg.identifier;
                                         const yearly = isYearlyPackage(pkg);
                                         const product = pkg.product;
                                         const intro = product.introPricePhase;

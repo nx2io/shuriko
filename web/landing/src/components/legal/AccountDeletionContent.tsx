@@ -467,20 +467,22 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                             <tr>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">
-                                        Ephemeral Nonces &amp; Rate Counters
+                                        Ephemeral Token Nullifiers &amp; Rate Counters
                                     </strong>{' '}
-                                    (<code className="font-mono text-xs">nonce:*</code>,{' '}
-                                    <code className="font-mono text-xs">admob-tx:*</code>,{' '}
+                                    (<code className="font-mono text-xs">spent:*</code>,{' '}
+                                    <code className="font-mono text-xs">tokbudget:*</code>,{' '}
                                     <code className="font-mono text-xs">rate:*</code>)
                                 </td>
                                 <td className="py-3 px-4">
-                                    Not linked to an account ID; automatically evicted by Redis TTL
+                                    Unlinked from browsing activity; automatically evicted by Redis
+                                    TTL (6-hour slot for{' '}
+                                    <code className="font-mono text-xs">spent:*</code>)
                                 </td>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">
-                                        15 minutes to 48 hours
+                                        Automatic TTL expiry
                                     </strong>{' '}
-                                    (automatic TTL)
+                                    (1 minute to 6 hours; monthly for quota buckets)
                                 </td>
                             </tr>
                             <tr>
@@ -488,21 +490,21 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                     <strong className="text-text-primary">
                                         Optional Crash Logs &amp; App Diagnostics
                                     </strong>{' '}
-                                    (Firebase Crashlytics &amp; Analytics)
+                                    (Firebase Crashlytics &amp; Analytics — Off by Default)
                                 </td>
                                 <td className="py-3 px-4">
-                                    Decoupled from account identity. Toggling{' '}
+                                    Disabled by default unless you explicitly opted in. Toggling{' '}
                                     <code className="font-mono text-xs">
-                                        Crash Reports &amp; Diagnostics
+                                        Optional Analytics &amp; Crash Reports
                                     </code>{' '}
                                     off in Settings halts collection immediately and purges unsent
                                     local reports.
                                 </td>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">
-                                        Automatic Firebase expiry
+                                        0 seconds if not opted in
                                     </strong>{' '}
-                                    (90 days for Crashlytics; Advertising ID disabled)
+                                    (90-day Firebase expiry if opted in; Advertising ID disabled)
                                 </td>
                             </tr>
                             <tr>
@@ -513,7 +515,9 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                 </td>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">Never collected.</strong>{' '}
-                                    Nodes operate in volatile RAM only with zero activity logs.
+                                    Multi-protocol exit nodes (WireGuard®, Hysteria 2,
+                                    VLESS/REALITY) operate in volatile RAM only with zero activity
+                                    logs.
                                 </td>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">0 seconds</strong> (never

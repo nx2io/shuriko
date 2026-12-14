@@ -89,8 +89,9 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                             10 RAM-Only Locations. Zero Disk Logs.
                         </h2>
                         <p className="text-sm sm:text-base text-text-secondary m-0">
-                            Select any region to zoom in and inspect typical ping, load, and
-                            throughput. 5 regions are Free forever; all 10 unlock in Pro.
+                            We have 10 RAM-only locations today and are adding more. Every region
+                            supports WireGuard®, Hysteria 2, and VLESS/REALITY. 5 regions are Free
+                            forever; all 10 unlock in Pro.
                         </p>
                     </div>
 

@@ -13,8 +13,8 @@ import {
     SlidersHorizontal,
     Zap,
 } from 'lucide-react';
-import { useState } from 'react';
-import { SPLIT_TUNNEL_APPS } from '../data/landingData.ts';
+import { type KeyboardEvent, useRef, useState } from 'react';
+import { PROTOCOL_SPECS, SPLIT_TUNNEL_APPS } from '../data/landingData.ts';
 
 interface FeaturePillar {
     id: string;
@@ -27,56 +27,56 @@ interface FeaturePillar {
 
 const FEATURE_PILLARS: FeaturePillar[] = [
     {
-        id: 'free-guest',
-        label: 'Ad-Free Guest Mode',
-        title: 'Connect in one tap without an account.',
+        id: 'multi-protocol',
+        label: 'Multi-Protocol Engine',
+        title: 'WireGuard®, Hysteria 2, and VLESS/REALITY.',
         description:
-            'Most free VPNs monetize traffic with ads or trackers. Shuriko ships zero ad SDKs and lets you open a tunnel immediately in Guest Mode.',
+            'Built into one unified open-source engine. Auto mode starts with WireGuard® for speed and falls back within 3 seconds if a hotel, airport, or firewall blocks UDP.',
         points: [
-            '2 GB/month encrypted quota resetting automatically each month',
-            'Start immediately in Guest Mode, no email address required',
-            'Identical WireGuard® encryption and blind-token privacy as Pro',
-        ],
-        icon: Ban,
-    },
-    {
-        id: 'ram-only',
-        label: 'Diskless Servers',
-        title: 'Nothing written to disk. Nothing tied to you.',
-        description:
-            'Every Shuriko exit runs strictly in volatile memory with no user databases or activity log files. Rebooting or disconnecting wipes active state immediately.',
-        points: [
-            'Active tunnels run strictly in volatile RAM with zero disk writes',
-            'Exit servers never store names, emails, or billing records',
-            'Expired session keys wipe automatically from memory every 30 seconds',
-        ],
-        icon: Cpu,
-    },
-    {
-        id: 'wireguard-dns',
-        label: 'WireGuard® & Private DNS',
-        title: 'Low-latency encryption with in-tunnel DNS.',
-        description:
-            'Every tunnel uses modern WireGuard® for instant handshakes and resolves DNS directly inside your encrypted connection, preventing ISP or Wi-Fi snooping.',
-        points: [
-            'Modern WireGuard® protocol built for fast handshakes and battery life',
-            'Private DNS resolution runs inside your encrypted tunnel with zero leaks',
-            'Fresh ephemeral session keys rotate automatically every session',
+            'WireGuard® (UDP 51820) for minimal latency and battery efficiency',
+            'Hysteria 2 (QUIC / UDP 443) for congested or high-loss mobile links',
+            'VLESS/REALITY (TCP 443) for restrictive Wi-Fi that filters UDP',
         ],
         icon: Zap,
     },
     {
-        id: 'app-controls',
-        label: 'App & Leak Controls',
-        title: 'Per-app split tunneling & always-on Kill Switch.',
+        id: 'ram-only',
+        label: 'Diskless RAM-Only Servers',
+        title: 'Nothing written to disk. Nothing tied to you.',
         description:
-            'Choose which apps route through Shuriko, keep local home printers and smart devices reachable on Wi-Fi, and block traffic if a connection drops.',
+            'Every Shuriko exit holds active WireGuard®, Hysteria 2, and VLESS credentials strictly in volatile memory with local no-log DNS. Disconnect or reboot wipes state immediately.',
         points: [
-            'Route selected apps through the VPN while local tools stay direct',
-            'Keep home printers and smart devices accessible on local Wi-Fi',
-            'Always-on Kill Switch blocks unencrypted traffic if the tunnel drops',
+            'Fresh ephemeral keypair, UUID, or session secret minted per pass',
+            'Exit servers never hold names, emails, or billing records',
+            'Private DNS resolves locally inside your encrypted tunnel with zero logs',
+        ],
+        icon: Cpu,
+    },
+    {
+        id: 'app-controls',
+        label: 'Zero-Gap & Blackhole Defense',
+        title: 'Atomic tunnel swaps and a blackhole Kill Switch.',
+        description:
+            'Switching servers replaces the tunnel atomically so packets never leak during a reconnect. If the tunnel drops, the blackhole Kill Switch traps all IPv4, IPv6, and DNS traffic.',
+        points: [
+            'Zero-gap tunnel replacement prevents unencrypted drops on server switch',
+            'Blackhole Kill Switch sinks all traffic and DNS if the tunnel disconnects',
+            'Per-app Split Tunneling and local Wi-Fi printer / AirPlay LAN access',
         ],
         icon: SlidersHorizontal,
+    },
+    {
+        id: 'free-guest',
+        label: 'Ad-Free Guest Mode',
+        title: 'Connect in one tap without an account.',
+        description:
+            'Most free VPNs monetize traffic with ads or trackers. Shuriko ships zero ad SDKs, keeps optional diagnostics off by default, and lets you connect immediately in Guest Mode.',
+        points: [
+            '2 GB/month encrypted quota resetting automatically each month',
+            'Start immediately in Guest Mode, no email address required',
+            'Identical multi-protocol encryption and blind-token privacy as Pro',
+        ],
+        icon: Ban,
     },
 ];
 
@@ -88,12 +88,29 @@ const APP_ICONS: Record<string, LucideIcon> = {
 };
 
 export function FeatureShowcase() {
+    const [protocolIdx, setProtocolIdx] = useState(0);
     const [killSwitchOn, setKillSwitchOn] = useState(true);
     const [allowLanOn, setAllowLanOn] = useState(true);
     const [splitIncludeMode, setSplitIncludeMode] = useState(true);
     const [routedApps, setRoutedApps] = useState<Record<string, boolean>>(() =>
         Object.fromEntries(SPLIT_TUNNEL_APPS.map((app) => [app.id, app.defaultRouted])),
     );
+    const protocolTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+    const activeProtocol = PROTOCOL_SPECS[protocolIdx] ?? PROTOCOL_SPECS[0];
+
+    const handleProtocolKeyDown = (event: KeyboardEvent<HTMLButtonElement>, idx: number) => {
+        const count = PROTOCOL_SPECS.length;
+        let nextIdx: number | null = null;
+        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % count;
+        else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + count) % count;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = count - 1;
+        if (nextIdx === null) return;
+        event.preventDefault();
+        setProtocolIdx(nextIdx);
+        protocolTabRefs.current[nextIdx]?.focus();
+    };
 
     const toggleAppRoute = (id: string) => {
         setRoutedApps((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -115,8 +132,8 @@ export function FeatureShowcase() {
                         Built for everyday speed and verifiable privacy.
                     </h2>
                     <p className="text-base text-text-secondary m-0">
-                        No ad SDKs, no disk logs, and granular controls over every app on your
-                        device.
+                        Multi-protocol resilience, zero-gap tunnel swaps, no ad SDKs, and granular
+                        controls over every app on your device.
                     </p>
                 </div>
 
@@ -174,6 +191,96 @@ export function FeatureShowcase() {
                             </article>
                         );
                     })}
+                </div>
+
+                {/* Interactive Protocol & Transport Selector */}
+                <div className="rounded-section bg-surface border border-border overflow-hidden flex flex-col">
+                    <div className="px-6 py-4 bg-band border-b border-border-subtle flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex flex-col gap-0.5">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">
+                                Protocol Selection
+                            </span>
+                            <span className="text-sm font-semibold text-text-primary">
+                                Inspect how Shuriko adapts to restrictive networks
+                            </span>
+                        </div>
+
+                        <div
+                            role="tablist"
+                            aria-label="VPN transport protocols"
+                            className="segmented-track flex-wrap rounded-inner bg-canvas border border-border"
+                        >
+                            {PROTOCOL_SPECS.map((proto, idx) => {
+                                const isActive = idx === protocolIdx;
+                                return (
+                                    <button
+                                        key={proto.id}
+                                        ref={(el) => {
+                                            protocolTabRefs.current[idx] = el;
+                                        }}
+                                        type="button"
+                                        role="tab"
+                                        id={`protocol-tab-${proto.id}`}
+                                        aria-selected={isActive}
+                                        aria-controls={`protocol-panel-${proto.id}`}
+                                        tabIndex={isActive ? 0 : -1}
+                                        onClick={() => setProtocolIdx(idx)}
+                                        onKeyDown={(event) => handleProtocolKeyDown(event, idx)}
+                                        className={`btn-tab rounded-xs font-semibold border-0 cursor-pointer ${
+                                            isActive
+                                                ? 'bg-ink-pill-bg text-ink-pill-fg'
+                                                : 'bg-transparent text-text-secondary hover:text-text-primary'
+                                        }`}
+                                    >
+                                        {proto.shortLabel}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    <div
+                        id={`protocol-panel-${activeProtocol.id}`}
+                        role="tabpanel"
+                        aria-labelledby={`protocol-tab-${activeProtocol.id}`}
+                        className="p-6 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-6 items-start"
+                    >
+                        <div className="flex flex-col gap-2.5">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <h3 className="font-display text-xl font-bold text-text-primary m-0">
+                                    {activeProtocol.name}
+                                </h3>
+                                <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    {activeProtocol.badge}
+                                </span>
+                                <span className="font-mono text-xs text-text-muted">
+                                    {activeProtocol.transport}
+                                </span>
+                            </div>
+                            <p className="text-sm leading-relaxed text-text-secondary m-0 max-w-[56ch]">
+                                {activeProtocol.summary}
+                            </p>
+                        </div>
+
+                        <dl className="m-0 grid grid-cols-1 sm:grid-cols-2 gap-4 lg:border-l lg:border-border-subtle lg:pl-6 text-xs">
+                            <div className="flex flex-col gap-1">
+                                <dt className="font-semibold uppercase tracking-[0.06em] text-text-muted">
+                                    Best For
+                                </dt>
+                                <dd className="m-0 font-medium text-text-primary leading-relaxed">
+                                    {activeProtocol.bestFor}
+                                </dd>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <dt className="font-semibold uppercase tracking-[0.06em] text-text-muted">
+                                    Privacy Guarantee
+                                </dt>
+                                <dd className="m-0 font-medium text-text-primary leading-relaxed">
+                                    {activeProtocol.detail}
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
                 </div>
 
                 {/* Framed Interactive Instrument: Per-App Split Tunneling & Leak Controls */}
@@ -254,10 +361,11 @@ export function FeatureShowcase() {
                                             className="text-crimson-text shrink-0"
                                             aria-hidden="true"
                                         />
-                                        <span>Kill Switch</span>
+                                        <span>Blackhole Kill Switch</span>
                                     </div>
                                     <div className="text-xs text-text-muted">
-                                        Blocks all traffic if the WireGuard® tunnel drops
+                                        Sinks all traffic and DNS with zero-gap swaps if the tunnel
+                                        drops
                                     </div>
                                 </div>
                                 <button
