@@ -33,9 +33,11 @@ import dev.shuriko.vpn.desktop.core.network.JvmDesktopOAuthLoopbackListener
 import dev.shuriko.vpn.desktop.core.platform.DesktopNetworkProbe
 import dev.shuriko.vpn.desktop.core.platform.DesktopSystemBridge
 import dev.shuriko.vpn.desktop.core.platform.DesktopTunnelDriver
+import dev.shuriko.vpn.desktop.core.platform.GoEngineTunnelDriver
 import dev.shuriko.vpn.desktop.core.platform.JvmDesktopNetworkProbe
 import dev.shuriko.vpn.desktop.core.platform.JvmDesktopSystemBridge
 import dev.shuriko.vpn.desktop.core.platform.WgCliDesktopTunnelDriver
+import dev.shuriko.vpn.protocol.VpnProtocol
 import dev.shuriko.vpn.desktop.core.storage.DesktopSettingsStore
 import dev.shuriko.vpn.desktop.core.tunnel.DesktopBlindTokenClient
 import dev.shuriko.vpn.desktop.core.tunnel.DesktopTunnelManager
@@ -48,8 +50,8 @@ class DesktopVpnClient(
     val apiBase: String = System.getenv("VPN_API_BASE") ?: "https://api.shuriko.cc",
     val webBaseUrl: String = System.getenv("SHURIKO_WEB_BASE") ?: "https://shuriko.cc",
     val settingsStore: DesktopSettingsStore = DesktopSettingsStore(),
-    val tunnelDriver: DesktopTunnelDriver = WgCliDesktopTunnelDriver(),
-    val killSwitchDriver: DesktopKillSwitchDriver = if (tunnelDriver is WgCliDesktopTunnelDriver) {
+    val tunnelDriver: DesktopTunnelDriver = GoEngineTunnelDriver(),
+    val killSwitchDriver: DesktopKillSwitchDriver = if (tunnelDriver is WgCliDesktopTunnelDriver || tunnelDriver is GoEngineTunnelDriver) {
         OsDesktopKillSwitchDriver(tunnelDriver.hostOs)
     } else {
         NoOpDesktopKillSwitchDriver()
@@ -166,7 +168,16 @@ class DesktopVpnClient(
         dnsOverride: String? = dnsValue,
         lanBypassEnabled: Boolean = lanBypass,
         forceFreshToken: Boolean = false,
-    ): DesktopConnectResult = tunnelManager.connectToNode(agentUrl, dnsOverride, lanBypassEnabled, forceFreshToken)
+        nodeId: String = agentUrl,
+        healthyProtocols: Set<VpnProtocol> = setOf(VpnProtocol.WIREGUARD),
+    ): DesktopConnectResult = tunnelManager.connectToNode(
+        agentUrl = agentUrl,
+        dnsOverride = dnsOverride,
+        lanBypassEnabled = lanBypassEnabled,
+        forceFreshToken = forceFreshToken,
+        nodeId = nodeId,
+        healthyProtocols = healthyProtocols,
+    )
 
     fun isTunnelActive(): Boolean? = tunnelManager.isTunnelActive()
     fun latestHandshakeEpochMillis(): Long? = tunnelManager.latestHandshakeEpochMillis()

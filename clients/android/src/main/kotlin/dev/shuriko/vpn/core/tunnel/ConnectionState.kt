@@ -1,5 +1,7 @@
 package dev.shuriko.vpn.core.tunnel
 
+import dev.shuriko.vpn.protocol.VpnProtocol
+
 enum class ConnectionPhase { IDLE, PREPARING, PERMISSION, STARTING, ACTIVE, STOPPING, ERROR }
 
 enum class ConnectionFailureReason {
@@ -23,6 +25,7 @@ data class ConnectionState(
     val failureReason: ConnectionFailureReason = ConnectionFailureReason.NONE,
     val failureHint: String? = null,
     val troubleshootingGuide: String? = null,
+    val activeProtocol: VpnProtocol? = null,
 ) {
     val busy: Boolean
         get() = phase in listOf(
@@ -34,7 +37,11 @@ data class ConnectionState(
 }
 
 // Kept in memory only and cleared when the connection is abandoned.
-data class PreparedTunnel(val config: String, val expiresAtMs: Long)
+data class PreparedTunnel(
+    val config: String,
+    val expiresAtMs: Long,
+    val protocol: VpnProtocol = VpnProtocol.WIREGUARD,
+)
 
 class ConnectionFailure(
     message: String,

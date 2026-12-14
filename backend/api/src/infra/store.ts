@@ -105,13 +105,23 @@ export interface AccountStore {
   values(): Promise<string[]>
 }
 
+export type RedeemOnceOutcome = 'admitted' | 'idempotent_retry' | 'replayed'
+
 export interface Kv {
   get(key: string): Promise<string | null>
   getDelIfFieldEquals(key: string, field: string, expected: string): Promise<string | null>
   set(key: string, value: string, ttlSeconds: number): Promise<void>
   setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean>
+  redeemOnce(
+    key: string,
+    redemptionId: string,
+    ttlSeconds: number,
+    nowMs: number,
+    retryWindowMs: number,
+  ): Promise<RedeemOnceOutcome>
   del(key: string): Promise<void>
   incr(key: string, ttlSeconds: number): Promise<number>
+  incrBy(key: string, delta: number, ttlSeconds: number): Promise<number>
   sadd(key: string, member: string, ttlSeconds: number): Promise<void>
   smembers(key: string): Promise<string[]>
   srem(key: string, member: string): Promise<void>
@@ -175,13 +185,41 @@ export class MemoryKv implements Kv {
     return true
   }
 
+  async redeemOnce(
+    key: string,
+    redemptionId: string,
+    ttlSeconds: number,
+    nowMs: number,
+    retryWindowMs: number,
+  ): Promise<RedeemOnceOutcome> {
+    const existing = this.read(key)
+    if (!existing) {
+      const retryUntil = nowMs + retryWindowMs
+      await this.set(key, `${redemptionId}:${retryUntil}`, ttlSeconds)
+      return 'admitted'
+    }
+    const sep = existing.value.indexOf(':')
+    if (sep > 0) {
+      const storedId = existing.value.slice(0, sep)
+      const retryUntil = Number(existing.value.slice(sep + 1)) || 0
+      if (storedId === redemptionId && nowMs <= retryUntil) {
+        return 'idempotent_retry'
+      }
+    }
+    return 'replayed'
+  }
+
   async del(key: string): Promise<void> {
     this.entries.delete(key)
   }
 
   async incr(key: string, ttlSeconds: number): Promise<number> {
+    return this.incrBy(key, 1, ttlSeconds)
+  }
+
+  async incrBy(key: string, delta: number, ttlSeconds: number): Promise<number> {
     const current = this.read(key)
-    const next = (current ? Number(current.value) : 0) + 1
+    const next = (current ? Number(current.value) : 0) + delta
     this.entries.set(key, {
       value: String(next),
       expiresAt: current?.expiresAt ?? this.clock.now() + ttlSeconds * 1000,

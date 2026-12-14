@@ -7,7 +7,7 @@ import CryptoKit
 
 public struct IosServerNode: Identifiable, Equatable, Codable {
     public let id: String
-    public let label: String = ""
+    public let label: String
     public let region: String
     public let country: String
     public let endpoint: String
@@ -15,6 +15,31 @@ public struct IosServerNode: Identifiable, Equatable, Codable {
     public let agentUrl: String
     public let load: Int
     public let freeTier: Bool
+    public let healthyProtocols: [IosVpnProtocol]
+
+    public init(
+        id: String,
+        label: String = "",
+        region: String,
+        country: String,
+        endpoint: String,
+        publicKey: String,
+        agentUrl: String,
+        load: Int,
+        freeTier: Bool,
+        healthyProtocols: [IosVpnProtocol] = [.wireguard]
+    ) {
+        self.id = id
+        self.label = label
+        self.region = region
+        self.country = country
+        self.endpoint = endpoint
+        self.publicKey = publicKey
+        self.agentUrl = agentUrl
+        self.load = load
+        self.freeTier = freeTier
+        self.healthyProtocols = healthyProtocols
+    }
 
     public var countryName: String {
         let upper = country.uppercased()
@@ -93,6 +118,8 @@ public final class ShurikoIosVpnManager: ObservableObject {
     @Published public var killSwitch: Bool = true
     @Published public var lanBypass: Bool = true
     @Published public var selectedDns: String = "1.1.1.1, 1.0.0.1"
+    @Published public var protocolPreference: IosProtocolPreference = .auto
+    @Published public var activeProtocol: IosVpnProtocol? = nil
     @Published public var themeMode: String = "OBSIDIAN" // OBSIDIAN, ALABASTER, SYSTEM
     @Published public var statusMessage: String? = nil
     @Published public var isBusy: Bool = false
@@ -103,6 +130,8 @@ public final class ShurikoIosVpnManager: ObservableObject {
     private let spareTokenPool: IosSpareTokenPool
     private let deviceId: String
     private var telemetryTask: Task<Void, Never>?
+    private var activeResumeState: IosSessionResumeState?
+    private var cachedFastestProtocol: IosVpnProtocol?
     private var lastWgPrivateKey: String?
     private var lastServerPubKey: String?
     private var lastEndpoint: String?
@@ -506,7 +535,10 @@ public final class ShurikoIosVpnManager: ObservableObject {
 
     public func refreshServers() async {
         do {
-            let (status, rawData) = try await rawGet(url: apiBaseUrl + "/v1/servers", bearer: sessionToken)
+            let (status, rawData) = try await rawGet(
+                url: apiBaseUrl + "/v1/servers?includeMultiProtocol=true",
+                bearer: sessionToken
+            )
             guard status == 200 else { return }
             let list: [[String: Any]]
             if let arr = try? JSONSerialization.jsonObject(with: rawData) as? [[String: Any]] {
@@ -521,6 +553,22 @@ public final class ShurikoIosVpnManager: ObservableObject {
             }
             let parsed: [IosServerNode] = list.compactMap { item in
                 guard let id = item["id"] as? String else { return nil }
+                var healthy: [IosVpnProtocol] = []
+                if let protocols = item["protocols"] as? [String: Any] {
+                    if let wg = protocols["wireguard"] as? [String: Any],
+                       (wg["enabled"] as? Bool) == true, (wg["healthy"] as? Bool) == true {
+                        healthy.append(.wireguard)
+                    }
+                    if let hy2 = protocols["hysteria2"] as? [String: Any],
+                       (hy2["enabled"] as? Bool) == true, (hy2["healthy"] as? Bool) == true {
+                        healthy.append(.hysteria2)
+                    }
+                    if let vless = protocols["vless"] as? [String: Any],
+                       (vless["enabled"] as? Bool) == true, (vless["healthy"] as? Bool) == true {
+                        healthy.append(.vless)
+                    }
+                }
+                if healthy.isEmpty { healthy = [.wireguard] }
                 return IosServerNode(
                     id: id,
                     label: (item["label"] as? String) ?? "",
@@ -530,7 +578,8 @@ public final class ShurikoIosVpnManager: ObservableObject {
                     publicKey: (item["publicKey"] as? String) ?? "",
                     agentUrl: (item["agentUrl"] as? String) ?? "",
                     load: (item["load"] as? Int) ?? 15,
-                    freeTier: (item["freeTier"] as? Bool) ?? true
+                    freeTier: (item["freeTier"] as? Bool) ?? true,
+                    healthyProtocols: healthy
                 )
             }
             self.servers = parsed
@@ -574,97 +623,229 @@ public final class ShurikoIosVpnManager: ObservableObject {
         statusMessage = "Negotiating RSAPBSSA-SHA384-PSS blind token…"
 
         do {
-            let tokenMessageB64: String
-            let tokenSigB64: String
-            let tokenInfoB64: String
             let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+            let attempts = IosAutoProtocolSelector.buildAttemptOrder(
+                preference: protocolPreference,
+                healthyProtocols: Set(server.healthyProtocols),
+                cachedFastest: cachedFastestProtocol
+            )
+            guard !attempts.isEmpty else {
+                throw NSError(
+                    domain: "ShurikoVpnIos",
+                    code: 400,
+                    userInfo: [NSLocalizedDescriptionKey: "Selected protocol is unavailable on this server."]
+                )
+            }
 
-            if let spare = spareTokenPool.popValid(at: nowMs) {
-                keychain.writeString(spareTokenPool.serialize(), forKey: "spare_token_pool")
-                tokenMessageB64 = spare.prepared
-                tokenSigB64 = spare.signature
-                tokenInfoB64 = spare.info
-            } else {
-                // 1. Request Blind Token Grant (/v1/tokens/grant)
-                let (grantStatus, grantJson) = try await postJson(url: apiBaseUrl + "/v1/tokens/grant", body: [:], bearer: token)
-                if grantStatus == 403 {
-                    applyQuotaSnapshot(grantJson["quota"] as? [String: Any])
-                    if (grantJson["error"] as? String) == "quota_exceeded" {
-                        self.quotaExceeded = true
-                        spareTokenPool.clear()
-                        keychain.writeString(nil, forKey: "spare_token_pool")
-                        throw NSError(
-                            domain: "ShurikoVpnIos",
-                            code: 403,
-                            userInfo: [NSLocalizedDescriptionKey: "Monthly free bandwidth limit reached. Upgrade to Shuriko Pro to continue."]
+            let reusableResume = activeResumeState?.canResume(on: server.id, at: nowMs) == true ? activeResumeState : nil
+            var tokenMessageB64: String? = nil
+            var tokenSigB64: String? = nil
+            var tokenInfoB64: String? = nil
+
+            if reusableResume == nil {
+                let preferredTier: IosBlindTokenTier = (plan == "paid") ? .paid : .free16m
+                if let spare = spareTokenPool.popValid(preferredTier: preferredTier, at: nowMs) {
+                    keychain.writeString(spareTokenPool.serialize(), forKey: "spare_token_pool")
+                    tokenMessageB64 = spare.prepared
+                    tokenSigB64 = spare.signature
+                    tokenInfoB64 = spare.info
+                } else {
+                    // 1. Request v2 Blind Token Batch Grant (/v1/tokens/grant)
+                    var grantBody: [String: Any] = ["tokenVersion": 2, "count": 2]
+                    if plan != "paid" {
+                        grantBody["tierHint"] = "free_16m"
+                    }
+                    let (grantStatus, grantJson) = try await postJson(url: apiBaseUrl + "/v1/tokens/grant", body: grantBody, bearer: token)
+                    if grantStatus == 403 {
+                        applyQuotaSnapshot(grantJson["quota"] as? [String: Any])
+                        if (grantJson["error"] as? String) == "quota_exceeded" {
+                            self.quotaExceeded = true
+                            spareTokenPool.clear()
+                            keychain.writeString(nil, forKey: "spare_token_pool")
+                            throw NSError(
+                                domain: "ShurikoVpnIos",
+                                code: 403,
+                                userInfo: [NSLocalizedDescriptionKey: "Monthly free bandwidth limit reached. Upgrade to Shuriko Pro to continue."]
+                            )
+                        }
+                    }
+                    guard
+                        grantStatus == 200,
+                        let grantId = grantJson["grantId"] as? String,
+                        let infoB64 = grantJson["info"] as? String,
+                        let publicKeyPem = grantJson["publicKey"] as? String
+                    else {
+                        throw NSError(domain: "ShurikoVpnIos", code: grantStatus, userInfo: [NSLocalizedDescriptionKey: "Could not obtain token grant."])
+                    }
+
+                    // 2. Blind & Batch Sign (/v1/tokens/sign)
+                    let grantCount = max(1, min((grantJson["count"] as? Int) ?? 1, 6))
+                    let preparedItems = try BlindTokenIos.prepareBatch(
+                        publicKeyPem: publicKeyPem,
+                        infoBase64: infoB64,
+                        count: grantCount
+                    )
+                    let signBody: [String: Any] = preparedItems.count == 1
+                        ? ["grantId": grantId, "blindedMsg": preparedItems[0].blindedMsgBase64]
+                        : ["grantId": grantId, "blindedMsgs": preparedItems.map { $0.blindedMsgBase64 }]
+                    let (signStatus, signJson) = try await postJson(
+                        url: apiBaseUrl + "/v1/tokens/sign",
+                        body: signBody,
+                        bearer: token
+                    )
+                    let sigList: [String]
+                    if let arr = signJson["blindSigs"] as? [String], arr.count == preparedItems.count {
+                        sigList = arr
+                    } else if let single = signJson["blindSig"] as? String, preparedItems.count == 1 {
+                        sigList = [single]
+                    } else {
+                        throw NSError(domain: "ShurikoVpnIos", code: signStatus, userInfo: [NSLocalizedDescriptionKey: "Blind signature issuance failed."])
+                    }
+                    let metaExpMs = parseIosTokenInfoMetadata(infoB64)?.expiresAtMs ?? (nowMs + 6 * 3600 * 1000)
+                    for idx in 0..<preparedItems.count {
+                        let unblinded = try preparedItems[idx].finalize(blindSigBase64: sigList[idx])
+                        let msgB64 = preparedItems[idx].preparedMessage.base64EncodedString()
+                        if idx == 0 {
+                            tokenMessageB64 = msgB64
+                            tokenSigB64 = unblinded
+                            tokenInfoB64 = infoB64
+                        } else {
+                            spareTokenPool.add(
+                                IosUnusedBlindToken(prepared: msgB64, signature: unblinded, info: infoB64, expiresAtMs: metaExpMs),
+                                at: nowMs,
+                                maxCapacity: 8
+                            )
+                        }
+                    }
+                    keychain.writeString(spareTokenPool.serialize(), forKey: "spare_token_pool")
+                }
+            }
+
+            // 3. Negotiate with Exit Node across Auto fallback candidates, reusing sessionSecret
+            //    via POST /v1/session/resume so fallback burns 0 extra blind tokens.
+            phase = .connecting
+            let baseAgent = server.agentUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            var currentSecret = reusableResume?.sessionSecret
+            let wgKeys = IosWgKeyPair.generate()
+            var lastError: Error? = nil
+
+            for proto in attempts {
+                do {
+                    let isResume = (currentSecret != nil)
+                    let nodeUrl = baseAgent + (isResume ? "/v1/session/resume" : "/v1/session")
+                    var reqBody: [String: Any] = ["protocol": proto.rawValue]
+                    if let secret = currentSecret {
+                        reqBody["sessionSecret"] = secret
+                    } else {
+                        reqBody["message"] = tokenMessageB64 ?? ""
+                        reqBody["signature"] = tokenSigB64 ?? ""
+                        reqBody["info"] = tokenInfoB64 ?? ""
+                    }
+                    if proto == .wireguard {
+                        reqBody["wgPublicKey"] = wgKeys.publicKeyBase64
+                    }
+
+                    let (nodeStatus, nodeJson) = try await postJson(url: nodeUrl, body: reqBody, bearer: nil)
+                    guard nodeStatus == 200 else {
+                        throw NSError(domain: "ShurikoVpnIos", code: nodeStatus, userInfo: [NSLocalizedDescriptionKey: "Exit node rejected \(proto.displayName) handshake (HTTP \(nodeStatus))."])
+                    }
+                    if let secret = nodeJson["sessionSecret"] as? String, !secret.isEmpty {
+                        currentSecret = secret
+                    }
+                    let expSec = (nodeJson["expiresAt"] as? NSNumber)?.int64Value ?? ((nowMs / 1000) + 6 * 3600)
+                    let dnsList = selectedDns.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+
+                    switch proto {
+                    case .wireguard:
+                        guard
+                            let address = nodeJson["address"] as? String,
+                            let serverPubKey = nodeJson["serverPublicKey"] as? String,
+                            let endpoint = nodeJson["endpoint"] as? String
+                        else {
+                            throw NSError(domain: "ShurikoVpnIos", code: 500, userInfo: [NSLocalizedDescriptionKey: "Malformed WireGuard assignment."])
+                        }
+                        self.lastWgPrivateKey = wgKeys.privateKeyBase64
+                        self.lastAssignedAddress = address
+                        self.lastServerPubKey = serverPubKey
+                        self.lastEndpoint = endpoint
+                        let wgQuickConfig = buildWgQuickConfig(
+                            privateKey: wgKeys.privateKeyBase64,
+                            address: address,
+                            serverPubKey: serverPubKey,
+                            endpoint: endpoint
+                        )
+                        try await startNetworkExtensionTunnel(wgQuickConfig: wgQuickConfig, endpoint: endpoint)
+                        self.assignedIp = address
+
+                    case .vless:
+                        guard
+                            let uuid = nodeJson["uuid"] as? String,
+                            let endpoint = nodeJson["endpoint"] as? String,
+                            let sni = nodeJson["sni"] as? String,
+                            let realityPub = nodeJson["realityPublicKey"] as? String,
+                            let engineJson = IosEngineConfigBuilder.buildVlessConfigJson(
+                                tunFd: -1,
+                                endpoint: endpoint,
+                                uuid: uuid,
+                                flow: (nodeJson["flow"] as? String) ?? "xtls-rprx-vision",
+                                sni: sni,
+                                publicKey: realityPub,
+                                shortId: (nodeJson["shortId"] as? String) ?? "",
+                                fingerprint: (nodeJson["fingerprint"] as? String) ?? "ios",
+                                dns: dnsList.isEmpty ? ["1.1.1.1", "1.0.0.1"] : dnsList
+                            )
+                        else {
+                            throw NSError(domain: "ShurikoVpnIos", code: 500, userInfo: [NSLocalizedDescriptionKey: "Malformed VLESS assignment."])
+                        }
+                        try await startGoEngineNetworkExtension(engineConfigJson: engineJson, endpoint: endpoint, dnsServers: dnsList)
+                        self.assignedIp = "10.0.0.2/32"
+
+                    case .hysteria2:
+                        guard
+                            let auth = nodeJson["auth"] as? String,
+                            let endpoint = nodeJson["endpoint"] as? String,
+                            let sni = nodeJson["sni"] as? String,
+                            let engineJson = IosEngineConfigBuilder.buildHysteria2ConfigJson(
+                                tunFd: -1,
+                                endpoint: endpoint,
+                                auth: auth,
+                                sni: sni,
+                                certPinSha256: nodeJson["certPinSha256"] as? String,
+                                dns: dnsList.isEmpty ? ["1.1.1.1", "1.0.0.1"] : dnsList
+                            )
+                        else {
+                            throw NSError(domain: "ShurikoVpnIos", code: 500, userInfo: [NSLocalizedDescriptionKey: "Malformed Hysteria 2 assignment."])
+                        }
+                        try await startGoEngineNetworkExtension(engineConfigJson: engineJson, endpoint: endpoint, dnsServers: dnsList)
+                        self.assignedIp = "10.0.0.2/32"
+                    }
+
+                    self.activeProtocol = proto
+                    self.cachedFastestProtocol = proto
+                    if let secret = currentSecret {
+                        let tier = tokenInfoB64.flatMap { parseIosTokenInfoMetadata($0)?.tier }
+                            ?? reusableResume?.tier
+                            ?? ((plan == "paid") ? .paid : .free16m)
+                        self.activeResumeState = IosSessionResumeState(
+                            nodeId: server.id,
+                            agentUrl: server.agentUrl,
+                            sessionSecret: secret,
+                            activeProtocol: proto,
+                            tier: tier,
+                            createdAtMs: reusableResume?.createdAtMs ?? nowMs,
+                            lastActiveAtMs: nowMs,
+                            expiresAtMs: expSec * 1000
                         )
                     }
+                    self.phase = .connected
+                    self.statusMessage = "Protected via \(server.countryName) (\(proto.displayName))."
+                    startTelemetryLoop()
+                    return
+                } catch {
+                    lastError = error
                 }
-                guard
-                    grantStatus == 200,
-                    let grantId = grantJson["grantId"] as? String,
-                    let infoB64 = grantJson["info"] as? String,
-                    let publicKeyPem = grantJson["publicKey"] as? String
-                else {
-                    throw NSError(domain: "ShurikoVpnIos", code: grantStatus, userInfo: [NSLocalizedDescriptionKey: "Could not obtain token grant."])
-                }
-
-                // 2. Blind & Sign (/v1/tokens/sign)
-                let prepared = try BlindTokenIos.prepare(publicKeyPem: publicKeyPem, infoBase64: infoB64)
-                let (signStatus, signJson) = try await postJson(
-                    url: apiBaseUrl + "/v1/tokens/sign",
-                    body: ["grantId": grantId, "blindedMsg": prepared.blindedMsgBase64],
-                    bearer: token
-                )
-                guard signStatus == 200, let blindSigB64 = signJson["blindSig"] as? String else {
-                    throw NSError(domain: "ShurikoVpnIos", code: signStatus, userInfo: [NSLocalizedDescriptionKey: "Blind signature issuance failed."])
-                }
-                let unblindedSignatureB64 = try prepared.finalize(blindSigBase64: blindSigB64)
-                tokenMessageB64 = prepared.preparedMessage.base64EncodedString()
-                tokenSigB64 = unblindedSignatureB64
-                tokenInfoB64 = infoB64
             }
-
-            // 3. Exchange Unlinkable Token with Exit Node (${agentUrl}/v1/session) using fresh ephemeral WG keys
-            phase = .connecting
-            let wgKeys = IosWgKeyPair.generate()
-            let nodeUrl = server.agentUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/v1/session"
-            let (nodeStatus, nodeJson) = try await postJson(
-                url: nodeUrl,
-                body: [
-                    "message": tokenMessageB64,
-                    "signature": tokenSigB64,
-                    "info": tokenInfoB64,
-                    "wgPublicKey": wgKeys.publicKeyBase64
-                ],
-                bearer: nil
-            )
-            guard
-                nodeStatus == 200,
-                let address = nodeJson["address"] as? String,
-                let serverPubKey = nodeJson["serverPublicKey"] as? String,
-                let endpoint = nodeJson["endpoint"] as? String
-            else {
-                throw NSError(domain: "ShurikoVpnIos", code: nodeStatus, userInfo: [NSLocalizedDescriptionKey: "Exit node rejected session handshake."])
-            }
-
-            self.lastWgPrivateKey = wgKeys.privateKeyBase64
-            self.lastAssignedAddress = address
-            self.lastServerPubKey = serverPubKey
-            self.lastEndpoint = endpoint
-
-            let wgQuickConfig = buildWgQuickConfig(
-                privateKey: wgKeys.privateKeyBase64,
-                address: address,
-                serverPubKey: serverPubKey,
-                endpoint: endpoint
-            )
-
-            try await startNetworkExtensionTunnel(wgQuickConfig: wgQuickConfig, endpoint: endpoint)
-            self.assignedIp = address
-            self.phase = .connected
-            self.statusMessage = "Protected via \(server.countryName)."
-            startTelemetryLoop()
+            throw lastError ?? NSError(domain: "ShurikoVpnIos", code: 500, userInfo: [NSLocalizedDescriptionKey: "All VPN protocols failed."])
         } catch {
             self.phase = .error
             self.statusMessage = error.localizedDescription
@@ -753,6 +934,13 @@ public final class ShurikoIosVpnManager: ObservableObject {
                 ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == bundleId
             })?.connection.stopVPNTunnel()
         } catch {}
+
+        if let resume = activeResumeState {
+            activeResumeState = nil
+            let closeUrl = resume.agentUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/v1/session"
+            _ = try? await deleteJson(url: closeUrl, body: ["sessionSecret": resume.sessionSecret], bearer: nil)
+        }
+        activeProtocol = nil
         phase = .disconnected
         assignedIp = nil
         sessionSeconds = 0
@@ -774,6 +962,43 @@ public final class ShurikoIosVpnManager: ObservableObject {
         proto.serverAddress = endpoint
         proto.providerConfiguration = [
             "wgQuickConfig": wgQuickConfig,
+            "killSwitch": killSwitch,
+            "lanBypass": lanBypass
+        ]
+        proto.disconnectOnSleep = false
+        proto.includeAllNetworks = killSwitch
+        if #available(iOS 14.2, *) {
+            proto.excludeLocalNetworks = lanBypass
+            proto.enforceRoutes = killSwitch
+        }
+
+        manager.protocolConfiguration = proto
+        manager.localizedDescription = "Shuriko VPN"
+        manager.isEnabled = true
+
+        try await manager.saveToPreferences()
+        try await manager.loadFromPreferences()
+        try manager.connection.startVPNTunnel()
+    }
+
+    private func startGoEngineNetworkExtension(
+        engineConfigJson: String,
+        endpoint: String,
+        dnsServers: [String]
+    ) async throws {
+        let managers = try await NETunnelProviderManager.loadAllFromPreferences()
+        let manager = managers.first(where: {
+            ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == bundleId
+        }) ?? NETunnelProviderManager()
+
+        let remoteHost = endpoint.split(separator: ":").first.map(String.init) ?? "10.0.0.1"
+        let proto = NETunnelProviderProtocol()
+        proto.providerBundleIdentifier = bundleId
+        proto.serverAddress = endpoint
+        proto.providerConfiguration = [
+            "engineConfigJson": engineConfigJson,
+            "remoteAddress": remoteHost,
+            "dnsServers": dnsServers.isEmpty ? ["1.1.1.1", "1.0.0.1"] : dnsServers,
             "killSwitch": killSwitch,
             "lanBypass": lanBypass
         ]

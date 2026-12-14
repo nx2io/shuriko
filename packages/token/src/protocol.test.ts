@@ -3,7 +3,17 @@ import { describe, expect, test } from 'bun:test'
 import { RSAPBSSA } from '@cloudflare/blindrsa-ts'
 
 import { bytesToHex } from './bytes'
-import { decodeInfo, DEFAULT_EXP_SLOT_SECONDS, encodeInfo, quantizeExp } from './info'
+import {
+  decodeInfo,
+  DEFAULT_EXP_SLOT_SECONDS,
+  encodeInfo,
+  FREE_16M_MAX_BYTES,
+  FREE_256M_MAX_BYTES,
+  isFreeTier,
+  isLegacyV1Allowed,
+  quantizeExp,
+  tokenSessionMaxBytes,
+} from './info'
 import { finalizeToken, prepareAndBlind, signBlinded, verifyToken } from './protocol'
 import { loadTestSigningKey } from './test-key'
 
@@ -42,6 +52,61 @@ describe('token info', () => {
     const infoA = encodeInfo({ exp: early, kid: '1', tier: 'free' })
     const infoB = encodeInfo({ exp: late, kid: '1', tier: 'free' })
     expect(Buffer.from(infoA).equals(Buffer.from(infoB))).toBe(true)
+  })
+
+  test('round-trips v2 canonical metadata without node ID and rejects invalid version/tier pairs', () => {
+    const small = encodeInfo({ exp: 1_800_000_000, kid: '2', tier: 'free_16m' })
+    expect(new TextDecoder().decode(small)).toBe(
+      '{"exp":1800000000,"kid":"2","tier":"free_16m","v":2}',
+    )
+    expect(decodeInfo(small)).toEqual({
+      v: 2,
+      exp: 1_800_000_000,
+      kid: '2',
+      tier: 'free_16m',
+    })
+
+    const large = encodeInfo({ exp: 1_800_000_000, kid: '2', tier: 'free_256m', v: 2 })
+    expect(decodeInfo(large)).toEqual({
+      v: 2,
+      exp: 1_800_000_000,
+      kid: '2',
+      tier: 'free_256m',
+    })
+
+    const paidV2 = encodeInfo({ exp: 1_800_000_000, kid: '2', tier: 'paid', v: 2 })
+    expect(decodeInfo(paidV2)).toEqual({
+      v: 2,
+      exp: 1_800_000_000,
+      kid: '2',
+      tier: 'paid',
+    })
+
+    // Must reject node IDs or extra fields in blind token metadata
+    const withNid = new TextEncoder().encode(
+      '{"exp":1800000000,"kid":"2","nid":"eu-ie-1","tier":"free_16m","v":2}',
+    )
+    expect(() => decodeInfo(withNid)).toThrow('bad info')
+
+    // Must reject cross-version tier mismatches
+    expect(() => encodeInfo({ exp: 1_800_000_000, kid: '2', tier: 'free', v: 2 })).toThrow(
+      'bad tier',
+    )
+    expect(() => encodeInfo({ exp: 1_800_000_000, kid: '2', tier: 'free_16m', v: 1 })).toThrow(
+      'bad tier',
+    )
+
+    expect(isFreeTier('free')).toBe(true)
+    expect(isFreeTier('free_16m')).toBe(true)
+    expect(isFreeTier('free_256m')).toBe(true)
+    expect(isFreeTier('paid')).toBe(false)
+    expect(tokenSessionMaxBytes('free_16m')).toBe(FREE_16M_MAX_BYTES)
+    expect(tokenSessionMaxBytes('free_256m')).toBe(FREE_256M_MAX_BYTES)
+    expect(tokenSessionMaxBytes('paid')).toBeNull()
+
+    expect(isLegacyV1Allowed(1000, null)).toBe(true)
+    expect(isLegacyV1Allowed(1000, 2000)).toBe(true)
+    expect(isLegacyV1Allowed(2000, 2000)).toBe(false)
   })
 })
 

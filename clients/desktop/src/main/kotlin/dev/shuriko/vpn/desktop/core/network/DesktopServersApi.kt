@@ -3,6 +3,8 @@ package dev.shuriko.vpn.desktop.core.network
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.app.model.DesktopServersFetchResult
 import dev.shuriko.vpn.desktop.core.platform.DesktopNetworkProbe
+import dev.shuriko.vpn.protocol.NodeProtocolCapabilities
+import dev.shuriko.vpn.protocol.ServerCapabilitiesParser
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -22,7 +24,7 @@ class DesktopServersApi(
     private val networkProbe: DesktopNetworkProbe,
 ) {
     fun fetchServersResult(existingPingById: Map<String, Int?> = emptyMap()): DesktopServersFetchResult {
-        val res = http.get("/v1/servers")
+        val res = http.get("/v1/servers?includeMultiProtocol=true")
         if (res.status != 200) {
             val errKey = when (res.status) {
                 0 -> "auth_error_server_unreachable"
@@ -61,6 +63,9 @@ class DesktopServersApi(
                 val agentUrl = obj["agentUrl"]?.jsonPrimitive?.contentOrNull.orEmpty()
                 val load = obj["load"]?.jsonPrimitive?.intOrNull ?: 0
                 val freeTier = obj["freeTier"]?.jsonPrimitive?.booleanOrNull ?: true
+                val protocols = (obj["protocols"] as? JsonObject)?.let {
+                    runCatching { ServerCapabilitiesParser.parseProtocols(it) }.getOrNull()
+                } ?: NodeProtocolCapabilities.LEGACY_WIREGUARD_ONLY
                 DesktopServerNode(
                     id = id,
                     label = label,
@@ -71,6 +76,7 @@ class DesktopServersApi(
                     load = load.coerceIn(0, 100),
                     freeTier = freeTier,
                     agentUrl = agentUrl,
+                    protocols = protocols,
                 )
             }
         }

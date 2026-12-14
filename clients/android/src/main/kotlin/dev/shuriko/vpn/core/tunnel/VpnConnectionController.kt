@@ -111,6 +111,7 @@ class VpnConnectionController(
                         phase = ConnectionPhase.ACTIVE,
                         message = "VPN tunnel active",
                         expiresAtMs = prepared.expiresAtMs,
+                        activeProtocol = prepared.protocol,
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -185,6 +186,7 @@ class VpnConnectionController(
                         phase = ConnectionPhase.ACTIVE,
                         message = "VPN tunnel active",
                         expiresAtMs = prepared.expiresAtMs,
+                        activeProtocol = prepared.protocol,
                     )
                 }
             } catch (cancelled: CancellationException) {
@@ -373,6 +375,7 @@ class VpnConnectionController(
                         phase = ConnectionPhase.ACTIVE,
                         message = "VPN tunnel active",
                         expiresAtMs = prepared.expiresAtMs,
+                        activeProtocol = prepared.protocol,
                     )
                 }
             } catch (cancelled: CancellationException) {

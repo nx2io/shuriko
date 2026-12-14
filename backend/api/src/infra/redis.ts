@@ -1,5 +1,5 @@
 import { Logger } from '../shared/log'
-import type { Kv } from './store'
+import type { Kv, RedeemOnceOutcome } from './store'
 
 export type RedisClient = {
   send(command: string, args: string[]): Promise<unknown>
@@ -204,15 +204,64 @@ export class RedisKv implements Kv {
     return result === 'OK'
   }
 
+  async redeemOnce(
+    key: string,
+    redemptionId: string,
+    ttlSeconds: number,
+    nowMs: number,
+    retryWindowMs: number,
+  ): Promise<RedeemOnceOutcome> {
+    const script = [
+      "local existing = redis.call('GET', KEYS[1])",
+      'if not existing then',
+      '  local retryUntil = tonumber(ARGV[3]) + tonumber(ARGV[4])',
+      "  redis.call('SET', KEYS[1], ARGV[1] .. ':' .. tostring(retryUntil), 'EX', tonumber(ARGV[2]))",
+      "  return 'admitted'",
+      'end',
+      "local sep = string.find(existing, ':', 1, true)",
+      'if sep then',
+      '  local storedId = string.sub(existing, 1, sep - 1)',
+      '  local retryUntil = tonumber(string.sub(existing, sep + 1)) or 0',
+      '  if storedId == ARGV[1] and tonumber(ARGV[3]) <= retryUntil then',
+      "    return 'idempotent_retry'",
+      '  end',
+      'end',
+      "return 'replayed'",
+    ].join('\n')
+    const reply = await this.sendWithReconnect('redeem_once', 'EVAL', [
+      script,
+      '1',
+      key,
+      redemptionId,
+      String(ttlSeconds),
+      String(nowMs),
+      String(retryWindowMs),
+    ])
+    if (reply === 'admitted' || reply === 'idempotent_retry') {
+      return reply
+    }
+    return 'replayed'
+  }
+
   async del(key: string): Promise<void> {
     await this.sendWithReconnect('del', 'DEL', [key])
   }
 
   async incr(key: string, ttlSeconds: number): Promise<number> {
+    return this.incrBy(key, 1, ttlSeconds)
+  }
+
+  async incrBy(key: string, delta: number, ttlSeconds: number): Promise<number> {
     const script =
-      "local v = redis.call('INCR', KEYS[1]); if v == 1 then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[1])) end; return v"
+      "local v = redis.call('INCRBY', KEYS[1], tonumber(ARGV[1])); if v == tonumber(ARGV[1]) then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2])) end; return v"
     const next = Number(
-      await this.sendWithReconnect('incr', 'EVAL', [script, '1', key, String(ttlSeconds)]),
+      await this.sendWithReconnect('incr_by', 'EVAL', [
+        script,
+        '1',
+        key,
+        String(delta),
+        String(ttlSeconds),
+      ]),
     )
     return next
   }

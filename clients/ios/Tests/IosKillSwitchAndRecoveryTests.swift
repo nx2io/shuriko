@@ -199,6 +199,60 @@ struct IosKillSwitchAndRecoveryTestRunner {
         assertEqual(noKsOutcome, .stoppedWithoutKillSwitch(reason: "control_plane_unreachable"), "Without kill switch, stop cleanly")
         assertEqual(noKsEngine.state, .stopped, "Engine stopped without kill switch")
 
-        print("PASS: all Stage 0 iOS WireGuard & kill-switch recovery tests succeeded!")
+        // Test 8 (Stage 3): v2 blind token metadata parsing & tier-prioritized spare pool pop
+        let expSec = (nowMs / 1000) + 3600
+        let info16m = Data("{\"exp\":\(expSec),\"kid\":\"k1\",\"tier\":\"free_16m\",\"v\":2}".utf8).base64EncodedString()
+        let info256m = Data("{\"exp\":\(expSec + 60),\"kid\":\"k1\",\"tier\":\"free_256m\",\"v\":2}".utf8).base64EncodedString()
+        let parsed16m = parseIosTokenInfoMetadata(info16m)
+        assertEqual(parsed16m?.version, 2, "v2 token version")
+        assertEqual(parsed16m?.tier, .free16m, "v2 free_16m tier")
+
+        let v2Pool = IosSpareTokenPool(initialTokens: [
+            IosUnusedBlindToken(prepared: "p-256", signature: "s-256", info: info256m, expiresAtMs: (expSec + 60) * 1000),
+            IosUnusedBlindToken(prepared: "p-16", signature: "s-16", info: info16m, expiresAtMs: expSec * 1000)
+        ])
+        assertEqual(v2Pool.popValid(preferredTier: .free16m, at: nowMs)?.prepared, "p-16", "prefer free_16m spare first")
+        assertEqual(v2Pool.popValid(preferredTier: .free256m, at: nowMs)?.prepared, "p-256", "upgrade to free_256m spare")
+        assertEqual(v2Pool.count(at: nowMs), 0, "pool empty after atomic pops")
+
+        // Test 9 (Stage 3): AutoProtocolSelector & SessionResumeState (30m idle / 6h free cap)
+        let allHealthy: Set<IosVpnProtocol> = [.wireguard, .hysteria2, .vless]
+        assertEqual(
+            IosAutoProtocolSelector.buildAttemptOrder(preference: .auto, healthyProtocols: allHealthy, cachedFastest: .vless),
+            [.vless, .wireguard, .hysteria2],
+            "Auto puts cached fastest first then WG -> Hy2 -> VLESS"
+        )
+        assertEqual(
+            IosAutoProtocolSelector.buildAttemptOrder(preference: .hysteria2, healthyProtocols: [.wireguard, .vless], cachedFastest: nil),
+            [],
+            "Forced unhealthy protocol yields empty attempts"
+        )
+        let resume = IosSessionResumeState(
+            nodeId: "eu-1",
+            agentUrl: "https://203.0.113.10:3001",
+            sessionSecret: "ios-secret-12345678901234567890",
+            activeProtocol: .wireguard,
+            tier: .free16m,
+            createdAtMs: nowMs - 60_000,
+            lastActiveAtMs: nowMs - 10_000,
+            expiresAtMs: expSec * 1000
+        )
+        assertTrue(resume.canResume(on: "eu-1", at: nowMs), "Same-node active session can resume with 0 extra tokens")
+        assertTrue(!resume.canResume(on: "us-1", at: nowMs), "Different node cannot resume")
+        assertTrue(!resume.canResume(on: "eu-1", at: nowMs + 31 * 60 * 1000), "Idle > 30m expires resume")
+
+        // Test 10 (Stage 3): iOS engine config builder enforces mobile_memory_mode=true for 50 MiB Jetsam
+        let vlessJson = IosEngineConfigBuilder.buildVlessConfigJson(
+            tunFd: 9,
+            endpoint: "203.0.113.10:443",
+            uuid: "11111111-2222-3333-4444-555555555555",
+            sni: "www.microsoft.com",
+            publicKey: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+            shortId: "a1b2c3d4"
+        )
+        assertTrue(vlessJson?.contains("\"mobile_memory_mode\":true") == true, "iOS engine JSON must enable mobile_memory_mode")
+        assertTrue(vlessJson?.contains("\"xtls-rprx-vision\"") == true, "iOS VLESS JSON must set Vision flow")
+
+        print("PASS: all Stage 0 + Stage 3 iOS multi-protocol & kill-switch recovery tests succeeded!")
     }
 }

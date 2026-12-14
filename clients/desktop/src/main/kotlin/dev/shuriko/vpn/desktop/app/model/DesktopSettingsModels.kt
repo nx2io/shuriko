@@ -1,5 +1,7 @@
 package dev.shuriko.vpn.desktop.app.model
 
+import dev.shuriko.vpn.protocol.ProtocolPreference
+
 enum class DesktopHomeViewMode(val storageKey: String) {
     MAP("map"),
     SIMPLE("simple");
@@ -50,7 +52,26 @@ enum class DesktopVpnProtocolOption(
         labelKey = "protocol_wg_label",
         descKey = "protocol_wg_desc",
         enabled = true,
+    ),
+    VLESS(
+        storageKey = "vless",
+        labelKey = "protocol_vless_label",
+        descKey = "protocol_vless_desc",
+        enabled = true,
+    ),
+    HYSTERIA2(
+        storageKey = "hysteria2",
+        labelKey = "protocol_hy2_label",
+        descKey = "protocol_hy2_desc",
+        enabled = true,
     );
+
+    fun toProtocolPreference(): ProtocolPreference = when (this) {
+        AUTOMATIC -> ProtocolPreference.AUTO
+        WIREGUARD -> ProtocolPreference.WIREGUARD
+        VLESS -> ProtocolPreference.VLESS
+        HYSTERIA2 -> ProtocolPreference.HYSTERIA2
+    }
 
     companion object {
         fun fromKey(key: String?): DesktopVpnProtocolOption =

@@ -16,9 +16,15 @@
 -keep class dev.shuriko.vpn.core.tunnel.WireGuardGoBridge { *; }
 -keep class dev.shuriko.vpn.core.tunnel.ShurikoVpnMonitorService { *; }
 
-# Shared Kotlin/JVM core (:core) blind-token cryptography & WireGuard helpers
+# Shared Kotlin/JVM core (:core) blind-token cryptography, protocol policy & WireGuard helpers
 -keep class dev.shuriko.vpn.token.** { *; }
 -keep class dev.shuriko.vpn.connect.** { *; }
+-keep class dev.shuriko.vpn.protocol.** { *; }
+
+# Clean Pure Go multi-protocol engine (gomobile AAR when bundled)
+-keep class dev.shuriko.vpn.engine.** { *; }
+-dontwarn dev.shuriko.vpn.engine.**
+-keep class dev.shuriko.vpn.core.tunnel.ShurikoEngineBridge { *; }
 
 # RevenueCat & Google Play Billing Client
 -keep class com.revenuecat.purchases.** { *; }

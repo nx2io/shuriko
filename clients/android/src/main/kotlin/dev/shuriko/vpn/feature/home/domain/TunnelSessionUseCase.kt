@@ -14,18 +14,29 @@ import dev.shuriko.vpn.core.network.AppCheckTokenProvider
 import dev.shuriko.vpn.core.network.BlindTokenClient
 import dev.shuriko.vpn.core.network.ControlApi
 import dev.shuriko.vpn.core.network.HeldToken
+import dev.shuriko.vpn.core.network.MultiProtocolSessionClient
 import dev.shuriko.vpn.core.network.WireGuardSessionClient
 import dev.shuriko.vpn.core.tunnel.ConnectionFailure
 import dev.shuriko.vpn.core.tunnel.ConnectionFailureReason
 import dev.shuriko.vpn.core.tunnel.ConnectionPhase
 import dev.shuriko.vpn.core.tunnel.PreparedTunnel
+import dev.shuriko.vpn.core.tunnel.ShurikoEngineBridge
 import dev.shuriko.vpn.core.tunnel.VpnConnectionController
 import dev.shuriko.vpn.core.tunnel.wireGuardConfig
 import dev.shuriko.vpn.feature.servers.model.ServerNode
 import dev.shuriko.vpn.feature.servers.model.ServersListState
 import dev.shuriko.vpn.feature.settings.model.LocalNetworkOption
 import dev.shuriko.vpn.feature.settings.model.SplitTunnelingMode
+import dev.shuriko.vpn.protocol.AutoProtocolSelector
+import dev.shuriko.vpn.protocol.NetworkProtocolCache
+import dev.shuriko.vpn.protocol.ProtocolConfigBuilder
+import dev.shuriko.vpn.protocol.ProtocolPreference
+import dev.shuriko.vpn.protocol.SessionAssignment
+import dev.shuriko.vpn.protocol.SessionResumeState
+import dev.shuriko.vpn.protocol.VpnProtocol
+import dev.shuriko.vpn.token.BlindTokenTier
 import dev.shuriko.vpn.token.SpareTokenPool
+import dev.shuriko.vpn.token.parseTokenInfoMetadata
 
 /**
  * Orchestrates VPN connect policy evaluation, blind-token acquisition, fallback server negotiation,
@@ -38,6 +49,28 @@ class TunnelSessionUseCase(
     companion object {
         @Volatile
         private var activeSessionParams: ActiveSessionParams? = null
+
+        @Volatile
+        var activeResumeState: SessionResumeState? = null
+            internal set
+
+        val networkProtocolCache: NetworkProtocolCache = NetworkProtocolCache()
+    }
+
+    /**
+     * Voluntary disconnect teardown (`DELETE /v1/session`) so the exit node immediately purges
+     * ephemeral WG keys, VLESS UUIDs, and Hysteria 2 credentials from RAM.
+     */
+    fun teardownActiveSessionOnNode() {
+        val state = activeResumeState ?: return
+        activeResumeState = null
+        runCatching {
+            MultiProtocolSessionClient.closeSession(
+                agentUrl = state.agentUrl,
+                sessionSecret = state.sessionSecret,
+                addressCache = api.addressCache,
+            )
+        }
     }
 
     fun evaluateConnectStep(
@@ -231,22 +264,86 @@ class TunnelSessionUseCase(
                 )
             }
 
-            fun requestWithCurrentHeld(): PreparedTunnel = WireGuardSessionClient.requestTunnelWithRetry(
-                candidateServers = candidateServers,
-                held = held,
-                dnsOverride = snapshot.dnsServer.dnsValue,
-                localNetwork = snapshot.localNetwork,
-                includedApplications = included,
-                excludedApplications = excluded,
-                addressCache = api.addressCache,
-                onProgress = { msg -> connection.updateProgress(msg, held.expiresAtMs) },
-                onServerConnected = { chosenServer ->
-                    if (chosenServer.id != primaryServer.id) {
-                        onServerSelected(chosenServer)
+            fun requestWithCurrentHeld(): PreparedTunnel {
+                val preference: ProtocolPreference = snapshot.vpnProtocol.toProtocolPreference()
+                val primaryHealthy = primaryServer.healthyProtocols()
+                val cachedFastest = networkProtocolCache.getFastest("android-default")
+                val attemptOrder = AutoProtocolSelector.buildAttemptOrder(
+                    preference = preference,
+                    healthyProtocols = primaryHealthy,
+                    cachedFastest = cachedFastest,
+                )
+                val useMultiProtocolPath = ShurikoEngineBridge.isAvailable() ||
+                    preference == ProtocolPreference.VLESS ||
+                    preference == ProtocolPreference.HYSTERIA2 ||
+                    (activeResumeState?.canResumeOn(primaryServer.id, System.currentTimeMillis()) == true)
+
+                if (useMultiProtocolPath && attemptOrder.isNotEmpty()) {
+                    val effectiveAttempts = if (ShurikoEngineBridge.isAvailable()) {
+                        attemptOrder
+                    } else {
+                        attemptOrder.filter { it == VpnProtocol.WIREGUARD }.ifEmpty { attemptOrder }
                     }
-                },
-                onSessionNegotiated = { params -> activeSessionParams = params },
-            )
+                    val negotiated = MultiProtocolSessionClient.negotiateWithAutoFallback(
+                        nodeId = primaryServer.id,
+                        agentUrl = primaryServer.agentUrl,
+                        attemptOrder = effectiveAttempts,
+                        held = held,
+                        resumeState = activeResumeState,
+                        addressCache = api.addressCache,
+                        onProtocolAttempt = { proto ->
+                            connection.updateProgress(
+                                "Connecting via ${proto.displayName}…",
+                                held.expiresAtMs,
+                            )
+                        },
+                    )
+                    val assignment = negotiated.assignment
+                    networkProtocolCache.recordSuccess("android-default", assignment.protocol)
+                    val nowMs = System.currentTimeMillis()
+                    val tier = held.info?.let { parseTokenInfoMetadata(it)?.tier }
+                        ?: if (snapshot.plan == "paid") BlindTokenTier.PAID else BlindTokenTier.FREE_16M
+                    assignment.sessionSecret?.let { secret ->
+                        activeResumeState = SessionResumeState(
+                            nodeId = primaryServer.id,
+                            agentUrl = primaryServer.agentUrl,
+                            sessionSecret = secret,
+                            activeProtocol = assignment.protocol,
+                            tier = tier,
+                            createdAtMs = activeResumeState?.takeIf { it.nodeId == primaryServer.id }?.createdAtMs ?: nowMs,
+                            lastActiveAtMs = nowMs,
+                            expiresAtMs = assignment.expiresAtSeconds * 1000L,
+                            wgPrivateKey = negotiated.wgPrivateKey,
+                            wgPublicKey = negotiated.wgPublicKey,
+                        )
+                    }
+                    return buildPreparedTunnelFromAssignment(
+                        assignment = assignment,
+                        wgPrivateKey = negotiated.wgPrivateKey,
+                        dnsOverride = snapshot.dnsServer.dnsValue,
+                        localNetwork = snapshot.localNetwork,
+                        includedApplications = included,
+                        excludedApplications = excluded,
+                    )
+                }
+
+                return WireGuardSessionClient.requestTunnelWithRetry(
+                    candidateServers = candidateServers,
+                    held = held,
+                    dnsOverride = snapshot.dnsServer.dnsValue,
+                    localNetwork = snapshot.localNetwork,
+                    includedApplications = included,
+                    excludedApplications = excluded,
+                    addressCache = api.addressCache,
+                    onProgress = { msg -> connection.updateProgress(msg, held.expiresAtMs) },
+                    onServerConnected = { chosenServer ->
+                        if (chosenServer.id != primaryServer.id) {
+                            onServerSelected(chosenServer)
+                        }
+                    },
+                    onSessionNegotiated = { params -> activeSessionParams = params },
+                )
+            }
 
             try {
                 requestWithCurrentHeld()
@@ -304,6 +401,71 @@ class TunnelSessionUseCase(
             excludedApplications = excluded,
         )
         connection.reconfigureActive(updatedConfig)
+    }
+
+    private fun buildPreparedTunnelFromAssignment(
+        assignment: SessionAssignment,
+        wgPrivateKey: String?,
+        dnsOverride: String?,
+        localNetwork: LocalNetworkOption,
+        includedApplications: Set<String>,
+        excludedApplications: Set<String>,
+    ): PreparedTunnel {
+        val expiresAtMs = assignment.expiresAtSeconds * 1000L
+        if (assignment is SessionAssignment.WireGuard) {
+            val privKey = wgPrivateKey ?: error("Missing ephemeral WireGuard private key")
+            val effectiveDns = dnsOverride?.takeIf { it.isNotBlank() } ?: assignment.dns
+            val effectiveAllowedIps = resolveAllowedIps(
+                targetOs = TargetOs.ANDROID,
+                lanBypassEnabled = localNetwork == LocalNetworkOption.REACHABLE,
+                dns = effectiveDns,
+                baseAllowedIps = assignment.allowedIps,
+            )
+            activeSessionParams = ActiveSessionParams(
+                privateKey = privKey,
+                address = assignment.address,
+                defaultDns = assignment.dns,
+                serverPublicKey = assignment.serverPublicKey,
+                endpoint = assignment.endpoint,
+                serverAllowedIps = assignment.allowedIps,
+                persistentKeepalive = assignment.persistentKeepalive,
+                expiresAtMs = expiresAtMs,
+            )
+            return PreparedTunnel(
+                config = wireGuardConfig(
+                    privateKey = privKey,
+                    address = assignment.address,
+                    dns = effectiveDns,
+                    peerPublicKey = assignment.serverPublicKey,
+                    endpoint = assignment.endpoint,
+                    allowedIps = effectiveAllowedIps,
+                    persistentKeepalive = assignment.persistentKeepalive,
+                    includedApplications = includedApplications,
+                    excludedApplications = excludedApplications,
+                ),
+                expiresAtMs = expiresAtMs,
+                protocol = VpnProtocol.WIREGUARD,
+            )
+        }
+        val dnsList = dnsOverride
+            ?.split(',')
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?.ifEmpty { listOf("1.1.1.1", "1.0.0.1") }
+            ?: listOf("1.1.1.1", "1.0.0.1")
+        val engineJson = ProtocolConfigBuilder.buildEngineStartConfigJson(
+            assignment = assignment,
+            tunFd = -1,
+            wgPrivateKey = wgPrivateKey,
+            dnsServers = dnsList,
+            mtu = 1280,
+            mobileMemoryMode = true,
+        )
+        return PreparedTunnel(
+            config = engineJson,
+            expiresAtMs = expiresAtMs,
+            protocol = assignment.protocol,
+        )
     }
 
     private fun resolveSplitTunnelApps(snapshot: AppUiState): Pair<Set<String>, Set<String>> {

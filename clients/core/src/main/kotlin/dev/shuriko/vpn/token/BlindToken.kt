@@ -1,8 +1,14 @@
 package dev.shuriko.vpn.token
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import java.math.BigInteger
 import java.security.KeyFactory
 import java.security.MessageDigest
+import java.security.SecureRandom
 import java.security.interfaces.RSAPublicKey
 import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
@@ -64,6 +70,110 @@ object BlindToken {
         val signature = BigInteger(1, blindSignature).multiply(BigInteger(1, inverse)).mod(modulus)
         return i2osp(signature, width)
     }
+
+    /**
+     * Blinds [count] (1..6) fresh random 32-byte messages under the same [info] for
+     * Stage 1 batch signing (`POST /v1/tokens/grant` + `POST /v1/tokens/sign` with `blindedMsgs`).
+     */
+    fun blindBatch(
+        modulus: BigInteger,
+        info: ByteArray,
+        count: Int,
+        random: SecureRandom = SecureRandom(),
+    ): List<Blinded> {
+        require(count in 1..MAX_BATCH_SIGN_COUNT) { "batch count must be in 1..$MAX_BATCH_SIGN_COUNT" }
+        val width = (modulus.bitLength() + 7) / 8
+        return List(count) {
+            val msg = ByteArray(32).also { random.nextBytes(it) }
+            val tape = object : Iterator<ByteArray> {
+                private var step = 0
+                override fun hasNext(): Boolean = true
+                override fun next(): ByteArray {
+                    val size = when (step++) {
+                        0 -> 32
+                        1 -> 48
+                        else -> width
+                    }
+                    return ByteArray(size).also { random.nextBytes(it) }
+                }
+            }
+            blind(modulus, msg, info, tape)
+        }
+    }
+
+    fun finalizeBatch(
+        modulus: BigInteger,
+        blindSignatures: List<ByteArray>,
+        blindedItems: List<Blinded>,
+    ): List<ByteArray> {
+        require(blindSignatures.size == blindedItems.size) { "blind signature count mismatch" }
+        return blindSignatures.indices.map { i ->
+            finalize(modulus, blindSignatures[i], blindedItems[i].inverse)
+        }
+    }
+
+    const val MAX_BATCH_SIGN_COUNT = 6
+}
+
+enum class BlindTokenTier(val wireName: String, val maxSessionBytes: Long?) {
+    FREE_V1("free", 2L * 1024L * 1024L * 1024L),
+    FREE_16M("free_16m", 16L * 1024L * 1024L),
+    FREE_256M("free_256m", 256L * 1024L * 1024L),
+    PAID("paid", null),
+    ;
+
+    val isFree: Boolean get() = this != PAID
+
+    companion object {
+        fun fromWireName(value: String?): BlindTokenTier? =
+            entries.firstOrNull { it.wireName == value }
+    }
+}
+
+data class TokenInfoMetadata(
+    val version: Int,
+    val expSeconds: Long,
+    val kid: String,
+    val tier: BlindTokenTier,
+) {
+    val expiresAtMs: Long get() = expSeconds * 1000L
+}
+
+/**
+ * Parses a base64-encoded (or raw JSON) Stage 1 `info` payload (`v: 1` or `v: 2`)
+ * without logging or retaining sensitive token material.
+ */
+fun parseTokenInfoMetadata(infoBase64OrJson: String): TokenInfoMetadata? {
+    val trimmed = infoBase64OrJson.trim()
+    if (trimmed.isEmpty()) return null
+    val jsonText = if (trimmed.startsWith("{")) {
+        trimmed
+    } else {
+        runCatching {
+            String(Base64.getDecoder().decode(trimmed), Charsets.UTF_8)
+        }.getOrElse {
+            runCatching {
+                String(Base64.getUrlDecoder().decode(trimmed), Charsets.UTF_8)
+            }.getOrNull() ?: return null
+        }
+    }
+    return runCatching {
+        val obj = Json.parseToJsonElement(jsonText).jsonObject
+        val v = obj["v"]?.jsonPrimitive?.intOrNull ?: return null
+        val exp = obj["exp"]?.jsonPrimitive?.longOrNull ?: return null
+        val kid = obj["kid"]?.jsonPrimitive?.content ?: return null
+        val tier = BlindTokenTier.fromWireName(obj["tier"]?.jsonPrimitive?.content) ?: return null
+        if (v != 1 && v != 2) return null
+        TokenInfoMetadata(version = v, expSeconds = exp, kid = kid, tier = tier)
+    }.getOrNull()
+}
+
+/**
+ * Encodes a canonical `v: 2` token info byte array matching `@vpn/token` `encodeInfo`.
+ */
+fun encodeCanonicalInfoV2(expSeconds: Long, kid: String, tier: BlindTokenTier): ByteArray {
+    require(tier != BlindTokenTier.FREE_V1) { "v2 token info requires free_16m, free_256m, or paid" }
+    return """{"exp":$expSeconds,"kid":"$kid","tier":"${tier.wireName}","v":2}""".toByteArray(Charsets.UTF_8)
 }
 
 /**

@@ -17,7 +17,7 @@ import { StaticLimits } from './infra/limits'
 import type { PlayVerifier } from './infra/play'
 import type { RevenueCatVerifier } from './infra/revenuecat'
 import { type AdVerifier, KeyedAdVerifier } from './infra/ssv'
-import { MemoryAccounts, MemoryKv } from './infra/store'
+import { type Kv, MemoryAccounts, MemoryKv } from './infra/store'
 import type { StripeVerifier } from './infra/stripe'
 import { BillingProviderFactory } from './modules/billing/billing.factory'
 import { AccountEntitlementRepository } from './modules/billing/entitlement.repository'
@@ -49,6 +49,7 @@ export async function createTestApi(options?: {
   googleOAuth?: GoogleOAuthCodeExchanger
   appEnv?: 'development' | 'production'
   env?: Record<string, string | undefined>
+  kv?: Kv
 }) {
   const clock = manualClock(Date.parse('2026-10-16T00:00:00Z'))
   const config = loadConfig({
@@ -77,7 +78,7 @@ export async function createTestApi(options?: {
   const signer = await signerFromPrivateKey(privateKey, publicKeyPem, config.kid)
   const log = new Logger()
   const metrics = new Metrics()
-  const kv = new MemoryKv(clock)
+  const kv = options?.kv ?? new MemoryKv(clock)
   const accounts = new MemoryAccounts()
   const dummyPasswordHash = await hashPassword('not-a-user-password', config.argon2)
   const deps: ApiDeps = {

@@ -1,6 +1,8 @@
 package dev.shuriko.vpn.desktop.app.model
 
 import dev.shuriko.vpn.connect.computeServerAutoScore
+import dev.shuriko.vpn.protocol.NodeProtocolCapabilities
+import dev.shuriko.vpn.protocol.VpnProtocol
 import java.util.Locale
 
 enum class DesktopServerFilter(val labelKey: String) {
@@ -26,7 +28,9 @@ data class DesktopServerNode(
     val freeTier: Boolean,
     val agentUrl: String,
     val pingMs: Int? = null,
+    val protocols: NodeProtocolCapabilities = NodeProtocolCapabilities.LEGACY_WIREGUARD_ONLY,
 ) {
+    fun healthyProtocols(): Set<VpnProtocol> = protocols.healthyProtocols(legacyWireGuardFallback = true)
     val flagCode: String?
         get() = country
             .lowercase(Locale.US)

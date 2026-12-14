@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.connect
 
+import dev.shuriko.vpn.protocol.VpnProtocol
 import java.io.File
 import java.nio.charset.StandardCharsets
 
@@ -371,6 +372,33 @@ class OsDesktopKillSwitchDriver(
             val port = portStr.toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
             val ip = ControlPlaneAddressCache.normalizeIpLiteral(host) ?: return null
             return KillSwitchEndpoint(ip = ip, port = port, protocol = protocol)
+        }
+
+        /**
+         * Builds the single active exit endpoint rule for [vpnProtocol]:
+         * - WireGuard -> UDP 51820 (or node-configured WG port)
+         * - Hysteria 2 -> UDP 443 (or node-configured Hy2 port)
+         * - VLESS + REALITY -> TCP 443 (or node-configured VLESS port)
+         */
+        fun endpointForVpnProtocol(
+            endpointOrIp: String,
+            vpnProtocol: VpnProtocol,
+            portOverride: Int? = null,
+        ): KillSwitchEndpoint? {
+            val parsed = parseEndpointString(endpointOrIp, vpnProtocol.transport)
+            if (parsed != null) {
+                return if (portOverride != null && portOverride in 1..65535) {
+                    parsed.copy(port = portOverride)
+                } else {
+                    parsed
+                }
+            }
+            val ip = ControlPlaneAddressCache.normalizeIpLiteral(endpointOrIp) ?: return null
+            return KillSwitchEndpoint(
+                ip = ip,
+                port = portOverride?.takeIf { it in 1..65535 } ?: vpnProtocol.defaultPort,
+                protocol = vpnProtocol.transport,
+            )
         }
 
         internal fun defaultRunWithStdin(

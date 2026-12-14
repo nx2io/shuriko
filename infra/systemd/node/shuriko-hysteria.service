@@ -1,0 +1,28 @@
+[Unit]
+Description=Shuriko VPN Hysteria 2 Server (UDP 443, localhost HTTP auth)
+After=network-online.target nftables.service shuriko-node.service shuriko-cert-sync.service
+Wants=network-online.target shuriko-cert-sync.service
+Requires=shuriko-node.service
+
+[Service]
+Type=simple
+User=shuriko-hysteria
+Group=shuriko-hysteria
+Environment=HYSTERIA_LOG_LEVEL=error
+Environment=HYSTERIA_LOG_FORMAT=json
+ExecStart=/usr/local/bin/hysteria server -c /etc/shuriko-hysteria/config.yaml
+Restart=always
+RestartSec=3
+# Suppress client connection logs; errors only
+StandardOutput=null
+StandardError=journal
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/etc/shuriko-hysteria
+
+[Install]
+WantedBy=multi-user.target

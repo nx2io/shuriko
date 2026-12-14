@@ -10,9 +10,11 @@ export interface WireGuard {
   removePeer(publicKey: string): Promise<void>
   peers(): Promise<PeerStat[]>
   setPeerBandwidthLimit?(address: string, rateMbps: number): Promise<void>
+  isHealthy?(): Promise<boolean>
 }
 
 export class MemoryDriver implements WireGuard {
+  healthy = true
   readonly installed = new Map<
     string,
     {
@@ -54,6 +56,10 @@ export class MemoryDriver implements WireGuard {
         peer.throttledMbps = rateMbps
       }
     }
+  }
+
+  async isHealthy(): Promise<boolean> {
+    return this.healthy
   }
 
   setHandshake(publicKey: string, latestHandshake: number | null) {
@@ -151,6 +157,15 @@ export class WgCliDriver implements WireGuard {
       await proc.exited
     } catch {
       // Ignore if tc is not available in container environment
+    }
+  }
+
+  async isHealthy(): Promise<boolean> {
+    try {
+      const pub = await this.publicKey()
+      return pub.length >= 40
+    } catch {
+      return false
     }
   }
 }
