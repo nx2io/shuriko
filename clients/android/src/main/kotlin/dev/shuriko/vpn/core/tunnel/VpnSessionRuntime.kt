@@ -82,6 +82,13 @@ class VpnSessionRuntime(private val application: Application) {
             }
             override fun stop() = tunnel.onPathDropped(userDisconnect = true, tokenExpired = false)
             override fun expireActive() = tunnel.onPathDropped(userDisconnect = false, tokenExpired = true)
+            override fun onUnexpectedDrop() {
+                if (tunnel.killSwitch) {
+                    tunnel.enterKillSwitchLockdown()
+                } else {
+                    tunnel.onPathDropped(userDisconnect = true, tokenExpired = false)
+                }
+            }
         },
         appScope,
     )
@@ -112,6 +119,16 @@ class VpnSessionRuntime(private val application: Application) {
     var killSwitch: Boolean
         get() = tunnel.killSwitch
         set(value) { tunnel.killSwitch = value }
+
+    var lanBypass: Boolean
+        get() = tunnel.lanBypass
+        set(value) { tunnel.lanBypass = value }
+
+    fun enterKillSwitchLockdown(): Boolean = tunnel.enterKillSwitchLockdown()
+
+    fun isBlackholeLockdownActive(): Boolean = tunnel.isBlackholeLockdownActive()
+
+    fun isSystemLockdownEnabled(): Boolean = tunnel.isSystemLockdownEnabled()
 
     private fun currentQuotaSnapshotLocked(): Pair<Long, Long> {
         val displayedUsed = (serverBaseUsedBytes + inFlightDeltaBytes + unreportedDeltaBytes).coerceAtLeast(0L)

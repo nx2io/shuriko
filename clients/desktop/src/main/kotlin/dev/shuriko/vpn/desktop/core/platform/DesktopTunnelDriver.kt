@@ -20,6 +20,8 @@ interface DesktopTunnelDriver {
     fun stop(): Boolean
     fun cleanupOrphanedTunnel(): Boolean
     fun trafficTotals(): Pair<Long, Long>?
+    fun latestHandshakeEpochMillis(): Long? = null
+    fun tunnelInterfaceName(): String = "shuriko0"
 }
 
 /**
@@ -46,4 +48,8 @@ class WgCliDesktopTunnelDriver(
     override fun cleanupOrphanedTunnel(): Boolean = delegate.cleanupOrphanedTunnel()
 
     override fun trafficTotals(): Pair<Long, Long>? = delegate.trafficTotals()
+
+    override fun latestHandshakeEpochMillis(): Long? = delegate.latestHandshakeEpochMillis()
+
+    override fun tunnelInterfaceName(): String = delegate.resolvedTunnelInterfaceName()
 }

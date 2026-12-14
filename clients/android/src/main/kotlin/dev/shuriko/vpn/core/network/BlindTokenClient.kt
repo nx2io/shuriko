@@ -91,7 +91,8 @@ object BlindTokenClient {
             blinded.inverse,
         )
         val expiresAt = parseJsonObject(String(info, Charsets.UTF_8)).reqLong("exp") * 1000
-        val keys = if (existingKey == null) KeyPair() else KeyPair(Key.fromBase64(existingKey))
+        // Generate a fresh ephemeral WireGuard keypair rather than reusing a static device key.
+        val keys = KeyPair()
         onHeld(
             HeldToken(
                 prepared = Base64.getEncoder().encodeToString(blinded.prepared),

@@ -48,4 +48,10 @@ interface TunnelDriver {
     fun reconfigure(config: String): Boolean = start(config)
     fun stop()
     fun expireActive() = stop()
+    /**
+     * Called when the tunnel drops unexpectedly (e.g., sleep/asleep drop or failed reconnect)
+     * while the user did not request disconnect. Implementations with an active kill switch
+     * engage blackhole lockdown instead of tearing down the VPN interface.
+     */
+    fun onUnexpectedDrop() = stop()
 }

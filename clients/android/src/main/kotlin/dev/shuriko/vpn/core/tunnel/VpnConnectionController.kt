@@ -405,7 +405,7 @@ class VpnConnectionController(
         )
         scope.launch {
             try {
-                tunnelLock.withLock { withContext(worker) { driver.stop() } }
+                tunnelLock.withLock { withContext(worker) { driver.onUnexpectedDrop() } }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

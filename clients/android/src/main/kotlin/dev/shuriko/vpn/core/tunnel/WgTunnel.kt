@@ -1,7 +1,6 @@
 package dev.shuriko.vpn.core.tunnel
 
 import android.content.Context
-import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.Config
 import dev.shuriko.vpn.connect.SHARED_LAN_BYPASS_ALLOWED_IPS
@@ -16,64 +15,122 @@ import java.io.ByteArrayInputStream
  */
 val LAN_BYPASS_ALLOWED_IPS: List<String> = SHARED_LAN_BYPASS_ALLOWED_IPS
 
-class WgTunnel(private val context: Context) : Tunnel {
-    private val backend = GoBackend(context)
+/**
+ * Abstract engine interface underneath [WgTunnel] so zero-gap atomic TUN replacement,
+ * blackhole kill-switch lockdown, and disconnect behavior can be thoroughly unit-tested.
+ */
+interface AndroidWireGuardEngine {
+    fun startOrReplace(config: Config): Boolean
+    fun enterBlackholeLockdown(lanBypass: Boolean): Boolean
+    fun stopCompletely()
+    fun stats(): WireGuardUapiParser.Stats?
+    fun isBlackholeActive(): Boolean
+    fun isSystemLockdownEnabled(): Boolean = false
+    fun setOnRevokedListener(listener: (() -> Unit)?)
+}
+
+private class ShurikoServiceWireGuardEngine(
+    private val context: Context,
+) : AndroidWireGuardEngine {
+    override fun startOrReplace(config: Config): Boolean {
+        val service = ShurikoVpnService.ensureRunning(context) ?: return false
+        return service.startOrReplaceWireGuard(config)
+    }
+
+    override fun enterBlackholeLockdown(lanBypass: Boolean): Boolean {
+        val service = ShurikoVpnService.ensureRunning(context) ?: return false
+        return service.enterBlackholeKillSwitch(lanBypass)
+    }
+
+    override fun stopCompletely() {
+        ShurikoVpnService.current()?.stopCompletely()
+    }
+
+    override fun stats(): WireGuardUapiParser.Stats? =
+        ShurikoVpnService.current()?.readStats()
+
+    override fun isBlackholeActive(): Boolean =
+        ShurikoVpnService.isBlackholeLockdownActive()
+
+    override fun isSystemLockdownEnabled(): Boolean =
+        ShurikoVpnService.current()?.isSystemLockdown() == true
+
+    override fun setOnRevokedListener(listener: (() -> Unit)?) {
+        ShurikoVpnService.onRevokedCallback = listener
+    }
+}
+
+class WgTunnel(
+    private val context: Context? = null,
+    private val engine: AndroidWireGuardEngine = ShurikoServiceWireGuardEngine(
+        requireNotNull(context) { "Context is required when no custom AndroidWireGuardEngine is supplied" },
+    ),
+) : Tunnel {
     private val name = "shuriko"
 
     @Volatile
-    private var isReconfiguring = false
     var killSwitch: Boolean = true
+
+    @Volatile
+    var lanBypass: Boolean = true
+
     var onStateChanged: (Tunnel.State) -> Unit = {}
+
+    init {
+        engine.setOnRevokedListener {
+            onStateChanged(Tunnel.State.DOWN)
+        }
+    }
 
     override fun getName(): String = name
 
     override fun onStateChange(newState: Tunnel.State) {
-        if (isReconfiguring && newState == Tunnel.State.DOWN) return
         onStateChanged(newState)
     }
 
     fun connect(configText: String): Boolean {
         val config = Config.parse(ByteArrayInputStream(configText.toByteArray()))
-        return backend.setState(this, Tunnel.State.UP, config) == Tunnel.State.UP
+        return engine.startOrReplace(config)
     }
 
     /**
-     * Re-applies an updated WireGuard config (e.g., new DNS servers, LAN bypass, or split tunneling)
-     * to a live tunnel, recreating the Android VpnService TUN interface and flushing OS DNS caches.
+     * Atomically replaces the live WireGuard TUN configuration (DNS, LAN bypass, split tunneling,
+     * server switch, or stale reconnect) WITHOUT calling `DOWN` first—eliminating the leak gap.
      */
     fun reconfigure(configText: String): Boolean {
         val config = Config.parse(ByteArrayInputStream(configText.toByteArray()))
-        isReconfiguring = true
-        return try {
-            runCatching { backend.setState(this, Tunnel.State.DOWN, null) }
-            backend.setState(this, Tunnel.State.UP, config) == Tunnel.State.UP
-        } finally {
-            isReconfiguring = false
-        }
+        return engine.startOrReplace(config)
     }
+
+    /**
+     * Engages the blackhole kill-switch TUN so no traffic or OS DNS can leak while the tunnel
+     * is dropped or fetching a replacement blind token when all spares have expired.
+     */
+    fun enterKillSwitchLockdown(): Boolean {
+        if (!killSwitch) {
+            engine.stopCompletely()
+            return false
+        }
+        return engine.enterBlackholeLockdown(lanBypass)
+    }
+
+    fun isBlackholeLockdownActive(): Boolean = engine.isBlackholeActive()
+
+    fun isSystemLockdownEnabled(): Boolean = engine.isSystemLockdownEnabled()
 
     /** Total received/transmitted bytes for the tunnel, or null while the backend has no live session. */
-    fun trafficTotals(): Pair<Long, Long>? = try {
-        val statistics = backend.getStatistics(this)
-        statistics.totalRx() to statistics.totalTx()
-    } catch (_: Exception) {
-        null
-    }
+    fun trafficTotals(): Pair<Long, Long>? =
+        engine.stats()?.let { it.rxBytes to it.txBytes }
 
     /** Newest peer handshake, or null when WireGuard has not completed one. */
-    fun latestHandshakeEpochMillis(): Long? = try {
-        val statistics = backend.getStatistics(this)
-        statistics.peers()
-            .mapNotNull { statistics.peer(it)?.latestHandshakeEpochMillis() }
-            .filter { it > 0L }
-            .maxOrNull()
-    } catch (_: Exception) {
-        null
-    }
+    fun latestHandshakeEpochMillis(): Long? =
+        engine.stats()?.latestHandshakeEpochMs
 
     fun onPathDropped(userDisconnect: Boolean, tokenExpired: Boolean) {
         if (shouldTearDown(userDisconnect, tokenExpired, killSwitch)) {
-            backend.setState(this, Tunnel.State.DOWN, null)
+            engine.stopCompletely()
+        } else {
+            engine.enterBlackholeLockdown(lanBypass)
         }
     }
 }

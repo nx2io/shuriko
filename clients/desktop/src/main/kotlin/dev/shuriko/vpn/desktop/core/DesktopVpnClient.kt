@@ -2,11 +2,14 @@ package dev.shuriko.vpn.desktop.core
 
 import dev.shuriko.vpn.connect.BillingEntitlementStatus
 import dev.shuriko.vpn.connect.BillingInterval
+import dev.shuriko.vpn.connect.DesktopKillSwitchDriver
 import dev.shuriko.vpn.connect.DesktopWgInstallResult
 import dev.shuriko.vpn.connect.DynamicBillingCatalog
+import dev.shuriko.vpn.connect.OsDesktopKillSwitchDriver
 import dev.shuriko.vpn.connect.QuotaSnapshot
 import dev.shuriko.vpn.connect.StripeCheckoutSession
 import dev.shuriko.vpn.connect.TargetOs
+import dev.shuriko.vpn.desktop.core.tunnel.NoOpDesktopKillSwitchDriver
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthMode
 import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthResult
@@ -46,6 +49,11 @@ class DesktopVpnClient(
     val webBaseUrl: String = System.getenv("SHURIKO_WEB_BASE") ?: "https://shuriko.cc",
     val settingsStore: DesktopSettingsStore = DesktopSettingsStore(),
     val tunnelDriver: DesktopTunnelDriver = WgCliDesktopTunnelDriver(),
+    val killSwitchDriver: DesktopKillSwitchDriver = if (tunnelDriver is WgCliDesktopTunnelDriver) {
+        OsDesktopKillSwitchDriver(tunnelDriver.hostOs)
+    } else {
+        NoOpDesktopKillSwitchDriver()
+    },
     val systemBridge: DesktopSystemBridge = JvmDesktopSystemBridge(tunnelDriver.hostOs),
     val networkProbe: DesktopNetworkProbe = JvmDesktopNetworkProbe(tunnelDriver.hostOs),
     private val googleLoopbackFactory: (expectedState: String, purpose: DesktopGoogleOAuthPurpose) -> DesktopOAuthLoopbackListener =
@@ -56,7 +64,13 @@ class DesktopVpnClient(
     val serversApi: DesktopServersApi = DesktopServersApi(httpClient, networkProbe)
     val billingApi: DesktopBillingApi = DesktopBillingApi(httpClient, settingsStore, systemBridge)
     val blindTokenClient: DesktopBlindTokenClient = DesktopBlindTokenClient(httpClient, settingsStore)
-    val tunnelManager: DesktopTunnelManager = DesktopTunnelManager(httpClient, settingsStore, blindTokenClient, tunnelDriver)
+    val tunnelManager: DesktopTunnelManager = DesktopTunnelManager(
+        http = httpClient,
+        settingsStore = settingsStore,
+        blindTokenClient = blindTokenClient,
+        tunnelDriver = tunnelDriver,
+        killSwitchDriver = killSwitchDriver,
+    )
 
     val hostOs: TargetOs = tunnelDriver.hostOs
 
@@ -151,10 +165,14 @@ class DesktopVpnClient(
         agentUrl: String,
         dnsOverride: String? = dnsValue,
         lanBypassEnabled: Boolean = lanBypass,
-    ): DesktopConnectResult = tunnelManager.connectToNode(agentUrl, dnsOverride, lanBypassEnabled)
+        forceFreshToken: Boolean = false,
+    ): DesktopConnectResult = tunnelManager.connectToNode(agentUrl, dnsOverride, lanBypassEnabled, forceFreshToken)
 
     fun isTunnelActive(): Boolean? = tunnelManager.isTunnelActive()
+    fun latestHandshakeEpochMillis(): Long? = tunnelManager.latestHandshakeEpochMillis()
     fun reconfigureActiveTunnel(): Boolean = tunnelManager.reconfigureActiveTunnel()
+    fun enterKillSwitchLockdown(): Boolean = tunnelManager.enterKillSwitchLockdown()
+    fun syncKillSwitchSetting(enabled: Boolean): Boolean = tunnelManager.syncKillSwitchSetting(enabled)
     fun disconnect(): Boolean = tunnelManager.disconnect()
     fun cleanupOrphanedTunnel(): Boolean = tunnelManager.cleanupOrphanedTunnel()
 }

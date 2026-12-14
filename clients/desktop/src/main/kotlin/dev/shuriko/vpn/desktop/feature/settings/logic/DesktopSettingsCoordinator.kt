@@ -38,6 +38,7 @@ class DesktopSettingsCoordinator(
 
     fun setKillSwitch(enabled: Boolean) {
         client.killSwitch = enabled
+        client.syncKillSwitchSetting(enabled)
         uiState.update { it.copy(killSwitch = enabled) }
     }
 

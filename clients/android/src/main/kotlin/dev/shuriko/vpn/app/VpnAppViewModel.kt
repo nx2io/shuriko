@@ -76,8 +76,10 @@ class VpnAppViewModel(application: Application) : AndroidViewModel(application) 
     val api = ControlApi(BuildConfig.API_BASE).apply {
         session = prefs.sessionToken
         deviceId = DeviceIdentityProvider.hashedDeviceId(application)
+        addressCache.loadSerialized(prefs.cachedHostIpsJson)
     }
     val held: HeldToken = prefs.loadHeldToken()
+    val spareTokenPool = prefs.loadSpareTokenPool()
 
     private val authRepository = AuthRepository(api, prefs, application)
     private val serversRepository = ServersRepository(api)
@@ -444,16 +446,21 @@ class VpnAppViewModel(application: Application) : AndroidViewModel(application) 
             onPersistHeldToken = ::persistHeldToken,
             onSessionExpired = authHandler::renewGuestOrExpireSessionOn401,
             onQuotaExceeded = { quota ->
+                spareTokenPool.clear()
+                prefs.saveSpareTokenPool(spareTokenPool)
                 if (quota != null) billingHandler.applyQuotaSnapshot(quota, currentState.plan, ::syncRuntimeQuota)
                 mutableUiState.update { it.copy(quotaExceeded = true, quotaExceededModalVisible = true) }
             },
             onServerSelected = { chosen ->
+                prefs.cachedHostIpsJson = api.addressCache.serialize()
                 mutableUiState.update { it.copy(selectedServer = chosen) }
                 updateRuntimeServerLabel(chosen)
             },
             onMeasureMissingPings = serversHandler::measureAllServerPings,
             replaceActive = replaceActive,
             forceFreshToken = forceFreshToken,
+            spareTokenPool = spareTokenPool,
+            onPersistSpareTokenPool = { pool -> prefs.saveSpareTokenPool(pool) },
         )
     }
 

@@ -84,7 +84,7 @@ class DesktopConnectionCoordinator(
         connectToServer(target)
     }
 
-    fun connectToServer(server: DesktopServerNode) {
+    fun connectToServer(server: DesktopServerNode, forceFreshToken: Boolean = false) {
         if (uiState.value.plan != "paid" && uiState.value.quota.exceeded) {
             uiState.update {
                 it.copy(
@@ -131,6 +131,7 @@ class DesktopConnectionCoordinator(
                         agentUrl = server.agentUrl,
                         dnsOverride = client.dnsValue,
                         lanBypassEnabled = client.lanBypass,
+                        forceFreshToken = forceFreshToken,
                     )
                 }
 
@@ -352,6 +353,14 @@ class DesktopConnectionCoordinator(
                 val stopped = withContext(ioDispatcher) { client.disconnect() }
                 if (operationCounter.get() != opId) return@withLock
 
+                if (
+                    targetPhase == DesktopConnectionPhase.ERROR &&
+                    failureReason == DesktopFailureReason.TUNNEL_START_FAILED &&
+                    client.killSwitch
+                ) {
+                    withContext(ioDispatcher) { client.enterKillSwitchLockdown() }
+                }
+
                 val stillActive = !stopped && withContext(ioDispatcher) { client.isTunnelActive() == true }
                 if (stillActive && targetPhase == DesktopConnectionPhase.IDLE) {
                     uiState.update {
@@ -390,6 +399,8 @@ class DesktopConnectionCoordinator(
             var elapsedSec = 0L
             var ticksSinceReport = 0
             var consecutiveInactivePolls = 0
+            val connectedAtMs = System.currentTimeMillis()
+            var staleReconnectAttempts = 0
 
             while (
                 isActive &&
@@ -401,10 +412,30 @@ class DesktopConnectionCoordinator(
                 elapsedSec += 1L
                 ticksSinceReport += 1
 
-                val (totals, tunnelAlive) = withContext(ioDispatcher) {
-                    client.trafficTotals() to client.isTunnelActive()
+                val (totals, tunnelAlive, handshakeMs) = withContext(ioDispatcher) {
+                    Triple(
+                        client.trafficTotals(),
+                        client.isTunnelActive(),
+                        client.latestHandshakeEpochMillis(),
+                    )
                 }
                 if (operationCounter.get() != expectedOpId) break
+
+                val nowCheckMs = System.currentTimeMillis()
+                if (
+                    tunnelAlive == true &&
+                    handshakeMs != null &&
+                    (nowCheckMs - connectedAtMs) >= STALE_CONNECT_GRACE_MS &&
+                    (nowCheckMs - handshakeMs) > STALE_HANDSHAKE_AFTER_MS &&
+                    staleReconnectAttempts < MAX_STALE_RECONNECT_ATTEMPTS
+                ) {
+                    val activeServer = resolveEffectiveSelectedServer()
+                    if (activeServer != null) {
+                        staleReconnectAttempts += 1
+                        connectToServer(activeServer, forceFreshToken = true)
+                        break
+                    }
+                }
 
                 if (tunnelAlive == false) {
                     consecutiveInactivePolls += 1
@@ -572,5 +603,8 @@ class DesktopConnectionCoordinator(
         internal const val EXTERNAL_DROP_STRIKE_THRESHOLD = 3
         internal const val QUOTA_REPORT_INTERVAL_TICKS = 15
         internal const val QUOTA_REPORT_THRESHOLD_BYTES = 512L * 1024L
+        internal const val STALE_CONNECT_GRACE_MS = 20_000L
+        internal const val STALE_HANDSHAKE_AFTER_MS = 150_000L
+        internal const val MAX_STALE_RECONNECT_ATTEMPTS = 3
     }
 }

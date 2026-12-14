@@ -12,6 +12,8 @@
 -keep class com.wireguard.** { *; }
 -dontwarn com.wireguard.**
 -keep class dev.shuriko.vpn.core.tunnel.WgTunnel { *; }
+-keep class dev.shuriko.vpn.core.tunnel.ShurikoVpnService { *; }
+-keep class dev.shuriko.vpn.core.tunnel.WireGuardGoBridge { *; }
 -keep class dev.shuriko.vpn.core.tunnel.ShurikoVpnMonitorService { *; }
 
 # Shared Kotlin/JVM core (:core) blind-token cryptography & WireGuard helpers

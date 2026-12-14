@@ -99,6 +99,8 @@ public final class ShurikoIosVpnManager: ObservableObject {
 
     private let bundleId: String
     private let defaults: UserDefaults
+    private let keychain: IosSecretStorage
+    private let spareTokenPool: IosSpareTokenPool
     private let deviceId: String
     private var telemetryTask: Task<Void, Never>?
     private var lastWgPrivateKey: String?
@@ -115,11 +117,15 @@ public final class ShurikoIosVpnManager: ObservableObject {
 
     public init(
         bundleId: String = "dev.shuriko.vpn.ios.tunnel",
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        keychain: IosSecretStorage = IosKeychainStore()
     ) {
         self.bundleId = bundleId
         self.defaults = defaults
+        self.keychain = keychain
+        self.spareTokenPool = IosSpareTokenPool.deserialize(keychain.readString(forKey: "spare_token_pool"))
         self.deviceId = Self.loadOrCreateDeviceId(defaults: defaults)
+        self.sessionToken = keychain.readString(forKey: "session_token")
     }
 
     public var effectiveQuotaUsedBytes: Int64 {
@@ -405,6 +411,7 @@ public final class ShurikoIosVpnManager: ObservableObject {
                 throw NSError(domain: "ShurikoVpnIos", code: 401, userInfo: [NSLocalizedDescriptionKey: "Session token missing in response."])
             }
             self.sessionToken = token
+            self.keychain.writeString(token, forKey: "session_token")
             applyAccountSnapshot(finalJson, fallbackEmail: trimmed)
             applyQuotaSnapshot(finalJson["quota"] as? [String: Any])
             await syncBillingAndQuota(showStatusMessage: false)
@@ -485,6 +492,9 @@ public final class ShurikoIosVpnManager: ObservableObject {
 
         // Step 4: Reset volatile session and quota state.
         sessionToken = nil
+        keychain.writeString(nil, forKey: "session_token")
+        spareTokenPool.clear()
+        keychain.writeString(nil, forKey: "spare_token_pool")
         plan = "free"
         isGuest = false
         quotaMonth = ""
@@ -564,50 +574,67 @@ public final class ShurikoIosVpnManager: ObservableObject {
         statusMessage = "Negotiating RSAPBSSA-SHA384-PSS blind token…"
 
         do {
-            // 1. Request Blind Token Grant (/v1/tokens/grant)
-            let (grantStatus, grantJson) = try await postJson(url: apiBaseUrl + "/v1/tokens/grant", body: [:], bearer: token)
-            if grantStatus == 403 {
-                applyQuotaSnapshot(grantJson["quota"] as? [String: Any])
-                if (grantJson["error"] as? String) == "quota_exceeded" {
-                    self.quotaExceeded = true
-                    throw NSError(
-                        domain: "ShurikoVpnIos",
-                        code: 403,
-                        userInfo: [NSLocalizedDescriptionKey: "Monthly free bandwidth limit reached. Upgrade to Shuriko Pro to continue."]
-                    )
+            let tokenMessageB64: String
+            let tokenSigB64: String
+            let tokenInfoB64: String
+            let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+
+            if let spare = spareTokenPool.popValid(at: nowMs) {
+                keychain.writeString(spareTokenPool.serialize(), forKey: "spare_token_pool")
+                tokenMessageB64 = spare.prepared
+                tokenSigB64 = spare.signature
+                tokenInfoB64 = spare.info
+            } else {
+                // 1. Request Blind Token Grant (/v1/tokens/grant)
+                let (grantStatus, grantJson) = try await postJson(url: apiBaseUrl + "/v1/tokens/grant", body: [:], bearer: token)
+                if grantStatus == 403 {
+                    applyQuotaSnapshot(grantJson["quota"] as? [String: Any])
+                    if (grantJson["error"] as? String) == "quota_exceeded" {
+                        self.quotaExceeded = true
+                        spareTokenPool.clear()
+                        keychain.writeString(nil, forKey: "spare_token_pool")
+                        throw NSError(
+                            domain: "ShurikoVpnIos",
+                            code: 403,
+                            userInfo: [NSLocalizedDescriptionKey: "Monthly free bandwidth limit reached. Upgrade to Shuriko Pro to continue."]
+                        )
+                    }
                 }
-            }
-            guard
-                grantStatus == 200,
-                let grantId = grantJson["grantId"] as? String,
-                let infoB64 = grantJson["info"] as? String,
-                let publicKeyPem = grantJson["publicKey"] as? String
-            else {
-                throw NSError(domain: "ShurikoVpnIos", code: grantStatus, userInfo: [NSLocalizedDescriptionKey: "Could not obtain token grant."])
+                guard
+                    grantStatus == 200,
+                    let grantId = grantJson["grantId"] as? String,
+                    let infoB64 = grantJson["info"] as? String,
+                    let publicKeyPem = grantJson["publicKey"] as? String
+                else {
+                    throw NSError(domain: "ShurikoVpnIos", code: grantStatus, userInfo: [NSLocalizedDescriptionKey: "Could not obtain token grant."])
+                }
+
+                // 2. Blind & Sign (/v1/tokens/sign)
+                let prepared = try BlindTokenIos.prepare(publicKeyPem: publicKeyPem, infoBase64: infoB64)
+                let (signStatus, signJson) = try await postJson(
+                    url: apiBaseUrl + "/v1/tokens/sign",
+                    body: ["grantId": grantId, "blindedMsg": prepared.blindedMsgBase64],
+                    bearer: token
+                )
+                guard signStatus == 200, let blindSigB64 = signJson["blindSig"] as? String else {
+                    throw NSError(domain: "ShurikoVpnIos", code: signStatus, userInfo: [NSLocalizedDescriptionKey: "Blind signature issuance failed."])
+                }
+                let unblindedSignatureB64 = try prepared.finalize(blindSigBase64: blindSigB64)
+                tokenMessageB64 = prepared.preparedMessage.base64EncodedString()
+                tokenSigB64 = unblindedSignatureB64
+                tokenInfoB64 = infoB64
             }
 
-            // 2. Blind & Sign (/v1/tokens/sign)
-            let prepared = try BlindTokenIos.prepare(publicKeyPem: publicKeyPem, infoBase64: infoB64)
-            let (signStatus, signJson) = try await postJson(
-                url: apiBaseUrl + "/v1/tokens/sign",
-                body: ["grantId": grantId, "blindedMsg": prepared.blindedMsgBase64],
-                bearer: token
-            )
-            guard signStatus == 200, let blindSigB64 = signJson["blindSig"] as? String else {
-                throw NSError(domain: "ShurikoVpnIos", code: signStatus, userInfo: [NSLocalizedDescriptionKey: "Blind signature issuance failed."])
-            }
-            let unblindedSignatureB64 = try prepared.finalize(blindSigBase64: blindSigB64)
-
-            // 3. Exchange Unlinkable Token with Exit Node (${agentUrl}/v1/session)
+            // 3. Exchange Unlinkable Token with Exit Node (${agentUrl}/v1/session) using fresh ephemeral WG keys
             phase = .connecting
             let wgKeys = IosWgKeyPair.generate()
             let nodeUrl = server.agentUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/v1/session"
             let (nodeStatus, nodeJson) = try await postJson(
                 url: nodeUrl,
                 body: [
-                    "message": prepared.preparedMessage.base64EncodedString(),
-                    "signature": unblindedSignatureB64,
-                    "info": infoB64,
+                    "message": tokenMessageB64,
+                    "signature": tokenSigB64,
+                    "info": tokenInfoB64,
                     "wgPublicKey": wgKeys.publicKeyBase64
                 ],
                 bearer: nil
@@ -745,10 +772,16 @@ public final class ShurikoIosVpnManager: ObservableObject {
         let proto = NETunnelProviderProtocol()
         proto.providerBundleIdentifier = bundleId
         proto.serverAddress = endpoint
-        proto.providerConfiguration = ["wgQuickConfig": wgQuickConfig]
+        proto.providerConfiguration = [
+            "wgQuickConfig": wgQuickConfig,
+            "killSwitch": killSwitch,
+            "lanBypass": lanBypass
+        ]
         proto.disconnectOnSleep = false
-        if killSwitch {
-            proto.includeAllNetworks = true
+        proto.includeAllNetworks = killSwitch
+        if #available(iOS 14.2, *) {
+            proto.excludeLocalNetworks = lanBypass
+            proto.enforceRoutes = killSwitch
         }
 
         manager.protocolConfiguration = proto

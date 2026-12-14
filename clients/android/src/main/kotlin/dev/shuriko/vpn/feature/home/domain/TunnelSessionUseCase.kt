@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.feature.home.domain
 
+import com.wireguard.crypto.KeyPair
 import dev.shuriko.vpn.app.model.AppUiState
 import dev.shuriko.vpn.connect.ConnectInput
 import dev.shuriko.vpn.connect.ConnectStep
@@ -24,6 +25,7 @@ import dev.shuriko.vpn.feature.servers.model.ServerNode
 import dev.shuriko.vpn.feature.servers.model.ServersListState
 import dev.shuriko.vpn.feature.settings.model.LocalNetworkOption
 import dev.shuriko.vpn.feature.settings.model.SplitTunnelingMode
+import dev.shuriko.vpn.token.SpareTokenPool
 
 /**
  * Orchestrates VPN connect policy evaluation, blind-token acquisition, fallback server negotiation,
@@ -73,6 +75,8 @@ class TunnelSessionUseCase(
         onMeasureMissingPings: (List<ServerNode>) -> Unit,
         replaceActive: Boolean = false,
         forceFreshToken: Boolean = false,
+        spareTokenPool: SpareTokenPool? = null,
+        onPersistSpareTokenPool: ((SpareTokenPool) -> Unit)? = null,
     ) {
         val currentPlan = currentStateProvider().plan
         val onTokenGranted: (HeldToken) -> Unit = { nextToken ->
@@ -83,7 +87,29 @@ class TunnelSessionUseCase(
         val buildTunnel: () -> PreparedTunnel = {
             AppCheckTokenProvider.refresh(api)
             val tokenStep = stepForcingFreshToken(effectiveStep, forceFreshToken, currentPlan)
-            val ready = when (tokenStep) {
+            val poppedSpare = if (
+                tokenStep == ConnectStep.REFRESH_PAID ||
+                tokenStep == ConnectStep.REFRESH_FREE ||
+                tokenStep == ConnectStep.WARN_SOON
+            ) {
+                spareTokenPool?.popValid()?.also {
+                    onPersistSpareTokenPool?.invoke(spareTokenPool)
+                }
+            } else {
+                null
+            }
+            val ready = if (poppedSpare != null) {
+                onTokenGranted(
+                    HeldToken(
+                        prepared = poppedSpare.prepared,
+                        signature = poppedSpare.signature,
+                        info = poppedSpare.info,
+                        wgPrivate = KeyPair().privateKey.toBase64(),
+                        expiresAtMs = poppedSpare.expiresAtMs,
+                    ),
+                )
+                true
+            } else when (tokenStep) {
                 ConnectStep.QUOTA_EXCEEDED -> {
                     onQuotaExceeded(null)
                     throw ConnectionFailure(
@@ -103,7 +129,7 @@ class TunnelSessionUseCase(
                     BlindTokenClient.obtainToken(
                         api = api,
                         nonce = null,
-                        existingKey = held.wgPrivate,
+                        existingKey = null,
                         onHeld = onTokenGranted,
                         onSessionExpired = onSessionExpired,
                         onQuotaExceeded = onQuotaExceeded,
@@ -115,7 +141,7 @@ class TunnelSessionUseCase(
                     BlindTokenClient.obtainToken(
                         api = api,
                         nonce = null,
-                        existingKey = held.wgPrivate,
+                        existingKey = null,
                         onHeld = onTokenGranted,
                         onSessionExpired = onSessionExpired,
                         onQuotaExceeded = onQuotaExceeded,
@@ -129,7 +155,7 @@ class TunnelSessionUseCase(
                     BlindTokenClient.obtainToken(
                         api = api,
                         nonce = null,
-                        existingKey = held.wgPrivate,
+                        existingKey = null,
                         onHeld = onTokenGranted,
                         onSessionExpired = onSessionExpired,
                         onQuotaExceeded = onQuotaExceeded,
@@ -170,13 +196,49 @@ class TunnelSessionUseCase(
 
             val (included, excluded) = resolveSplitTunnelApps(snapshot)
 
-            WireGuardSessionClient.requestTunnelWithRetry(
+            // Pre-cache candidate agent IPs before entering a possible blackhole reconnect
+            candidateServers.forEach { node ->
+                runCatching { api.addressCache.refreshUrl(node.agentUrl) }
+            }
+
+            val reusedExistingHeld = poppedSpare == null && tokenStep == ConnectStep.CONNECT
+
+            fun acquireFreshTokenAfterRejection(): Boolean {
+                onPersistHeldToken(HeldToken(null, null, null, null, null))
+                val spare = spareTokenPool?.popValid()?.also {
+                    onPersistSpareTokenPool?.invoke(spareTokenPool)
+                }
+                if (spare != null) {
+                    onTokenGranted(
+                        HeldToken(
+                            prepared = spare.prepared,
+                            signature = spare.signature,
+                            info = spare.info,
+                            wgPrivate = KeyPair().privateKey.toBase64(),
+                            expiresAtMs = spare.expiresAtMs,
+                        ),
+                    )
+                    return true
+                }
+                connection.updateProgress("Refreshing session token…")
+                return BlindTokenClient.obtainToken(
+                    api = api,
+                    nonce = null,
+                    existingKey = null,
+                    onHeld = onTokenGranted,
+                    onSessionExpired = onSessionExpired,
+                    onQuotaExceeded = onQuotaExceeded,
+                )
+            }
+
+            fun requestWithCurrentHeld(): PreparedTunnel = WireGuardSessionClient.requestTunnelWithRetry(
                 candidateServers = candidateServers,
                 held = held,
                 dnsOverride = snapshot.dnsServer.dnsValue,
                 localNetwork = snapshot.localNetwork,
                 includedApplications = included,
                 excludedApplications = excluded,
+                addressCache = api.addressCache,
                 onProgress = { msg -> connection.updateProgress(msg, held.expiresAtMs) },
                 onServerConnected = { chosenServer ->
                     if (chosenServer.id != primaryServer.id) {
@@ -185,6 +247,26 @@ class TunnelSessionUseCase(
                 },
                 onSessionNegotiated = { params -> activeSessionParams = params },
             )
+
+            try {
+                requestWithCurrentHeld()
+            } catch (err: ConnectionFailure) {
+                if (err.reason == ConnectionFailureReason.TOKEN_EXPIRED && reusedExistingHeld) {
+                    if (!acquireFreshTokenAfterRejection()) {
+                        throw ConnectionFailure(
+                            message = "Could not obtain a fresh connection token. Check your network and try again.",
+                            reason = ConnectionFailureReason.CONTROL_SERVER_UNREACHABLE,
+                            shortHint = "token request failed · tap to retry",
+                        )
+                    }
+                    requestWithCurrentHeld()
+                } else {
+                    if (err.reason == ConnectionFailureReason.TOKEN_EXPIRED) {
+                        onPersistHeldToken(HeldToken(null, null, null, null, null))
+                    }
+                    throw err
+                }
+            }
         }
         val phase = connection.state.value.phase
         if (forceFreshToken && (phase == ConnectionPhase.ACTIVE || phase == ConnectionPhase.ERROR)) {

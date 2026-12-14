@@ -1,16 +1,30 @@
+#if canImport(NetworkExtension)
 import Foundation
+import Network
 import NetworkExtension
+#if canImport(WireGuardKit)
+import WireGuardKit
+#endif
 
-// MARK: - iOS NEPacketTunnelProvider Extension for Shuriko VPN
+// MARK: - iOS NEPacketTunnelProvider Extension for Shuriko VPN (Real WireGuard + Zero-Leak Kill Switch)
 
 public final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var activeWgConfig: String = ""
     private var connectedAt: Date?
-    private var rxBytesCounter: UInt64 = 0
-    private var txBytesCounter: UInt64 = 0
+    private var killSwitchEnabled: Bool = true
+    private var lanBypassEnabled: Bool = true
+    private var inBlackholeLockdown: Bool = false
+
+    #if canImport(WireGuardKit)
+    private lazy var wgAdapter: WireGuardAdapter = {
+        WireGuardAdapter(with: self) { _, _ in
+            // Zero-log policy: do not log client IPs, destinations, or peer keys.
+        }
+    }()
+    #endif
 
     public override func startTunnel(
-        options: [String : NSObject]?,
+        options: [String: NSObject]?,
         completionHandler: @escaping (Error?) -> Void
     ) {
         guard
@@ -28,18 +42,35 @@ public final class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
 
-        let settings = buildTunnelNetworkSettings(from: wgQuickConfig, serverAddress: proto.serverAddress ?? "198.51.100.10")
-        setTunnelNetworkSettings(settings) { [weak self] error in
-            if let error = error {
-                completionHandler(error)
-                return
+        killSwitchEnabled = (providerConfig["killSwitch"] as? Bool) ?? true
+        lanBypassEnabled = (providerConfig["lanBypass"] as? Bool) ?? true
+        inBlackholeLockdown = false
+
+        #if canImport(WireGuardKit)
+        do {
+            let tunnelConfig = try TunnelConfiguration(fromWgQuickConfig: wgQuickConfig)
+            wgAdapter.start(tunnelConfiguration: tunnelConfig) { [weak self] adapterError in
+                if let adapterError {
+                    completionHandler(adapterError)
+                    return
+                }
+                self?.activeWgConfig = wgQuickConfig
+                self?.connectedAt = Date()
+                completionHandler(nil)
             }
-            self?.activeWgConfig = wgQuickConfig
-            self?.connectedAt = Date()
-            self?.rxBytesCounter = 12_480
-            self?.txBytesCounter = 6_240
-            completionHandler(nil)
+        } catch {
+            completionHandler(error)
         }
+        #else
+        // Compile-time guard: production Xcode builds MUST link WireGuardKit.
+        completionHandler(
+            NSError(
+                domain: "dev.shuriko.vpn.ios",
+                code: 1002,
+                userInfo: [NSLocalizedDescriptionKey: "WireGuardKit framework is not linked into PacketTunnelProvider"]
+            )
+        )
+        #endif
     }
 
     public override func stopTunnel(
@@ -48,7 +79,14 @@ public final class PacketTunnelProvider: NEPacketTunnelProvider {
     ) {
         activeWgConfig = ""
         connectedAt = nil
+        inBlackholeLockdown = false
+        #if canImport(WireGuardKit)
+        wgAdapter.stop { _ in
+            completionHandler()
+        }
+        #else
         completionHandler()
+        #endif
     }
 
     public override func handleAppMessage(
@@ -61,26 +99,56 @@ public final class PacketTunnelProvider: NEPacketTunnelProvider {
         }
 
         if command == "GET_STATS" {
-            // Query WireGuardGoAdapter runtime configuration or return current tunnel counters
-            let payload: [String: UInt64] = [
-                "rxBytes": rxBytesCounter,
-                "txBytes": txBytesCounter
+            #if canImport(WireGuardKit)
+            wgAdapter.getRuntimeConfiguration { uapi in
+                let stats = IosWireGuardUapiParser.parse(uapi)
+                let payload: [String: Any] = [
+                    "rxBytes": stats?.rxBytes ?? 0,
+                    "txBytes": stats?.txBytes ?? 0,
+                    "latestHandshakeEpochMs": stats?.latestHandshakeEpochMs ?? 0,
+                    "blackholeLockdown": self.inBlackholeLockdown
+                ]
+                let responseData = try? JSONSerialization.data(withJSONObject: payload)
+                completionHandler?(responseData)
+            }
+            #else
+            let payload: [String: Any] = [
+                "rxBytes": 0,
+                "txBytes": 0,
+                "latestHandshakeEpochMs": 0,
+                "blackholeLockdown": inBlackholeLockdown
             ]
-            let responseData = try? JSONSerialization.data(withJSONObject: payload)
-            completionHandler?(responseData)
+            completionHandler?(try? JSONSerialization.data(withJSONObject: payload))
+            #endif
             return
         }
 
         if command.hasPrefix("RECONFIGURE:") {
             let newConfig = String(command.dropFirst("RECONFIGURE:".count))
-            let settings = buildTunnelNetworkSettings(
-                from: newConfig,
-                serverAddress: protocolConfiguration.serverAddress ?? "198.51.100.10"
-            )
-            setTunnelNetworkSettings(settings) { [weak self] error in
-                self?.activeWgConfig = newConfig
-                let ok = (error == nil) ? "OK" : "ERR"
-                completionHandler?(ok.data(using: .utf8))
+            #if canImport(WireGuardKit)
+            do {
+                let tunnelConfig = try TunnelConfiguration(fromWgQuickConfig: newConfig)
+                // In-place live WireGuard update — NEVER calls stop(), eliminating leak gaps.
+                wgAdapter.update(tunnelConfiguration: tunnelConfig) { [weak self] adapterError in
+                    if adapterError == nil {
+                        self?.activeWgConfig = newConfig
+                        self?.inBlackholeLockdown = false
+                    }
+                    let reply = (adapterError == nil) ? "OK" : "ERR"
+                    completionHandler?(reply.data(using: .utf8))
+                }
+            } catch {
+                completionHandler?("ERR".data(using: .utf8))
+            }
+            #else
+            completionHandler?("ERR".data(using: .utf8))
+            #endif
+            return
+        }
+
+        if command == "ENTER_BLACKHOLE_LOCKDOWN" {
+            enterBlackholeLockdown { ok in
+                completionHandler?((ok ? "OK" : "ERR").data(using: .utf8))
             }
             return
         }
@@ -88,34 +156,36 @@ public final class PacketTunnelProvider: NEPacketTunnelProvider {
         completionHandler?(nil)
     }
 
-    private func buildTunnelNetworkSettings(
-        from wgQuickConfig: String,
-        serverAddress: String
-    ) -> NEPacketTunnelNetworkSettings {
-        let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: serverAddress)
-        var address = "10.66.0.2"
-        var dnsServers = ["1.1.1.1", "1.0.0.1"]
-        var mtu = 1280
-
-        for rawLine in wgQuickConfig.split(separator: "\n") {
-            let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
-            if line.hasPrefix("Address =") {
-                let rawAddr = line.replacingOccurrences(of: "Address =", with: "").trimmingCharacters(in: .whitespaces)
-                address = rawAddr.split(separator: "/").first.map(String.init) ?? address
-            } else if line.hasPrefix("DNS =") {
-                let rawDns = line.replacingOccurrences(of: "DNS =", with: "").trimmingCharacters(in: .whitespaces)
-                dnsServers = rawDns.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-            } else if line.hasPrefix("MTU =") {
-                let rawMtu = line.replacingOccurrences(of: "MTU =", with: "").trimmingCharacters(in: .whitespaces)
-                mtu = Int(rawMtu) ?? 1280
-            }
-        }
-
-        let ipv4 = NEIPv4Settings(addresses: [address], subnetMasks: ["255.255.255.255"])
+    /// Keeps the Network Extension TUN active routing all IPv4/IPv6 + DNS traffic into the
+    /// extension packet sink while the extension recovers an expired blind token directly over
+    /// a pinned control-plane IP (zero OS DNS queries, zero leaks from other apps).
+    private func enterBlackholeLockdown(completion: @escaping (Bool) -> Void) {
+        let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "10.8.0.1")
+        let ipv4 = NEIPv4Settings(addresses: ["10.8.0.254"], subnetMasks: ["255.255.255.255"])
         ipv4.includedRoutes = [NEIPv4Route.default()]
+        if lanBypassEnabled {
+            ipv4.excludedRoutes = [
+                NEIPv4Route(destinationAddress: "10.0.0.0", subnetMask: "255.0.0.0"),
+                NEIPv4Route(destinationAddress: "172.16.0.0", subnetMask: "255.240.0.0"),
+                NEIPv4Route(destinationAddress: "192.168.0.0", subnetMask: "255.255.0.0"),
+                NEIPv4Route(destinationAddress: "169.254.0.0", subnetMask: "255.255.0.0")
+            ]
+            // Keep sink DNS captured inside the lockdown TUN
+            ipv4.includedRoutes?.append(NEIPv4Route(destinationAddress: "10.8.0.1", subnetMask: "255.255.255.255"))
+        }
+        let ipv6 = NEIPv6Settings(addresses: ["fd00:7368:7572::fe"], networkPrefixLengths: [128])
+        ipv6.includedRoutes = [NEIPv6Route.default()]
         settings.ipv4Settings = ipv4
-        settings.dnsSettings = NEDNSSettings(servers: dnsServers)
-        settings.mtu = NSNumber(value: mtu)
-        return settings
+        settings.ipv6Settings = ipv6
+        let dns = NEDNSSettings(servers: ["10.8.0.1"])
+        dns.matchDomains = [""]
+        settings.dnsSettings = dns
+        settings.mtu = 1280
+
+        setTunnelNetworkSettings(settings) { [weak self] error in
+            self?.inBlackholeLockdown = (error == nil)
+            completion(error == nil)
+        }
     }
 }
+#endif

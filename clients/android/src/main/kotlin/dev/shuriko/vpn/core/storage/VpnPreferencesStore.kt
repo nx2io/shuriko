@@ -3,6 +3,7 @@ package dev.shuriko.vpn.core.storage
 import android.content.Context
 import android.content.SharedPreferences
 import dev.shuriko.vpn.core.network.HeldToken
+import dev.shuriko.vpn.token.SpareTokenPool
 import dev.shuriko.vpn.feature.home.model.HomeViewMode
 import dev.shuriko.vpn.feature.settings.model.DnsServerOption
 import dev.shuriko.vpn.feature.settings.model.LocalNetworkOption
@@ -221,6 +222,24 @@ class VpnPreferencesStore(context: Context) {
             .apply()
     }
 
+    fun loadSpareTokenPool(): SpareTokenPool =
+        SpareTokenPool.deserialize(readSecret(KEY_SPARE_TOKEN_POOL))
+
+    fun saveSpareTokenPool(pool: SpareTokenPool) {
+        val raw = pool.serialize()
+        prefs.edit().putSecret(KEY_SPARE_TOKEN_POOL, raw).apply()
+    }
+
+    var cachedHostIpsJson: String?
+        get() = prefs.getString(KEY_CACHED_HOST_IPS, null)
+        set(value) {
+            if (value == null) {
+                prefs.edit().remove(KEY_CACHED_HOST_IPS).apply()
+            } else {
+                prefs.edit().putString(KEY_CACHED_HOST_IPS, value).apply()
+            }
+        }
+
     var themeMode: ThemeMode
         get() = ThemeMode.fromKey(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.storageKey))
         set(value) {
@@ -396,6 +415,8 @@ class VpnPreferencesStore(context: Context) {
         private const val KEY_INFO = "info"
         private const val KEY_WG_PRIVATE = "wgPrivate"
         private const val KEY_TOKEN_EXPIRES_AT = "tokenExpiresAt"
+        private const val KEY_SPARE_TOKEN_POOL = "spareTokenPool"
+        private const val KEY_CACHED_HOST_IPS = "cachedHostIps"
         private const val KEY_THEME_MODE = "themeMode"
         private const val KEY_HOME_VIEW_MODE = "homeViewMode"
         private const val KEY_HOME_LAYOUT_CHOSEN = "homeLayoutChosen"

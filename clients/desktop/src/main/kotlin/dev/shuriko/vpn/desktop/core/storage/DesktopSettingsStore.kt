@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.desktop.core.storage
 
+import dev.shuriko.vpn.connect.DesktopSecretCipher
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
 import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
 import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
@@ -9,6 +10,7 @@ import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnUseCase
 import dev.shuriko.vpn.desktop.core.platform.DesktopPreferencesStore
 import dev.shuriko.vpn.desktop.core.platform.JvmPreferencesStore
+import dev.shuriko.vpn.token.SpareTokenPool
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Instant
@@ -31,7 +33,39 @@ data class CachedBlindToken(
  */
 class DesktopSettingsStore(
     private val prefs: DesktopPreferencesStore = JvmPreferencesStore(),
+    private val secretStore: DesktopSecretStore =
+        if (prefs is JvmPreferencesStore) OsDesktopKeychainStore() else InMemoryDesktopSecretStore(),
+    private val legacyCipher: DesktopSecretCipher? = null,
 ) {
+    private val lazyLegacyCipher: DesktopSecretCipher? by lazy {
+        legacyCipher ?: DesktopSecretCipher.defaultKeyFile().takeIf { it.isFile }?.let { DesktopSecretCipher(it) }
+    }
+
+    private fun readSecret(key: String): String? {
+        secretStore.get(key)?.let { return it }
+        // Transparent one-way migration from legacy Preferences (plaintext or enc:v1: AES-GCM)
+        // into the OS keychain, deleting the legacy Preferences entry once persisted.
+        val legacyRaw = prefs.getString(key, null) ?: return null
+        val plaintext = if (legacyRaw.startsWith("enc:v1:")) {
+            lazyLegacyCipher?.decrypt(legacyRaw)
+        } else {
+            legacyRaw
+        } ?: return null
+        if (secretStore.put(key, plaintext)) {
+            prefs.remove(key)
+        }
+        return plaintext
+    }
+
+    private fun writeSecret(key: String, value: String?) {
+        // Always ensure no copy remains in Java Preferences XML/Registry
+        prefs.remove(key)
+        if (value == null) {
+            secretStore.delete(key)
+        } else {
+            secretStore.put(key, value)
+        }
+    }
     val deviceId: String
         get() {
             val existing = prefs.getString(KEY_DEVICE_ID, null)
@@ -81,10 +115,8 @@ class DesktopSettingsStore(
         set(value) = prefs.putString(KEY_SELECTED_USE_CASES, value.joinToString(",") { it.id })
 
     var sessionToken: String?
-        get() = prefs.getString(KEY_SESSION, null)
-        set(value) {
-            if (value == null) prefs.remove(KEY_SESSION) else prefs.putString(KEY_SESSION, value)
-        }
+        get() = readSecret(KEY_SESSION)
+        set(value) = writeSecret(KEY_SESSION, value)
 
     var email: String
         get() = prefs.getString(KEY_EMAIL, "").orEmpty()
@@ -194,13 +226,13 @@ class DesktopSettingsStore(
         get() = prefs.getLong(KEY_TOKEN_EXPIRES_AT, 0L).takeIf { it > 0L }
 
     val wgPrivateKey: String?
-        get() = prefs.getString(KEY_WG_PRIVATE, null)
+        get() = readSecret(KEY_WG_PRIVATE)
 
     fun readCachedBlindToken(): CachedBlindToken? {
-        val prepared = prefs.getString(KEY_PREPARED, null) ?: return null
-        val signature = prefs.getString(KEY_SIGNATURE, null) ?: return null
+        val prepared = readSecret(KEY_PREPARED) ?: return null
+        val signature = readSecret(KEY_SIGNATURE) ?: return null
         val info = prefs.getString(KEY_INFO, null) ?: return null
-        val wgPrivate = prefs.getString(KEY_WG_PRIVATE, null) ?: return null
+        val wgPrivate = readSecret(KEY_WG_PRIVATE) ?: return null
         return CachedBlindToken(
             prepared = prepared,
             signature = signature,
@@ -220,19 +252,32 @@ class DesktopSettingsStore(
         if (expiresAtMs != null && expiresAtMs > 0L) {
             prefs.putLong(KEY_TOKEN_EXPIRES_AT, expiresAtMs)
         }
-        prefs.putString(KEY_PREPARED, prepared)
-        prefs.putString(KEY_SIGNATURE, signature)
+        writeSecret(KEY_PREPARED, prepared)
+        writeSecret(KEY_SIGNATURE, signature)
         prefs.putString(KEY_INFO, info)
-        prefs.putString(KEY_WG_PRIVATE, wgPrivateKey)
+        writeSecret(KEY_WG_PRIVATE, wgPrivateKey)
     }
 
     fun clearCachedToken() {
-        prefs.remove(KEY_PREPARED)
-        prefs.remove(KEY_SIGNATURE)
+        writeSecret(KEY_PREPARED, null)
+        writeSecret(KEY_SIGNATURE, null)
         prefs.remove(KEY_INFO)
-        prefs.remove(KEY_WG_PRIVATE)
+        writeSecret(KEY_WG_PRIVATE, null)
         prefs.remove(KEY_TOKEN_EXPIRES_AT)
     }
+
+    fun loadSpareTokenPool(): SpareTokenPool =
+        SpareTokenPool.deserialize(readSecret(KEY_SPARE_TOKEN_POOL))
+
+    fun saveSpareTokenPool(pool: SpareTokenPool) {
+        writeSecret(KEY_SPARE_TOKEN_POOL, pool.serialize())
+    }
+
+    var cachedHostIpsJson: String?
+        get() = prefs.getString(KEY_CACHED_HOST_IPS, null)
+        set(value) {
+            if (value == null) prefs.remove(KEY_CACHED_HOST_IPS) else prefs.putString(KEY_CACHED_HOST_IPS, value)
+        }
 
     fun currentAccountKey(): String? =
         if (isGuest) GUEST_ACCOUNT_KEY else normalizeAccountKey(email)
@@ -393,5 +438,7 @@ class DesktopSettingsStore(
         const val KEY_INFO = "info"
         const val KEY_WG_PRIVATE = "wgPrivate"
         const val KEY_TOKEN_EXPIRES_AT = "tokenExpiresAt"
+        const val KEY_SPARE_TOKEN_POOL = "spareTokenPool"
+        const val KEY_CACHED_HOST_IPS = "cachedHostIps"
     }
 }

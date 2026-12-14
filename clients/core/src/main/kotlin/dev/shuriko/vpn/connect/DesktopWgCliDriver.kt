@@ -16,7 +16,7 @@ import java.nio.file.attribute.PosixFilePermission
  *   and invokes `wireguard.exe /installtunnelservice` / `/uninstalltunnelservice` + `wg.exe show`.
  */
 class DesktopWgCliDriver(
-    private val interfaceName: String = "shuriko0",
+    val interfaceName: String = "shuriko0",
     val os: TargetOs = detectHostOs(),
     private val commandRunner: (List<String>) -> CommandOutput = ::defaultRunCommand,
     private val linuxInterfaceExists: ((String) -> Boolean)? = null,
@@ -195,6 +195,29 @@ class DesktopWgCliDriver(
             }
             else -> null
         }
+    }
+
+    /**
+     * Returns the newest peer handshake epoch timestamp (milliseconds), or `null` if unavailable
+     * or no handshake has completed yet.
+     */
+    fun latestHandshakeEpochMillis(): Long? {
+        val (wgBin, targetIf) = when (os) {
+            TargetOs.LINUX -> "wg" to interfaceName
+            TargetOs.MACOS -> resolveMacBinary("wg") to resolveMacInterfaceName()
+            TargetOs.WINDOWS -> resolveWindowsBinary("wg.exe") to interfaceName
+            else -> return null
+        }
+        val out = runCatching {
+            commandRunner(listOf(wgBin, "show", targetIf, "latest-handshakes"))
+        }.getOrNull() ?: return null
+        if (out.exitCode != 0 || out.stdout.isBlank()) return null
+        return parseWgLatestHandshakeOutput(out.stdout)
+    }
+
+    fun resolvedTunnelInterfaceName(): String = when (os) {
+        TargetOs.MACOS -> resolveMacInterfaceName()
+        else -> interfaceName
     }
 
     private fun queryWgShowTransfer(wgBin: String, targetInterface: String): Pair<Long, Long>? {
@@ -454,6 +477,18 @@ class DesktopWgCliDriver(
                 }
             }
             return if (matched) totalRx to totalTx else null
+        }
+
+        fun parseWgLatestHandshakeOutput(stdout: String): Long? {
+            var newestSec = 0L
+            for (line in stdout.lineSequence()) {
+                val parts = line.trim().split(Regex("\\s+"))
+                if (parts.size >= 2) {
+                    val sec = parts[1].toLongOrNull() ?: continue
+                    if (sec > newestSec) newestSec = sec
+                }
+            }
+            return if (newestSec > 0L) newestSec * 1000L else null
         }
 
         /**
