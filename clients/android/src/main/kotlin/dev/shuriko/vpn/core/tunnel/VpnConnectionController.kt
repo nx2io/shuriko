@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.core.tunnel
 
+import dev.shuriko.vpn.protocol.VpnProtocol
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -98,8 +99,9 @@ class VpnConnectionController(
                             switched = driver.start(prepared.config)
                         }
                         if (!switched) {
+                            val label = protocolDisplayName(prepared.protocol)
                             throw ConnectionFailure(
-                                message = "WireGuard could not switch to the selected server. Tap to retry.",
+                                message = "$label could not switch to the selected server. Tap to retry.",
                                 reason = ConnectionFailureReason.TUNNEL_START_FAILED,
                                 shortHint = "server switch failed · tap to retry",
                             )
@@ -173,8 +175,9 @@ class VpnConnectionController(
                             started = driver.start(prepared.config)
                         }
                         if (!started) {
+                            val label = protocolDisplayName(prepared.protocol)
                             throw ConnectionFailure(
-                                message = "WireGuard could not start the VPN tunnel. Tap to retry.",
+                                message = "$label could not start the VPN tunnel. Tap to retry.",
                                 reason = ConnectionFailureReason.TUNNEL_START_FAILED,
                                 shortHint = "tunnel start failed · tap to retry",
                             )
@@ -445,5 +448,11 @@ class VpnConnectionController(
             failureHint = failure?.shortHint ?: if (staleFallback) "connection dropped · tap to reconnect" else null,
             troubleshootingGuide = failure?.troubleshootingGuide,
         )
+    }
+
+    private fun protocolDisplayName(protocol: VpnProtocol): String = when (protocol) {
+        VpnProtocol.WIREGUARD -> "WireGuard"
+        VpnProtocol.VLESS -> "VLESS + REALITY"
+        VpnProtocol.HYSTERIA2 -> "Hysteria 2"
     }
 }

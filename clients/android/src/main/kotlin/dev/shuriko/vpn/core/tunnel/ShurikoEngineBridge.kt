@@ -16,8 +16,14 @@ import java.lang.reflect.Proxy
  * Sensitive config fields (keys, UUIDs, auth tokens) are never logged.
  */
 object ShurikoEngineBridge {
-    private const val MOBILE_CLASS = "dev.shuriko.vpn.engine.Mobile"
-    private const val PROTECTOR_INTERFACE = "dev.shuriko.vpn.engine.SocketProtector"
+    private val MOBILE_CLASS_CANDIDATES = listOf(
+        "dev.shuriko.vpn.engine.mobile.Mobile",
+        "dev.shuriko.vpn.engine.Mobile",
+    )
+    private val PROTECTOR_INTERFACE_CANDIDATES = listOf(
+        "dev.shuriko.vpn.engine.mobile.SocketProtector",
+        "dev.shuriko.vpn.engine.SocketProtector",
+    )
 
     data class EngineStats(
         val running: Boolean,
@@ -66,10 +72,14 @@ object ShurikoEngineBridge {
 
     private object ReflectionGomobileBackend : Backend {
         private val mobileClass: Class<*>? by lazy {
-            runCatching { Class.forName(MOBILE_CLASS) }.getOrNull()
+            MOBILE_CLASS_CANDIDATES.firstNotNullOfOrNull { name ->
+                runCatching { Class.forName(name) }.getOrNull()
+            }
         }
         private val protectorClass: Class<*>? by lazy {
-            runCatching { Class.forName(PROTECTOR_INTERFACE) }.getOrNull()
+            PROTECTOR_INTERFACE_CANDIDATES.firstNotNullOfOrNull { name ->
+                runCatching { Class.forName(name) }.getOrNull()
+            }
         }
 
         override fun isAvailable(): Boolean = mobileClass != null && protectorClass != null
