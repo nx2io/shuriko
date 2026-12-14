@@ -9,6 +9,8 @@ import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.util.SharedLibraryLoader
 import com.wireguard.config.Config
 import dev.shuriko.vpn.connect.SHARED_LAN_BYPASS_ALLOWED_IPS
+import dev.shuriko.vpn.protocol.ProtocolConfigBuilder
+import dev.shuriko.vpn.protocol.SessionAssignment
 import java.io.FileInputStream
 import java.lang.reflect.Method
 import java.net.Socket
@@ -156,7 +158,10 @@ class ShurikoVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
-        WireGuardGoBridge.ensureLoaded(applicationContext)
+        // Never eagerly load libwg-go.so here: loading two Go c-shared runtimes
+        // (libwg-go.so + libgojni.so from shuriko-engine.aar) in the same process causes
+        // SIGSEGV signal-handler collisions. Load libwg-go.so lazily only when the unified
+        // Go engine AAR is not bundled.
         serviceFuture.complete(this)
         currentInstance = this
     }
@@ -190,8 +195,6 @@ class ShurikoVpnService : VpnService() {
      * released, preventing any traffic or DNS leak during reconfigure, server switch, or reconnect.
      */
     fun startOrReplaceWireGuard(config: Config): Boolean = synchronized(stateLock) {
-        WireGuardGoBridge.ensureLoaded(applicationContext)
-
         // Resolve peer endpoints before establishing so WireGuard userspace gets numeric IPs
         for (peer in config.peers) {
             val endpoint = peer.endpoint.orElse(null) ?: continue
@@ -203,6 +206,57 @@ class ShurikoVpnService : VpnService() {
                 resolved = endpoint.resolved.orElse(null)
             }
         }
+
+        // When the unified Clean Pure Go engine AAR (libgojni.so) is bundled, run WireGuard
+        // inside the same single Go runtime instead of loading libwg-go.so (two Go runtimes
+        // in one Android process collide on SIGURG/SIGSEGV signal handlers).
+        if (ShurikoEngineBridge.isAvailable()) {
+            val peer = config.peers.firstOrNull()
+            val primaryAddr = config.`interface`.addresses.firstOrNull()
+            val endpoint = peer?.endpoint?.orElse(null)
+            val resolvedEndpoint = endpoint?.resolved?.orElse(null)
+            val endpointStr = resolvedEndpoint?.toString() ?: endpoint?.toString()
+            if (peer != null && primaryAddr != null && !endpointStr.isNullOrBlank()) {
+                val localAddrIp = primaryAddr.address.hostAddress ?: "10.0.0.2"
+                val localPrefix = primaryAddr.mask
+                val dnsList = config.`interface`.dnsServers.mapNotNull { it.hostAddress }.ifEmpty {
+                    listOf("1.1.1.1", "1.0.0.1")
+                }
+                val allowedIps = peer.allowedIps.map { "${it.address.hostAddress}/${it.mask}" }
+                    .ifEmpty { listOf("0.0.0.0/0", "::/0") }
+                val mtu = config.`interface`.mtu.orElse(1280)
+                val assignment = SessionAssignment.WireGuard(
+                    address = "$localAddrIp/$localPrefix",
+                    dns = dnsList.joinToString(","),
+                    serverPublicKey = peer.publicKey.toBase64(),
+                    endpoint = endpointStr,
+                    allowedIps = allowedIps,
+                    persistentKeepalive = peer.persistentKeepalive.orElse(25),
+                    expiresAtSeconds = 0L,
+                    sessionSecret = null,
+                )
+                val engineJson = ProtocolConfigBuilder.buildEngineStartConfigJson(
+                    assignment = assignment,
+                    tunFd = -1,
+                    wgPrivateKey = config.`interface`.keyPair.privateKey.toBase64(),
+                    dnsServers = dnsList,
+                    mtu = mtu,
+                    mobileMemoryMode = true,
+                )
+                return@synchronized startOrSwitchGoEngine(
+                    engineConfigJson = engineJson,
+                    dnsServers = dnsList,
+                    lanBypass = allowedIps.none { it == "0.0.0.0/0" },
+                    includedApplications = config.`interface`.includedApplications,
+                    excludedApplications = config.`interface`.excludedApplications,
+                    localAddress = localAddrIp,
+                    localPrefix = localPrefix,
+                    mtu = mtu,
+                )
+            }
+        }
+
+        WireGuardGoBridge.ensureLoaded(applicationContext)
 
         val builder = Builder()
             .setSession(TUNNEL_SESSION_NAME)
@@ -290,6 +344,9 @@ class ShurikoVpnService : VpnService() {
         lanBypass: Boolean = true,
         includedApplications: Set<String> = emptySet(),
         excludedApplications: Set<String> = emptySet(),
+        localAddress: String = "10.0.0.2",
+        localPrefix: Int = 32,
+        mtu: Int = 1280,
     ): Boolean = synchronized(stateLock) {
         if (!ShurikoEngineBridge.isAvailable()) return false
 
@@ -304,8 +361,8 @@ class ShurikoVpnService : VpnService() {
 
         val builder = Builder()
             .setSession(TUNNEL_SESSION_NAME)
-            .addAddress("10.0.0.2", 32)
-            .setMtu(1280)
+            .addAddress(localAddress, localPrefix)
+            .setMtu(mtu)
             .setBlocking(true)
 
         for (app in excludedApplications) {
