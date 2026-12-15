@@ -95,6 +95,14 @@ When creating a fresh **Ubuntu 24.04 LTS** instance in AWS Lightsail, you can pa
 
 > **Security Note:** Never commit a real private key into `infra/systemd/node/launch.sh` in Git. Paste your deploy key only inside the Lightsail console when creating the instance.
 
+> **Key format:** generate the deploy key unencrypted and in PEM form, so `ssh-keygen -y` can read it on Ubuntu 24.04:
+>
+> ```sh
+> ssh-keygen -t rsa -b 4096 -m PEM -N "" -f deploy_key
+> ```
+>
+> Paste the whole `deploy_key` file into `SSH_PRIVATE_KEY` and add `deploy_key.pub` as a read-only Deploy key in GitHub. If `launch.sh` reports `error in libcrypto`, the pasted key is passphrase-protected, is a legacy `Proc-Type: 4,ENCRYPTED` PEM that OpenSSL 3 refuses, or was mangled by the console paste; `launch.sh` now names the exact cause. When running it manually under `sudo`, pass the variable through with `sudo -E`, since `sudo` strips the environment by default.
+
 ### 1. Configure Environment Variables
 
 Copy the example environment file and populate the required values:

@@ -149,20 +149,66 @@ log_step "2/4" "Installing RSA keypair for ${TARGET_USER} under ${SSH_DIR}"
 
 install -d -m 0700 -o "${TARGET_USER}" -g "${TARGET_GROUP}" "${SSH_DIR}"
 
+write_private_key() {
+    local dest="$1"
+    # Web-console pastes routinely add CRLF endings and stray indentation, and
+    # an indented base64 body makes ssh-keygen fail with a generic parse error.
+    printf '%s\n' "${SSH_PRIVATE_KEY//$'\r'/}" \
+        | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' > "${dest}"
+}
+
+key_first_line() {
+    head -n 1 "$1" 2>/dev/null || true
+}
+
+report_key_problem() {
+    local path="$1"
+    local err="$2"
+    local header
+    header="$(key_first_line "${path}")"
+
+    case "${header}" in
+        ssh-*|ecdsa-sha2-*)
+            die "SSH_PRIVATE_KEY holds a public key ('${header%% *}'). Paste the private key file instead, including its BEGIN/END lines."
+            ;;
+        PuTTY-User-Key-File-*)
+            die "SSH_PRIVATE_KEY is a PuTTY .ppk file. Convert it with 'puttygen key.ppk -O private-openssh -o id_rsa' and paste the result."
+            ;;
+        "-----BEGIN ENCRYPTED PRIVATE KEY-----")
+            die "SSH_PRIVATE_KEY is an encrypted PKCS#8 key, which ssh-keygen cannot load without a passphrase. Re-export it unencrypted: 'openssl pkcs8 -in key.pem -out id_rsa -nocrypt'."
+            ;;
+        "-----BEGIN PUBLIC KEY-----"|"-----BEGIN RSA PUBLIC KEY-----")
+            die "SSH_PRIVATE_KEY holds a public key. Paste the private key file instead, including its BEGIN/END lines."
+            ;;
+    esac
+
+    if grep -q '^Proc-Type: 4,ENCRYPTED' "${path}" 2>/dev/null; then
+        die "SSH_PRIVATE_KEY is a legacy encrypted PEM key. OpenSSL 3 (Ubuntu 24.04) refuses its cipher, which is what 'error in libcrypto' means. Convert it on a machine that can read it with 'ssh-keygen -p -m PEM -N \"\" -f id_rsa', or generate a fresh key."
+    fi
+
+    if [[ "${err}" == *passphrase* || "${err}" == *Passphrase* ]]; then
+        die "SSH_PRIVATE_KEY is passphrase-protected. Decrypt it with 'ssh-keygen -p -N \"\" -f id_rsa' and paste the unencrypted key."
+    fi
+
+    die "ssh-keygen could not parse ${path}: ${err:-no error output}. Regenerate an unencrypted key with 'ssh-keygen -t rsa -b 4096 -m PEM -N \"\" -f id_rsa' and paste the whole file, BEGIN/END lines included."
+}
+
 (
     umask 077
-    # Normalize CRLF line endings in case the key was pasted via a web console.
-    printf '%s\n' "${SSH_PRIVATE_KEY//$'\r'/}" > "${PRIVATE_KEY_PATH}"
-    chmod 0600 "${PRIVATE_KEY_PATH}"
-    if [[ "${EUID}" -eq 0 ]]; then
-        chown "${TARGET_USER}:${TARGET_GROUP}" "${PRIVATE_KEY_PATH}"
-    fi
+    write_private_key "${PRIVATE_KEY_PATH}"
 )
-
-if ! ssh-keygen -y -P "" -f "${PRIVATE_KEY_PATH}" > "${PUBLIC_KEY_PATH}"; then
-    rm -f "${PUBLIC_KEY_PATH}"
-    die "Failed to derive public key from ${PRIVATE_KEY_PATH}. Ensure SSH_PRIVATE_KEY is a valid, unencrypted RSA private key."
+chmod 0600 "${PRIVATE_KEY_PATH}"
+if [[ "${EUID}" -eq 0 ]]; then
+    chown "${TARGET_USER}:${TARGET_GROUP}" "${PRIVATE_KEY_PATH}"
 fi
+
+KEY_ERR_FILE="$(mktemp)"
+if ! ssh-keygen -y -P "" -f "${PRIVATE_KEY_PATH}" > "${PUBLIC_KEY_PATH}" 2> "${KEY_ERR_FILE}"; then
+    KEY_ERROR="$(tr '\n' ' ' < "${KEY_ERR_FILE}" | sed -e 's/[[:space:]]*$//')"
+    rm -f "${PUBLIC_KEY_PATH}" "${KEY_ERR_FILE}"
+    report_key_problem "${PRIVATE_KEY_PATH}" "${KEY_ERROR}"
+fi
+rm -f "${KEY_ERR_FILE}"
 chmod 0644 "${PUBLIC_KEY_PATH}"
 if [[ "${EUID}" -eq 0 ]]; then
     chown "${TARGET_USER}:${TARGET_GROUP}" "${PUBLIC_KEY_PATH}"

@@ -211,4 +211,48 @@ describe('infra/systemd/node/launch.sh', () => {
       expect(second.stdout.toString()).toContain('Repository already exists')
     })
   })
+
+  test('explains unparsable and legacy encrypted private keys', async () => {
+    await withTempDir('shuriko-launch-key-', (root) => {
+      const { sb } = setupLaunchStubs(root)
+      writeExecutable(
+        sb.binDir,
+        'ssh-keygen',
+        `#!/usr/bin/env bash
+echo 'Load key "/home/ubuntu/.ssh/id_rsa": error in libcrypto' >&2
+exit 255
+`,
+      )
+
+      const run = (key: string) =>
+        Bun.spawnSync(['bash', launchScript], {
+          env: {
+            ...sb.env,
+            GIT_REPO_SSH_URL: 'git@github.com:org/shuriko.git',
+            SSH_PRIVATE_KEY: key,
+          },
+          stdout: 'pipe',
+          stderr: 'pipe',
+        })
+
+      const legacyPem = [
+        '-----BEGIN RSA PRIVATE KEY-----',
+        'Proc-Type: 4,ENCRYPTED',
+        'DEK-Info: AES-128-CBC,0123456789ABCDEF',
+        '',
+        'AAAA',
+        '-----END RSA PRIVATE KEY-----',
+      ].join('\n')
+      const legacyRes = run(legacyPem)
+      expect(legacyRes.exitCode).toBe(1)
+      expect(legacyRes.stderr.toString()).toContain('legacy encrypted PEM')
+
+      const garbageRes = run(
+        '-----BEGIN OPENSSH PRIVATE KEY-----\nZZZZ\n-----END OPENSSH PRIVATE KEY-----',
+      )
+      expect(garbageRes.exitCode).toBe(1)
+      expect(garbageRes.stderr.toString()).toContain('could not parse')
+      expect(garbageRes.stderr.toString()).toContain('error in libcrypto')
+    })
+  })
 })
