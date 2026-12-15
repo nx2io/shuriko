@@ -5,6 +5,7 @@ import {
     buildSitemapEntries,
     CRAWLER_DISALLOWED_PATHS,
     DEFAULT_SITE_URL,
+    renderLlmsTxt,
     renderRobotsTxt,
     renderSitemapXml,
     resolveSiteOrigin,
@@ -53,13 +54,28 @@ describe('@vpn/landing SEO helpers', () => {
         });
         expect(entries.map((e) => e.path)).toEqual([
             '/',
+            '/vpn-for-android',
+            '/vpn-for-ios',
+            '/vpn-for-macos',
+            '/vpn-for-windows',
+            '/vpn-for-linux',
+            '/protocols',
+            '/blind-tokens',
+            '/locations',
+            '/free-vpn',
             '/privacy',
             '/terms',
             '/data-safety',
             '/delete-account',
         ]);
         expect(entries[0]?.lastmod).toBe('2026-12-10');
-        expect(entries[1]?.lastmod).toBe('2026-11-28');
+        expect(entries.find((e) => e.path === '/privacy')?.lastmod).toBe('2026-11-28');
+
+        const llms = renderLlmsTxt('https://shuriko.cc');
+        expect(llms).toContain('# Shuriko VPN');
+        expect(llms).toContain('https://shuriko.cc/vpn-for-android');
+        expect(llms).toContain('https://shuriko.cc/protocols');
+        expect(llms).toContain('https://shuriko.cc/blind-tokens');
 
         const xml = renderSitemapXml({
             origin: 'https://shuriko.cc?a=1&b="2"',

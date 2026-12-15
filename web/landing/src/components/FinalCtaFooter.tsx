@@ -75,73 +75,85 @@ export function FinalCtaFooter({ isSubPage = false }: FinalCtaFooterProps) {
 
                     <div className="flex flex-col gap-3">
                         <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
-                            Privacy
+                            Architecture &amp; Guides
                         </span>
                         <a
-                            href={resolveHref('#privacy')}
+                            href="/blind-tokens"
                             className="text-text-secondary hover:text-text-primary no-underline"
                         >
-                            How Blind Privacy Works
+                            Blind-Token Privacy
                         </a>
                         <a
-                            href={resolveHref('#features')}
+                            href="/protocols"
                             className="text-text-secondary hover:text-text-primary no-underline"
                         >
-                            Features &amp; Kill Switch
+                            WireGuard, Hysteria 2 &amp; VLESS
+                        </a>
+                        <a
+                            href="/locations"
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            10 RAM-Only Locations
+                        </a>
+                        <a
+                            href="/free-vpn"
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            Free Ad-Free VPN &amp; About
+                        </a>
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
+                            VPN by OS
+                        </span>
+                        <a
+                            href="/vpn-for-android"
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            VPN for Android
+                        </a>
+                        <a
+                            href="/vpn-for-ios"
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            VPN for iPhone &amp; iPad
+                        </a>
+                        <a
+                            href="/vpn-for-macos"
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            VPN for macOS
+                        </a>
+                        <a
+                            href="/vpn-for-windows"
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            VPN for Windows
+                        </a>
+                        <a
+                            href="/vpn-for-linux"
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            VPN for Linux
+                        </a>
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
+                            Plans &amp; Support
+                        </span>
+                        <a
+                            href={resolveHref('#pricing')}
+                            className="text-text-secondary hover:text-text-primary no-underline"
+                        >
+                            Free &amp; Pro Pricing
                         </a>
                         <a
                             href={resolveHref('#compare')}
                             className="text-text-secondary hover:text-text-primary no-underline"
                         >
                             Compare Shuriko VPN
-                        </a>
-                    </div>
-
-                    <div className="flex flex-col gap-3">
-                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
-                            Network &amp; Plans
-                        </span>
-                        <a
-                            href={resolveHref('#network')}
-                            className="text-text-secondary hover:text-text-primary no-underline"
-                        >
-                            10 Global Locations
-                        </a>
-                        <a
-                            href={resolveHref('#pricing')}
-                            className="text-text-secondary hover:text-text-primary no-underline"
-                        >
-                            Free 2 GB/mo Plan
-                        </a>
-                        <a
-                            href={resolveHref('#pricing')}
-                            className="text-text-secondary hover:text-text-primary no-underline"
-                        >
-                            Shuriko Pro Pricing
-                        </a>
-                    </div>
-
-                    <div className="flex flex-col gap-3">
-                        <span className="font-semibold uppercase tracking-[0.06em] text-text-primary">
-                            Apps
-                        </span>
-                        <a
-                            href={resolveHref('#download')}
-                            className="text-text-secondary hover:text-text-primary no-underline"
-                        >
-                            Android &amp; iOS
-                        </a>
-                        <a
-                            href={resolveHref('#download')}
-                            className="text-text-secondary hover:text-text-primary no-underline"
-                        >
-                            macOS &amp; Windows
-                        </a>
-                        <a
-                            href={resolveHref('#download')}
-                            className="text-text-secondary hover:text-text-primary no-underline"
-                        >
-                            Linux Desktop
                         </a>
                         <a
                             href={resolveHref('#about')}

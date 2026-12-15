@@ -2,6 +2,7 @@
 /** @jsxImportSource react */
 import {
     AlertCircle,
+    ArrowRight,
     Check,
     CheckCircle2,
     Clock,
@@ -269,6 +270,14 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                             >
                                 <span>{showChecksum ? 'Hide SHA-256' : 'Verify SHA-256'}</span>
                             </button>
+
+                            <a
+                                href={`/vpn-for-${active.id}`}
+                                className="btn-md rounded-inner bg-transparent hover:bg-band border border-border-subtle text-text-secondary hover:text-text-primary text-xs font-semibold no-underline"
+                            >
+                                <span>{active.name} Guide</span>
+                                <ArrowRight size={13} aria-hidden="true" />
+                            </a>
                         </div>
 
                         {isReleaseAvailable && isDownloadStarted && (

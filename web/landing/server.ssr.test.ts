@@ -519,6 +519,50 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(privacyHtml).toContain(
                     '<link rel="canonical" href="https://shuriko.cc/privacy" />',
                 );
+
+                // Dedicated OS pages & JSON-LD structured data
+                for (const osPath of [
+                    '/vpn-for-android',
+                    '/vpn-for-ios',
+                    '/vpn-for-macos',
+                    '/vpn-for-windows',
+                    '/vpn-for-linux',
+                ]) {
+                    const res = await fetch(`${baseUrl}${osPath}`);
+                    expect(res.status).toBe(200);
+                    const html = await res.text();
+                    expect(html).toContain(
+                        `<link rel="canonical" href="https://shuriko.cc${osPath}" />`,
+                    );
+                    expect(html).toContain('application/ld+json');
+                    expect(html).toContain('SoftwareApplication');
+                    expect(html).toContain('window.__SHURIKO_PLATFORM_STATE__=');
+                }
+
+                // Alias resolves cleanly with canonical URL
+                const aliasRes = await fetch(`${baseUrl}/linux`);
+                expect(aliasRes.status).toBe(200);
+                expect(await aliasRes.text()).toContain(
+                    '<link rel="canonical" href="https://shuriko.cc/vpn-for-linux" />',
+                );
+
+                // Dedicated SEO & GEO topical pages
+                for (const guidePath of [
+                    '/protocols',
+                    '/blind-tokens',
+                    '/locations',
+                    '/free-vpn',
+                ]) {
+                    const res = await fetch(`${baseUrl}${guidePath}`);
+                    expect(res.status).toBe(200);
+                    const html = await res.text();
+                    expect(html).toContain(
+                        `<link rel="canonical" href="https://shuriko.cc${guidePath}" />`,
+                    );
+                    expect(html).toContain('application/ld+json');
+                    expect(html).toContain('FAQPage');
+                    expect(html).toContain('window.__SHURIKO_GUIDE_STATE__=');
+                }
             },
         );
     });

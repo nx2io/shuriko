@@ -3,14 +3,35 @@
 import { renderToReadableStream } from 'react-dom/server';
 import CheckoutApp, { type CheckoutInitialState } from './components/checkout/CheckoutApp.tsx';
 import LegalApp from './components/legal/LegalApp.tsx';
-import type { LandingInitialState } from './data/landingData.ts';
+import GuidePageApp, { type GuidePageInitialState } from './components/pages/GuidePageApp.tsx';
+import PlatformPageApp, {
+    type PlatformPageInitialState,
+} from './components/pages/PlatformPageApp.tsx';
+import {
+    CLIENT_PLATFORMS,
+    type ClientPlatform,
+    type LandingInitialState,
+} from './data/landingData.ts';
+import {
+    GUIDE_PAGE_SPECS,
+    OS_PAGE_SPECS,
+    type SeoGuideSlug,
+    type SeoPlatformId,
+} from './data/seoPagesData.ts';
 import LandingApp from './LandingApp.tsx';
 import {
     LEGAL_DOCUMENTS,
     type LegalDocType,
     type LegalOperatorConfig,
 } from './legal/legalConfig.ts';
-import { resolveSiteOrigin, SITE_KEYWORDS, SITE_META } from './seo.ts';
+import {
+    buildGuideJsonLd,
+    buildLandingJsonLd,
+    buildPlatformJsonLd,
+    resolveSiteOrigin,
+    SITE_KEYWORDS,
+    SITE_META,
+} from './seo.ts';
 
 const DEV_RELOAD_SCRIPT = `<script>
 (() => {
@@ -98,6 +119,9 @@ export async function renderLandingStream(options: {
     const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
     const reactStream = await renderToReadableStream(<LandingApp initialState={initialState} />);
 
+    const canonicalUrl = `${siteOrigin}/`;
+    const jsonLd = serializeJsonScript(buildLandingJsonLd(siteOrigin));
+
     const headHtml = `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -107,11 +131,20 @@ export async function renderLandingStream(options: {
 <title>${escapeHtmlAttr(SITE_META.title)}</title>
 <meta name="description" content="${escapeHtmlAttr(SITE_META.description)}" />
 <meta name="keywords" content="${escapeHtmlAttr(SITE_KEYWORDS)}" />
-<link rel="canonical" href="${escapeHtmlAttr(`${siteOrigin}/`)}" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Shuriko VPN" />
+<meta property="og:title" content="${escapeHtmlAttr(SITE_META.title)}" />
+<meta property="og:description" content="${escapeHtmlAttr(SITE_META.description)}" />
+<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="${escapeHtmlAttr(SITE_META.title)}" />
+<meta name="twitter:description" content="${escapeHtmlAttr(SITE_META.description)}" />
+<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />
 <link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
 <link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
 <link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
 <link rel="stylesheet" href="/styles.css" />
+<script type="application/ld+json">${jsonLd}</script>
 ${PRE_PAINT_THEME_SCRIPT}
 </head>
 <body class="bg-canvas text-text-primary antialiased overflow-x-clip">
@@ -169,6 +202,115 @@ ${PRE_PAINT_THEME_SCRIPT}
 
     const tailHtml = `</div>
 <script>window.__SHURIKO_LEGAL_STATE__=${serializeJsonScript(legalState)};</script>
+<script type="module" src="/dist/client.js"></script>
+${dev ? DEV_RELOAD_SCRIPT : ''}
+</body>
+</html>`;
+
+    return wrapReactStream(reactStream, headHtml, tailHtml);
+}
+
+export async function renderPlatformStream(options: {
+    platformId: SeoPlatformId;
+    availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
+    dev?: boolean;
+    siteOrigin?: string;
+}): Promise<ReadableStream<Uint8Array>> {
+    const { platformId, availableDownloads, dev = false } = options;
+    const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
+    const spec = OS_PAGE_SPECS[platformId] ?? OS_PAGE_SPECS.android;
+    const platform = CLIENT_PLATFORMS.find((p) => p.id === spec.id) ?? CLIENT_PLATFORMS[0];
+    const reactStream = await renderToReadableStream(
+        <PlatformPageApp platformId={spec.id} availableDownloads={availableDownloads} />,
+    );
+
+    const platformState: PlatformPageInitialState = {
+        platformId: spec.id,
+        availableDownloads,
+    };
+    const canonicalUrl = `${siteOrigin}${spec.path}`;
+    const jsonLd = serializeJsonScript(buildPlatformJsonLd(siteOrigin, spec, platform));
+
+    const headHtml = `<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtmlAttr(spec.metaTitle)}</title>
+<meta name="description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<meta name="keywords" content="${escapeHtmlAttr(spec.keywords.join(', '))}" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Shuriko VPN" />
+<meta property="og:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
+<meta property="og:description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
+<meta name="twitter:description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />
+<link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
+<link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+<script type="application/ld+json">${jsonLd}</script>
+${PRE_PAINT_THEME_SCRIPT}
+</head>
+<body class="bg-canvas text-text-primary antialiased overflow-x-clip">
+<div id="root">`;
+
+    const tailHtml = `</div>
+<script>window.__SHURIKO_PLATFORM_STATE__=${serializeJsonScript(platformState)};</script>
+<script type="module" src="/dist/client.js"></script>
+${dev ? DEV_RELOAD_SCRIPT : ''}
+</body>
+</html>`;
+
+    return wrapReactStream(reactStream, headHtml, tailHtml);
+}
+
+export async function renderGuideStream(options: {
+    slug: SeoGuideSlug;
+    dev?: boolean;
+    siteOrigin?: string;
+}): Promise<ReadableStream<Uint8Array>> {
+    const { slug, dev = false } = options;
+    const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
+    const spec = GUIDE_PAGE_SPECS[slug] ?? GUIDE_PAGE_SPECS.protocols;
+    const reactStream = await renderToReadableStream(<GuidePageApp slug={spec.slug} />);
+
+    const guideState: GuidePageInitialState = { slug: spec.slug };
+    const canonicalUrl = `${siteOrigin}${spec.path}`;
+    const jsonLd = serializeJsonScript(buildGuideJsonLd(siteOrigin, spec));
+
+    const headHtml = `<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtmlAttr(spec.metaTitle)}</title>
+<meta name="description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<meta name="keywords" content="${escapeHtmlAttr(spec.keywords.join(', '))}" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Shuriko VPN" />
+<meta property="og:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
+<meta property="og:description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
+<meta name="twitter:description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />
+<link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
+<link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+<script type="application/ld+json">${jsonLd}</script>
+${PRE_PAINT_THEME_SCRIPT}
+</head>
+<body class="bg-canvas text-text-primary antialiased overflow-x-clip">
+<div id="root">`;
+
+    const tailHtml = `</div>
+<script>window.__SHURIKO_GUIDE_STATE__=${serializeJsonScript(guideState)};</script>
 <script type="module" src="/dist/client.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>

@@ -7,6 +7,7 @@ import {
     INITIAL_LANDING_STATE,
     type LandingPricingData,
 } from './src/data/landingData.ts';
+import { GUIDE_PAGE_ROUTE_MAP, OS_PAGE_ROUTE_MAP } from './src/data/seoPagesData.ts';
 import {
     createDeletionStore,
     DELETION_REQUESTS_COLLECTION,
@@ -23,12 +24,15 @@ import { createIpRateLimiter } from './src/legal/rateLimit.ts';
 import { parseLandingPricing } from './src/pricingCatalog.ts';
 import {
     renderCheckoutStream,
+    renderGuideStream,
     renderLandingStream,
     renderLegalStream,
     renderNotFoundHtml,
+    renderPlatformStream,
 } from './src/render.tsx';
 import {
     buildSitemapEntries,
+    renderLlmsTxt,
     renderRobotsTxt,
     renderSitemapXml,
     resolveSiteOrigin,
@@ -472,6 +476,39 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 });
             }
 
+            const matchedPlatformId = OS_PAGE_ROUTE_MAP[pathname];
+            if (request.method === 'GET' && matchedPlatformId) {
+                const stream = await renderPlatformStream({
+                    platformId: matchedPlatformId,
+                    availableDownloads,
+                    dev,
+                    siteOrigin,
+                });
+                return new Response(stream, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'text/html; charset=utf-8',
+                        'cache-control': dev ? 'no-store' : 'no-cache',
+                    },
+                });
+            }
+
+            const matchedGuideSlug = GUIDE_PAGE_ROUTE_MAP[pathname];
+            if (request.method === 'GET' && matchedGuideSlug) {
+                const stream = await renderGuideStream({
+                    slug: matchedGuideSlug,
+                    dev,
+                    siteOrigin,
+                });
+                return new Response(stream, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'text/html; charset=utf-8',
+                        'cache-control': dev ? 'no-store' : 'no-cache',
+                    },
+                });
+            }
+
             if (request.method === 'POST' && pathname === '/api/account-deletion') {
                 let payload: Record<string, unknown> = {};
                 try {
@@ -545,6 +582,20 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         location: targetUrl,
                         'cache-control': 'no-store',
                         'referrer-policy': 'no-referrer',
+                    },
+                });
+            }
+
+            if (
+                (request.method === 'GET' || request.method === 'HEAD') &&
+                pathname === '/llms.txt'
+            ) {
+                const body = renderLlmsTxt(siteOrigin);
+                return new Response(request.method === 'HEAD' ? null : body, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'text/plain; charset=utf-8',
+                        'cache-control': 'public, max-age=3600',
                     },
                 });
             }
