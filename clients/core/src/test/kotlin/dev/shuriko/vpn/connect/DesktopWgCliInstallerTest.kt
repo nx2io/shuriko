@@ -159,7 +159,11 @@ class DesktopWgCliInstallerTest {
         val result = installer.install()
         assertTrue(result.installed)
         assertEquals("homebrew", result.method)
-        assertEquals(listOf("brew", "install", "wireguard-tools"), invoked.single())
+        // `resolveMacHomebrew()` probes the real filesystem first, so the runner's Homebrew
+        // path (/opt/homebrew/bin/brew on Apple Silicon) is used instead of the bare `brew`.
+        val command = invoked.single()
+        assertTrue(command.first().endsWith("brew"))
+        assertEquals(listOf("install", "wireguard-tools"), command.drop(1))
     }
 
     @Test
