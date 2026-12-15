@@ -37,8 +37,25 @@ jobs:
             artifact_name: desktop-macos
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 object format)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git config --local gc.auto 0
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')"
+          if ! git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"; then
+            git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+              "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_REF}"
+          fi
+          git checkout --detach --force FETCH_HEAD
+          git log -1 --oneline
 
       - name: Setup JDK 25 for Linux jpackage (avoids JDK-8348560)
         if: runner.os == 'Linux'
