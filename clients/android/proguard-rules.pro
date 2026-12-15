@@ -24,6 +24,8 @@
 # Clean Pure Go multi-protocol engine (gomobile AAR when bundled)
 -keep class dev.shuriko.vpn.engine.** { *; }
 -dontwarn dev.shuriko.vpn.engine.**
+-keep class go.** { *; }
+-dontwarn go.**
 -keep class dev.shuriko.vpn.core.tunnel.ShurikoEngineBridge { *; }
 
 # RevenueCat & Google Play Billing Client

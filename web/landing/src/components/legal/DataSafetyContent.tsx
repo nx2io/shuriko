@@ -10,10 +10,10 @@ interface DataSafetyContentProps {
 const EXCLUDED_FIELDS = [
     'Client Source IP Address',
     'DNS Queries or Domains',
-    'Selected VPN Server History',
+    'Selected VPN Server or Protocol History',
     'Connection Timestamps',
     'Unblinded RFC 9474 Tokens',
-    'WireGuard Private Keys',
+    'WireGuard Keys, VLESS UUIDs & Hysteria 2 Secrets',
 ] as const;
 
 export function DataSafetyContent({ config }: DataSafetyContentProps) {
@@ -135,9 +135,11 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    WireGuard® nodes run in volatile RAM with local Unbound DNS (
+                                    Multi-protocol exit nodes (WireGuard®, Hysteria 2, and
+                                    VLESS/REALITY) run in volatile RAM with local Unbound DNS (
                                     <code className="font-mono text-xs">logfile: &quot;&quot;</code>
-                                    ) and RFC 9474 blind tokens.
+                                    ), Xray/Hysteria access logs disabled, and RFC 9474 blind
+                                    tokens.
                                 </td>
                             </tr>
                             <tr>
@@ -169,25 +171,26 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     version)
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
-                                        Yes (Opt-out in Settings)
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        Off by Default (Opt-In Only)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
                                     <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
-                                        Firebase Crashlytics
+                                        Firebase Crashlytics (if opted in)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    Collected in release builds via Firebase Crashlytics to diagnose
-                                    crashes and non-fatal errors. Never includes emails, account
-                                    IDs, IP addresses, VPN servers, DNS queries, or browsing
-                                    traffic. Can be turned off anytime in{' '}
+                                    Disabled by default in{' '}
+                                    <code className="font-mono text-xs">AndroidManifest.xml</code>{' '}
+                                    and app preferences. Initialized only if you explicitly opt in
+                                    under{' '}
                                     <code className="font-mono text-xs">
-                                        Settings &rarr; Legal &amp; Privacy &rarr; Crash Reports
-                                        &amp; Diagnostics
+                                        Settings &rarr; Legal &amp; Privacy &rarr; Optional
+                                        Analytics &amp; Crash Reports
                                     </code>
-                                    .
+                                    . Never includes emails, account IDs, IP addresses, VPN servers,
+                                    DNS queries, or browsing traffic.
                                 </td>
                             </tr>
                             <tr>
@@ -198,22 +201,22 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     In-app onboarding &amp; paywall funnel interactions
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
-                                        Yes (Opt-out in Settings)
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                        Off by Default (Opt-In Only)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
                                     <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
-                                        Firebase Analytics
+                                        Firebase Analytics (if opted in)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    Logs pseudonymous onboarding step and paywall events.
-                                    Advertising ID (<code className="font-mono text-xs">AD_ID</code>
-                                    ), SSAID, and ad personalization are explicitly disabled in{' '}
-                                    <code className="font-mono text-xs">AndroidManifest.xml</code>.
-                                    Disabled immediately when Diagnostics is toggled off in
-                                    Settings.
+                                    Disabled by default in{' '}
+                                    <code className="font-mono text-xs">AndroidManifest.xml</code>{' '}
+                                    and app preferences. Advertising ID (
+                                    <code className="font-mono text-xs">AD_ID</code>), SSAID, and ad
+                                    personalization are permanently disabled. Toggling it off
+                                    immediately stops collection.
                                 </td>
                             </tr>
                             <tr>
@@ -305,7 +308,9 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 </td>
                                 <td className="py-3 px-4">
                                     Core system permission required to establish the encrypted
-                                    WireGuard® TUN interface via Android&apos;s{' '}
+                                    multi-protocol TUN interface (WireGuard®, Hysteria 2,
+                                    VLESS/REALITY) with zero-gap replacement and blackhole Kill
+                                    Switch via Android&apos;s{' '}
                                     <code className="font-mono text-xs">VpnService</code>.
                                 </td>
                             </tr>
@@ -315,7 +320,8 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 </td>
                                 <td className="py-3 px-4">
                                     Required to communicate with the control API, mint blind tokens,
-                                    and transport encrypted WireGuard® UDP packets.
+                                    and transport encrypted WireGuard® (UDP), Hysteria 2 (QUIC/UDP),
+                                    or VLESS/REALITY (TCP) packets.
                                 </td>
                             </tr>
                             <tr>
@@ -384,9 +390,10 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                             Data Encrypted in Transit &amp; At Rest:
                         </strong>{' '}
                         All control-plane and exit-node API calls enforce HTTPS/TLS, VPN traffic is
-                        encrypted with WireGuard® (ChaCha20-Poly1305 / Curve25519), and local
-                        session/tunnel keys are encrypted using Android Keystore (AES-256-GCM) with
-                        cloud backup disabled.
+                        encrypted with WireGuard® (ChaCha20-Poly1305 / Curve25519), Hysteria 2 (QUIC
+                        / TLS 1.3), or VLESS/REALITY (TCP / TLS 1.3), and local session,
+                        spare-token, and tunnel keys are encrypted using Android Keystore
+                        (AES-256-GCM) with cloud backup disabled.
                     </li>
                     <li>
                         <strong className="text-text-primary">Account Deletion Available:</strong>{' '}

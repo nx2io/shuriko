@@ -399,6 +399,15 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 const sitemap = await sitemapRes.text();
                 expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
                 expect(sitemap).toContain('<loc>https://shuriko.cc/</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/vpn-for-android</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/vpn-for-ios</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/vpn-for-macos</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/vpn-for-windows</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/vpn-for-linux</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/protocols</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/blind-tokens</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/locations</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/free-vpn</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/privacy</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/terms</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/data-safety</loc>');
@@ -406,6 +415,17 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 expect(sitemap).not.toContain('/checkout');
                 expect(sitemap).not.toContain('/privacy.html');
                 expect(sitemap).toContain('<lastmod>2026-11-28</lastmod>');
+
+                const llmsRes = await fetch(`${baseUrl}/llms.txt`);
+                expect(llmsRes.status).toBe(200);
+                expect(llmsRes.headers.get('content-type')).toContain('text/plain');
+                const llms = await llmsRes.text();
+                expect(llms).toContain('# Shuriko VPN');
+                expect(llms).toContain(
+                    'Small team. Independent. Built to be honest and affordable.',
+                );
+                expect(llms).toContain('https://shuriko.cc/vpn-for-linux');
+                expect(llms).toContain('https://shuriko.cc/protocols');
             },
         );
     });

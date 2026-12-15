@@ -28,14 +28,15 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     </h2>
                 </div>
                 <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
-                    <strong className="text-text-primary">{operatorName}</strong> provides the{' '}
-                    <strong className="text-text-primary">{appName}</strong> virtual private network
-                    application across Android (package identifier:{' '}
+                    <strong className="text-text-primary">{operatorName}</strong> is operated by a
+                    small, independent team with no big investors, no ads, and no selling of user
+                    data. We provide the <strong className="text-text-primary">{appName}</strong>{' '}
+                    virtual private network application across Android (package identifier:{' '}
                     <code className="font-mono text-xs text-text-primary">{packageName}</code>),
                     iOS, desktop, and this web portal. This Privacy Policy describes exactly what
-                    data our control plane, ephemeral caches, and WireGuard® exit nodes process, why
-                    we process it, and how you can permanently delete your account and associated
-                    data.
+                    data our control plane, ephemeral caches, and multi-protocol exit nodes
+                    (WireGuard®, Hysteria 2, and VLESS/REALITY) process, why we process it, and how
+                    you can permanently delete your account and associated data.
                 </p>
                 <div className="p-4 sm:p-5 rounded-card bg-emerald-container/40 border border-emerald/35 flex flex-col gap-2">
                     <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-emerald">
@@ -45,10 +46,13 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     <p className="text-xs sm:text-sm leading-relaxed text-text-primary m-0">
                         We keep <strong>no activity logs</strong>. Because tunnel credentials are
                         authorized using IETF RFC 9474 (
-                        <code className="font-mono text-xs">RSAPBSSA-SHA384-PSS</code>) partially
-                        blind RSA signatures, our control plane cannot see the unblinded token you
-                        redeem on a VPN node, and our VPN exit nodes never receive your email
-                        address, account ID, or billing record.
+                        <code className="font-mono text-xs">RSAPBSSA-SHA384-PSS-Randomized</code>)
+                        partially blind RSA signatures (
+                        <code className="font-mono text-xs">v: 2</code>
+                        ), token metadata deliberately omits your chosen server, protocol, and
+                        account ID. Our control plane cannot see the unblinded token you redeem on a
+                        VPN node, and our VPN exit nodes never receive your email address, account
+                        ID, or billing record.
                     </p>
                 </div>
             </section>
@@ -70,7 +74,8 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         android.permission.BIND_VPN_SERVICE
                     </code>
                     ) as its core and sole functionality to establish an encrypted device-level
-                    network tunnel to our remote WireGuard® VPN servers.
+                    network tunnel to our remote multi-protocol VPN servers (WireGuard®, Hysteria 2,
+                    and VLESS/REALITY).
                 </p>
                 <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
                     <li>
@@ -78,8 +83,11 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         Android <code className="font-mono text-xs">VpnService</code> interface
                         creates a virtual local network adapter (TUN) on your device so network
                         packets from your device (or the specific apps you configure via Split
-                        Tunneling) are encrypted using WireGuard® (ChaCha20-Poly1305) before leaving
-                        your device.
+                        Tunneling) are encrypted via WireGuard® (ChaCha20-Poly1305), Hysteria 2
+                        (QUIC / TLS 1.3), or VLESS/REALITY (TCP / TLS 1.3) before leaving your
+                        device. When switching servers or reconnecting, {appName} replaces the TUN
+                        interface atomically (zero-gap replacement) and sinks traffic into a local
+                        blackhole when the Kill Switch is active.
                     </li>
                     <li>
                         <strong className="text-text-primary">
@@ -90,11 +98,13 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         bypass ad-blocking controls or collect browsing histories from the tunnel.
                     </li>
                     <li>
-                        <strong className="text-text-primary">Local-Only Tunnel Keys:</strong> Your
-                        WireGuard® client private key is generated on your device and never
-                        transmitted to the control plane. Only the ephemeral public key is sent
-                        directly to the chosen exit node alongside an unblinded RFC 9474 bearer
-                        token.
+                        <strong className="text-text-primary">
+                            Local-Only Ephemeral Credentials:
+                        </strong>{' '}
+                        Your per-session WireGuard® private key, ephemeral VLESS UUID, or Hysteria 2
+                        session secret is generated locally on your device and never transmitted to
+                        the control plane. Only the ephemeral session credential is sent directly to
+                        the chosen exit node alongside an unblinded RFC 9474 bearer token.
                     </li>
                 </ul>
             </section>
@@ -192,6 +202,19 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                             </tr>
                             <tr>
                                 <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    guestDeviceKey &amp; device_quotas
+                                </td>
+                                <td className="py-3 px-4">
+                                    Server-salted HMAC-SHA256 digest of a client-hashed app-scoped
+                                    device identifier (present on Guest accounts only; cleared on
+                                    upgrade). Raw Android ID never leaves the device. Used solely to
+                                    enforce the 2 GB monthly Free Tier allowance across Guest
+                                    reinstalls without logging any traffic.
+                                </td>
+                                <td className="py-3 px-4">Rolls over monthly (UTC)</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
                                     billingAccountToken
                                 </td>
                                 <td className="py-3 px-4">
@@ -242,9 +265,15 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                 <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">Volatile RAM-Only Exit Nodes:</strong>{' '}
-                        VPN nodes keep active WireGuard® peers in process and kernel memory only.
-                        They do not write connection records to disk. Restarting a node drops all
-                        active tunnels immediately.
+                        VPN nodes hold active WireGuard® peers, VLESS UUIDs, and Hysteria 2 session
+                        credentials in volatile process and kernel memory only, with Xray access
+                        logging disabled (
+                        <code className="font-mono text-xs">access: &quot;none&quot;</code>) and
+                        Hysteria access logging disabled. They hold no database, Redis, or cloud
+                        credentials and write no connection records to disk. To avoid burning tokens
+                        on brief mobile sleep or Wi-Fi handoffs, an idle session credential may
+                        remain resumable in RAM for up to 30 minutes (capped at 6 hours free / 24
+                        hours paid); tapping Disconnect or restarting a node wipes it immediately.
                     </li>
                     <li>
                         <strong className="text-text-primary">Local Unbound DNS Resolver:</strong>{' '}
@@ -255,9 +284,16 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         third-party DNS providers.
                     </li>
                     <li>
-                        <strong className="text-text-primary">Redacted API Telemetry:</strong>{' '}
-                        Control-plane HTTP request logs record only{' '}
-                        <code className="font-mono text-xs">msg</code>,{' '}
+                        <strong className="text-text-primary">
+                            Batch Spare Pre-Minting &amp; Redacted Telemetry:
+                        </strong>{' '}
+                        Clients pre-mint spare blind tokens in encrypted batches and replenish them
+                        through the active VPN tunnel so signing time is decoupled from connection
+                        time. Per-request stdout logs are suppressed on{' '}
+                        <code className="font-mono text-xs">/v1/tokens/sign</code>,{' '}
+                        <code className="font-mono text-xs">/v1/internal/tokens/redeem</code>, and{' '}
+                        <code className="font-mono text-xs">/v1/session</code>; standard HTTP logs
+                        record only <code className="font-mono text-xs">msg</code>,{' '}
                         <code className="font-mono text-xs">route</code>,{' '}
                         <code className="font-mono text-xs">status</code>,{' '}
                         <code className="font-mono text-xs">durationMs</code>, and error codes,
@@ -274,11 +310,14 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     </h2>
                 </div>
                 <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
-                    Short-lived operational state lives in memory-backed Redis configured with disk
-                    persistence disabled (
-                    <code className="font-mono text-xs">save &quot;&quot;</code>,{' '}
-                    <code className="font-mono text-xs">appendonly no</code>). Every key expires
-                    automatically via a strict Time-To-Live (TTL):
+                    Short-lived operational state lives in Redis with strict automatic Time-To-Live
+                    (TTL) expiration. To enforce cross-node, cross-protocol, restart-safe single-use
+                    replay protection for <code className="font-mono text-xs">v: 2</code> blind
+                    tokens, spent token hashes (<code className="font-mono text-xs">spent:*</code>)
+                    use <code className="font-mono text-xs">noeviction</code> AOF durability and
+                    store only the unlinked SHA-256 token hash until the quantized 6-hour{' '}
+                    <code className="font-mono text-xs">exp</code> slot expires (never an account
+                    ID, email, or client IP):
                 </p>
                 <div className="overflow-x-auto rounded-card bg-surface border border-border">
                     <table className="w-full border-collapse text-left text-xs sm:text-sm">
@@ -336,10 +375,34 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                             </tr>
                             <tr>
                                 <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    spent:&#123;tokenHash&#125;
+                                </td>
+                                <td className="py-3 px-4">
+                                    Single-use blind-token nullifier (SHA-256 hash + short
+                                    idempotency ID) preventing cross-node or cross-protocol token
+                                    replay; contains no account ID, email, or client IP
+                                </td>
+                                <td className="py-3 px-4">
+                                    Auto-expires at the 6-hour quantized token slot
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                    tokbudget:&#123;month&#125;:*
+                                </td>
+                                <td className="py-3 px-4">
+                                    Monthly Free Tier blind-token issuance counter enforcing the 2
+                                    GB cap without session logs
+                                </td>
+                                <td className="py-3 px-4">Auto-expires after the UTC month</td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
                                     node:&#123;id&#125;
                                 </td>
                                 <td className="py-3 px-4">
-                                    Server heartbeat (region, endpoint, WireGuard® public key, load)
+                                    Server heartbeat (region, endpoint, WireGuard®/Hysteria 2/VLESS
+                                    capabilities, load)
                                 </td>
                                 <td className="py-3 px-4">90 seconds</td>
                             </tr>
@@ -434,27 +497,46 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                 </p>
                 <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
                     <li>
-                        Registered accounts have an email address stored in our account database,
-                        and Google Play, Apple, or Stripe know when a subscription purchase occurs.
+                        Registered accounts have an email address (or{' '}
+                        <code className="font-mono text-xs">googleSub</code>) stored in our account
+                        database, Guest accounts bind monthly quotas to a salted HMAC-SHA256{' '}
+                        <code className="font-mono text-xs">guestDeviceKey</code>, and Google Play,
+                        Apple, or Stripe know when a subscription purchase occurs.
                     </li>
                     <li>
-                        Unless you opt out in{' '}
+                        <strong className="text-text-primary">
+                            Optional Android Diagnostics (Off by Default):
+                        </strong>{' '}
+                        The Android app bundles Firebase Crashlytics and Firebase Analytics, but
+                        both are{' '}
+                        <strong className="text-text-primary">
+                            disabled by default in the app manifest and settings
+                        </strong>{' '}
+                        and are never initialized unless you explicitly opt in via{' '}
                         <code className="font-mono text-xs">
-                            Settings &rarr; Legal &amp; Privacy &rarr; Crash Reports &amp;
-                            Diagnostics
+                            Settings &rarr; Legal &amp; Privacy &rarr; Optional Analytics &amp;
+                            Crash Reports
                         </code>
-                        , the Android app sends anonymous crash stack traces (Firebase Crashlytics,
-                        release builds only) and onboarding/paywall interaction events (Firebase
-                        Analytics, with Advertising ID disabled) to Google Firebase to fix crashes
-                        and improve onboarding reliability.
+                        . If you opt in, onboarding/paywall events and release crash stack traces
+                        (with emails, IPs, tokens, and Advertising ID excluded) are sent to Google
+                        Firebase.
                     </li>
                     <li>
-                        A global network observer capable of monitoring traffic simultaneously
-                        entering the VPN node and exiting toward a destination server may attempt
-                        timing or volume correlation.
+                        <strong className="text-text-primary">
+                            Timing, Cohort &amp; Session-Resume Limits:
+                        </strong>{' '}
+                        A global network observer watching traffic entering and exiting a VPN node
+                        may attempt timing or volume correlation, small{' '}
+                        <code className="font-mono text-xs">(tier, kid, slot)</code> cohorts reduce
+                        hiding-set size during quiet hours, and the 30-minute idle resume window
+                        means an exit node can observe the same ephemeral session credential if your
+                        device roams between Wi-Fi and cellular before disconnecting.
                     </li>
                     <li>
-                        Those facts are why this Privacy Policy states{' '}
+                        <strong className="text-text-primary">Verification Status:</strong>{' '}
+                        Publishing open-source code does not prove what a remote hosted server
+                        executes, and no independent third-party security review has been performed
+                        yet. Those facts are why this Privacy Policy states{' '}
                         <strong className="text-text-primary">
                             &ldquo;no activity logs&rdquo;
                         </strong>{' '}
@@ -515,29 +597,33 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     </li>
                     <li>
                         <strong className="text-text-primary">
-                            Firebase Crashlytics (Optional Crash Diagnostics, Opt-Out in Settings):
+                            Firebase Crashlytics (Opt-In Only, Disabled by Default):
                         </strong>{' '}
-                        Enabled in release builds to diagnose app crashes and non-fatal errors
-                        (stack traces, device model, Android OS version, app flavor/version, and
-                        sanitized subsystem breadcrumbs). We never attach your email address,
-                        account ID, source IP address, selected VPN server, DNS queries, or tunnel
-                        traffic to Crashlytics reports. Crash reports are retained by Firebase for
-                        90 days.
+                        Disabled in <code className="font-mono text-xs">AndroidManifest.xml</code> (
+                        <code className="font-mono text-xs">
+                            firebase_crashlytics_collection_enabled=false
+                        </code>
+                        ) and app preferences. Initialized only if you explicitly enable{' '}
+                        <code className="font-mono text-xs">
+                            Optional Analytics &amp; Crash Reports
+                        </code>{' '}
+                        in Settings, sending release-build stack traces, device model, OS version,
+                        and app version (never emails, account IDs, IP addresses, VPN servers, DNS
+                        queries, or tunnel traffic). Retained by Firebase for 90 days.
                     </li>
                     <li>
                         <strong className="text-text-primary">
-                            Firebase Analytics (Optional Product Funnel Events, Opt-Out in
-                            Settings):
+                            Firebase Analytics (Opt-In Only, Disabled by Default):
                         </strong>{' '}
-                        Logs pseudonymous onboarding step completion and paywall funnel events so we
-                        can improve onboarding usability. Android Advertising ID (
-                        <code className="font-mono text-xs">AD_ID</code>), SSAID, and ad
-                        personalization signals are explicitly disabled in our Android manifest (
+                        Disabled in <code className="font-mono text-xs">AndroidManifest.xml</code> (
                         <code className="font-mono text-xs">
-                            google_analytics_adid_collection_enabled=false
+                            firebase_analytics_collection_enabled=false
                         </code>
-                        ), and VPN browsing or connection activity is never sent to Firebase
-                        Analytics.
+                        ) and app preferences. Initialized only if you explicitly opt in, logging
+                        pseudonymous onboarding and paywall funnel events with Android Advertising
+                        ID (<code className="font-mono text-xs">AD_ID</code>), SSAID, and ad
+                        personalization explicitly disabled. VPN browsing or connection activity is
+                        never sent.
                     </li>
                 </ul>
             </section>
@@ -583,21 +669,22 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     </li>
                     <li>
                         <strong className="text-text-primary">
-                            Opt-Out of Crash Logs &amp; Diagnostics Anytime:
+                            Optional Diagnostics Control (Off by Default):
                         </strong>{' '}
-                        Open{' '}
+                        If you previously opted in, open{' '}
                         <code className="font-mono text-xs">
-                            Settings &rarr; Legal &amp; Privacy &rarr; Crash Reports &amp;
-                            Diagnostics
+                            Settings &rarr; Legal &amp; Privacy &rarr; Optional Analytics &amp;
+                            Crash Reports
                         </code>{' '}
-                        in the Android app and toggle the switch off to disable both Crashlytics and
-                        Analytics and purge unsent local crash reports.
+                        in the Android app and toggle it off to halt both Crashlytics and Analytics
+                        immediately and purge unsent local crash reports.
                     </li>
                     <li>
                         <strong className="text-text-primary">Zero Node Data to Delete:</strong>{' '}
-                        Because WireGuard® exit nodes never receive your account ID or email and
-                        store no connection logs on disk, there is no historical tunnel activity
-                        tied to your identity.
+                        Because multi-protocol exit nodes (WireGuard®, Hysteria 2, and
+                        VLESS/REALITY) never receive your account ID or email and store no
+                        connection logs on disk, there is no historical tunnel activity tied to your
+                        identity.
                     </li>
                 </ul>
             </section>

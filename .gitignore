@@ -42,5 +42,6 @@ service-account*.json
 **/.kotlin/
 
 .build-outputs
+clients/android/libs/*.aar
 
 .openidea

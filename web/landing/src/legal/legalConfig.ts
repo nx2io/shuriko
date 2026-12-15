@@ -58,7 +58,7 @@ export function resolveLegalOperatorConfig(
             overrides.supportEmail || safeEnv.OPERATOR_SUPPORT_EMAIL || 'support@shuriko.cc',
         abuseEmail: overrides.abuseEmail || safeEnv.OPERATOR_ABUSE_EMAIL || 'abuse@shuriko.cc',
         jurisdiction: overrides.jurisdiction || safeEnv.OPERATOR_JURISDICTION || 'Switzerland',
-        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-11-28',
+        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-12-15',
         appName: overrides.appName || safeEnv.APP_NAME || 'Shuriko VPN',
         packageName: overrides.packageName || safeEnv.ANDROID_PACKAGE_NAME || 'dev.shuriko.vpn',
     };
@@ -112,10 +112,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
         shortLabel: 'Privacy Policy',
         title: 'Privacy Policy — Zero Activity Logs & VpnService Disclosure',
         subtitle:
-            'Complete disclosure of account storage, RFC 9474 blind-token unlinkability, Android VpnService usage, optional Firebase Crashlytics & Analytics diagnostics, and data deletion rights.',
+            'Complete disclosure of account storage, RFC 9474 v2 blind-token unlinkability, multi-protocol RAM-only exit nodes (WireGuard®, Hysteria 2, VLESS/REALITY), Android VpnService usage, opt-in diagnostics (off by default), and data deletion rights.',
         metaTitle: 'Privacy Policy — Shuriko VPN (No Activity Logs & VpnService Disclosure)',
         metaDescription:
-            'Official Shuriko VPN Privacy Policy for Google Play and Android App Stores. Zero activity logs, RAM-only WireGuard nodes, RFC 9474 blind tokens, and opt-out Firebase diagnostics.',
+            'Official Shuriko VPN Privacy Policy for Google Play and App Stores. Zero activity logs, multi-protocol RAM-only nodes (WireGuard, Hysteria 2, VLESS), RFC 9474 blind tokens, and opt-in diagnostics disabled by default.',
         toc: PRIVACY_TOC_ITEMS,
     },
     terms: {
@@ -125,10 +125,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
         shortLabel: 'Terms of Use',
         title: 'Terms of Use & Acceptable Use Policy',
         subtitle:
-            'Service terms governing Shuriko VPN Free Tier (ad-free 2 GB/month allowance), optional crash diagnostics, Google Play subscriptions, and network abuse rules.',
+            'Service terms governing Shuriko VPN multi-protocol tunnels, Free Tier (ad-free 2 GB/month allowance), opt-in diagnostics, Pro subscriptions across Google Play, App Store, and Stripe, and network abuse rules.',
         metaTitle: 'Terms of Use — Shuriko VPN',
         metaDescription:
-            'Official Shuriko VPN Terms of Use, Acceptable Use Policy, Free Tier bandwidth policy, and Google Play subscription terms.',
+            'Official Shuriko VPN Terms of Use, Acceptable Use Policy, Free Tier bandwidth policy, and Pro subscription terms.',
         toc: TERMS_TOC_ITEMS,
     },
     'delete-account': {

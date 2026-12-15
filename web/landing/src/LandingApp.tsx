@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
 import { useEffect, useState } from 'react';
+import AboutSection from './components/AboutSection.tsx';
 import ComparisonSection from './components/ComparisonSection.tsx';
 import FeatureShowcase from './components/FeatureShowcase.tsx';
 import FinalCtaFooter from './components/FinalCtaFooter.tsx';
@@ -94,6 +95,7 @@ export function LandingApp({ initialState = INITIAL_LANDING_STATE }: LandingAppP
                     pricing={initialState.pricing}
                     allowanceLabel={initialState.freeAllowance}
                 />
+                <AboutSection />
                 <SecurityAndFaqSection />
             </main>
             <FinalCtaFooter />

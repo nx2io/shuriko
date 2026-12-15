@@ -33,6 +33,7 @@ export function LegalApp({ docType, operatorConfig }: LegalAppProps) {
     const [copiedUrl, setCopiedUrl] = useState(false);
 
     const docConfig = LEGAL_DOCUMENTS[docType] ?? LEGAL_DOCUMENTS.privacy;
+    const [activeSectionId, setActiveSectionId] = useState<string>(docConfig.toc[0]?.id ?? '');
 
     useEffect(() => {
         const resolveTheme = (): 'dark' | 'light' => {
@@ -52,6 +53,30 @@ export function LegalApp({ docType, operatorConfig }: LegalAppProps) {
         setTheme(initial);
         document.documentElement.dataset.theme = initial;
     }, []);
+
+    useEffect(() => {
+        const sectionEls = docConfig.toc
+            .map((sec) => document.getElementById(sec.id))
+            .filter((el): el is HTMLElement => el !== null);
+        if (sectionEls.length === 0) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                if (visible[0]?.target.id) {
+                    setActiveSectionId(visible[0].target.id);
+                }
+            },
+            { rootMargin: '-18% 0px -65% 0px', threshold: [0, 0.25] },
+        );
+
+        for (const el of sectionEls) {
+            observer.observe(el);
+        }
+        return () => observer.disconnect();
+    }, [docConfig.toc]);
 
     const handleToggleTheme = () => {
         const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -224,18 +249,26 @@ export function LegalApp({ docType, operatorConfig }: LegalAppProps) {
                                     On This Page
                                 </span>
                                 <nav className="flex flex-col gap-1">
-                                    {docConfig.toc.map((sec) => (
-                                        <a
-                                            key={sec.id}
-                                            href={`#${sec.id}`}
-                                            className="flex items-baseline gap-2.5 py-1.5 text-xs text-text-secondary hover:text-text-primary no-underline transition-colors"
-                                        >
-                                            <span className="font-mono text-[11px] font-bold text-crimson-text shrink-0">
-                                                {sec.number}
-                                            </span>
-                                            <span>{sec.label}</span>
-                                        </a>
-                                    ))}
+                                    {docConfig.toc.map((sec) => {
+                                        const isCurrent = activeSectionId === sec.id;
+                                        return (
+                                            <a
+                                                key={sec.id}
+                                                href={`#${sec.id}`}
+                                                aria-current={isCurrent ? 'location' : undefined}
+                                                className={`flex items-baseline gap-2.5 py-1.5 pl-2.5 border-l-2 text-xs no-underline transition-colors ${
+                                                    isCurrent
+                                                        ? 'border-crimson text-text-primary font-semibold'
+                                                        : 'border-transparent text-text-secondary hover:text-text-primary hover:border-border'
+                                                }`}
+                                            >
+                                                <span className="font-mono text-[11px] font-bold text-crimson-text shrink-0">
+                                                    {sec.number}
+                                                </span>
+                                                <span>{sec.label}</span>
+                                            </a>
+                                        );
+                                    })}
                                 </nav>
                             </div>
 

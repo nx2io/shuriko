@@ -52,18 +52,18 @@ const TEAR_STAGES: TearStage[] = [
         sealText: 'RAM-Only',
         stubLabel: 'User Database',
         stubValue: 'Does not exist on exit servers',
-        passLabel: 'WireGuard® Tunnel',
-        passValue: 'Valid pass + ephemeral key in RAM',
+        passLabel: 'Multi-Protocol Tunnel',
+        passValue: 'WireGuard®, Hysteria 2, or VLESS in RAM',
         serverSeesLabel: 'Exit server sees',
-        serverSees: 'A valid anonymous signature and a temporary tunnel key wiped every 30s.',
+        serverSees: 'A valid anonymous signature and a fresh ephemeral key in volatile RAM only.',
         hidden: 'Your name, email, payment method, or which account originally requested the pass.',
     },
 ];
 
 const PROOF_METRICS = [
+    { value: '3 Protocols', label: 'WireGuard®, Hysteria 2 & VLESS' },
     { value: '2 GB/mo', label: 'Free forever, zero ads' },
-    { value: '0 bytes', label: 'Written to server disk' },
-    { value: '10', label: 'RAM-only exit regions' },
+    { value: '10', label: 'RAM-only regions, growing' },
     { value: 'AGPL-3.0', label: 'Open-source clients' },
 ] as const;
 
@@ -101,13 +101,29 @@ export function HeroShowcase({ theme }: HeroShowcaseProps) {
         <section
             id="top"
             data-theme-mode={theme}
-            className="bg-canvas border-b border-border-subtle pt-24 pb-16 sm:pt-32 sm:pb-24"
+            className="bg-canvas border-b border-border-subtle pt-14"
         >
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center">
+            {/* Quiet Independence Banner */}
+            <div className="bg-band border-b border-border-subtle">
+                <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-xs">
+                    <p className="m-0 font-medium text-text-primary">
+                        Small team. Independent. Built to be honest and affordable.
+                    </p>
+                    <a
+                        href="#about"
+                        className="inline-flex items-center gap-1 font-semibold text-crimson-text hover:text-crimson-bright no-underline transition-colors shrink-0"
+                    >
+                        <span>About us</span>
+                        <ArrowRight size={12} aria-hidden="true" />
+                    </a>
+                </div>
+            </div>
+
+            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center">
                 {/* Left Column: Direct Pitch, Primary Action & Proof Strip */}
                 <div className="flex flex-col items-start gap-6">
                     <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
-                        Blind-Token WireGuard® VPN
+                        Multi-Protocol Blind-Token VPN
                     </p>
 
                     <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] font-bold leading-[1.03] tracking-[-0.03em] text-text-primary m-0">
@@ -115,9 +131,10 @@ export function HeroShowcase({ theme }: HeroShowcaseProps) {
                     </h1>
 
                     <p className="text-base sm:text-[17px] leading-[1.6] text-text-secondary max-w-[48ch] m-0">
-                        Shuriko verifies your plan without ever learning which server you connect
-                        to. Start with 2&nbsp;GB/month ad-free in Guest Mode, no email or credit
-                        card required.
+                        Shuriko verifies your plan without ever learning which server or protocol
+                        you connect with. WireGuard®, Hysteria 2, and VLESS/REALITY with automatic
+                        fallback. Start with 2&nbsp;GB/month ad-free in Guest Mode, no email or
+                        credit card required.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3 pt-1">

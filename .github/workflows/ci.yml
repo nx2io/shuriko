@@ -108,3 +108,60 @@ jobs:
 
       - name: Run Apple-framework Swift tests
         run: bun run test:swift:apple
+
+  build-android-engine-aar:
+    name: Build Android Go Engine AAR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (SHA-256 object format)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git config --local gc.auto 0
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')"
+          if ! git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+            "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"; then
+            git -c http.extraheader="$AUTH_HEADER" fetch --no-tags --depth=1 \
+              "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_REF}"
+          fi
+          git checkout --detach --force FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: clients/engine/go.mod
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build shuriko-engine.aar with gomobile
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          go install golang.org/x/mobile/cmd/gobind@latest
+          export PATH="$(go env GOPATH)/bin:${PATH}"
+          gomobile init
+          cd clients/engine
+          go get golang.org/x/mobile/bind
+          make android-aar
+          ls -lh build/android/shuriko-engine.aar
+          unzip -p build/android/shuriko-engine.aar classes.jar > /tmp/engine-classes.jar
+          jar tf /tmp/engine-classes.jar | grep -E 'dev/shuriko/vpn/engine' || true
+
+      - name: Upload shuriko-engine.aar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shuriko-engine-aar
+          path: clients/engine/build/android/shuriko-engine.aar
+          retention-days: 7
