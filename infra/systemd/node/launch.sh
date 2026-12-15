@@ -8,6 +8,10 @@
 #   2. GIT_REPO_SSH_URL  — your repository SSH URL (e.g. git@github.com:org/vpn.git)
 #   3. SSH_PRIVATE_KEY   — your deploy RSA private key PEM block
 #
+# Optional: SSH_HOST_KEYS — pre-scanned `known_hosts` lines, for instances that
+#   cannot reach the Git host (e.g. an IPv6-only host, since github.com has no
+#   AAAA record and needs IPv4 egress or NAT64).
+#
 # What this script does on first boot (runs as root via cloud-init):
 #   1. Sets the system hostname from HOSTNAME when that value is set
 #   2. Installs git and openssh-client if missing
@@ -230,16 +234,40 @@ else
 fi
 
 SCANNED_KEYS=""
-for attempt in 1 2 3 4 5; do
-    SCANNED_KEYS="$(ssh-keyscan -T 5 -p "${GIT_SSH_PORT}" -H "${GIT_SSH_HOST}" 2>/dev/null || true)"
-    if [[ -n "${SCANNED_KEYS}" ]]; then
-        break
-    fi
-    sleep 2
-done
+if [[ -n "${SSH_HOST_KEYS:-}" ]]; then
+    # Escape hatch for hosts that cannot reach the Git server directly (e.g. an
+    # IPv6-only instance, since github.com publishes no AAAA record). Paste the
+    # output of `ssh-keyscan github.com` from a machine that can.
+    SCANNED_KEYS="${SSH_HOST_KEYS}"
+else
+    SCAN_KEYS_FILE="$(mktemp)"
+    SCAN_ERR_FILE="$(mktemp)"
+    : > "${SCAN_KEYS_FILE}"
+    : > "${SCAN_ERR_FILE}"
+
+    # Scan each address family explicitly: the default lookup can spend its whole
+    # timeout on an unreachable IPv4 address and never try the IPv6 one.
+    for attempt in 1 2 3 4 5; do
+        ssh-keyscan -T 5 -4 -p "${GIT_SSH_PORT}" -H "${GIT_SSH_HOST}" >> "${SCAN_KEYS_FILE}" 2>> "${SCAN_ERR_FILE}" || true
+        ssh-keyscan -T 5 -6 -p "${GIT_SSH_PORT}" -H "${GIT_SSH_HOST}" >> "${SCAN_KEYS_FILE}" 2>> "${SCAN_ERR_FILE}" || true
+        if [[ -s "${SCAN_KEYS_FILE}" ]]; then
+            break
+        fi
+        sleep 2
+    done
+    SCANNED_KEYS="$(awk 'NF && !seen[$0]++' "${SCAN_KEYS_FILE}")"
+    SCAN_ERRORS="$(tr '\n' ' ' < "${SCAN_ERR_FILE}" | sed -e 's/[[:space:]]*$//')"
+    rm -f "${SCAN_KEYS_FILE}" "${SCAN_ERR_FILE}"
+fi
 
 if [[ -z "${SCANNED_KEYS}" ]]; then
-    die "ssh-keyscan returned no host keys for ${GIT_SSH_HOST}:${GIT_SSH_PORT}. Check outbound network/DNS access."
+    HOST_HINT=""
+    case "${GIT_SSH_HOST}" in
+        github.com|ssh.github.com|*.github.com)
+            HOST_HINT=" github.com publishes no AAAA record, so an IPv6-only instance needs IPv4 egress (a public IPv4 address or NAT64/DNS64) before it can reach the repository."
+            ;;
+    esac
+    die "ssh-keyscan could not reach ${GIT_SSH_HOST}:${GIT_SSH_PORT} over IPv4 or IPv6 (${SCAN_ERRORS:-no output}).${HOST_HINT} Set SSH_HOST_KEYS to paste known_hosts lines and skip the scan."
 fi
 printf '%s\n' "${SCANNED_KEYS}" >> "${KNOWN_HOSTS_PATH}"
 

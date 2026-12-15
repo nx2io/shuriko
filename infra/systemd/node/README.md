@@ -103,6 +103,12 @@ When creating a fresh **Ubuntu 24.04 LTS** instance in AWS Lightsail, you can pa
 >
 > Paste the whole `deploy_key` file into `SSH_PRIVATE_KEY` and add `deploy_key.pub` as a read-only Deploy key in GitHub. If `launch.sh` reports `error in libcrypto`, the pasted key is passphrase-protected, is a legacy `Proc-Type: 4,ENCRYPTED` PEM that OpenSSL 3 refuses, or was mangled by the console paste; `launch.sh` now names the exact cause. When running it manually under `sudo`, pass the variable through with `sudo -E`, since `sudo` strips the environment by default.
 
+> **IPv6-only instances:** `github.com` and `ssh.github.com` publish no `AAAA` record, so an instance without IPv4 egress cannot reach the repository at all. Either attach a public IPv4 address, provide NAT64/DNS64, or set `SSH_HOST_KEYS` to `known_hosts` lines scanned from a reachable machine to skip the host-key scan:
+>
+> ```sh
+> ssh-keyscan -H github.com
+> ```
+
 ### 1. Configure Environment Variables
 
 Copy the example environment file and populate the required values:

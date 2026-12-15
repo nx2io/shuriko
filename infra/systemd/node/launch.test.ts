@@ -155,7 +155,8 @@ describe('infra/systemd/node/launch.sh', () => {
         stderr: 'pipe',
       })
       expect(noScanRes.exitCode).toBe(1)
-      expect(noScanRes.stderr.toString()).toContain('ssh-keyscan returned no host keys')
+      expect(noScanRes.stderr.toString()).toContain('could not reach github.com:22')
+      expect(noScanRes.stderr.toString()).toContain('no AAAA record')
     })
   })
 
@@ -253,6 +254,34 @@ exit 255
       expect(garbageRes.exitCode).toBe(1)
       expect(garbageRes.stderr.toString()).toContain('could not parse')
       expect(garbageRes.stderr.toString()).toContain('error in libcrypto')
+    })
+  })
+
+  test('accepts SSH_HOST_KEYS when the host cannot be scanned', async () => {
+    await withTempDir('shuriko-launch-hostkeys-', (root) => {
+      const { sb, targetHome } = setupLaunchStubs(root, { scanOutput: '' })
+      mkdirSync(targetHome, { recursive: true })
+      const cloneDir = join(targetHome, 'vpn')
+
+      const res = Bun.spawnSync(['bash', launchScript], {
+        env: {
+          ...sb.env,
+          GIT_REPO_SSH_URL: 'git@github.com:org/shuriko.git',
+          CLONE_DIR: cloneDir,
+          SSH_PRIVATE_KEY: SAMPLE_SSH_KEY,
+          SSH_HOST_KEYS: 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPastedHostKey',
+        },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+
+      expect(res.exitCode, res.stderr.toString()).toBe(0)
+      expect(readFileSync(join(targetHome, '.ssh', 'known_hosts'), 'utf8')).toContain(
+        'AAAAIPastedHostKey',
+      )
+      expect(existsSync(join(cloneDir, '.git'))).toBe(true)
+      // The scan is skipped entirely, so the stubbed scanner is never called.
+      expect(sb.readCalls().some((c) => c.includes('ssh-keyscan'))).toBe(false)
     })
   })
 })
