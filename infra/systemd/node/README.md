@@ -47,16 +47,16 @@ All services run natively under `systemd` with volatile RAM-only logging, keepin
 ## Prerequisites
 
 1. **OS**: Fresh Ubuntu Server 24.04 LTS (`root` or `sudo` access).
-2. **Firewall / Cloud Security Group**: Configure the inbound rules listed in [Firewall Rules](#firewall-rules) below before running `node.sh` (Let's Encrypt requires port `80/tcp` reachable during bootstrap).
+2. **Firewall / Cloud Security Group**: Configure the inbound rules listed in [Firewall Rules (Ports to Open)](#firewall-rules-ports-to-open) below before running `node.sh` (Let's Encrypt requires port `80/tcp` reachable during bootstrap).
 3. **Repository Checkout**: Clone or copy this repository onto the host.
 
 ---
 
-## Firewall Rules
+## Firewall Rules (Ports to Open)
 
-Configure your cloud provider firewall / security group (for example, **AWS Lightsail → Networking → IPv4/IPv6 Firewall**) before starting the node.
+Configure your cloud provider firewall / security group (for example, **AWS Lightsail → Networking → IPv4/IPv6 Firewall**) before starting the node. Only the ports in the tables below need to be reachable from the internet; everything else must stay closed.
 
-### Required Inbound Rules
+### Required Inbound Ports
 
 | Application             | Protocol | Port                            | Allowed Source                     | Purpose                                                                                                                                                              |
 | :---------------------- | :------- | :------------------------------ | :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,20 +65,35 @@ Configure your cloud provider firewall / security group (for example, **AWS Ligh
 | **Custom (Node Agent)** | TCP      | `3001` _(or `NODE_AGENT_PORT`)_ | Any IPv4 / IPv6                    | Public HTTPS Node Agent served by Caddy (`/v1/session`, `/healthz`, `/metrics`)                                                                                      |
 | **Custom (WireGuard)**  | UDP      | `51820` _(or `NODE_PORT`)_      | Any IPv4 / IPv6                    | Encrypted WireGuard VPN tunnel traffic                                                                                                                               |
 
+### Optional Inbound Ports (Multi-Protocol Transports)
+
+Open these **only** when the matching transport is enabled in `.env`. Both transports default to port `443` (one TCP, one UDP) and can be moved with `VLESS_PORT` / `HYSTERIA2_PORT`.
+
+| Application              | Protocol | Port                          | Allowed Source  | Purpose                                                         |
+| :----------------------- | :------- | :---------------------------- | :-------------- | :-------------------------------------------------------------- |
+| **Xray VLESS + REALITY** | TCP      | `443` _(or `VLESS_PORT`)_     | Any IPv4 / IPv6 | Required when `VLESS_ENABLED=true` (REALITY fallback transport) |
+| **Hysteria 2**           | UDP      | `443` _(or `HYSTERIA2_PORT`)_ | Any IPv4 / IPv6 | Required when `HYSTERIA2_ENABLED=true` (QUIC-based transport)   |
+
+> `nftables` always accepts `VLESS_PORT` and `HYSTERIA2_PORT`, so keep the cloud firewall rule closed when a transport is disabled — nothing will be listening on that port. Do not set `NODE_AGENT_PORT=443` while VLESS (TCP) or Hysteria 2 (UDP) uses `443`.
+
 ### Ports That Must Stay Closed
 
-| Port                                | Protocol  | Why It Stays Closed                                                                                                   |
-| :---------------------------------- | :-------- | :-------------------------------------------------------------------------------------------------------------------- |
-| `3002` _(or `INTERNAL_AGENT_PORT`)_ | TCP       | Internal Bun Node Agent binds to loopback (`127.0.0.1`) behind Caddy                                                  |
-| `53`                                | UDP / TCP | Unbound DNS resolver binds only to `10.8.0.1` inside the WireGuard tunnel (must never be an open public resolver)     |
-| `443`                               | TCP       | Not used by default (Caddy serves HTTPS on `NODE_AGENT_PORT=3001` unless you explicitly change `NODE_AGENT_PORT=443`) |
+These are bound to `127.0.0.1` or the WireGuard tunnel and must never be exposed publicly:
+
+| Port                                 | Protocol  | Why It Stays Closed                                                                                               |
+| :----------------------------------- | :-------- | :---------------------------------------------------------------------------------------------------------------- |
+| `3002` _(or `INTERNAL_AGENT_PORT`)_  | TCP       | Internal Bun Node Agent binds to loopback (`127.0.0.1`) behind Caddy                                              |
+| `3003` _(or `HYSTERIA2_AUTH_PORT`)_  | TCP       | Hysteria 2 HTTP auth endpoint served by the Node Agent on `127.0.0.1`                                             |
+| `9999` _(or `HYSTERIA2_STATS_PORT`)_ | TCP       | Hysteria 2 traffic-stats API on `127.0.0.1`                                                                       |
+| `10085` _(or `XRAY_API_ENDPOINT`)_   | TCP       | Xray-core gRPC stats/API on `127.0.0.1`                                                                           |
+| `53`                                 | UDP / TCP | Unbound DNS resolver binds only to `10.8.0.1` inside the WireGuard tunnel (must never be an open public resolver) |
 
 ### Outbound Traffic & Host `nftables`
 
 - **Cloud outbound firewall**: Allow all outbound TCP/UDP/ICMP traffic so connected VPN clients can reach the internet and the node can send heartbeats to `API_BASE_URL`.
 - **Host-level `nftables`**: `node.sh` automatically configures NAT masquerading for `10.8.0.0/16` and drops outbound **TCP port `25`** (SMTP) to prevent spam abuse without logging any traffic.
 
-> **AWS Lightsail Quick Checklist**: Keep the default `SSH (TCP 22)` rule, keep `HTTP (TCP 80)` open, add `Custom TCP 3001`, and add `Custom UDP 51820`.
+> **AWS Lightsail Quick Checklist**: Keep the default `SSH (TCP 22)` rule, keep `HTTP (TCP 80)` open, add `Custom TCP 3001`, and add `Custom UDP 51820`. If you enable the optional transports, also add `Custom TCP 443` (VLESS) and `Custom UDP 443` (Hysteria 2).
 
 ---
 
