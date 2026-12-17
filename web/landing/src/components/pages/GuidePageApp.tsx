@@ -23,6 +23,10 @@ export function GuidePageApp({ slug }: GuidePageInitialState) {
 
     const spec = GUIDE_PAGE_SPECS[slug] ?? GUIDE_PAGE_SPECS.protocols;
 
+    const totalCount = EXIT_NODES.length;
+    const freeCount = useMemo(() => EXIT_NODES.filter((n) => n.freeTier).length, []);
+    const proCount = totalCount - freeCount;
+
     const filteredNodes = useMemo(() => {
         if (tierFilter === 'free') return EXIT_NODES.filter((n) => n.freeTier);
         if (tierFilter === 'pro') return EXIT_NODES.filter((n) => !n.freeTier);
@@ -191,9 +195,9 @@ export function GuidePageApp({ slug }: GuidePageInitialState) {
                                     </legend>
                                     {(
                                         [
-                                            { id: 'all', label: 'All (10)' },
-                                            { id: 'free', label: 'Free (5)' },
-                                            { id: 'pro', label: 'Pro (5)' },
+                                            { id: 'all', label: `All (${totalCount})` },
+                                            { id: 'free', label: `Free (${freeCount})` },
+                                            { id: 'pro', label: `Pro (${proCount})` },
                                         ] as const
                                     ).map((item) => (
                                         <button
@@ -231,7 +235,9 @@ export function GuidePageApp({ slug }: GuidePageInitialState) {
                                                     <span className="inline-flex items-center gap-2.5">
                                                         <CountryFlag code={node.code} size={18} />
                                                         <span>
-                                                            {node.city}, {node.country}
+                                                            {node.city === node.country
+                                                                ? node.city
+                                                                : `${node.city}, ${node.country}`}
                                                         </span>
                                                     </span>
                                                 </td>

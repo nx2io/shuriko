@@ -65,14 +65,14 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
             : 'Billed monthly';
 
     const proSummary = !plan
-        ? 'Unlimited data, all 10 locations, and 5 devices. The welcome price appears here when live billing responds.'
+        ? 'Unlimited data, all 13 locations, and 5 devices. The welcome price appears here when live billing responds.'
         : plan.introFormattedPrice
           ? `Welcome price for the ${welcomeWindowLabel(plan)}. Then ${plan.formattedPrice} per ${plan.interval}. Cancel anytime.`
           : cadence === 'yearly'
             ? `Billed ${plan.formattedPrice} once per year${
                   yearlySavings ? `, ${yearlySavings}% less than paying monthly` : ''
               }. 30-day money-back guarantee.`
-            : `${plan.formattedPrice} each month for unlimited data on all 10 locations. Cancel anytime.`;
+            : `${plan.formattedPrice} each month for unlimited data on all 13 locations. Cancel anytime.`;
 
     const proBadge =
         cadence === 'yearly' && yearlySavings

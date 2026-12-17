@@ -711,7 +711,7 @@ export const WORLD_COUNTRY_PATHS: CountryPath[] = [
 ];
 
 export const EXIT_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
-    'ch-zrh-01': {
+    'ch-zur-01': {
         x: 500,
         y: 134.7,
     },
@@ -719,36 +719,48 @@ export const EXIT_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
         x: 519.1,
         y: 96.1,
     },
-    'de-fra-02': {
+    'de-fra-01': {
         x: 500,
         y: 118.6,
-    },
-    'nl-ams-01': {
-        x: 491.1,
-        y: 116,
-    },
-    'is-rek-01': {
-        x: 434.2,
-        y: 82.9,
-    },
-    'ro-otp-01': {
-        x: 542.1,
-        y: 139.5,
     },
     'gb-lon-01': {
         x: 479.7,
         y: 118.5,
     },
-    'us-nyc-01': {
-        x: 300.9,
-        y: 150.7,
+    'us-vir-01': {
+        x: 291.1,
+        y: 155.8,
+    },
+    'ca-mon-01': {
+        x: 306.1,
+        y: 136.3,
+    },
+    'br-sao-01': {
+        x: 360.5,
+        y: 347,
     },
     'sg-sin-01': {
         x: 753.2,
-        y: 271,
+        y: 275,
     },
-    'jp-tyo-01': {
+    'my-mal-01': {
+        x: 747.5,
+        y: 261.6,
+    },
+    'in-mum-01': {
+        x: 668.5,
+        y: 217,
+    },
+    'hk-hon-01': {
+        x: 773.4,
+        y: 207,
+    },
+    'jp-tok-01': {
         x: 825.1,
         y: 166.1,
+    },
+    'au-syd-01': {
+        x: 856.1,
+        y: 378.6,
     },
 };

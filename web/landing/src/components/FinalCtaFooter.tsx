@@ -93,7 +93,7 @@ export function FinalCtaFooter({ isSubPage = false }: FinalCtaFooterProps) {
                             href="/locations"
                             className="text-text-secondary hover:text-text-primary no-underline"
                         >
-                            10 RAM-Only Locations
+                            13 RAM-Only Locations
                         </a>
                         <a
                             href="/free-vpn"

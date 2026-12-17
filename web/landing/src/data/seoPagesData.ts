@@ -233,7 +233,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'How many devices can I use with one Shuriko Pro subscription?',
-                answer: 'Shuriko Pro covers up to 5 simultaneous devices across macOS, Windows, Linux, iOS, and Android, with unlimited bandwidth across all 10 RAM-only locations.',
+                answer: 'Shuriko Pro covers up to 5 simultaneous devices across macOS, Windows, Linux, iOS, and Android, with unlimited bandwidth across all 13 RAM-only locations.',
             },
         ],
     },
@@ -530,25 +530,28 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         aliases: ['/servers', '/vpn-locations'],
         shortLabel: 'Locations',
         badge: 'RAM-Only Network',
-        metaTitle: '10 RAM-Only VPN Server Locations (Growing) — Shuriko VPN',
+        metaTitle: '13 RAM-Only VPN Server Locations (Growing) — Shuriko VPN',
         metaDescription:
-            'Inspect all 10 Shuriko VPN RAM-only server locations across Europe, the US, and APAC (5 Free forever, 10 in Pro). Every server supports WireGuard, Hysteria 2, VLESS/REALITY, and local no-log DNS.',
+            'Inspect all 13 Shuriko VPN RAM-only server locations across Europe, the Americas, and APAC (5 Free forever, 13 in Pro). Every server supports WireGuard, Hysteria 2, VLESS/REALITY, and local no-log DNS.',
         keywords: [
             'ram only vpn servers',
             'switzerland vpn server',
-            'iceland vpn server',
-            'romania vpn server',
+            'germany vpn server',
+            'singapore vpn server',
             'free vpn server locations',
             'no log vpn locations',
         ],
-        headline: '10 RAM-only locations today, and we are adding more.',
+        headline: '13 RAM-only locations today, and we are adding more.',
         summary:
-            'We are honest about where we are: Shuriko operates 10 diskless RAM-only server regions today across Europe, North America, and Asia-Pacific, and we are actively expanding as our independent user base grows.',
+            'We are honest about where we are: Shuriko operates 13 diskless RAM-only server regions today across Europe, the Americas, and Asia-Pacific, and we are actively expanding as our independent user base grows.',
         schemaType: 'WebPage',
         keyFacts: [
-            { label: 'Total Regions', value: '10 RAM-only locations today (actively growing)' },
-            { label: 'Free Locations', value: '5 core regions (CH, SE, DE, NL, US) forever free' },
-            { label: 'Pro Locations', value: 'All 10 regions including IS, RO, GB, SG & JP' },
+            { label: 'Total Regions', value: '13 RAM-only locations today (actively growing)' },
+            { label: 'Free Locations', value: '5 core regions (CH, SE, DE, US, SG) forever free' },
+            {
+                label: 'Pro Locations',
+                value: 'All 13 regions including GB, CA, BR, MY, IN, HK, JP & AU',
+            },
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY on every node' },
         ],
         sections: [
@@ -566,18 +569,18 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
                 number: '02',
                 heading: 'Growing Honestly Without Fake Virtual Locations',
                 paragraphs: [
-                    'Many VPNs advertise hundreds of countries by spoofing IP geolocation on cheap virtual hops. Shuriko lists only real, dedicated RAM-only regions we operate today, starting with 10 high-throughput locations and expanding transparently as subscriptions fund new hardware.',
+                    'Many VPNs advertise hundreds of countries by spoofing IP geolocation on cheap virtual hops. Shuriko lists only real, dedicated RAM-only regions we operate today, starting with 13 high-throughput locations and expanding transparently as subscriptions fund new hardware.',
                 ],
             },
         ],
         faqs: [
             {
                 question: 'Which server locations are included on the Free plan?',
-                answer: 'Shuriko Free includes 5 core RAM-only regions: Zurich (Switzerland), Stockholm (Sweden), Frankfurt (Germany), Amsterdam (Netherlands), and New York (United States), with 2 GB/month ad-free.',
+                answer: 'Shuriko Free includes 5 core RAM-only regions: Zurich (Switzerland), Stockholm (Sweden), Frankfurt (Germany), Virginia (United States), and Singapore, with 2 GB/month ad-free.',
             },
             {
                 question: 'Which extra locations unlock with Shuriko Pro?',
-                answer: 'Shuriko Pro unlocks all 10 locations including Reykjavik (Iceland), Bucharest (Romania), London (United Kingdom), Singapore, and Tokyo (Japan), plus every new region we add.',
+                answer: 'Shuriko Pro unlocks all 13 locations including London (United Kingdom), Montreal (Canada), São Paulo (Brazil), Kuala Lumpur (Malaysia), Mumbai (India), Hong Kong, Tokyo (Japan), and Sydney (Australia), plus every new region we add.',
             },
         ],
     },
@@ -600,7 +603,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'Small team. Independent. Built to be honest and affordable.',
         summary:
-            "We're a small, independent team. No big investors, no ads, and no selling your data. We keep our prices low because we're growing, and we're honest about where we are. We have ten server locations today, and we're adding more. Try it for one dollar, and if it's not for you, cancel anytime.",
+            "We're a small, independent team. No big investors, no ads, and no selling your data. We keep our prices low because we're growing, and we're honest about where we are. We have 13 server locations today, and we're adding more. Try it for one dollar, and if it's not for you, cancel anytime.",
         schemaType: 'WebPage',
         keyFacts: [
             { label: 'Free Allowance', value: '2 GB/month encrypted data, forever ad-free' },
@@ -623,8 +626,8 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
                 number: '02',
                 heading: 'Why Pro Prices Stay Low While We Grow',
                 paragraphs: [
-                    "We don't spend millions on influencer sponsorships or pay venture-capital margins. Because we're a small independent team with 10 server locations today and more on the way, we price Shuriko honestly for where we are right now.",
-                    'Start in Guest Mode for free, or try Shuriko Pro for one dollar with unlimited data across all 10 locations and up to 5 devices. Every Pro plan includes a 30-day money-back guarantee and can be cancelled anytime.',
+                    "We don't spend millions on influencer sponsorships or pay venture-capital margins. Because we're a small independent team with 13 server locations today and more on the way, we price Shuriko honestly for where we are right now.",
+                    'Start in Guest Mode for free, or try Shuriko Pro for one dollar with unlimited data across all 13 locations and up to 5 devices. Every Pro plan includes a 30-day money-back guarantee and can be cancelled anytime.',
                 ],
             },
         ],
@@ -635,7 +638,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 question: 'What happens when I reach 2 GB on the Free plan?',
-                answer: 'Your tunnel pauses until your 2 GB allowance resets automatically on the 1st of the next UTC month, or you can upgrade to Shuriko Pro anytime for unlimited data across all 10 locations.',
+                answer: 'Your tunnel pauses until your 2 GB allowance resets automatically on the 1st of the next UTC month, or you can upgrade to Shuriko Pro anytime for unlimited data across all 13 locations.',
             },
         ],
     },
