@@ -107,7 +107,7 @@ jobs:
       - name: Package desktop installers
         shell: bash
         env:
-          DESKTOP_JAVA_HOME: ${{ runner.os == 'Linux' && steps.jdk_package.outputs.path || '' }}
+          DESKTOP_JAVA_HOME: ${{ runner.os == 'Linux' && steps.jdk_package.outputs.path || env.JAVA_HOME }}
         run: |
           EXTRA_ARGS=""
           if [[ "${{ inputs.proguard_release }}" == "true" ]]; then
