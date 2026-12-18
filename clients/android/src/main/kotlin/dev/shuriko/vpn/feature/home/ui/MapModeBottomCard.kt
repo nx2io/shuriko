@@ -62,6 +62,7 @@ fun MapModeBottomCard(
     phase: ConnectionPhase,
     connectedServer: HomeServer?,
     optimalServer: HomeServer?,
+    isAutoSelectedServer: Boolean = true,
     statusMessage: String,
     onQuickConnect: () -> Unit,
     onDisconnect: () -> Unit,
@@ -96,7 +97,9 @@ fun MapModeBottomCard(
     ) { mode ->
         when (mode) {
             MapBottomCardMode.QUICK_CONNECT -> MapQuickConnectCard(
+                selectedServer = connectedServer,
                 optimalServer = optimalServer,
+                isAutoSelectedServer = isAutoSelectedServer,
                 activeLocale = activeLocale,
                 localRelayText = localRelayText,
                 onQuickConnect = onQuickConnect,
@@ -127,20 +130,27 @@ fun MapModeBottomCard(
 
 @Composable
 private fun MapQuickConnectCard(
+    selectedServer: HomeServer?,
     optimalServer: HomeServer?,
+    isAutoSelectedServer: Boolean,
     activeLocale: Locale,
     localRelayText: String,
     onQuickConnect: () -> Unit,
 ) {
     val colors = ShurikoTheme.colors
     val dimens = ShurikoTheme.dimens
-    val optimalCountry = optimalServer?.let {
+    val targetServer = if (!isAutoSelectedServer && selectedServer != null) {
+        selectedServer
+    } else {
+        optimalServer
+    }
+    val targetCountry = targetServer?.let {
         localizedServerCountry(it, activeLocale, localRelayText)
     }
-    val subtitleText = if (!optimalCountry.isNullOrBlank()) {
-        stringResource(R.string.map_quick_connect_subtitle_node, optimalCountry)
-    } else {
-        stringResource(R.string.map_quick_connect_subtitle_auto)
+    val subtitleText = when {
+        !isAutoSelectedServer && !targetCountry.isNullOrBlank() -> targetCountry
+        !targetCountry.isNullOrBlank() -> stringResource(R.string.map_quick_connect_subtitle_node, targetCountry)
+        else -> stringResource(R.string.map_quick_connect_subtitle_auto)
     }
 
     Column(
@@ -197,9 +207,9 @@ private fun MapQuickConnectCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (optimalServer?.pingMs != null) {
+            if (targetServer?.pingMs != null) {
                 Spacer(Modifier.width(dimens.sm))
-                LatencyBadge(pingMs = optimalServer.pingMs)
+                LatencyBadge(pingMs = targetServer.pingMs)
             }
         }
 

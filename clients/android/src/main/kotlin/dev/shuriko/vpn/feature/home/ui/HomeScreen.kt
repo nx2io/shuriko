@@ -171,6 +171,7 @@ fun HomeScreen(
                 allServers = allServers,
                 focusedServer = focusedServer,
                 optimalHomeServer = optimalHomeServer,
+                isAutoSelectedServer = isAutoSelectedServer,
                 mapPopupVisible = mapPopupVisible,
                 hapticFeedback = hapticFeedback,
                 warnSoon = warnSoon,

@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">연결 경로가 예기치 않게 끊어질 경우 TUN 인터페이스를 잠금 상태로 유지</string>
     <string name="settings_protocol_title">VPN 프로토콜</string>
     <string name="protocol_auto_label">자동</string>
-    <string name="protocol_auto_desc">연결에 가장 적합한 프로토콜을 자동으로 선택합니다</string>
+    <string name="protocol_auto_desc">내 네트워크에 가장 적합한 연결을 자동으로 선택합니다</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">고속 최신 암호화 프로토콜 (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">일상적인 웹 서핑과 스트리밍을 위한 빠르고 안정적이며 배터리에 친화적인 연결</string>
+    <string name="protocol_vless_desc">엄격한 방화벽을 우회하기 위해 VPN 트래픽을 일반 웹 브라우징처럼 위장합니다</string>
+    <string name="protocol_hy2_desc">느리거나 혼잡하거나 불안정한 Wi-Fi 및 모바일 네트워크에서도 속도를 유지합니다</string>
     <string name="settings_badge_unavailable">사용 불가</string>
+    <string name="settings_badge_unstable">불안정</string>
     <string name="settings_local_network_title">로컬 네트워크</string>
     <string name="local_net_reachable_label">접근 허용</string>
     <string name="local_net_reachable_desc">VPN 실행 중에도 앱이 프린터, TV 및 기타 로컬 기기에 연결할 수 있습니다</string>

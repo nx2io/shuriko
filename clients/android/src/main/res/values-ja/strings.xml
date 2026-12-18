@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">通信経路が予期せず切断された場合、TUNインターフェースをロックして漏洩を防ぎます</string>
     <string name="settings_protocol_title">VPNプロトコル</string>
     <string name="protocol_auto_label">自動</string>
-    <string name="protocol_auto_desc">接続に最適なプロトコルを自動選択します</string>
+    <string name="protocol_auto_desc">お使いのネットワークに最適な接続を自動で選びます</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">高速でモダンな暗号化プロトコル (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">毎日のブラウジングや動画視聴に最適な、高速・安定・省電力な接続</string>
+    <string name="protocol_vless_desc">VPN通信を通常のWeb閲覧のように見せて、厳しいファイアウォールを回避します</string>
+    <string name="protocol_hy2_desc">低速・混雑・不安定なWi-Fiやモバイル回線でも速度を保つよう設計されています</string>
     <string name="settings_badge_unavailable">利用不可</string>
+    <string name="settings_badge_unstable">不安定</string>
     <string name="settings_local_network_title">ローカルネットワーク</string>
     <string name="local_net_reachable_label">アクセス許可</string>
     <string name="local_net_reachable_desc">VPN接続中もプリンター、テレビ、その他のLANデバイスにアクセスできます</string>

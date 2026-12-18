@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">قفل نگه داشتن رابط TUN در صورت قطع ناگهانی مسیر ارتباطی</string>
     <string name="settings_protocol_title">پروتکل VPN</string>
     <string name="protocol_auto_label">خودکار</string>
-    <string name="protocol_auto_desc">بهترین پروتکل را برای اتصال شما به‌طور خودکار انتخاب می‌کند</string>
+    <string name="protocol_auto_desc">بهترین اتصال را برای شبکه شما به‌طور خودکار انتخاب می‌کند</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">رمزنگاری مدرن و پرسرعت (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">سریع، پایدار و کم‌مصرف برای وب‌گردی و تماشای ویدیو در استفاده روزمره</string>
+    <string name="protocol_vless_desc">ترافیک VPN را شبیه مرور عادی وب نشان می‌دهد تا از فایروال‌های سخت‌گیر عبور کند</string>
+    <string name="protocol_hy2_desc">ساخته‌شده برای حفظ سرعت در شبکه‌های وای‌فای و موبایل کند، شلوغ یا ناپایدار</string>
     <string name="settings_badge_unavailable">ناموجود</string>
+    <string name="settings_badge_unstable">ناپایدار</string>
     <string name="settings_local_network_title">شبکه محلی</string>
     <string name="local_net_reachable_label">قابل دسترس</string>
     <string name="local_net_reachable_desc">برنامه‌ها هنگام فعال بودن VPN می‌توانند به چاپگرها، تلویزیون‌ها و سایر دستگاه‌های محلی دسترسی داشته باشند</string>

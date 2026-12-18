@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">Mantém a interface TUN bloqueada se a rota cair inesperadamente</string>
     <string name="settings_protocol_title">Protocolo VPN</string>
     <string name="protocol_auto_label">Automático</string>
-    <string name="protocol_auto_desc">Seleciona automaticamente o melhor protocolo para sua conexão</string>
+    <string name="protocol_auto_desc">Escolhe automaticamente a melhor conexão para sua rede</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">Criptografia moderna de alta velocidade (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">Rápido, confiável e econômico na bateria para navegação e streaming no dia a dia</string>
+    <string name="protocol_vless_desc">Disfarça o tráfego VPN como navegação normal na web para contornar firewalls rígidos</string>
+    <string name="protocol_hy2_desc">Feito para manter a velocidade em redes Wi-Fi e móveis lentas, congestionadas ou instáveis</string>
     <string name="settings_badge_unavailable">Indisponível</string>
+    <string name="settings_badge_unstable">Instável</string>
     <string name="settings_local_network_title">Rede Local</string>
     <string name="local_net_reachable_label">Acessível</string>
     <string name="local_net_reachable_desc">Apps podem acessar impressoras, TVs e dispositivos locais com a VPN ativa</string>

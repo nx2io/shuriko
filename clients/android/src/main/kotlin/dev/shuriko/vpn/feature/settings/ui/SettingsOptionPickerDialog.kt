@@ -134,12 +134,17 @@ internal fun SettingsOptionPickerModal(
             ActiveSettingsPicker.PROTOCOL -> {
                 VpnProtocolOption.entries.forEach { option ->
                     val selected = option == vpnProtocol
+                    val badgeText = when {
+                        !option.enabled -> stringResource(R.string.settings_badge_unavailable)
+                        option.unstable -> stringResource(R.string.settings_badge_unstable)
+                        else -> null
+                    }
                     SettingsChoiceItem(
                         title = stringResource(option.labelResId),
                         description = stringResource(option.descriptionResId),
                         selected = selected,
                         enabled = option.enabled,
-                        badgeText = if (!option.enabled) stringResource(R.string.settings_badge_unavailable) else null,
+                        badgeText = badgeText,
                         testTag = "protocol_option_${option.storageKey}",
                         onClick = {
                             if (option.enabled) {

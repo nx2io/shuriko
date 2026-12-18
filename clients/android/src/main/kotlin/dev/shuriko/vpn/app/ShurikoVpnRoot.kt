@@ -337,7 +337,9 @@ internal fun ShurikoVpnRoot(
                             }
                         },
                         onQuickConnectOptimal = {
-                            appViewModel.selectAutoServer(navigateHome = false)
+                            if (uiState.autoSelectServer || uiState.selectedServer == null) {
+                                appViewModel.selectAutoServer(navigateHome = false)
+                            }
                             if (connectionState.phase == ConnectionPhase.ACTIVE) {
                                 proceedWithConnectAfterDisclosure(replaceActive = true)
                             } else {

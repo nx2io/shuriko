@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">إبقاء واجهة TUN مقفلة في حال انقطاع المسار بشكل غير متوقع</string>
     <string name="settings_protocol_title">بروتوكول VPN</string>
     <string name="protocol_auto_label">تلقائي</string>
-    <string name="protocol_auto_desc">يختار تلقائياً أفضل بروتوكول لاتصالك</string>
+    <string name="protocol_auto_desc">يختار تلقائياً أفضل اتصال لشبكتك</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">تشفير حديث فائق السرعة (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">سريع وموثوق وموفر للبطارية للتصفح والبث اليومي</string>
+    <string name="protocol_vless_desc">يموّه حركة VPN كأنها تصفح ويب عادي لتجاوز الجدران النارية الصارمة</string>
+    <string name="protocol_hy2_desc">مصمم للبقاء سريعاً على شبكات Wi-Fi والهاتف البطيئة أو المزدحمة أو غير المستقرة</string>
     <string name="settings_badge_unavailable">غير متاح</string>
+    <string name="settings_badge_unstable">غير مستقر</string>
     <string name="settings_local_network_title">الشبكة المحلية</string>
     <string name="local_net_reachable_label">متاحة</string>
     <string name="local_net_reachable_desc">يمكن للتطبيقات الوصول إلى الطابعات وأجهزة التلفاز والأجهزة المحلية الأخرى أثناء تشغيل VPN</string>

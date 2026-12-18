@@ -3,6 +3,8 @@ package dev.shuriko.vpn.feature.settings.model
 import dev.shuriko.vpn.protocol.ProtocolPreference
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SettingsModelsTest {
 
@@ -18,6 +20,11 @@ class SettingsModelsTest {
         assertEquals(ProtocolPreference.WIREGUARD, VpnProtocolOption.WIREGUARD.toProtocolPreference())
         assertEquals(ProtocolPreference.VLESS, VpnProtocolOption.VLESS.toProtocolPreference())
         assertEquals(ProtocolPreference.HYSTERIA2, VpnProtocolOption.HYSTERIA2.toProtocolPreference())
+
+        assertFalse(VpnProtocolOption.AUTOMATIC.unstable)
+        assertFalse(VpnProtocolOption.WIREGUARD.unstable)
+        assertTrue(VpnProtocolOption.VLESS.unstable)
+        assertFalse(VpnProtocolOption.HYSTERIA2.unstable)
     }
 
     @Test
