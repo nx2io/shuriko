@@ -163,7 +163,11 @@ class DesktopConnectionCoordinator(
                         it.copy(
                             connectionPhase = DesktopConnectionPhase.ERROR,
                             failureReason = result.failureReason,
-                            statusMessage = failureMessageFor(result.failureReason),
+                            statusMessage = failureMessageFor(
+                                reason = result.failureReason,
+                                attemptedProtocol = result.attemptedProtocol,
+                                errorDetail = result.errorDetail,
+                            ),
                             showQuotaExceededModal = result.quotaExceeded,
                             wireGuardInstalled = if (wgMissing) false else it.wireGuardInstalled,
                             showWireGuardInstallModal = wgMissing,
@@ -585,7 +589,11 @@ class DesktopConnectionCoordinator(
         return false
     }
 
-    private fun failureMessageFor(reason: DesktopFailureReason): String = when (reason) {
+    private fun failureMessageFor(
+        reason: DesktopFailureReason,
+        attemptedProtocol: dev.shuriko.vpn.protocol.VpnProtocol? = null,
+        errorDetail: String? = null,
+    ): String = when (reason) {
         DesktopFailureReason.QUOTA_EXCEEDED ->
             "Monthly 2 GB free data limit reached. Upgrade to Shuriko Pro for unlimited traffic."
         DesktopFailureReason.SERVER_UNREACHABLE ->
@@ -596,8 +604,20 @@ class DesktopConnectionCoordinator(
             "Connection token expired. Tap to request a fresh session."
         DesktopFailureReason.WIREGUARD_MISSING ->
             "WireGuard CLI tools were not found on this machine. Install wireguard-tools and retry."
-        DesktopFailureReason.TUNNEL_START_FAILED ->
-            "WireGuard could not start the VPN tunnel. Administrator privileges may be required."
+        DesktopFailureReason.TUNNEL_START_FAILED -> {
+            val protoName = when (attemptedProtocol) {
+                dev.shuriko.vpn.protocol.VpnProtocol.VLESS -> "VLESS"
+                dev.shuriko.vpn.protocol.VpnProtocol.HYSTERIA2 -> "Hysteria 2"
+                dev.shuriko.vpn.protocol.VpnProtocol.WIREGUARD -> "WireGuard"
+                null -> "VPN"
+            }
+            val cleanDetail = errorDetail?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanDetail != null) {
+                "$protoName could not start the VPN tunnel: $cleanDetail"
+            } else {
+                "$protoName could not start the VPN tunnel. Administrator privileges may be required."
+            }
+        }
         else -> "Could not start the VPN tunnel. Try again."
     }
 

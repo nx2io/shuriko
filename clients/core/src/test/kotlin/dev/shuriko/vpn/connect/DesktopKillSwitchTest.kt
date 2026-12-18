@@ -122,6 +122,8 @@ class DesktopKillSwitchTest {
             KillSwitchEndpoint("2001:db8:0:0:0:0:0:2", 443, KillSwitchProtocol.TCP),
             OsDesktopKillSwitchDriver.parseEndpointString("[2001:db8::2]:443", KillSwitchProtocol.TCP),
         )
+        val localhostEp = OsDesktopKillSwitchDriver.endpointForVpnProtocol("localhost:51820", VpnProtocol.WIREGUARD)
+        assertEquals(KillSwitchEndpoint("127.0.0.1", 51820, KillSwitchProtocol.UDP), localhostEp)
     }
 
     @Test

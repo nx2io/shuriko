@@ -36,6 +36,7 @@ import dev.shuriko.vpn.desktop.core.platform.DesktopTunnelDriver
 import dev.shuriko.vpn.desktop.core.platform.GoEngineTunnelDriver
 import dev.shuriko.vpn.desktop.core.platform.JvmDesktopNetworkProbe
 import dev.shuriko.vpn.desktop.core.platform.JvmDesktopSystemBridge
+import dev.shuriko.vpn.desktop.core.platform.LinuxHelperClient
 import dev.shuriko.vpn.desktop.core.platform.WgCliDesktopTunnelDriver
 import dev.shuriko.vpn.protocol.VpnProtocol
 import dev.shuriko.vpn.desktop.core.storage.DesktopSettingsStore
@@ -50,9 +51,13 @@ class DesktopVpnClient(
     val apiBase: String = System.getenv("VPN_API_BASE") ?: "https://api.shuriko.cc",
     val webBaseUrl: String = System.getenv("SHURIKO_WEB_BASE") ?: "https://shuriko.cc",
     val settingsStore: DesktopSettingsStore = DesktopSettingsStore(),
-    val tunnelDriver: DesktopTunnelDriver = GoEngineTunnelDriver(),
+    private val linuxHelperClient: LinuxHelperClient? = if (dev.shuriko.vpn.connect.DesktopWgCliDriver.detectHostOs() == TargetOs.LINUX) LinuxHelperClient() else null,
+    val tunnelDriver: DesktopTunnelDriver = GoEngineTunnelDriver(linuxHelper = linuxHelperClient),
     val killSwitchDriver: DesktopKillSwitchDriver = if (tunnelDriver is WgCliDesktopTunnelDriver || tunnelDriver is GoEngineTunnelDriver) {
-        OsDesktopKillSwitchDriver(tunnelDriver.hostOs)
+        OsDesktopKillSwitchDriver(
+            os = tunnelDriver.hostOs,
+            linuxHelperNftApplier = linuxHelperClient?.let { helper -> { rules -> helper.applyNftables(rules) } },
+        )
     } else {
         NoOpDesktopKillSwitchDriver()
     },

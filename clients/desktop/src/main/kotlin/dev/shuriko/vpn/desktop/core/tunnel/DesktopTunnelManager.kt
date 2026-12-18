@@ -200,8 +200,11 @@ class DesktopTunnelManager(
         //    any fallback to subsequent protocols uses POST /v1/session/resume (0 extra tokens!).
         var currentSecret: String? = existingResume?.sessionSecret
         var lastFailure: DesktopFailureReason = DesktopFailureReason.SERVER_UNREACHABLE
+        var lastAttemptedProtocol: VpnProtocol? = attemptOrder.firstOrNull()
+        var lastTunnelError: String? = null
 
         for (protocol in attemptOrder) {
+            lastAttemptedProtocol = protocol
             val isResume = currentSecret != null
             val endpointPath = if (isResume) "/v1/session/resume" else "/v1/session"
             val reqBody = if (isResume) {
@@ -328,20 +331,14 @@ class DesktopTunnelManager(
                         wgPublicKey = ephemeralKeys.publicKeyBase64,
                     )
                 }
-                if (killSwitchEnabled) {
-                    applyActiveTunnelKillSwitch(
-                        exitEndpointStr = session.endpoint,
-                        vpnProtocol = assignment.protocol,
-                        lanBypass = lanBypassEnabled,
-                    )
-                }
-                return DesktopConnectResult(true)
+                return DesktopConnectResult(true, attemptedProtocol = assignment.protocol)
             }
 
             // Protocol failed to start on this network; record failure and fall back to next candidate
             // using the captured sessionSecret via /v1/session/resume (0 extra tokens burned!).
             networkProtocolCache.recordFailure("desktop-default", assignment.protocol)
-            lastFailure = if (!tunnelDriver.isWireGuardInstalled()) {
+            lastTunnelError = tunnelDriver.lastError()
+            lastFailure = if (assignment.protocol == VpnProtocol.WIREGUARD && !tunnelDriver.isWireGuardInstalled()) {
                 DesktopFailureReason.WIREGUARD_MISSING
             } else {
                 DesktopFailureReason.TUNNEL_START_FAILED
@@ -355,7 +352,12 @@ class DesktopTunnelManager(
                 killSwitchDriver.disarm()
             }
         }
-        return DesktopConnectResult(false, lastFailure)
+        return DesktopConnectResult(
+            connected = false,
+            failureReason = lastFailure,
+            attemptedProtocol = lastAttemptedProtocol,
+            errorDetail = lastTunnelError,
+        )
     }
 
     fun reconfigureActiveTunnel(): Boolean {
@@ -485,13 +487,28 @@ class DesktopTunnelManager(
     ): String {
         val assignment = session.assignment
         if (assignment is SessionAssignment.WireGuard) {
-            val effectiveDns = dnsOverride?.takeIf { it.isNotBlank() } ?: session.defaultDns
-            val allowedIps = resolveAllowedIps(
+            val hasIpv6Address = assignment.address.split(",").any { it.trim().contains(':') }
+            val rawDns = dnsOverride?.takeIf { it.isNotBlank() } ?: session.defaultDns
+            val effectiveDns = if (hasIpv6Address) {
+                rawDns
+            } else {
+                rawDns.split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && !it.contains(':') }
+                    .ifEmpty { listOf("1.1.1.1", "1.0.0.1") }
+                    .joinToString(", ")
+            }
+            val rawAllowedIps = resolveAllowedIps(
                 targetOs = tunnelDriver.hostOs,
                 lanBypassEnabled = lanBypassEnabled,
                 dns = effectiveDns,
                 baseAllowedIps = assignment.allowedIps,
             )
+            val allowedIps = if (hasIpv6Address) {
+                rawAllowedIps
+            } else {
+                rawAllowedIps.filterNot { it.contains(':') }.ifEmpty { listOf("0.0.0.0/0") }
+            }
             return buildMultiplatformWireGuardConfig(
                 privateKey = requireNotNull(session.privateKey),
                 address = assignment.address,
@@ -501,6 +518,7 @@ class DesktopTunnelManager(
                 allowedIps = allowedIps,
                 persistentKeepalive = assignment.persistentKeepalive,
                 targetOs = tunnelDriver.hostOs,
+                mtu = 1280,
             )
         }
         val dnsList = dnsOverride

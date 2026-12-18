@@ -258,6 +258,7 @@ interface DesktopKillSwitchDriver {
 class OsDesktopKillSwitchDriver(
     private val os: TargetOs = DesktopWgCliDriver.detectHostOs(),
     private val commandRunner: (List<String>, String?) -> DesktopWgCliDriver.CommandOutput = ::defaultRunWithStdin,
+    private val linuxHelperNftApplier: ((String) -> Boolean?)? = null,
 ) : DesktopKillSwitchDriver {
 
     @Volatile
@@ -279,6 +280,9 @@ class OsDesktopKillSwitchDriver(
 
     private fun applyLinux(policy: KillSwitchPolicy): Boolean {
         val rules = DesktopKillSwitchRules.renderLinuxNftables(policy)
+        linuxHelperNftApplier?.invoke(rules)?.let { helperOk ->
+            if (helperOk) return true
+        }
         val direct = runCatching { commandRunner(listOf("nft", "-f", "-"), rules) }.getOrNull()
         if (direct != null && direct.exitCode == 0) return true
         if (policy.mode == KillSwitchMode.DISARMED && direct?.stderr?.contains("No such file or directory") == true) {
@@ -393,10 +397,42 @@ class OsDesktopKillSwitchDriver(
                     parsed
                 }
             }
-            val ip = ControlPlaneAddressCache.normalizeIpLiteral(endpointOrIp) ?: return null
+            val ip = ControlPlaneAddressCache.normalizeIpLiteral(endpointOrIp)
+            if (ip != null) {
+                return KillSwitchEndpoint(
+                    ip = ip,
+                    port = portOverride?.takeIf { it in 1..65535 } ?: vpnProtocol.defaultPort,
+                    protocol = vpnProtocol.transport,
+                )
+            }
+            val trimmed = endpointOrIp.trim()
+            if (trimmed.isEmpty()) return null
+            val (host, parsedPort) = if (trimmed.startsWith("[")) {
+                val close = trimmed.indexOf(']')
+                if (close <= 1 || close + 2 > trimmed.length || trimmed[close + 1] != ':') {
+                    trimmed to null
+                } else {
+                    trimmed.substring(1, close) to trimmed.substring(close + 2).toIntOrNull()
+                }
+            } else {
+                val colon = trimmed.lastIndexOf(':')
+                if (colon <= 0 || colon >= trimmed.lastIndex) {
+                    trimmed to null
+                } else {
+                    trimmed.substring(0, colon) to trimmed.substring(colon + 1).toIntOrNull()
+                }
+            }
+            val resolvedIp = runCatching {
+                val addrs = java.net.InetAddress.getAllByName(host)
+                val preferred = addrs.firstOrNull { it is java.net.Inet4Address } ?: addrs.firstOrNull()
+                preferred?.hostAddress?.let { ControlPlaneAddressCache.normalizeIpLiteral(it) }
+            }.getOrNull() ?: return null
+            val effectivePort = portOverride?.takeIf { it in 1..65535 }
+                ?: parsedPort?.takeIf { it in 1..65535 }
+                ?: vpnProtocol.defaultPort
             return KillSwitchEndpoint(
-                ip = ip,
-                port = portOverride?.takeIf { it in 1..65535 } ?: vpnProtocol.defaultPort,
+                ip = resolvedIp,
+                port = effectivePort,
                 protocol = vpnProtocol.transport,
             )
         }

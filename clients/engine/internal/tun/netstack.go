@@ -145,9 +145,22 @@ func StartNetstack(parentCtx context.Context, dev PacketDevice, dialer TunnelDia
 	})
 	s.SetTransportProtocolHandler(udp.ProtocolNumber, udpFwd.HandlePacket)
 
+	// Start packet processing loops
+	readySignal := make(chan struct{}, 2)
 	ns.wg.Add(2)
-	go ns.readTUNLoop(ctx, mtu)
-	go ns.writeTUNLoop(ctx)
+	go func() {
+		readySignal <- struct{}{}
+		ns.readTUNLoop(ctx, mtu)
+	}()
+	go func() {
+		readySignal <- struct{}{}
+		ns.writeTUNLoop(ctx)
+	}()
+
+	// Wait for both goroutines to actually start before returning
+	// to ensure packet processing is ready when routes are configured
+	<-readySignal
+	<-readySignal
 
 	return ns, nil
 }

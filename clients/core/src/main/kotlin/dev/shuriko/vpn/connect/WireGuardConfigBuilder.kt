@@ -127,11 +127,15 @@ fun buildMultiplatformWireGuardConfig(
     targetOs: TargetOs = TargetOs.ANDROID,
     includedApplications: Set<String> = emptySet(),
     excludedApplications: Set<String> = emptySet(),
+    mtu: Int? = null,
 ): String = buildString {
     appendLine("[Interface]")
     appendLine("PrivateKey = $privateKey")
     appendLine("Address = $address")
     appendLine("DNS = $dns")
+    if (mtu != null && mtu in 576..9000) {
+        appendLine("MTU = $mtu")
+    }
     if (targetOs.supportsPerAppSplitTunnel) {
         val cleanIncluded = includedApplications.map { it.trim() }.filter { it.isNotEmpty() }
         val cleanExcluded = excludedApplications.map { it.trim() }.filter { it.isNotEmpty() }

@@ -38,7 +38,7 @@ internal fun DesktopSettingsConnectionSection(
             onClick = { onToggleSection(ExpandedSettingSection.PROTOCOL) },
             testTag = "settings_protocol_row",
         ) {
-            DesktopVpnProtocolOption.entries.forEach { proto ->
+            DesktopVpnProtocolOption.enabledEntries().forEach { proto ->
                 RadioOptionItem(
                     title = desktopString(proto.labelKey),
                     description = desktopString(proto.descKey),

@@ -30,7 +30,7 @@
     "dev:studio": "cd public/studio/videos && bun run dev",
     "core:test": "cd clients && sh ./gradlew :core:test",
     "desktop:run": "cd clients && sh ./gradlew :desktop:run",
-    "desktop:run:linux": "cd clients && sudo env DISPLAY=\"$DISPLAY\" XAUTHORITY=\"${XAUTHORITY:-$HOME/.Xauthority}\" sh ./gradlew :desktop:run",
+    "desktop:run:linux": "cd clients && sh ./gradlew :desktop:run",
     "desktop:package": "bun run scripts/package-desktop/index.ts",
     "desktop:package:appimage": "bun run scripts/package-desktop/index.ts --format appimage",
     "desktop:package:deb": "bun run scripts/package-desktop/index.ts --format deb",

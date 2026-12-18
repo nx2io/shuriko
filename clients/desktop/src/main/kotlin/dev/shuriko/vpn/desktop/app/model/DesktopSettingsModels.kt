@@ -57,7 +57,7 @@ enum class DesktopVpnProtocolOption(
         storageKey = "vless",
         labelKey = "protocol_vless_label",
         descKey = "protocol_vless_desc",
-        enabled = true,
+        enabled = false, // Disabled on desktop - unstable netstack timing issues
     ),
     HYSTERIA2(
         storageKey = "hysteria2",
@@ -75,7 +75,11 @@ enum class DesktopVpnProtocolOption(
 
     companion object {
         fun fromKey(key: String?): DesktopVpnProtocolOption =
-            entries.firstOrNull { it.storageKey == key && it.enabled } ?: AUTOMATIC
+            entries.firstOrNull { it.storageKey == key } ?: AUTOMATIC
+            
+        /** Returns only protocols that should be shown in the UI */
+        fun enabledEntries(): List<DesktopVpnProtocolOption> =
+            entries.filter { it.enabled }
     }
 }
 

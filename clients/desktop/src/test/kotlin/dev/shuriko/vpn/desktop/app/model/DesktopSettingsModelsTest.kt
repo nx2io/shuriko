@@ -27,10 +27,15 @@ class DesktopSettingsModelsTest {
         assertEquals(DesktopThemeMode.SYSTEM, DesktopThemeMode.fromKey("unknown"))
 
         assertEquals(DesktopVpnProtocolOption.AUTOMATIC, DesktopVpnProtocolOption.fromKey("bogus"))
+        // VLESS can be loaded from storage (for backend compatibility) but is hidden from UI
         assertEquals(DesktopVpnProtocolOption.VLESS, DesktopVpnProtocolOption.fromKey("vless"))
         assertEquals(DesktopVpnProtocolOption.HYSTERIA2, DesktopVpnProtocolOption.fromKey("hysteria2"))
+        // Only enabled protocols appear in UI
+        assertFalse(DesktopVpnProtocolOption.enabledEntries().contains(DesktopVpnProtocolOption.VLESS))
+        assertTrue(DesktopVpnProtocolOption.enabledEntries().contains(DesktopVpnProtocolOption.WIREGUARD))
         assertEquals(ProtocolPreference.AUTO, DesktopVpnProtocolOption.AUTOMATIC.toProtocolPreference())
         assertEquals(ProtocolPreference.WIREGUARD, DesktopVpnProtocolOption.WIREGUARD.toProtocolPreference())
+        // VLESS enum still exists for protocol conversion even though disabled in UI
         assertEquals(ProtocolPreference.VLESS, DesktopVpnProtocolOption.VLESS.toProtocolPreference())
         assertEquals(ProtocolPreference.HYSTERIA2, DesktopVpnProtocolOption.HYSTERIA2.toProtocolPreference())
 

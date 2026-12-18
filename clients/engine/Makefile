@@ -1,4 +1,4 @@
-.PHONY: all test test-vless-xray license-audit memcheck desktop-linux desktop-macos desktop-windows android-aar ios-xcframework clean
+.PHONY: all test test-vless-xray license-audit memcheck desktop-linux build-helper desktop-macos desktop-windows android-aar ios-xcframework clean
 
 BUILD_DIR ?= build
 LDFLAGS := -s -w
@@ -19,10 +19,15 @@ license-audit:
 memcheck:
 	go run ./cmd/memcheck
 
-desktop-linux:
+desktop-linux: build-helper
 	mkdir -p $(BUILD_DIR)/linux
 	CGO_ENABLED=1 go build -buildmode=c-shared -trimpath -ldflags="$(LDFLAGS)" \
 		-o $(BUILD_DIR)/linux/libshuriko_engine.so ./cmd/cshared
+
+build-helper:
+	mkdir -p $(BUILD_DIR)/linux
+	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" \
+		-o $(BUILD_DIR)/linux/shuriko-helper ./cmd/shuriko-helper
 
 desktop-macos:
 	mkdir -p $(BUILD_DIR)/macos

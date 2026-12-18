@@ -227,7 +227,7 @@ class DesktopConnectionCoordinatorTest {
     @Test
     fun desktopTunnelConfigAvoidsWgQuickRoutingLoopAndPreservesNodeDns() = runBlocking {
         startStubNodeAgent().use { srv ->
-            // Linux and macOS must emit 0.0.0.0/0, ::/0 even with default lanBypass=true
+            // Linux and macOS must emit 0.0.0.0/0 even with default lanBypass=true (omitting ::/0 for IPv4-only address)
             for (os in listOf(TargetOs.LINUX, TargetOs.MACOS)) {
                 val driver = RecordingDesktopTunnelDriver(hostOs = os)
                 val (coordinator, uiState, settingsStore, scope) = buildTestRig(srv.baseUrl, driver)
@@ -236,7 +236,7 @@ class DesktopConnectionCoordinatorTest {
                     coordinator.quickConnect()
                     DesktopTestFixtures.awaitCondition { uiState.value.connectionPhase == DesktopConnectionPhase.ACTIVE }
                     val parsed = parseWireGuardConfig(requireNotNull(driver.lastConfigText))
-                    assertEquals(listOf("0.0.0.0/0", "::/0"), parsed.primaryPeer.allowedIps)
+                    assertEquals(listOf("0.0.0.0/0"), parsed.primaryPeer.allowedIps)
                     assertEquals(listOf("10.8.0.1"), parsed.interfaceSection.dnsServers)
                 } finally {
                     scope.cancel()
