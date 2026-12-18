@@ -44,6 +44,7 @@ class DesktopConnectionCoordinator(
     private var activeTransitionJob: Job? = null
     private var telemetryJob: Job? = null
     private var pendingConnectAfterDisclosure: DesktopServerNode? = null
+    private var pendingConnectPreserveAutoSelect: Boolean = false
     private var lastReportedTotalBytes: Long = 0L
 
     /**
@@ -81,10 +82,14 @@ class DesktopConnectionCoordinator(
             }
             return
         }
-        connectToServer(target)
+        connectToServer(target, preserveAutoSelect = true)
     }
 
-    fun connectToServer(server: DesktopServerNode, forceFreshToken: Boolean = false) {
+    fun connectToServer(
+        server: DesktopServerNode,
+        forceFreshToken: Boolean = false,
+        preserveAutoSelect: Boolean = false,
+    ) {
         if (uiState.value.plan != "paid" && uiState.value.quota.exceeded) {
             uiState.update {
                 it.copy(
@@ -97,6 +102,7 @@ class DesktopConnectionCoordinator(
         }
         if (!client.vpnDisclosureAccepted) {
             pendingConnectAfterDisclosure = server
+            pendingConnectPreserveAutoSelect = preserveAutoSelect
             uiState.update { it.copy(showVpnDisclosure = true) }
             return
         }
@@ -105,9 +111,13 @@ class DesktopConnectionCoordinator(
         val opId = operationCounter.incrementAndGet()
         val pendingDelta = stopTelemetryAndConsumePendingDelta(reportPending = wasActive)
 
+        if (!preserveAutoSelect) {
+            client.autoSelectServer = false
+        }
         client.selectedServerId = server.id
         uiState.update {
             it.copy(
+                autoSelectServer = if (preserveAutoSelect) it.autoSelectServer else false,
                 selectedServerId = server.id,
                 focusedMapServerId = null,
                 connectionPhase = DesktopConnectionPhase.PREPARING,
@@ -182,14 +192,17 @@ class DesktopConnectionCoordinator(
         client.vpnDisclosureAccepted = true
         uiState.update { it.copy(showVpnDisclosure = false) }
         val pending = pendingConnectAfterDisclosure
+        val preserveAutoSelect = pendingConnectPreserveAutoSelect
         pendingConnectAfterDisclosure = null
+        pendingConnectPreserveAutoSelect = false
         if (pending != null) {
-            connectToServer(pending)
+            connectToServer(pending, preserveAutoSelect = preserveAutoSelect)
         }
     }
 
     fun declineVpnDisclosure() {
         pendingConnectAfterDisclosure = null
+        pendingConnectPreserveAutoSelect = false
         uiState.update { it.copy(showVpnDisclosure = false) }
     }
 

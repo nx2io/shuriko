@@ -63,7 +63,7 @@ enum class DesktopVpnProtocolOption(
         storageKey = "hysteria2",
         labelKey = "protocol_hy2_label",
         descKey = "protocol_hy2_desc",
-        enabled = true,
+        enabled = false, // Disabled on desktop - marked unstable
     );
 
     fun toProtocolPreference(): ProtocolPreference = when (this) {
