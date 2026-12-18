@@ -5,7 +5,7 @@ import { call, createSignedInAccount, createTestApi } from '../../testing'
 import { listNodes, NODE_TTL } from './servers.service'
 
 describe('servers.controller', () => {
-  test('heartbeat registers nodes, expires after NODE_TTL, filters paid nodes for free accounts, and isolates node secrets', async () => {
+  test('heartbeat registers nodes, expires after NODE_TTL, returns all nodes regardless of tier, and isolates node secrets', async () => {
     const { app, kv, clock, config } = await createTestApi()
 
     const badSecret = await call(app, 'POST', '/v1/internal/nodes/heartbeat', {
@@ -69,13 +69,16 @@ describe('servers.controller', () => {
 
     const freeList = await call(app, 'GET', '/v1/servers', { token })
     expect(freeList.status).toBe(200)
-    const freeBody = (await freeList.json()) as { servers: Array<{ id: string }> }
-    expect(freeBody.servers.map((s) => s.id)).toEqual(['us-dal-01'])
+    const freeBody = (await freeList.json()) as { servers: Array<{ id: string; freeTier: boolean }> }
+    // Free accounts now see all nodes; freeTier field distinguishes them in the client UI
+    expect(freeBody.servers.map((s) => s.id).sort()).toEqual(['de-fra-01', 'us-dal-01'])
+    expect(freeBody.servers.find((s) => s.id === 'de-fra-01')?.freeTier).toBe(false)
+    expect(freeBody.servers.find((s) => s.id === 'us-dal-01')?.freeTier).toBe(true)
 
     await call(app, 'POST', '/v1/billing/dev', { token, body: { days: 30 } })
     const paidList = await call(app, 'GET', '/v1/servers', { token })
     const paidBody = (await paidList.json()) as { servers: Array<{ id: string }> }
-    expect(paidBody.servers.map((s) => s.id)).toEqual(['de-fra-01', 'us-dal-01'])
+    expect(paidBody.servers.map((s) => s.id).sort()).toEqual(['de-fra-01', 'us-dal-01'])
 
     clock.set(clock.now() + (NODE_TTL + 1) * 1000)
     expect(await listNodes(kv)).toHaveLength(0)

@@ -203,6 +203,7 @@ fun ServerPickerScreen(
                                 ),
                                 onSelectAutoServer = onSelectAutoServer,
                                 onSelectServer = onSelectServer,
+                                isPaid = plan == "paid",
                                 showSectionHeaderTestTags = true,
                                 allHeaderTopPadding = dimens.xxs,
                                 modifier = Modifier.fillMaxSize(),

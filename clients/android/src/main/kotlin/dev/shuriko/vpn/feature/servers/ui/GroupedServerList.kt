@@ -47,6 +47,7 @@ internal fun GroupedServerList(
     onSelectAutoServer: () -> Unit,
     onSelectServer: (ServerNode) -> Unit,
     modifier: Modifier = Modifier,
+    isPaid: Boolean = true,
     showSectionHeaderTestTags: Boolean = false,
     allHeaderTopPadding: Dp = 0.dp,
 ) {
@@ -136,7 +137,8 @@ internal fun GroupedServerList(
                 ServerListRow(
                     server = server,
                     selected = !autoSelectServer && server.id == selectedServerId,
-                    onClick = { onSelectServer(server) },
+                    locked = !server.freeTier && !isPaid,
+                    onClick = { if (server.freeTier || isPaid) onSelectServer(server) },
                     grouped = true,
                 )
                 if (!isLast) {

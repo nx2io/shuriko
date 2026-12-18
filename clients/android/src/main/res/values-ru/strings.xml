@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">Поиск локаций</string>
     <string name="servers_cd_clear_search">Очистить поиск</string>
     <string name="servers_filter_all">Все Локации</string>
+    <string name="servers_filter_free">Бесплатные</string>
     <string name="servers_filter_optimal">Оптимальные</string>
+    <string name="servers_pro_required">Pro — обновитесь для разблокировки</string>
     <string name="servers_optimal_subtitle">Самая быстрая доступная выходная локация</string>
     <string name="servers_error_title">Не удалось загрузить узлы</string>
     <string name="servers_error_action">Повторить Попытку</string>

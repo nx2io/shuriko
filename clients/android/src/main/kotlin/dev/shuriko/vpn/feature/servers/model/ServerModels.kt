@@ -24,7 +24,8 @@ enum class ServerFilter(
     @StringRes val labelResId: Int,
 ) {
     ALL("All Locations", R.string.servers_filter_all),
-    LOW_LOAD("Optimal", R.string.servers_filter_optimal),
+    FREE("Free", R.string.servers_filter_free),
+    LOW_LOAD("Low Load", R.string.servers_filter_optimal),
 }
 
 @Immutable

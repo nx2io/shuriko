@@ -128,6 +128,7 @@ data class AppUiState(
             return all.filter { node ->
                 val matchesFilter = when (serverFilter) {
                     ServerFilter.ALL -> true
+                    ServerFilter.FREE -> node.freeTier
                     ServerFilter.LOW_LOAD -> node.load < 50
                 }
                 val localizedCountry = node.localizedCountryName(activeLocale).lowercase(activeLocale)
@@ -140,10 +141,8 @@ data class AppUiState(
                     node.country.lowercase(Locale.US).contains(query)
                 matchesFilter && matchesQuery
             }.sortedWith(
-                compareBy<ServerNode> { it.autoScore }
-                    .thenBy { it.load }
-                    .thenBy { it.pingMs ?: Int.MAX_VALUE }
-                    .thenBy { it.id },
+                compareBy<ServerNode> { it.localizedCountryName(activeLocale) }
+                    .thenBy { it.locationDetail },
             )
         }
 }

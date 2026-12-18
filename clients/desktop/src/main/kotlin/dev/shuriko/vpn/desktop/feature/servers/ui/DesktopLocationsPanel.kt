@@ -59,6 +59,7 @@ fun DesktopLocationsPanel(
     autoSelectServer: Boolean,
     searchQuery: String,
     filter: DesktopServerFilter,
+    userPlan: String,
     onSearchChange: (String) -> Unit,
     onFilterChange: (DesktopServerFilter) -> Unit,
     onRefresh: () -> Unit,
@@ -72,12 +73,15 @@ fun DesktopLocationsPanel(
     val activeLocale = LocalDesktopLocale.current
     val localRelayText = desktopString("home_local_relay")
 
-    val filteredServers = remember(servers, searchQuery, filter, activeLocale) {
+    val isPaidUser = userPlan == "paid"
+
+    val filteredServers = remember(servers, searchQuery, filter, activeLocale, isPaidUser) {
         val q = searchQuery.trim().lowercase()
         servers
             .filter { node ->
                 val matchesFilter = when (filter) {
                     DesktopServerFilter.ALL -> true
+                    DesktopServerFilter.FREE -> node.freeTier
                     DesktopServerFilter.LOW_LOAD -> node.load <= 65
                 }
                 val matchesQuery = q.isEmpty() ||
@@ -89,8 +93,8 @@ fun DesktopLocationsPanel(
                 matchesFilter && matchesQuery
             }
             .sortedWith(
-                compareBy<DesktopServerNode> { it.autoScore }
-                    .thenBy { it.localizedCountryName(activeLocale, localRelayText) },
+                compareBy<DesktopServerNode> { it.localizedCountryName(activeLocale, localRelayText) }
+                    .thenBy { it.locationDetail },
             )
     }
 
@@ -312,6 +316,7 @@ fun DesktopLocationsPanel(
                                 isLast -> RoundedCornerShape(bottomStart = groupRadius, bottomEnd = groupRadius)
                                 else -> RectangleShape
                             }
+                            val locked = !server.freeTier && !isPaidUser
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -321,7 +326,8 @@ fun DesktopLocationsPanel(
                                 DesktopServerListRow(
                                     server = server,
                                     selected = !autoSelectServer && server.id == selectedServerId,
-                                    onClick = { onSelectServer(server) },
+                                    locked = locked,
+                                    onClick = { if (!locked) onSelectServer(server) },
                                 )
                                 if (!isLast) {
                                     Box(

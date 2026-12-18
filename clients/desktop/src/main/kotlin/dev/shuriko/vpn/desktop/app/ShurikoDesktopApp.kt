@@ -131,6 +131,7 @@ fun ShurikoDesktopApp(
                                     autoSelectServer = uiState.autoSelectServer,
                                     searchQuery = uiState.serverSearchQuery,
                                     filter = uiState.serverFilter,
+                                    userPlan = uiState.plan,
                                     onSearchChange = controller::setServerSearchQuery,
                                     onFilterChange = controller::setServerFilter,
                                     onRefresh = controller::refreshServers,

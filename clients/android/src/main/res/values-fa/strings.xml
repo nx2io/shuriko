@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">جستجوی مکان‌ها</string>
     <string name="servers_cd_clear_search">پاک کردن جستجو</string>
     <string name="servers_filter_all">همه مکان‌ها</string>
+    <string name="servers_filter_free">رایگان</string>
     <string name="servers_filter_optimal">بهینه</string>
+    <string name="servers_pro_required">پرو — برای دسترسی ارتقا دهید</string>
     <string name="servers_optimal_subtitle">سریع‌ترین مکان خروجی موجود</string>
     <string name="servers_error_title">بارگذاری گره‌های خروجی ممکن نشد</string>
     <string name="servers_error_action">تلاش مجدد اتصال</string>

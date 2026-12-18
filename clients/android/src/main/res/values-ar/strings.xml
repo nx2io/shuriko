@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">البحث في المواقع</string>
     <string name="servers_cd_clear_search">مسح البحث</string>
     <string name="servers_filter_all">جميع المواقع</string>
+    <string name="servers_filter_free">مجاني</string>
     <string name="servers_filter_optimal">الأمثل</string>
+    <string name="servers_pro_required">برو — قم بالترقية للوصول</string>
     <string name="servers_optimal_subtitle">أسرع موقع خروج متاح</string>
     <string name="servers_error_title">تعذر تحميل عُقد الخروج</string>
     <string name="servers_error_action">إعادة محاولة الاتصال</string>

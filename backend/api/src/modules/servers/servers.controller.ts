@@ -1,5 +1,5 @@
 import type { ApiDeps, NodeProtocols, NodeRecord } from '../../deps'
-import { accountIsActive, sessionFrom } from '../../shared/access'
+import { sessionFrom } from '../../shared/access'
 import { bearer, fail, safeEqual, type Status } from '../../shared/http'
 import { heartbeatSchema } from './servers.schema'
 import { agentOrigin, listNodes, NODE_TTL } from './servers.service'
@@ -42,7 +42,6 @@ export function serversController(deps: ApiDeps) {
         return fail(set, 401, 'unauthorized')
       }
       const account = (await deps.accounts.findById(session.account.id)) ?? session.account
-      const paid = account.plan === 'paid' && accountIsActive(account, deps.clock.now())
       const url = new URL(request.url)
       const includeMultiProtocol =
         url.searchParams.get('includeMultiProtocol') === 'true' ||
@@ -51,9 +50,6 @@ export function serversController(deps: ApiDeps) {
       const nodes = await listNodes(deps.kv)
       const visible = nodes
         .filter((node) => {
-          if (!paid && !node.freeTier) {
-            return false
-          }
           const protocols = resolveNodeProtocols(node)
           if (includeMultiProtocol) {
             return hasAnyHealthyProtocol(protocols)

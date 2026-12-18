@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">स्थान खोजें</string>
     <string name="servers_cd_clear_search">खोज साफ़ करें</string>
     <string name="servers_filter_all">सभी स्थान</string>
+    <string name="servers_filter_free">निःशुल्क</string>
     <string name="servers_filter_optimal">सर्वोत्तम</string>
+    <string name="servers_pro_required">Pro — अनलॉक करने के लिए अपग्रेड करें</string>
     <string name="servers_optimal_subtitle">सबसे तेज़ उपलब्ध एग्ज़िट स्थान</string>
     <string name="servers_error_title">एग्ज़िट नोड्स लोड करने में असमर्थ</string>
     <string name="servers_error_action">कनेक्शन का पुनः प्रयास करें</string>

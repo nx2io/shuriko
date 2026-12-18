@@ -55,6 +55,7 @@ fun SimpleServerBottomSheet(
     searchQuery: String,
     activeFilter: ServerFilter,
     isRefreshing: Boolean,
+    isPaid: Boolean = false,
     onSearchQueryChange: (String) -> Unit,
     onFilterChange: (ServerFilter) -> Unit,
     onSelectAutoServer: () -> Unit,
@@ -198,6 +199,7 @@ fun SimpleServerBottomSheet(
                         optimalSectionKey = "sheet_optimal_server",
                         allHeaderKey = "sheet_all_header",
                         contentPadding = PaddingValues(bottom = dimens.listBottomPadding),
+                        isPaid = isPaid,
                         onSelectAutoServer = {
                             onSelectAutoServer()
                             onDismiss()

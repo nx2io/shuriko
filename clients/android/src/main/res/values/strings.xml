@@ -263,7 +263,9 @@
     <string name="servers_search_placeholder">Search locations</string>
     <string name="servers_cd_clear_search">Clear search</string>
     <string name="servers_filter_all">All Locations</string>
-    <string name="servers_filter_optimal">Optimal</string>
+    <string name="servers_filter_free">Free</string>
+    <string name="servers_filter_optimal">Low Load</string>
+    <string name="servers_pro_required">Pro — Upgrade to unlock</string>
     <string name="servers_optimal_subtitle">Fastest available exit location</string>
     <string name="servers_error_title">Unable to load exit nodes</string>
     <string name="servers_error_action">Retry Connection</string>

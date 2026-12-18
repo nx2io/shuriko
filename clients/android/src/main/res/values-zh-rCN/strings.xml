@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">搜索国家或节点</string>
     <string name="servers_cd_clear_search">清除搜索</string>
     <string name="servers_filter_all">全部位置</string>
+    <string name="servers_filter_free">免费</string>
     <string name="servers_filter_optimal">低负载优选</string>
+    <string name="servers_pro_required">Pro — 升级以解锁</string>
     <string name="servers_optimal_subtitle">当前最快可用的出口位置</string>
     <string name="servers_error_title">无法加载出口节点</string>
     <string name="servers_error_action">重试连接</string>

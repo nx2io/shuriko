@@ -7,6 +7,7 @@ import java.util.Locale
 
 enum class DesktopServerFilter(val labelKey: String) {
     ALL("servers_filter_all"),
+    FREE("servers_filter_free"),
     LOW_LOAD("servers_filter_optimal"),
 }
 

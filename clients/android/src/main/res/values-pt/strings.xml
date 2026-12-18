@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">Buscar localizações</string>
     <string name="servers_cd_clear_search">Limpar busca</string>
     <string name="servers_filter_all">Todas as Localizações</string>
+    <string name="servers_filter_free">Grátis</string>
     <string name="servers_filter_optimal">Ideais</string>
+    <string name="servers_pro_required">Pro — Faça upgrade para desbloquear</string>
     <string name="servers_optimal_subtitle">Localização de saída mais rápida disponível</string>
     <string name="servers_error_title">Não foi possível carregar os nós</string>
     <string name="servers_error_action">Tentar Novamente</string>

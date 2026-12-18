@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">Rechercher un lieu</string>
     <string name="servers_cd_clear_search">Effacer la recherche</string>
     <string name="servers_filter_all">Toutes les Localisations</string>
+    <string name="servers_filter_free">Gratuit</string>
     <string name="servers_filter_optimal">Optimaux</string>
+    <string name="servers_pro_required">Pro — Améliorez pour débloquer</string>
     <string name="servers_optimal_subtitle">Localisation de sortie la plus rapide disponible</string>
     <string name="servers_error_title">Impossible de charger les nœuds</string>
     <string name="servers_error_action">Réessayer la Connexion</string>

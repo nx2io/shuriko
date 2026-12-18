@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">ロケーションを検索</string>
     <string name="servers_cd_clear_search">検索をクリア</string>
     <string name="servers_filter_all">すべてのロケーション</string>
+    <string name="servers_filter_free">無料</string>
     <string name="servers_filter_optimal">低負荷・最適</string>
+    <string name="servers_pro_required">Pro — アンロックするにはアップグレード</string>
     <string name="servers_optimal_subtitle">利用可能な最速の出口ロケーション</string>
     <string name="servers_error_title">出口ノードを読み込めません</string>
     <string name="servers_error_action">接続を再試行</string>

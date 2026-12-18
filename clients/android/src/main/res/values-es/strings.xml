@@ -206,7 +206,9 @@
     <string name="servers_search_placeholder">Buscar ubicaciones</string>
     <string name="servers_cd_clear_search">Borrar búsqueda</string>
     <string name="servers_filter_all">Todas las Ubicaciones</string>
+    <string name="servers_filter_free">Gratis</string>
     <string name="servers_filter_optimal">Óptimos</string>
+    <string name="servers_pro_required">Pro — Mejora para desbloquear</string>
     <string name="servers_optimal_subtitle">Ubicación de salida más rápida disponible</string>
     <string name="servers_error_title">No se pudieron cargar los nodos</string>
     <string name="servers_error_action">Reintentar Conexión</string>

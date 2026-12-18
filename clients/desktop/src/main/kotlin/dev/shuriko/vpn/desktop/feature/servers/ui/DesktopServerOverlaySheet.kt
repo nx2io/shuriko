@@ -109,6 +109,7 @@ fun DesktopServerOverlaySheet(
                         autoSelectServer = uiState.autoSelectServer,
                         searchQuery = uiState.serverSearchQuery,
                         filter = uiState.serverFilter,
+                        userPlan = uiState.plan,
                         onSearchChange = onSearchChange,
                         onFilterChange = onFilterChange,
                         onRefresh = onRefresh,

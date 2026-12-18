@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.feature.servers.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,11 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.components.LoadIndicator
@@ -37,6 +41,35 @@ import dev.shuriko.vpn.core.ui.components.SignalBarsIcon
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.servers.model.ServerNode
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
+
+/** Draws a 4-pointed shuriken (Kamon 剣花菱) as a Pro-tier lock badge. */
+@Composable
+internal fun ShurikenBadge(
+    color: Color,
+    size: Dp = 14.dp,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val r = this.size.minDimension / 2f
+        val cx = r
+        val cy = r
+        val outerR = r
+        val innerR = r * 0.38f
+        val points = 4
+        val path = Path()
+        for (i in 0 until points * 2) {
+            val angle = Math.toRadians((i * 360.0 / (points * 2)) - 90.0)
+            val radius = if (i % 2 == 0) outerR else innerR
+            val x = cx + (radius * cos(angle)).toFloat()
+            val y = cy + (radius * sin(angle)).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        drawPath(path, color)
+    }
+}
 
 /**
  * Individual server row in the Server Picker screen.
@@ -50,6 +83,7 @@ fun ServerListRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     grouped: Boolean = false,
+    locked: Boolean = false,
 ) {
     val colors = ShurikoTheme.colors
     val dimens = ShurikoTheme.dimens
@@ -76,12 +110,15 @@ fun ServerListRow(
             )
     }
 
+    val textColor = if (locked) colors.textMuted else colors.textPrimary
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = dimens.serverRowMinHeight)
             .then(shapeModifier)
             .clickable(
+                enabled = !locked,
                 role = Role.RadioButton,
                 onClickLabel = stringResource(R.string.cd_select_server, displayCountryName),
                 onClick = onClick,
@@ -93,11 +130,22 @@ fun ServerListRow(
             .testTag("server_row_${server.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CountryFlagBadge(
-            countryCode = server.country,
-            contentDescription = stringResource(R.string.cd_country_flag, displayCountryName),
-            size = dimens.flagSizeLarge,
-        )
+        Box(contentAlignment = Alignment.TopEnd) {
+            Box(modifier = if (locked) Modifier.graphicsLayer { alpha = 0.45f } else Modifier) {
+                CountryFlagBadge(
+                    countryCode = server.country,
+                    contentDescription = stringResource(R.string.cd_country_flag, displayCountryName),
+                    size = dimens.flagSizeLarge,
+                )
+            }
+            if (locked) {
+                ShurikenBadge(
+                    color = colors.crimson,
+                    size = 11.dp,
+                    modifier = Modifier.padding(top = 1.dp, end = 1.dp),
+                )
+            }
+        }
 
         Spacer(Modifier.width(dimens.lg))
 
@@ -105,13 +153,13 @@ fun ServerListRow(
             Text(
                 text = displayCountryName,
                 style = MaterialTheme.typography.titleMedium,
-                color = colors.textPrimary,
+                color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(dimens.xxs))
             Text(
-                text = server.locationDetail,
+                text = if (locked) stringResource(R.string.servers_pro_required) else server.locationDetail,
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textMuted,
                 maxLines = 1,
@@ -121,66 +169,73 @@ fun ServerListRow(
 
         Spacer(Modifier.width(dimens.md))
 
-        Column(horizontalAlignment = Alignment.End) {
-            LoadIndicator(loadPercent = server.load)
-            if (server.pingMs != null) {
-                Spacer(Modifier.height(dimens.xxs))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    val pingTone = when {
-                        server.pingMs <= 80 -> colors.emerald
-                        server.pingMs <= 160 -> colors.amber
-                        else -> colors.crimsonBright
+        if (locked) {
+            ShurikenBadge(
+                color = colors.crimson,
+                size = 16.dp,
+            )
+        } else {
+            Column(horizontalAlignment = Alignment.End) {
+                LoadIndicator(loadPercent = server.load)
+                if (server.pingMs != null) {
+                    Spacer(Modifier.height(dimens.xxs))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        val pingTone = when {
+                            server.pingMs <= 80 -> colors.emerald
+                            server.pingMs <= 160 -> colors.amber
+                            else -> colors.crimsonBright
+                        }
+                        SignalBarsIcon(
+                            color = pingTone,
+                            activeBars = when {
+                                server.pingMs <= 80 -> 3
+                                server.pingMs <= 160 -> 2
+                                else -> 1
+                            },
+                            modifier = Modifier.size(dimens.signalIconSize),
+                        )
+                        Text(
+                            text = "${server.pingMs} ms",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
-                    SignalBarsIcon(
-                        color = pingTone,
-                        activeBars = when {
-                            server.pingMs <= 80 -> 3
-                            server.pingMs <= 160 -> 2
-                            else -> 1
-                        },
-                        modifier = Modifier.size(dimens.signalIconSize),
-                    )
-                    Text(
-                        text = "${server.pingMs} ms",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.textMuted,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
                 }
             }
-        }
 
-        Spacer(Modifier.width(dimens.lg))
+            Spacer(Modifier.width(dimens.lg))
 
-        Box(
-            modifier = Modifier
-                .size(dimens.checkCircleSize)
-                .clip(CircleShape)
-                .background(if (selected) colors.crimson else colors.surfaceLow)
-                .then(
-                    if (selected) {
-                        Modifier
-                    } else {
-                        Modifier.border(
-                            width = dimens.hairlineBorder,
-                            color = colors.border,
-                            shape = CircleShape,
-                        )
-                    },
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (selected) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = "Selected",
-                    tint = Color.White,
-                    modifier = Modifier.size(dimens.checkIconSize),
-                )
+            Box(
+                modifier = Modifier
+                    .size(dimens.checkCircleSize)
+                    .clip(CircleShape)
+                    .background(if (selected) colors.crimson else colors.surfaceLow)
+                    .then(
+                        if (selected) {
+                            Modifier
+                        } else {
+                            Modifier.border(
+                                width = dimens.hairlineBorder,
+                                color = colors.border,
+                                shape = CircleShape,
+                            )
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = "Selected",
+                        tint = Color.White,
+                        modifier = Modifier.size(dimens.checkIconSize),
+                    )
+                }
             }
         }
     }
