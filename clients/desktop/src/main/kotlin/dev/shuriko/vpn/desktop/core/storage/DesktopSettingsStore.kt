@@ -193,9 +193,7 @@ class DesktopSettingsStore(
             prefs.getString(KEY_VPN_PROTOCOL, DesktopVpnProtocolOption.AUTOMATIC.storageKey),
         )
         set(value) {
-            if (value.enabled) {
-                prefs.putString(KEY_VPN_PROTOCOL, value.storageKey)
-            }
+            prefs.putString(KEY_VPN_PROTOCOL, value.storageKey)
         }
 
     var themeMode: DesktopThemeMode

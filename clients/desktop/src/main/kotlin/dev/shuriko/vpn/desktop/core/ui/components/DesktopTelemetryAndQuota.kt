@@ -80,7 +80,7 @@ fun DesktopMonthlyQuotaPill(
             Spacer(Modifier.width(8.dp))
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
+                    .clip(MaterialTheme.shapes.extraSmall)
                     .background(if (quota.exceeded) colors.crimsonContainer else colors.surfaceHigh)
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             ) {

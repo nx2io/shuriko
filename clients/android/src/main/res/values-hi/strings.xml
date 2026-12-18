@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">कनेक्शन अचानक टूटने पर TUN इंटरफ़ेस को लॉक रखें</string>
     <string name="settings_protocol_title">VPN प्रोटोकॉल</string>
     <string name="protocol_auto_label">स्वचालित</string>
-    <string name="protocol_auto_desc">आपके कनेक्शन के लिए सर्वोत्तम प्रोटोकॉल स्वतः चुनता है</string>
+    <string name="protocol_auto_desc">आपके नेटवर्क के लिए सबसे अच्छा कनेक्शन अपने आप चुनता है</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">हाई-स्पीड, आधुनिक क्रिप्टोग्राफ़ी (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">रोज़मर्रा की ब्राउज़िंग और स्ट्रीमिंग के लिए तेज़, भरोसेमंद और बैटरी-अनुकूल</string>
+    <string name="protocol_vless_desc">कड़े फ़ायरवॉल को बायपास करने के लिए VPN ट्रैफ़िक को सामान्य वेब ब्राउज़िंग जैसा दिखाता है</string>
+    <string name="protocol_hy2_desc">धीमे, भीड़भाड़ वाले या अस्थिर Wi-Fi और मोबाइल नेटवर्क पर तेज़ गति बनाए रखने के लिए</string>
     <string name="settings_badge_unavailable">अनुपलब्ध</string>
+    <string name="settings_badge_unstable">अस्थिर</string>
     <string name="settings_local_network_title">लोकल नेटवर्क</string>
     <string name="local_net_reachable_label">पहुंच योग्य</string>
     <string name="local_net_reachable_desc">VPN चलते समय ऐप्स प्रिंटर, टीवी और अन्य स्थानीय उपकरणों तक पहुंच सकते हैं</string>

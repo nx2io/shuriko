@@ -73,6 +73,7 @@ internal fun MapHomeContent(
     allServers: List<HomeServer>,
     focusedServer: HomeServer?,
     optimalHomeServer: HomeServer?,
+    isAutoSelectedServer: Boolean,
     mapPopupVisible: Boolean,
     hapticFeedback: Boolean,
     warnSoon: Boolean,
@@ -332,6 +333,7 @@ internal fun MapHomeContent(
                             phase = phase,
                             connectedServer = server,
                             optimalServer = optimalHomeServer,
+                            isAutoSelectedServer = isAutoSelectedServer,
                             statusMessage = localizedStatusMsg,
                             onQuickConnect = {
                                 onMapPopupVisibleChange(false)

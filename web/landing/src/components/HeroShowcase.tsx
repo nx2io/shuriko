@@ -2,7 +2,7 @@
 /** @jsxImportSource react */
 import { ArrowRight, Check, Lock, Scissors, Server, ShieldCheck } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { CLIENT_PLATFORMS, detectClientPlatform } from '../data/landingData.ts';
+import { CLIENT_PLATFORMS, detectClientPlatform, EXIT_NODES } from '../data/landingData.ts';
 
 interface HeroShowcaseProps {
     theme: 'dark' | 'light';
@@ -63,7 +63,7 @@ const TEAR_STAGES: TearStage[] = [
 const PROOF_METRICS = [
     { value: '3 Protocols', label: 'WireGuard®, Hysteria 2 & VLESS' },
     { value: '2 GB/mo', label: 'Free forever, zero ads' },
-    { value: '10', label: 'RAM-only regions, growing' },
+    { value: String(EXIT_NODES.length), label: 'RAM-only regions, growing' },
     { value: 'AGPL-3.0', label: 'Open-source clients' },
 ] as const;
 

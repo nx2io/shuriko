@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -154,6 +155,8 @@ internal fun RadioOptionItem(
     selected: Boolean,
     onClick: () -> Unit,
     testTag: String,
+    enabled: Boolean = true,
+    badgeText: String? = null,
 ) {
     val colors = ShurikoDesktopThemeTokens.colors
     Row(
@@ -162,21 +165,40 @@ internal fun RadioOptionItem(
             .defaultMinSize(minHeight = 48.dp)
             .clip(MaterialTheme.shapes.medium)
             .background(if (selected) colors.selectedRowTint else Color.Transparent)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = colors.textPrimary,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (enabled) colors.textPrimary else colors.textFaint,
+                )
+                if (!badgeText.isNullOrBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(colors.amberContainer)
+                            .padding(horizontal = 7.dp, vertical = 2.dp),
+                    ) {
+                        Text(
+                            text = badgeText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.amber,
+                        )
+                    }
+                }
+            }
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.textMuted,
+                color = if (enabled) colors.textMuted else colors.textFaint,
             )
         }
         Spacer(Modifier.width(10.dp))
@@ -184,8 +206,8 @@ internal fun RadioOptionItem(
             selected = selected,
             size = 20.dp,
             iconSize = 13.dp,
-            unselectedColor = colors.surface,
-            unselectedBorderColor = colors.border,
+            unselectedColor = if (enabled) colors.surface else colors.surfaceLow,
+            unselectedBorderColor = if (enabled) colors.border else colors.borderSubtle,
             borderWidth = 1.dp,
         )
     }

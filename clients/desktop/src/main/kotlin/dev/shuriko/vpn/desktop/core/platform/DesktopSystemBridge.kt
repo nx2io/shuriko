@@ -25,6 +25,7 @@ interface DesktopSystemBridge {
  */
 class JvmDesktopSystemBridge(
     override val hostOs: TargetOs = DesktopWgCliDriver.detectHostOs(),
+    private val macOsThemeReader: () -> String? = ::readMacOsInterfaceStyle,
 ) : DesktopSystemBridge {
     override fun openUrlInBrowser(url: String): Boolean {
         return runCatching {
@@ -57,17 +58,22 @@ class JvmDesktopSystemBridge(
     }
 
     override fun isSystemDarkTheme(): Boolean {
-        val osName = System.getProperty("os.name").orEmpty().lowercase(Locale.US)
-        if (osName.contains("mac")) {
+        if (hostOs == TargetOs.MACOS) {
             return runCatching {
-                val process = ProcessBuilder("defaults", "read", "-g", "AppleInterfaceStyle")
-                    .redirectErrorStream(true)
-                    .start()
-                val out = process.inputStream.bufferedReader().use { it.readText() }
-                process.waitFor()
-                out.trim().equals("Dark", ignoreCase = true)
+                macOsThemeReader()?.trim()?.equals("Dark", ignoreCase = true) ?: true
             }.getOrDefault(true)
         }
         return true
+    }
+
+    private companion object {
+        fun readMacOsInterfaceStyle(): String {
+            val process = ProcessBuilder("defaults", "read", "-g", "AppleInterfaceStyle")
+                .redirectErrorStream(true)
+                .start()
+            val out = process.inputStream.bufferedReader().use { it.readText() }
+            process.waitFor()
+            return out
+        }
     }
 }

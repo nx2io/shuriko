@@ -118,6 +118,7 @@ fun DesktopLocationsPanel(
                 onClick = onRefresh,
                 size = 32.dp,
                 iconSize = 16.dp,
+                shape = MaterialTheme.shapes.small,
                 testTag = "servers_refresh_button",
             )
             if (onClose != null) {
@@ -128,6 +129,7 @@ fun DesktopLocationsPanel(
                     onClick = onClose,
                     size = 32.dp,
                     iconSize = 16.dp,
+                    shape = MaterialTheme.shapes.small,
                     testTag = "servers_close_button",
                 )
             }
@@ -182,12 +184,12 @@ fun DesktopLocationsPanel(
                 val active = filter == option
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .background(if (active) colors.crimsonContainer else colors.surface)
                         .border(
                             width = 1.dp,
                             color = if (active) colors.crimson else colors.borderSubtle,
-                            shape = RoundedCornerShape(999.dp),
+                            shape = MaterialTheme.shapes.small,
                         )
                         .clickable(role = Role.Tab) { onFilterChange(option) }
                         .padding(horizontal = 12.dp, vertical = 5.dp)

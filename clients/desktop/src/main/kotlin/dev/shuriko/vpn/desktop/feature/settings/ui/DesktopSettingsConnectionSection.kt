@@ -43,6 +43,8 @@ internal fun DesktopSettingsConnectionSection(
                     title = desktopString(proto.labelKey),
                     description = desktopString(proto.descKey),
                     selected = uiState.vpnProtocol == proto,
+                    enabled = proto.enabled,
+                    badgeText = if (!proto.enabled) "Unstable" else null,
                     onClick = {
                         onSelectProtocol(proto)
                         onCollapse()

@@ -44,6 +44,7 @@ class DesktopConnectionCoordinator(
     private var activeTransitionJob: Job? = null
     private var telemetryJob: Job? = null
     private var pendingConnectAfterDisclosure: DesktopServerNode? = null
+    private var pendingConnectPreserveAutoSelect: Boolean = false
     private var lastReportedTotalBytes: Long = 0L
 
     /**
@@ -81,10 +82,14 @@ class DesktopConnectionCoordinator(
             }
             return
         }
-        connectToServer(target)
+        connectToServer(target, preserveAutoSelect = true)
     }
 
-    fun connectToServer(server: DesktopServerNode, forceFreshToken: Boolean = false) {
+    fun connectToServer(
+        server: DesktopServerNode,
+        forceFreshToken: Boolean = false,
+        preserveAutoSelect: Boolean = false,
+    ) {
         if (uiState.value.plan != "paid" && uiState.value.quota.exceeded) {
             uiState.update {
                 it.copy(
@@ -97,6 +102,7 @@ class DesktopConnectionCoordinator(
         }
         if (!client.vpnDisclosureAccepted) {
             pendingConnectAfterDisclosure = server
+            pendingConnectPreserveAutoSelect = preserveAutoSelect
             uiState.update { it.copy(showVpnDisclosure = true) }
             return
         }
@@ -105,9 +111,13 @@ class DesktopConnectionCoordinator(
         val opId = operationCounter.incrementAndGet()
         val pendingDelta = stopTelemetryAndConsumePendingDelta(reportPending = wasActive)
 
+        if (!preserveAutoSelect) {
+            client.autoSelectServer = false
+        }
         client.selectedServerId = server.id
         uiState.update {
             it.copy(
+                autoSelectServer = if (preserveAutoSelect) it.autoSelectServer else false,
                 selectedServerId = server.id,
                 focusedMapServerId = null,
                 connectionPhase = DesktopConnectionPhase.PREPARING,
@@ -163,7 +173,11 @@ class DesktopConnectionCoordinator(
                         it.copy(
                             connectionPhase = DesktopConnectionPhase.ERROR,
                             failureReason = result.failureReason,
-                            statusMessage = failureMessageFor(result.failureReason),
+                            statusMessage = failureMessageFor(
+                                reason = result.failureReason,
+                                attemptedProtocol = result.attemptedProtocol,
+                                errorDetail = result.errorDetail,
+                            ),
                             showQuotaExceededModal = result.quotaExceeded,
                             wireGuardInstalled = if (wgMissing) false else it.wireGuardInstalled,
                             showWireGuardInstallModal = wgMissing,
@@ -178,14 +192,17 @@ class DesktopConnectionCoordinator(
         client.vpnDisclosureAccepted = true
         uiState.update { it.copy(showVpnDisclosure = false) }
         val pending = pendingConnectAfterDisclosure
+        val preserveAutoSelect = pendingConnectPreserveAutoSelect
         pendingConnectAfterDisclosure = null
+        pendingConnectPreserveAutoSelect = false
         if (pending != null) {
-            connectToServer(pending)
+            connectToServer(pending, preserveAutoSelect = preserveAutoSelect)
         }
     }
 
     fun declineVpnDisclosure() {
         pendingConnectAfterDisclosure = null
+        pendingConnectPreserveAutoSelect = false
         uiState.update { it.copy(showVpnDisclosure = false) }
     }
 
@@ -585,7 +602,11 @@ class DesktopConnectionCoordinator(
         return false
     }
 
-    private fun failureMessageFor(reason: DesktopFailureReason): String = when (reason) {
+    private fun failureMessageFor(
+        reason: DesktopFailureReason,
+        attemptedProtocol: dev.shuriko.vpn.protocol.VpnProtocol? = null,
+        errorDetail: String? = null,
+    ): String = when (reason) {
         DesktopFailureReason.QUOTA_EXCEEDED ->
             "Monthly 2 GB free data limit reached. Upgrade to Shuriko Pro for unlimited traffic."
         DesktopFailureReason.SERVER_UNREACHABLE ->
@@ -596,8 +617,20 @@ class DesktopConnectionCoordinator(
             "Connection token expired. Tap to request a fresh session."
         DesktopFailureReason.WIREGUARD_MISSING ->
             "WireGuard CLI tools were not found on this machine. Install wireguard-tools and retry."
-        DesktopFailureReason.TUNNEL_START_FAILED ->
-            "WireGuard could not start the VPN tunnel. Administrator privileges may be required."
+        DesktopFailureReason.TUNNEL_START_FAILED -> {
+            val protoName = when (attemptedProtocol) {
+                dev.shuriko.vpn.protocol.VpnProtocol.VLESS -> "VLESS"
+                dev.shuriko.vpn.protocol.VpnProtocol.HYSTERIA2 -> "Hysteria 2"
+                dev.shuriko.vpn.protocol.VpnProtocol.WIREGUARD -> "WireGuard"
+                null -> "VPN"
+            }
+            val cleanDetail = errorDetail?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanDetail != null) {
+                "$protoName could not start the VPN tunnel: $cleanDetail"
+            } else {
+                "$protoName could not start the VPN tunnel. Administrator privileges may be required."
+            }
+        }
         else -> "Could not start the VPN tunnel. Try again."
     }
 

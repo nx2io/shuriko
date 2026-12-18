@@ -52,7 +52,12 @@ const countryPaths = filteredFeatures.map((feat, idx) => ({
 const nodePositions: Record<string, { x: number; y: number }> = {};
 for (const node of EXIT_NODES) {
     const pt = projection(node.coordinates) ?? [0, 0];
-    const yOffset = node.id === 'de-fra-02' ? -4 : node.id === 'ch-zrh-01' ? 4 : 0;
+    const yOffset =
+        node.id === 'de-fra-01' || node.id === 'my-mal-01'
+            ? -4
+            : node.id === 'ch-zur-01' || node.id === 'sg-sin-01'
+              ? 4
+              : 0;
     nodePositions[node.id] = {
         x: Number(pt[0].toFixed(1)),
         y: Number((pt[1] + yOffset).toFixed(1)),

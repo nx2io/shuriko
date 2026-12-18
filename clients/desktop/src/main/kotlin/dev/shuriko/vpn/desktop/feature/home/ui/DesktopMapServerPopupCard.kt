@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -33,6 +32,7 @@ import dev.shuriko.vpn.desktop.core.i18n.LocalDesktopLocale
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopCountryFlagBadge
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopLatencyBadge
+import dev.shuriko.vpn.desktop.core.ui.components.DesktopLoadIndicator
 import dev.shuriko.vpn.desktop.core.ui.craft.DesktopActionButton
 import dev.shuriko.vpn.desktop.core.ui.craft.DesktopButtonTier
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
@@ -115,16 +115,12 @@ internal fun DesktopMapNodeDetailPopup(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (node.pingMs != null) {
-                Spacer(Modifier.width(8.dp))
-                DesktopLatencyBadge(pingMs = node.pingMs)
-            }
-            Spacer(Modifier.width(6.dp))
             Box(
                 modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
+                    .size(36.dp)
+                    .clip(MaterialTheme.shapes.small)
                     .background(colors.surfaceHigh)
+                    .border(dimens.hairlineBorder, colors.borderSubtle, MaterialTheme.shapes.small)
                     .clickable(role = Role.Button, onClick = onClose)
                     .testTag("map_popup_close_button"),
                 contentAlignment = Alignment.Center,
@@ -132,10 +128,26 @@ internal fun DesktopMapNodeDetailPopup(
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = desktopString("map_cd_close_popup"),
-                    tint = colors.textMuted,
+                    tint = colors.textSecondary,
                     modifier = Modifier.size(16.dp),
                 )
             }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .background(colors.surfaceLow)
+                .border(dimens.hairlineBorder, colors.borderSubtle, MaterialTheme.shapes.small)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DesktopLoadIndicator(loadPercent = node.load)
+            DesktopLatencyBadge(pingMs = node.pingMs)
         }
 
         Spacer(Modifier.height(12.dp))

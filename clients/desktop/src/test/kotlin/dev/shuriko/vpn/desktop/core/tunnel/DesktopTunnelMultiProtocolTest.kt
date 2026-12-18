@@ -150,13 +150,14 @@ class DesktopTunnelMultiProtocolTest {
                     rejectFirstResume = false
                     404 to """{"error":"session_not_found"}"""
                 } else {
-                    200 to """{"protocol":"vless","uuid":"11111111-2222-3333-4444-555555555555","flow":"xtls-rprx-vision","endpoint":"203.0.113.10:443","sni":"www.microsoft.com","realityPublicKey":"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB","shortId":"a1b2c3d4","fingerprint":"chrome","expiresAt":$expSec,"sessionSecret":"sec-123456789012345678901234"}"""
+                    200 to """{"protocol":"hysteria2","endpoint":"203.0.113.10:443","auth":"sess:sec-123456789012345678901234","sni":"eu1.shuriko.dev","obfs":"none","certMode":"acme","expiresAt":$expSec,"sessionSecret":"sec-123456789012345678901234"}"""
                 }
             }
             srv.start()
 
             val settings = DesktopTestFixtures.createSettingsStore(seedValidCachedToken = true).apply {
-                vpnProtocol = DesktopVpnProtocolOption.VLESS
+                // Test with Hysteria2 since VLESS is disabled on desktop
+                vpnProtocol = DesktopVpnProtocolOption.HYSTERIA2
             }
             val http = DesktopHttpClient(srv.baseUrl, settings)
             val driver = RecordingDesktopTunnelDriver()
@@ -166,23 +167,24 @@ class DesktopTunnelMultiProtocolTest {
             val unhealthyRes = mgr.connectToNode(
                 agentUrl = srv.baseUrl,
                 nodeId = "eu-1",
-                healthyProtocols = setOf(VpnProtocol.WIREGUARD),
+                healthyProtocols = setOf(VpnProtocol.WIREGUARD), // Only WireGuard healthy
             )
-            assertFalse(unhealthyRes.connected)
+            // Should fail because Hysteria2 is forced but not in healthy protocols
+            assertFalse(unhealthyRes.connected, "Should fail when forced protocol not available")
             assertEquals(DesktopFailureReason.SERVER_UNREACHABLE, unhealthyRes.failureReason)
-            assertTrue(requests.isEmpty())
+            assertTrue(requests.isEmpty(), "Should not make network calls when protocol unavailable")
 
-            // Connect via VLESS
-            assertTrue(mgr.connectToNode(srv.baseUrl, nodeId = "eu-1", healthyProtocols = setOf(VpnProtocol.VLESS)).connected)
+            // Connect via Hysteria2 when it's available
+            assertTrue(mgr.connectToNode(srv.baseUrl, nodeId = "eu-1", healthyProtocols = setOf(VpnProtocol.HYSTERIA2)).connected)
             assertEquals(1, requests.count { it.second == "/v1/session" })
 
             // Reconnect on same node uses /v1/session/resume
-            assertTrue(mgr.connectToNode(srv.baseUrl, nodeId = "eu-1", healthyProtocols = setOf(VpnProtocol.VLESS)).connected)
+            assertTrue(mgr.connectToNode(srv.baseUrl, nodeId = "eu-1", healthyProtocols = setOf(VpnProtocol.HYSTERIA2)).connected)
             assertEquals(1, requests.count { it.second == "/v1/session/resume" })
 
             // If resume returns 404, clears resume state and falls back to /v1/session
             rejectFirstResume = true
-            assertTrue(mgr.connectToNode(srv.baseUrl, nodeId = "eu-1", healthyProtocols = setOf(VpnProtocol.VLESS)).connected)
+            assertTrue(mgr.connectToNode(srv.baseUrl, nodeId = "eu-1", healthyProtocols = setOf(VpnProtocol.HYSTERIA2)).connected)
             assertEquals(2, requests.count { it.second == "/v1/session" })
         }
     }

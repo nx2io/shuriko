@@ -111,4 +111,20 @@ class WireGuardConfigBuilderTest {
         assertFalse(conf.contains("ExcludedApplications"))
         assertTrue(conf.contains("PersistentKeepalive = 65535"))
     }
+
+    @Test
+    fun emitsMtuWhenExplicitlyConfigured() {
+        val conf = buildMultiplatformWireGuardConfig(
+            privateKey = "priv",
+            address = "10.8.0.2/32",
+            dns = "1.1.1.1, 1.0.0.1",
+            peerPublicKey = "pub",
+            endpoint = "198.51.100.1:51820",
+            allowedIps = listOf("0.0.0.0/0"),
+            targetOs = TargetOs.LINUX,
+            mtu = 1280,
+        )
+        assertTrue(conf.contains("MTU = 1280"))
+        assertTrue(conf.contains("AllowedIPs = 0.0.0.0/0"))
+    }
 }

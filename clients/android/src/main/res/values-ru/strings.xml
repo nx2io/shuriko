@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">Блокировать интерфейс TUN при неожиданном обрыве соединения</string>
     <string name="settings_protocol_title">Протокол VPN</string>
     <string name="protocol_auto_label">Автоматически</string>
-    <string name="protocol_auto_desc">Автоматически выбирает лучший протокол для вашего соединения</string>
+    <string name="protocol_auto_desc">Автоматически выбирает лучшее соединение для вашей сети</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">Высокоскоростная современная криптография (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">Быстрый, надёжный и экономичный для повседневного интернета и стриминга</string>
+    <string name="protocol_vless_desc">Маскирует VPN-трафик под обычный веб-просмотр для обхода строгих блокировок</string>
+    <string name="protocol_hy2_desc">Создан для высокой скорости в медленных, перегруженных или нестабильных сетях Wi-Fi и мобильной связи</string>
     <string name="settings_badge_unavailable">Недоступно</string>
+    <string name="settings_badge_unstable">Нестабильный</string>
     <string name="settings_local_network_title">Локальная Сеть</string>
     <string name="local_net_reachable_label">Доступна</string>
     <string name="local_net_reachable_desc">Приложения могут подключаться к принтерам, ТВ и устройствам в локальной сети при включенном VPN</string>

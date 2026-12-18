@@ -2,6 +2,7 @@ package dev.shuriko.vpn.desktop.app.model
 
 import dev.shuriko.vpn.connect.FREE_MONTHLY_QUOTA_BYTES
 import dev.shuriko.vpn.connect.QuotaSnapshot
+import dev.shuriko.vpn.protocol.VpnProtocol
 
 enum class DesktopConnectionPhase {
     IDLE,
@@ -27,6 +28,8 @@ data class DesktopConnectResult(
     val connected: Boolean,
     val failureReason: DesktopFailureReason = DesktopFailureReason.NONE,
     val quotaExceeded: Boolean = false,
+    val attemptedProtocol: VpnProtocol? = null,
+    val errorDetail: String? = null,
 )
 
 data class DesktopTelemetryState(

@@ -3,6 +3,7 @@ package dev.shuriko.vpn.desktop.feature.home.map
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -82,7 +83,12 @@ fun DesktopInteractiveWorldMap(
     // Camera state in normalized world space (centerX in [0..1], centerY in [0..1], zoom >= 1.15f)
     var centerX by remember { mutableFloatStateOf(0.52f) }
     var centerY by remember { mutableFloatStateOf(0.42f) }
-    var zoom by remember { mutableFloatStateOf(1.65f) }
+    var targetZoom by remember { mutableFloatStateOf(1.65f) }
+    val zoom by animateFloatAsState(
+        targetValue = targetZoom,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "map_zoom",
+    )
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var hoveredServerId by remember { mutableStateOf<String?>(null) }
     var hoverPos by remember { mutableStateOf<Offset?>(null) }
@@ -92,16 +98,14 @@ fun DesktopInteractiveWorldMap(
         val pt = focusTargetId?.let { coordsById[it] } ?: return@LaunchedEffect
         val targetX = DesktopWorldGeoJson.projectLng(pt.lng)
         val targetY = DesktopWorldGeoJson.projectLat(pt.lat)
-        val targetZoom = max(zoom, 2.35f).coerceAtMost(5.5f)
+        targetZoom = max(targetZoom, 2.35f).coerceAtMost(5.5f)
         val startX = centerX
         val startY = centerY
-        val startZoom = zoom
         val steps = 16
         for (i in 1..steps) {
             val t = FastOutSlowInEasing.transform(i / steps.toFloat())
             centerX = startX + (targetX - startX) * t
             centerY = startY + (targetY - startY) * t
-            zoom = startZoom + (targetZoom - startZoom) * t
             delay(14L)
         }
     }
@@ -154,7 +158,7 @@ fun DesktopInteractiveWorldMap(
                 val deltaY = event.changes.firstOrNull()?.scrollDelta?.y ?: 0f
                 if (deltaY != 0f) {
                     val factor = if (deltaY < 0f) 1.18f else 0.85f
-                    zoom = (zoom * factor).coerceIn(1.1f, 8.0f)
+                    targetZoom = (targetZoom * factor).coerceIn(1.1f, 8.0f)
                 }
             }
             .onPointerEvent(PointerEventType.Move) { event ->
@@ -223,7 +227,7 @@ fun DesktopInteractiveWorldMap(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(top = 68.dp, start = 16.dp)
+                    .padding(top = 112.dp, start = 16.dp)
                     .clip(MaterialTheme.shapes.small)
                     .background(colors.glassSurface)
                     .border(1.dp, colors.border, MaterialTheme.shapes.small)
@@ -249,21 +253,23 @@ fun DesktopInteractiveWorldMap(
             DesktopCircleIconButton(
                 icon = Icons.Filled.Add,
                 contentDescription = "Zoom in",
-                onClick = { zoom = (zoom * 1.30f).coerceAtMost(8.0f) },
+                onClick = { targetZoom = (targetZoom * 1.30f).coerceAtMost(8.0f) },
                 size = 38.dp,
                 iconSize = 18.dp,
                 containerColor = colors.glassSurface,
-                borderColor = colors.border,
+                borderColor = colors.cardHighlight,
+                shape = MaterialTheme.shapes.small,
                 testTag = "map_zoom_in_button",
             )
             DesktopCircleIconButton(
                 icon = Icons.Filled.Remove,
                 contentDescription = "Zoom out",
-                onClick = { zoom = (zoom / 1.30f).coerceAtLeast(1.1f) },
+                onClick = { targetZoom = (targetZoom / 1.30f).coerceAtLeast(1.1f) },
                 size = 38.dp,
                 iconSize = 18.dp,
                 containerColor = colors.glassSurface,
-                borderColor = colors.border,
+                borderColor = colors.cardHighlight,
+                shape = MaterialTheme.shapes.small,
                 testTag = "map_zoom_out_button",
             )
             DesktopCircleIconButton(
@@ -274,17 +280,18 @@ fun DesktopInteractiveWorldMap(
                     if (pt != null) {
                         centerX = DesktopWorldGeoJson.projectLng(pt.lng)
                         centerY = DesktopWorldGeoJson.projectLat(pt.lat)
-                        zoom = 2.4f
+                        targetZoom = 2.4f
                     } else {
                         centerX = 0.52f
                         centerY = 0.42f
-                        zoom = 1.65f
+                        targetZoom = 1.65f
                     }
                 },
                 size = 38.dp,
                 iconSize = 18.dp,
                 containerColor = colors.glassSurface,
-                borderColor = colors.border,
+                borderColor = colors.cardHighlight,
+                shape = MaterialTheme.shapes.small,
                 testTag = "map_recenter_button",
             )
         }

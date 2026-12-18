@@ -234,10 +234,13 @@
     <string name="settings_kill_switch_desc">如果隧道连接意外中断，保持 TUN 接口锁定以防止流量泄露</string>
     <string name="settings_protocol_title">VPN 协议</string>
     <string name="protocol_auto_label">自动</string>
-    <string name="protocol_auto_desc">自动为您的连接选择最佳协议</string>
+    <string name="protocol_auto_desc">自动为您的网络选择最佳连接方式</string>
     <string name="protocol_wg_label">WireGuard</string>
-    <string name="protocol_wg_desc">高速现代加密协议 (ChaCha20-Poly1305)</string>
+    <string name="protocol_wg_desc">快速、稳定且省电，适合日常浏览和流媒体播放</string>
+    <string name="protocol_vless_desc">将 VPN 流量伪装成普通网页浏览，以绕过严格的网络防火墙</string>
+    <string name="protocol_hy2_desc">专为在缓慢、拥堵或不稳定的 Wi-Fi 和移动网络上保持高速而设计</string>
     <string name="settings_badge_unavailable">不可用</string>
+    <string name="settings_badge_unstable">不稳定</string>
     <string name="settings_local_network_title">局域网访问</string>
     <string name="local_net_reachable_label">允许访问</string>
     <string name="local_net_reachable_desc">VPN 运行时允许应用访问打印机、电视及其他局域网设备</string>

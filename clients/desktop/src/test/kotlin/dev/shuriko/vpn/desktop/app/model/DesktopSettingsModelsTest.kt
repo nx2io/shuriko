@@ -27,10 +27,20 @@ class DesktopSettingsModelsTest {
         assertEquals(DesktopThemeMode.SYSTEM, DesktopThemeMode.fromKey("unknown"))
 
         assertEquals(DesktopVpnProtocolOption.AUTOMATIC, DesktopVpnProtocolOption.fromKey("bogus"))
+        // VLESS can be loaded from storage (for backend compatibility) but is hidden from UI
         assertEquals(DesktopVpnProtocolOption.VLESS, DesktopVpnProtocolOption.fromKey("vless"))
         assertEquals(DesktopVpnProtocolOption.HYSTERIA2, DesktopVpnProtocolOption.fromKey("hysteria2"))
+        // AUTOMATIC and WIREGUARD are enabled; VLESS and HYSTERIA2 are shown disabled as unstable
+        assertEquals(
+            listOf(DesktopVpnProtocolOption.AUTOMATIC, DesktopVpnProtocolOption.WIREGUARD),
+            DesktopVpnProtocolOption.enabledEntries(),
+        )
+        assertTrue(DesktopVpnProtocolOption.WIREGUARD.enabled)
+        assertFalse(DesktopVpnProtocolOption.VLESS.enabled)
+        assertFalse(DesktopVpnProtocolOption.HYSTERIA2.enabled)
         assertEquals(ProtocolPreference.AUTO, DesktopVpnProtocolOption.AUTOMATIC.toProtocolPreference())
         assertEquals(ProtocolPreference.WIREGUARD, DesktopVpnProtocolOption.WIREGUARD.toProtocolPreference())
+        // VLESS enum still exists for protocol conversion even though disabled in UI
         assertEquals(ProtocolPreference.VLESS, DesktopVpnProtocolOption.VLESS.toProtocolPreference())
         assertEquals(ProtocolPreference.HYSTERIA2, DesktopVpnProtocolOption.HYSTERIA2.toProtocolPreference())
 

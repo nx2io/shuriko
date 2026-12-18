@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -59,15 +60,16 @@ fun DesktopCircleIconButton(
     containerColor: Color = ShurikoDesktopThemeTokens.colors.surface,
     borderColor: Color = ShurikoDesktopThemeTokens.colors.borderSubtle,
     iconTint: Color = ShurikoDesktopThemeTokens.colors.textPrimary,
+    shape: Shape = CircleShape,
     testTag: String? = null,
 ) {
     val dimens = ShurikoDesktopThemeTokens.dimens
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(shape)
             .background(containerColor)
-            .border(dimens.hairlineBorder, borderColor, CircleShape)
+            .border(dimens.hairlineBorder, borderColor, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
         contentAlignment = Alignment.Center,
@@ -93,7 +95,7 @@ fun DesktopHomeTopBar(
     val colors = ShurikoDesktopThemeTokens.colors
     val dimens = ShurikoDesktopThemeTokens.dimens
     val floatingShape = RoundedCornerShape(16.dp)
-    val settingsShape = RoundedCornerShape(10.dp)
+    val buttonShape = MaterialTheme.shapes.small
 
     Row(
         modifier = modifier
@@ -142,13 +144,13 @@ fun DesktopHomeTopBar(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     modifier = Modifier
-                        .defaultMinSize(minHeight = 36.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (isPaid) colors.emeraldContainer else colors.crimsonContainer)
+                        .defaultMinSize(minHeight = 40.dp)
+                        .clip(buttonShape)
+                        .background((if (isPaid) colors.emeraldContainer else colors.crimsonContainer).copy(alpha = 0.92f))
                         .border(
                             width = dimens.hairlineBorder,
-                            color = if (isPaid) colors.emerald.copy(alpha = 0.45f) else colors.crimson.copy(alpha = 0.45f),
-                            shape = RoundedCornerShape(999.dp),
+                            color = if (isPaid) colors.emerald.copy(alpha = 0.52f) else colors.crimson.copy(alpha = 0.52f),
+                            shape = buttonShape,
                         )
                         .clickable(role = Role.Button, onClick = onOpenPro)
                         .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -172,9 +174,9 @@ fun DesktopHomeTopBar(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(settingsShape)
+                .clip(buttonShape)
                 .background(colors.glassSurface)
-                .border(dimens.hairlineBorder, colors.cardHighlight, settingsShape)
+                .border(dimens.hairlineBorder, colors.cardHighlight, buttonShape)
                 .clickable(role = Role.Button, onClick = onOpenSettings)
                 .testTag("topbar_settings_button"),
             contentAlignment = Alignment.Center,

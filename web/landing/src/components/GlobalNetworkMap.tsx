@@ -21,9 +21,13 @@ const ZOOM_SCALE = 2.45;
 
 export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
     const [filter, setFilter] = useState<TierFilter>('all');
-    const [selectedNodeId, setSelectedNodeId] = useState('ch-zrh-01');
+    const [selectedNodeId, setSelectedNodeId] = useState('ch-zur-01');
     const [isZoomed, setIsZoomed] = useState(false);
     const [popupOpen, setPopupOpen] = useState(true);
+
+    const totalCount = EXIT_NODES.length;
+    const freeCount = useMemo(() => EXIT_NODES.filter((node) => node.freeTier).length, []);
+    const proCount = totalCount - freeCount;
 
     const visibleNodes = useMemo(() => {
         return EXIT_NODES.filter((node) => {
@@ -86,12 +90,12 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                             Server Network
                         </p>
                         <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
-                            10 RAM-Only Locations. Zero Disk Logs.
+                            {totalCount} RAM-Only Locations. Zero Disk Logs.
                         </h2>
                         <p className="text-sm sm:text-base text-text-secondary m-0">
-                            We have 10 RAM-only locations today and are adding more. Every region
-                            supports WireGuard®, Hysteria 2, and VLESS/REALITY. 5 regions are Free
-                            forever; all 10 unlock in Pro.
+                            We have {totalCount} RAM-only locations today and are adding more. Every
+                            region supports WireGuard®, Hysteria 2, and VLESS/REALITY. {freeCount}{' '}
+                            regions are Free forever; all {totalCount} unlock in Pro.
                         </p>
                     </div>
 
@@ -131,9 +135,9 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                             <legend className="sr-only">Filter global server locations</legend>
                             {(
                                 [
-                                    { id: 'all', label: 'All (10)' },
-                                    { id: 'free', label: 'Free (5)' },
-                                    { id: 'pro', label: 'Pro (5)' },
+                                    { id: 'all', label: `All (${totalCount})` },
+                                    { id: 'free', label: `Free (${freeCount})` },
+                                    { id: 'pro', label: `Pro (${proCount})` },
                                 ] as const
                             ).map((item) => (
                                 <button
@@ -172,7 +176,7 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                 preserveAspectRatio="xMidYMid meet"
                                 className="w-full h-full block"
                                 role="img"
-                                aria-label="World map showing 10 Shuriko VPN RAM-only server locations"
+                                aria-label={`World map showing ${totalCount} Shuriko VPN RAM-only server locations`}
                             >
                                 <g>
                                     {WORLD_COUNTRY_PATHS.map((country) => (
@@ -237,7 +241,9 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                         <CountryFlag code={activeNode.code} size={26} />
                                         <div className="min-w-0">
                                             <h3 className="text-sm font-bold text-text-primary m-0 truncate">
-                                                {activeNode.city}, {activeNode.country}
+                                                {activeNode.city === activeNode.country
+                                                    ? activeNode.city
+                                                    : `${activeNode.city}, ${activeNode.country}`}
                                             </h3>
                                             <div className="font-mono text-xs text-text-muted truncate">
                                                 {activeNode.region}, {activeNode.tag},{' '}

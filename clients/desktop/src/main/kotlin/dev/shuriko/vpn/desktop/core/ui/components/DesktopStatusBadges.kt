@@ -106,9 +106,9 @@ fun DesktopConnectionStatusChip(
 
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(999.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(bgColor)
-            .border(1.dp, dotColor.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
+            .border(1.dp, dotColor.copy(alpha = 0.35f), MaterialTheme.shapes.small)
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .testTag("connection_status_chip"),
         verticalAlignment = Alignment.CenterVertically,
