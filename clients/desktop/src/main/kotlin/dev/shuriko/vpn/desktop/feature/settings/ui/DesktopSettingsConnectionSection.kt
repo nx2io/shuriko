@@ -22,7 +22,7 @@ internal fun DesktopSettingsConnectionSection(
     SettingsCard {
         ToggleSettingRow(
             title = desktopString("settings_kill_switch_title"),
-            description = "Keeps the VPN route enforced on path drops and protocol switches until you explicitly disconnect or the token expires.",
+            description = desktopString("desktop_settings_kill_switch_desc"),
             checked = uiState.killSwitch,
             onCheckedChange = onToggleKillSwitch,
             testTag = "settings_kill_switch_toggle",
@@ -44,7 +44,7 @@ internal fun DesktopSettingsConnectionSection(
                     description = desktopString(proto.descKey),
                     selected = uiState.vpnProtocol == proto,
                     enabled = proto.enabled,
-                    badgeText = if (!proto.enabled) "Unstable" else null,
+                    badgeText = if (!proto.enabled) desktopString("settings_badge_unstable") else null,
                     onClick = {
                         onSelectProtocol(proto)
                         onCollapse()

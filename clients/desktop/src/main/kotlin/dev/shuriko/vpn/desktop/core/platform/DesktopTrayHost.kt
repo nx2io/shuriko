@@ -1,6 +1,7 @@
 package dev.shuriko.vpn.desktop.core.platform
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -12,6 +13,8 @@ import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.rememberTrayState
+import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
+import dev.shuriko.vpn.desktop.core.i18n.DesktopStringsLoader
 import dev.shuriko.vpn.desktop.core.ui.craft.drawShurikoLogo
 import java.awt.Dimension
 import java.awt.Image
@@ -81,6 +84,7 @@ fun enforceMinimumWindowSize(
  */
 @Composable
 fun ApplicationScope.DesktopTrayHost(
+    appLanguage: DesktopAppLanguage,
     traySupported: Boolean,
     iconPainter: Painter,
     isWindowVisible: Boolean,
@@ -97,11 +101,13 @@ fun ApplicationScope.DesktopTrayHost(
     if (!traySupported) return
 
     val trayState = rememberTrayState()
+    val trayBundle = remember(appLanguage) { DesktopStringsLoader.loadBundle(appLanguage) }
     val tooltipText = when {
-        isConnected && activeServerCountryName != null -> "Shuriko VPN · Protected ($activeServerCountryName)"
-        isConnected -> "Shuriko VPN · Protected"
-        isBusy -> "Shuriko VPN · Connecting…"
-        else -> "Shuriko VPN · Disconnected"
+        isConnected && activeServerCountryName != null ->
+            trayBundle.get("tray_tooltip_protected_with_location", activeServerCountryName)
+        isConnected -> trayBundle.get("tray_tooltip_protected")
+        isBusy -> trayBundle.get("tray_tooltip_connecting")
+        else -> trayBundle.get("tray_tooltip_disconnected")
     }
 
     Tray(
@@ -111,18 +117,26 @@ fun ApplicationScope.DesktopTrayHost(
         onAction = onShowWindow,
         menu = {
             Item(
-                text = if (isWindowVisible) "Hide Window" else "Open Shuriko VPN",
+                text = if (isWindowVisible) {
+                    trayBundle.get("tray_menu_hide_window")
+                } else {
+                    trayBundle.get("tray_menu_open_app")
+                },
                 onClick = onToggleWindowVisibility,
             )
             Separator()
             if (isConnected) {
                 Item(
-                    text = "Disconnect VPN",
+                    text = trayBundle.get("tray_menu_disconnect"),
                     onClick = onDisconnect,
                 )
             } else {
                 Item(
-                    text = if (isBusy) "Cancel Connection" else "Quick Connect",
+                    text = if (isBusy) {
+                        trayBundle.get("tray_menu_cancel_connection")
+                    } else {
+                        trayBundle.get("tray_menu_quick_connect")
+                    },
                     onClick = {
                         if (isBusy) onCancelConnect() else onQuickConnect()
                     },
@@ -130,7 +144,7 @@ fun ApplicationScope.DesktopTrayHost(
             }
             Separator()
             Item(
-                text = "Quit Shuriko VPN",
+                text = trayBundle.get("tray_menu_quit"),
                 onClick = onQuit,
             )
         },

@@ -34,7 +34,7 @@ class AppLanguageTest {
 
         // Script-specific font families for all 11 languages
         assertEquals(NotoSansFontFamily, uiFontFamilyForLanguage("ru"))
-        assertEquals(NotoSansArabicFontFamily, uiFontFamilyForLanguage("ar"))
+        assertEquals(IbmPlexSansArabicFontFamily, uiFontFamilyForLanguage("ar"))
         assertEquals(VazirmatnFontFamily, uiFontFamilyForLanguage("fa"))
         assertEquals(NotoSansDevanagariFontFamily, uiFontFamilyForLanguage("hi"))
         assertEquals(NotoSansScFontFamily, uiFontFamilyForLanguage("zh"))
@@ -48,8 +48,8 @@ class AppLanguageTest {
 
         // Verify typography resolves script-dedicated bundled font family for display and body
         val arTypo = shurikoTypographyForLanguage("ar")
-        assertEquals(NotoSansArabicFontFamily, arTypo.displayLarge.fontFamily)
-        assertEquals(NotoSansArabicFontFamily, arTypo.bodyLarge.fontFamily)
+        assertEquals(IbmPlexSansArabicFontFamily, arTypo.displayLarge.fontFamily)
+        assertEquals(IbmPlexSansArabicFontFamily, arTypo.bodyLarge.fontFamily)
 
         val faTypo = shurikoTypographyForLanguage("fa")
         assertEquals(VazirmatnFontFamily, faTypo.displayLarge.fontFamily)

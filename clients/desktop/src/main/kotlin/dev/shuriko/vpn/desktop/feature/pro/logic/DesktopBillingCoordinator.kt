@@ -131,7 +131,7 @@ class DesktopBillingCoordinator(
                         } else {
                             it.proPlansState
                         },
-                        proMessage = "Shuriko Pro checkout opened in your browser. Waiting automatically for confirmation…",
+                        proMessage = "pro_msg_checkout_opened",
                         proError = false,
                     )
                 }
@@ -174,7 +174,7 @@ class DesktopBillingCoordinator(
                     it.copy(
                         proPolling = false,
                         proMessage = if (it.proPolling) {
-                            "Checkout opened in your browser. Click Check Subscription Status once payment completes."
+                            "pro_msg_checkout_poll_timeout"
                         } else {
                             it.proMessage
                         },
@@ -242,7 +242,7 @@ class DesktopBillingCoordinator(
                 uiState.update {
                     it.copy(
                         proPolling = true,
-                        proMessage = "Shuriko Pro checkout opened in your browser. Waiting automatically for confirmation…",
+                        proMessage = "pro_msg_checkout_opened",
                         proError = false,
                     )
                 }
@@ -251,7 +251,7 @@ class DesktopBillingCoordinator(
                 uiState.update {
                     it.copy(
                         proPolling = false,
-                        proMessage = "Could not open the checkout page automatically. Copy the link below and open it in your browser.",
+                        proMessage = "pro_msg_open_checkout_failed",
                         proError = true,
                     )
                 }
@@ -267,7 +267,7 @@ class DesktopBillingCoordinator(
             if (!opened) {
                 uiState.update {
                     it.copy(
-                        proMessage = "Could not open the subscription management portal in your browser.",
+                        proMessage = "pro_msg_open_management_failed",
                         proError = true,
                     )
                 }

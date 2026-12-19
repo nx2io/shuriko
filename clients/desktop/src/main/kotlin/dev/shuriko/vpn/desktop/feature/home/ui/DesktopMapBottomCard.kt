@@ -34,7 +34,9 @@ import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.app.model.DesktopTelemetryState
 import dev.shuriko.vpn.desktop.core.i18n.LocalDesktopLocale
+import dev.shuriko.vpn.desktop.core.i18n.desktopLocationDetail
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
+import dev.shuriko.vpn.desktop.core.i18n.desktopStringOrLiteral
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopCountryFlagBadge
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopLatencyBadge
 import dev.shuriko.vpn.desktop.core.ui.components.formatDesktopSpeed
@@ -114,7 +116,7 @@ internal fun DesktopMapModeBottomCard(
                         }
                     }
                     Text(
-                        text = "${connectedNode.locationDetail} · ${connectedNode.load}% · ↓ ${formatDesktopSpeed(telemetry.downloadBps)}",
+                        text = "${desktopLocationDetail(connectedNode.region, connectedNode.displayName)} · ${connectedNode.load}% · ↓ ${formatDesktopSpeed(telemetry.downloadBps)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted,
                         maxLines = 1,
@@ -163,7 +165,11 @@ internal fun DesktopMapModeBottomCard(
     if (isConnecting) {
         val targetNode = connectedNode ?: quickTargetNode
         val targetCountry = targetNode?.localizedCountryName(activeLocale, localRelayText)
-        val activeLabel = statusMessage.ifBlank { desktopString("map_connecting_action") }
+        val activeLabel = if (statusMessage.isBlank()) {
+            desktopString("map_connecting_action")
+        } else {
+            desktopStringOrLiteral(statusMessage)
+        }
 
         Row(
             modifier = Modifier

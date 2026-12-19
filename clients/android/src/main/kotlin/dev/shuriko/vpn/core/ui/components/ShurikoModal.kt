@@ -36,18 +36,22 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.shuriko.vpn.core.ui.theme.LocalShurikoLocale
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 
 private const val MODAL_ENTER_MS = 300
@@ -72,6 +76,9 @@ fun ShurikoAnimatedModal(
     actions: @Composable RowScope.() -> Unit,
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val layoutDirection = LocalLayoutDirection.current
+    val shurikoLocale = LocalShurikoLocale.current
     val removeAnimations = remember(context) {
         val scale = runCatching {
             Settings.Global.getFloat(
@@ -108,6 +115,12 @@ fun ShurikoAnimatedModal(
             decorFitsSystemWindows = false,
         ),
     ) {
+        CompositionLocalProvider(
+            LocalContext provides context,
+            LocalConfiguration provides configuration,
+            LocalLayoutDirection provides layoutDirection,
+            LocalShurikoLocale provides shurikoLocale,
+        ) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
@@ -250,6 +263,7 @@ fun ShurikoAnimatedModal(
                     )
                 }
             }
+        }
         }
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.components.LoadIndicator
+import dev.shuriko.vpn.core.ui.components.localizedLocationDetail
 import dev.shuriko.vpn.core.ui.components.WagaraMask
 import dev.shuriko.vpn.core.ui.components.WagaraPattern
 import dev.shuriko.vpn.core.ui.components.wagaraBackground
@@ -63,7 +64,7 @@ fun OptimalServerCard(
     val titleText = optimalServer?.localizedCountryName(activeLocale, localRelayText)
         ?: stringResource(R.string.auto_server_title)
     val subtitleText = if (optimalServer != null) {
-        optimalServer.locationDetail
+        localizedLocationDetail(optimalServer.region, optimalServer.displayName)
     } else {
         stringResource(R.string.servers_optimal_subtitle)
     }
@@ -214,7 +215,7 @@ fun OptimalServerCard(
             if (selected) {
                 Icon(
                     imageVector = Icons.Filled.Check,
-                    contentDescription = "Selected",
+                    contentDescription = stringResource(R.string.cd_selected),
                     tint = Color.White,
                     modifier = Modifier.size(dimens.checkIconSize),
                 )

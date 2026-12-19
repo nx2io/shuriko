@@ -20,6 +20,7 @@ import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
+import dev.shuriko.vpn.desktop.core.i18n.desktopStringOrLiteral
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopConnectionStatusChip
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopCurrentServerCard
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopHomeTopBar
@@ -104,7 +105,10 @@ fun DesktopSimpleHomeContent(
                 if (uiState.warnSoon && isConnected) {
                     DesktopStatusWarningBanner(message = desktopString("home_warn_soon_banner"))
                 } else if (uiState.connectionPhase == DesktopConnectionPhase.ERROR && uiState.statusMessage.isNotBlank()) {
-                    DesktopStatusWarningBanner(message = uiState.statusMessage, isError = true)
+                    DesktopStatusWarningBanner(
+                        message = desktopStringOrLiteral(uiState.statusMessage),
+                        isError = true,
+                    )
                 }
 
                 Spacer(Modifier.height(4.dp))

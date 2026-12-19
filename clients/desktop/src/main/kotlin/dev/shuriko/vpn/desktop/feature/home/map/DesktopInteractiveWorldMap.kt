@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.LocalDesktopLocale
+import dev.shuriko.vpn.desktop.core.i18n.desktopRegionLabel
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopCircleIconButton
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
@@ -235,7 +236,7 @@ fun DesktopInteractiveWorldMap(
             ) {
                 val pingPart = hoveredNode.pingMs?.let { " · ${it} ms" }.orEmpty()
                 Text(
-                    text = "$countryName · ${hoveredNode.regionLabel}$pingPart",
+                    text = "$countryName · ${desktopRegionLabel(hoveredNode.region, hoveredNode.displayName)}$pingPart",
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.textPrimary,
                     maxLines = 1,
@@ -252,7 +253,7 @@ fun DesktopInteractiveWorldMap(
         ) {
             DesktopCircleIconButton(
                 icon = Icons.Filled.Add,
-                contentDescription = "Zoom in",
+                contentDescription = desktopString("map_cd_zoom_in"),
                 onClick = { targetZoom = (targetZoom * 1.30f).coerceAtMost(8.0f) },
                 size = 38.dp,
                 iconSize = 18.dp,
@@ -263,7 +264,7 @@ fun DesktopInteractiveWorldMap(
             )
             DesktopCircleIconButton(
                 icon = Icons.Filled.Remove,
-                contentDescription = "Zoom out",
+                contentDescription = desktopString("map_cd_zoom_out"),
                 onClick = { targetZoom = (targetZoom / 1.30f).coerceAtLeast(1.1f) },
                 size = 38.dp,
                 iconSize = 18.dp,
@@ -274,7 +275,7 @@ fun DesktopInteractiveWorldMap(
             )
             DesktopCircleIconButton(
                 icon = Icons.Filled.MyLocation,
-                contentDescription = "Recenter map",
+                contentDescription = desktopString("map_cd_recenter"),
                 onClick = {
                     val pt = (focusedServerId ?: selectedServerId)?.let { coordsById[it] }
                     if (pt != null) {

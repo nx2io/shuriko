@@ -3,6 +3,7 @@ package dev.shuriko.vpn.desktop.core.i18n
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import dev.shuriko.vpn.protocol.RegionLocalization
 import java.io.InputStream
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -140,3 +141,32 @@ fun desktopString(key: String, vararg args: Any): String =
 @Composable
 fun desktopStringOrLiteral(keyOrLiteral: String): String =
     LocalDesktopStrings.current.getOrLiteral(keyOrLiteral)
+
+@Composable
+fun desktopRegionLabel(region: String, displayName: String): String {
+    val clean = region.trim()
+    if (clean.isBlank() || clean.equals("local", ignoreCase = true)) return displayName
+    val key = RegionLocalization.stringKeyFor(clean)
+    return if (key != null) {
+        desktopString(key)
+    } else {
+        clean.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.US) else it.toString() }
+    }
+}
+
+@Composable
+fun desktopLocationDetail(region: String, displayName: String): String {
+    val place = desktopRegionLabel(region, displayName)
+    if (place.isBlank() || place.equals(displayName, ignoreCase = true)) return displayName
+    return "$place · $displayName"
+}
+
+/**
+ * Resolves and formats a localization key for the given language outside Compose
+ * (used by coordinators that store transient messages in UI state).
+ */
+fun desktopStringFor(
+    language: DesktopAppLanguage,
+    key: String,
+    vararg args: Any,
+): String = DesktopStringsLoader.loadBundle(language).get(key, *args)

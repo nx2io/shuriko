@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Canvas
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.LocalDesktopLocale
+import dev.shuriko.vpn.desktop.core.i18n.desktopLocationDetail
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopCountryFlagBadge
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopLoadIndicator
@@ -127,7 +128,11 @@ internal fun DesktopServerListRow(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = if (locked) desktopString("servers_pro_required") else server.locationDetail,
+                text = if (locked) {
+                    desktopString("servers_pro_required")
+                } else {
+                    desktopLocationDetail(server.region, server.displayName)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textMuted,
                 maxLines = 1,

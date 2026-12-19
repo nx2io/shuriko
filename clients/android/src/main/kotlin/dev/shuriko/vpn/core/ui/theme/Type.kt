@@ -5,6 +5,7 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 
 /**
  * Builds a script-aware [Typography] for [languageCode].
@@ -12,12 +13,23 @@ import androidx.compose.ui.unit.sp
  * - Cyrillic (ru), Arabic (ar), Persian/Parsee (fa), Hindi (hi), Simplified Chinese (zh-CN),
  *   Japanese (ja), and Korean (ko) use their dedicated bundled variable font family with safe line
  *   heights, font padding, and zero letter-spacing.
+ *
+ * Font padding strategy:
+ * - Arabic/Persian/Hindi: includeFontPadding = true — diacritics (tashkeel, matras) live outside the
+ *   glyph body and are clipped without the extra ascender/descender room.
+ * - CJK (Japanese/Korean/Chinese) + Russian: includeFontPadding = false — these fonts ship with a
+ *   very tall internal bounding box that creates 2–3× the visual line gap of Latin text when font
+ *   padding is included. The explicit lineHeight values in each TextStyle are sufficient.
+ * - Latin: includeFontPadding = false (Material3 default).
  */
 fun shurikoTypographyForLanguage(languageCode: String): Typography {
     val uiFont = uiFontFamilyForLanguage(languageCode)
     val nonLatin = isNonLatinScriptLanguage(languageCode)
     val displayFont = if (nonLatin) uiFont else SpaceGroteskFontFamily
-    val platformTextStyle = PlatformTextStyle(includeFontPadding = nonLatin)
+    val lang = languageCode.lowercase(Locale.ROOT).substringBefore('-').substringBefore('_')
+    // Only scripts with above-line diacritics need font padding; CJK does not.
+    val needsDiacriticPadding = lang in setOf("ar", "fa", "hi")
+    val platformTextStyle = PlatformTextStyle(includeFontPadding = needsDiacriticPadding)
 
     return Typography(
         displayLarge = TextStyle(

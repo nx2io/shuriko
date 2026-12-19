@@ -45,6 +45,7 @@ import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
+import dev.shuriko.vpn.desktop.core.i18n.desktopStringOrLiteral
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopConnectionStatusChip
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopHomeTopBar
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopMonthlyQuotaPill
@@ -138,7 +139,7 @@ fun DesktopMapHomeContent(
                 )
             } else if (isError && uiState.statusMessage.isNotBlank()) {
                 DesktopStatusWarningBanner(
-                    message = uiState.statusMessage,
+                    message = desktopStringOrLiteral(uiState.statusMessage),
                     isError = true,
                     modifier = Modifier.padding(
                         horizontal = dimens.screenPaddingHorizontal,
@@ -229,7 +230,7 @@ fun DesktopMapHomeContent(
                         .padding(horizontal = dimens.cardPaddingCompact, vertical = 6.dp),
                 ) {
                     Text(
-                        text = uiState.statusMessage,
+                        text = desktopStringOrLiteral(uiState.statusMessage),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isError) colors.crimsonBright else colors.textSecondary,
                         maxLines = 2,

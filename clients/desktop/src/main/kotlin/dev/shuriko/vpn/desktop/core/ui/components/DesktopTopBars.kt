@@ -28,17 +28,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
@@ -97,10 +100,11 @@ fun DesktopHomeTopBar(
     val floatingShape = RoundedCornerShape(16.dp)
     val buttonShape = MaterialTheme.shapes.small
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .then(
                 if (glassBackdrop) {
                     Modifier
                         .clip(floatingShape)
@@ -187,6 +191,7 @@ fun DesktopHomeTopBar(
                 tint = colors.textPrimary,
                 modifier = Modifier.size(18.dp),
             )
+        }
         }
     }
 }

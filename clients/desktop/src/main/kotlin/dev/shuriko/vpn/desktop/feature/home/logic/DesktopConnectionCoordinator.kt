@@ -7,6 +7,7 @@ import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.app.model.DesktopTelemetryState
 import dev.shuriko.vpn.desktop.app.model.toDesktopQuota
 import dev.shuriko.vpn.desktop.core.DesktopVpnClient
+import dev.shuriko.vpn.desktop.core.i18n.desktopStringFor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -77,7 +78,7 @@ class DesktopConnectionCoordinator(
                 it.copy(
                     connectionPhase = DesktopConnectionPhase.ERROR,
                     failureReason = DesktopFailureReason.GENERIC,
-                    statusMessage = "Select a VPN exit server first.",
+                    statusMessage = "home_msg_select_server_first",
                 )
             }
             return
@@ -174,6 +175,7 @@ class DesktopConnectionCoordinator(
                             connectionPhase = DesktopConnectionPhase.ERROR,
                             failureReason = result.failureReason,
                             statusMessage = failureMessageFor(
+                                language = uiState.value.appLanguage,
                                 reason = result.failureReason,
                                 attemptedProtocol = result.attemptedProtocol,
                                 errorDetail = result.errorDetail,
@@ -282,7 +284,7 @@ class DesktopConnectionCoordinator(
                             it.copy(
                                 connectionPhase = DesktopConnectionPhase.ERROR,
                                 failureReason = DesktopFailureReason.TUNNEL_START_FAILED,
-                                statusMessage = "Could not reapply VPN settings. Tap Connect to reconnect.",
+                                statusMessage = "desktop_home_msg_reapply_failed",
                                 telemetry = DesktopTelemetryState(),
                                 warnSoon = false,
                             )
@@ -386,7 +388,7 @@ class DesktopConnectionCoordinator(
                         it.copy(
                             connectionPhase = DesktopConnectionPhase.ACTIVE,
                             failureReason = DesktopFailureReason.TUNNEL_START_FAILED,
-                            statusMessage = "Could not stop the VPN tunnel. Administrator privileges may be required.",
+                            statusMessage = "desktop_home_msg_stop_tunnel_privileges",
                         )
                     }
                     startTelemetryLoop(expectedOpId = opId)
@@ -462,7 +464,7 @@ class DesktopConnectionCoordinator(
                         teardownToTerminalState(
                             targetPhase = DesktopConnectionPhase.ERROR,
                             failureReason = DesktopFailureReason.TUNNEL_START_FAILED,
-                            statusMessage = "VPN tunnel disconnected unexpectedly. Tap Connect to reconnect.",
+                            statusMessage = "desktop_home_msg_tunnel_disconnected_unexpected",
                             showQuotaModal = false,
                             reportPending = true,
                         )
@@ -511,7 +513,7 @@ class DesktopConnectionCoordinator(
                     teardownToTerminalState(
                         targetPhase = DesktopConnectionPhase.ERROR,
                         failureReason = DesktopFailureReason.TOKEN_EXPIRED,
-                        statusMessage = "Session window expired. Tap Connect to start a fresh tunnel.",
+                        statusMessage = "home_msg_session_expired",
                         showQuotaModal = false,
                         reportPending = true,
                     )
@@ -541,7 +543,10 @@ class DesktopConnectionCoordinator(
                                 teardownToTerminalState(
                                     targetPhase = DesktopConnectionPhase.ERROR,
                                     failureReason = DesktopFailureReason.QUOTA_EXCEEDED,
-                                    statusMessage = failureMessageFor(DesktopFailureReason.QUOTA_EXCEEDED),
+                                    statusMessage = failureMessageFor(
+                                        language = uiState.value.appLanguage,
+                                        reason = DesktopFailureReason.QUOTA_EXCEEDED,
+                                    ),
                                     showQuotaModal = true,
                                     reportPending = false,
                                 )
@@ -603,20 +608,16 @@ class DesktopConnectionCoordinator(
     }
 
     private fun failureMessageFor(
+        language: dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage,
         reason: DesktopFailureReason,
         attemptedProtocol: dev.shuriko.vpn.protocol.VpnProtocol? = null,
         errorDetail: String? = null,
     ): String = when (reason) {
-        DesktopFailureReason.QUOTA_EXCEEDED ->
-            "Monthly 2 GB free data limit reached. Upgrade to Shuriko Pro for unlimited traffic."
-        DesktopFailureReason.SERVER_UNREACHABLE ->
-            "Could not reach the VPN server. Try again or select another location."
-        DesktopFailureReason.CONTROL_UNREACHABLE ->
-            "Cannot reach the control server. Check your internet connection or firewall."
-        DesktopFailureReason.TOKEN_EXPIRED ->
-            "Connection token expired. Tap to request a fresh session."
-        DesktopFailureReason.WIREGUARD_MISSING ->
-            "WireGuard CLI tools were not found on this machine. Install wireguard-tools and retry."
+        DesktopFailureReason.QUOTA_EXCEEDED -> "home_msg_quota_exceeded_error"
+        DesktopFailureReason.SERVER_UNREACHABLE -> "home_msg_server_unreachable_error"
+        DesktopFailureReason.CONTROL_UNREACHABLE -> "home_msg_control_unreachable_error"
+        DesktopFailureReason.TOKEN_EXPIRED -> "home_msg_token_expired_error"
+        DesktopFailureReason.WIREGUARD_MISSING -> "desktop_home_msg_wireguard_missing"
         DesktopFailureReason.TUNNEL_START_FAILED -> {
             val protoName = when (attemptedProtocol) {
                 dev.shuriko.vpn.protocol.VpnProtocol.VLESS -> "VLESS"
@@ -626,12 +627,21 @@ class DesktopConnectionCoordinator(
             }
             val cleanDetail = errorDetail?.trim()?.takeIf { it.isNotEmpty() }
             if (cleanDetail != null) {
-                "$protoName could not start the VPN tunnel: $cleanDetail"
+                desktopStringFor(
+                    language,
+                    "desktop_home_msg_tunnel_start_failed_with_detail",
+                    protoName,
+                    cleanDetail,
+                )
             } else {
-                "$protoName could not start the VPN tunnel. Administrator privileges may be required."
+                desktopStringFor(
+                    language,
+                    "desktop_home_msg_tunnel_start_failed_privileges",
+                    protoName,
+                )
             }
         }
-        else -> "Could not start the VPN tunnel. Try again."
+        else -> "home_msg_tunnel_start_generic_error"
     }
 
     companion object {

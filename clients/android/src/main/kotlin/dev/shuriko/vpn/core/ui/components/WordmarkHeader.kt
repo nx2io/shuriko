@@ -121,13 +121,14 @@ fun HomeTopBar(
     val proContainer = if (isPaid) colors.emeraldContainer else colors.crimsonContainer
     val proLabel = if (isPaid) stringResource(R.string.topbar_pro_active) else stringResource(R.string.topbar_pro_upgrade)
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(dimens.topBarHeight)
-            .padding(horizontal = dimens.screenHorizontal),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(dimens.topBarHeight)
+                .padding(horizontal = dimens.screenHorizontal),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         ShurikoWordmark()
         Spacer(Modifier.weight(1f))
 
@@ -212,6 +213,7 @@ fun HomeTopBar(
                 tint = colors.textPrimary,
                 modifier = Modifier.size(dimens.headerIconGlyph),
             )
+        }
         }
     }
 }

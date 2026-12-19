@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.LocalDesktopLocale
+import dev.shuriko.vpn.desktop.core.i18n.desktopRegionLabel
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
 
@@ -48,7 +49,11 @@ fun DesktopCurrentServerCard(
     val countryName = server?.localizedCountryName(activeLocale, localRelayText)
         ?: desktopString("home_select_location_title")
     val subtitle = if (server != null) {
-        desktopString("home_node_load_format", server.regionLabel, server.load)
+        desktopString(
+            "home_node_load_format",
+            desktopRegionLabel(server.region, server.displayName),
+            server.load,
+        )
     } else {
         desktopString("home_select_location_subtitle")
     }

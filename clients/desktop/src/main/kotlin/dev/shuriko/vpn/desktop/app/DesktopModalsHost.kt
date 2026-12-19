@@ -131,23 +131,22 @@ private fun DesktopWireGuardInstallModal(
 ) {
     val colors = ShurikoDesktopThemeTokens.colors
     val methodHint = when (hostOs) {
-        TargetOs.WINDOWS -> "Windows (via winget, Chocolatey, or the official WireGuard installer)"
-        TargetOs.MACOS -> "macOS (via Homebrew wireguard-tools)"
-        else -> "Linux (via your system package manager with administrator authorization)"
+        TargetOs.WINDOWS -> desktopString("desktop_wg_method_windows")
+        TargetOs.MACOS -> desktopString("desktop_wg_method_macos")
+        else -> desktopString("desktop_wg_method_linux")
     }
     DesktopAnimatedModal(
         visible = visible,
         onDismissRequest = { if (!installing) onDismiss() },
     ) {
         Text(
-            text = "Install WireGuard® Engine",
+            text = desktopString("desktop_wg_modal_title"),
             style = MaterialTheme.typography.headlineMedium,
             color = colors.textPrimary,
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = "Shuriko VPN needs the native WireGuard CLI to create an encrypted system tunnel. " +
-                "Shuriko can install it automatically for $methodHint.",
+            text = desktopString("desktop_wg_modal_body", methodHint),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
         )
@@ -176,7 +175,7 @@ private fun DesktopWireGuardInstallModal(
                 modifier = Modifier.weight(1f),
             )
             DesktopActionButton(
-                text = if (installing) "Installing…" else "Install & Connect",
+                text = if (installing) desktopString("desktop_wg_installing") else desktopString("desktop_wg_install_and_connect"),
                 tier = DesktopButtonTier.PRIMARY,
                 leadingIcon = Icons.Filled.Download,
                 loading = installing,

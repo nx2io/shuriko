@@ -70,7 +70,7 @@ fun DesktopVpnDisclosureModal(
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            text = "Shuriko VPN configures a local WireGuard® tunnel interface to encrypt your traffic. Exit nodes verify unlinkable blind tokens, hold active peer entries only in RAM until session expiry, and never log browsing activity or sell user data.",
+            text = desktopString("desktop_vpn_disclosure_message"),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
         )

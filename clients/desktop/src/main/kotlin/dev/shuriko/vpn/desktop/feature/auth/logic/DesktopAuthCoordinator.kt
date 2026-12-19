@@ -371,7 +371,7 @@ class DesktopAuthCoordinator(
                         plan = res.plan,
                         subscriptionChecked = true,
                         quota = res.quota?.toDesktopQuota() ?: it.quota,
-                        settingsBannerMessage = "Account created — your guest session is now permanently linked.",
+                        settingsBannerMessage = "settings_account_linked_banner",
                     )
                 }
             } else {

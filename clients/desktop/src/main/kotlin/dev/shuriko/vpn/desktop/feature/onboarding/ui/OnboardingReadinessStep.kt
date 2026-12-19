@@ -47,9 +47,9 @@ internal fun OnboardingDesktopReadinessStep(
 ) {
     val colors = ShurikoDesktopThemeTokens.colors
     val engineCommand = when (hostOs) {
-        TargetOs.WINDOWS -> "wireguard.exe / wg.exe (winget, Chocolatey, or official installer)"
-        TargetOs.MACOS -> "wg-quick (Homebrew wireguard-tools)"
-        else -> "wg-quick / pkexec (wireguard-tools)"
+        TargetOs.WINDOWS -> desktopString("desktop_wg_engine_cmd_windows")
+        TargetOs.MACOS -> desktopString("desktop_wg_engine_cmd_macos")
+        else -> desktopString("desktop_wg_engine_cmd_linux")
     }
 
     Text(
@@ -96,7 +96,7 @@ internal fun OnboardingDesktopReadinessStep(
                     modifier = Modifier.size(22.dp),
                 )
                 Text(
-                    text = "WireGuard® CLI Engine",
+                    text = desktopString("desktop_wg_engine_title"),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                 )
@@ -108,14 +108,14 @@ internal fun OnboardingDesktopReadinessStep(
                     .padding(horizontal = 8.dp, vertical = 3.dp),
             ) {
                 Text(
-                    text = if (wireGuardInstalled) desktopString("onboarding_perm_status_granted") else "Required to tunnel",
+                    text = if (wireGuardInstalled) desktopString("onboarding_perm_status_granted") else desktopString("desktop_wg_status_required"),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (wireGuardInstalled) colors.emerald else colors.amber,
                 )
             }
         }
         Text(
-            text = "Detected driver target: $engineCommand. Ephemeral interface configs are created with 0600 permissions and shredded on disconnect.",
+            text = desktopString("desktop_wg_detected_driver", engineCommand),
             style = MaterialTheme.typography.bodySmall,
             color = colors.textMuted,
         )
@@ -132,7 +132,7 @@ internal fun OnboardingDesktopReadinessStep(
         }
         if (!wireGuardInstalled) {
             DesktopActionButton(
-                text = if (wireGuardInstalling) "Installing WireGuard…" else "Install WireGuard Automatically",
+                text = if (wireGuardInstalling) desktopString("desktop_wg_installing_engine") else desktopString("desktop_wg_install_auto"),
                 tier = DesktopButtonTier.PRIMARY,
                 leadingIcon = Icons.Filled.Download,
                 loading = wireGuardInstalling,
@@ -142,7 +142,7 @@ internal fun OnboardingDesktopReadinessStep(
             )
         }
         DesktopActionButton(
-            text = "Re-check WireGuard Engine",
+            text = desktopString("desktop_wg_recheck"),
             tier = DesktopButtonTier.SECONDARY_OUTLINED,
             leadingIcon = Icons.Filled.Refresh,
             enabled = !wireGuardInstalling,
@@ -155,8 +155,8 @@ internal fun OnboardingDesktopReadinessStep(
 
     OnboardingTrustCard(
         icon = Icons.Outlined.Shield,
-        title = "System Tray & Background Protection",
-        body = "Closing the main Shuriko VPN window minimizes to the system tray so your encrypted tunnel stays active until you explicitly disconnect or quit.",
+        title = desktopString("desktop_tray_card_title"),
+        body = desktopString("desktop_tray_card_body"),
     )
 
     Spacer(Modifier.height(24.dp))

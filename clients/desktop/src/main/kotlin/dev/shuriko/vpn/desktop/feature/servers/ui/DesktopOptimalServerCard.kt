@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.LocalDesktopLocale
+import dev.shuriko.vpn.desktop.core.i18n.desktopLocationDetail
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopCountryFlagBadge
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopLoadIndicator
@@ -54,7 +55,7 @@ fun DesktopOptimalServerCard(
     val titleText = optimalServer?.localizedCountryName(activeLocale, localRelayText)
         ?: desktopString("auto_server_title")
     val subtitleText = if (optimalServer != null) {
-        optimalServer.locationDetail
+        desktopLocationDetail(optimalServer.region, optimalServer.displayName)
     } else {
         desktopString("servers_optimal_subtitle")
     }

@@ -25,15 +25,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.R
+import dev.shuriko.vpn.core.ui.theme.LocalShurikoLocale
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.servers.model.ServerFilter
 import dev.shuriko.vpn.feature.servers.model.ServerNode
@@ -67,6 +72,10 @@ fun SimpleServerBottomSheet(
 
     val colors = ShurikoTheme.colors
     val dimens = ShurikoTheme.dimens
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val layoutDirection = LocalLayoutDirection.current
+    val shurikoLocale = LocalShurikoLocale.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
     ModalBottomSheet(
@@ -78,6 +87,12 @@ fun SimpleServerBottomSheet(
         scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.62f else 0.36f),
         modifier = Modifier.testTag("simple_server_bottom_sheet"),
     ) {
+        CompositionLocalProvider(
+            LocalContext provides context,
+            LocalConfiguration provides configuration,
+            LocalLayoutDirection provides layoutDirection,
+            LocalShurikoLocale provides shurikoLocale,
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -214,6 +229,7 @@ fun SimpleServerBottomSheet(
                     )
                 }
             }
+        }
         }
     }
 }
