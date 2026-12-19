@@ -3,18 +3,24 @@ package dev.shuriko.vpn.desktop.feature.auth.logic
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthMode
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
+import dev.shuriko.vpn.desktop.core.network.DesktopGoogleCallbackOutcome
 import dev.shuriko.vpn.desktop.core.network.DesktopGooglePkce
 import dev.shuriko.vpn.desktop.core.network.DesktopHttpClient
+import dev.shuriko.vpn.desktop.core.network.DesktopOAuthLoopbackListener
 import dev.shuriko.vpn.desktop.testutil.DesktopTestFixtures
 import dev.shuriko.vpn.desktop.testutil.FakeDesktopSystemBridge
 import dev.shuriko.vpn.desktop.testutil.LocalFakeControlServer
 import dev.shuriko.vpn.desktop.testutil.RecordingDesktopTunnelDriver
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.concurrent.atomic.AtomicInteger
@@ -231,6 +237,67 @@ class DesktopAuthCoordinatorTest {
     }
 
     @Test
+    fun cancelledGoogleAttemptDoesNotClearTheNextAttempt() = runBlocking {
+        val first = HoldingLoopbackListener()
+        val second = IdleLoopbackListener()
+        val created = AtomicInteger(0)
+        LocalFakeControlServer().use { srv ->
+            val starts = AtomicInteger(0)
+            srv.handle("/v1/sessions/google/desktop/start") {
+                val n = starts.incrementAndGet()
+                200 to """{"authorizeUrl":"https://accounts.google.com/o/oauth2/v2/auth?state=attempt-$n","expiresAt":1900000000000}"""
+            }
+            srv.start()
+
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            try {
+                val settingsStore = DesktopTestFixtures.createSettingsStore().apply {
+                    sessionToken = "guest_sess_1"
+                }
+                val client = DesktopTestFixtures.createTestVpnClient(
+                    apiBase = srv.baseUrl,
+                    settingsStore = settingsStore,
+                    googleLoopbackFactory = { _, _ -> if (created.incrementAndGet() == 1) first else second },
+                )
+                val uiState = MutableStateFlow(DesktopAppUiState(screen = DesktopScreen.SETTINGS, isGuest = true))
+                val coordinator = DesktopAuthCoordinator(
+                    client = client,
+                    uiState = uiState,
+                    showUpgradeGuestModalFlag = MutableStateFlow(true),
+                    scope = scope,
+                    ioDispatcher = Dispatchers.IO,
+                    onEnterHome = {},
+                    onDisconnectForAuthReset = { 0L },
+                )
+
+                coordinator.upgradeGuestWithGoogle()
+                DesktopTestFixtures.awaitCondition {
+                    first.reachedAwait.isCompleted &&
+                        uiState.value.upgradeGoogleState?.authorizeUrl?.contains("attempt-1") == true
+                }
+
+                coordinator.cancelGoogleBrowserFlow()
+                DesktopTestFixtures.awaitCondition { first.cancellationPaused.isCompleted }
+
+                coordinator.upgradeGuestWithGoogle()
+                DesktopTestFixtures.awaitCondition {
+                    uiState.value.upgradeGoogleState?.authorizeUrl?.contains("attempt-2") == true
+                }
+
+                first.releaseCancellation.complete(Unit)
+                DesktopTestFixtures.awaitCondition { first.finishedCleanup.isCompleted }
+                assertEquals(
+                    "https://accounts.google.com/o/oauth2/v2/auth?state=attempt-2",
+                    uiState.value.upgradeGoogleState?.authorizeUrl,
+                )
+                assertNull(uiState.value.upgradeAccountError)
+            } finally {
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
     fun emailAuthGuestUpgradeLogoutAndDeleteAccountUpdateUiState() = runBlocking {
         LocalFakeControlServer().use { srv ->
             srv.handle("/v1/accounts/guest") {
@@ -293,5 +360,47 @@ class DesktopAuthCoordinatorTest {
                 scope.cancel()
             }
         }
+    }
+}
+
+/**
+ * Holds the cancelled attempt inside [awaitCallback] until the test has published the next
+ * attempt's authorize URL. Models a loopback listener whose cancellation resumes late.
+ */
+private class HoldingLoopbackListener : DesktopOAuthLoopbackListener {
+    val reachedAwait = CompletableDeferred<Unit>()
+    val cancellationPaused = CompletableDeferred<Unit>()
+    val releaseCancellation = CompletableDeferred<Unit>()
+    val finishedCleanup = CompletableDeferred<Unit>()
+    private val closes = AtomicInteger(0)
+    private val gate = CompletableDeferred<DesktopGoogleCallbackOutcome>()
+
+    override val port: Int = 9
+
+    override suspend fun awaitCallback(timeoutMs: Long): DesktopGoogleCallbackOutcome {
+        reachedAwait.complete(Unit)
+        try {
+            return gate.await()
+        } catch (ce: CancellationException) {
+            cancellationPaused.complete(Unit)
+            withContext(NonCancellable) { releaseCancellation.await() }
+            throw ce
+        }
+    }
+
+    override fun close() {
+        if (closes.incrementAndGet() >= 2) finishedCleanup.complete(Unit)
+    }
+}
+
+private class IdleLoopbackListener : DesktopOAuthLoopbackListener {
+    private val gate = CompletableDeferred<DesktopGoogleCallbackOutcome>()
+
+    override val port: Int = 10
+
+    override suspend fun awaitCallback(timeoutMs: Long): DesktopGoogleCallbackOutcome = gate.await()
+
+    override fun close() {
+        if (!gate.isCompleted) gate.cancel()
     }
 }

@@ -16,6 +16,7 @@ import dev.shuriko.vpn.desktop.core.network.DesktopOAuthLoopbackListener
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -36,6 +37,7 @@ class DesktopAuthCoordinator(
     private val onDisconnectForAuthReset: suspend (reportPending: Boolean) -> Long,
     private val onStopCheckoutPolling: () -> Unit = {},
 ) {
+    @Volatile
     private var activeGoogleJob: Job? = null
     @Volatile
     private var activeLoopbackListener: DesktopOAuthLoopbackListener? = null
@@ -118,13 +120,18 @@ class DesktopAuthCoordinator(
             )
         }
 
-        val job = scope.launch {
+        // Start lazily so activeGoogleJob is visible before the body runs. A cancelled
+        // attempt can resume after the next attempt has published its own state, and must
+        // not clear that newer state. Windows CI hits this more often than Linux.
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             var listener: DesktopOAuthLoopbackListener? = null
+            fun stillCurrent(): Boolean = activeGoogleJob === coroutineContext[Job]
             try {
                 val pkce = DesktopGooglePkce.generate()
                 listener = withContext(ioDispatcher) {
                     client.createGoogleOAuthLoopbackListener(pkce.clientState, purpose)
                 }
+                if (!stillCurrent()) return@launch
                 activeLoopbackListener = listener
 
                 val startRes = withContext(ioDispatcher) {
@@ -135,6 +142,7 @@ class DesktopAuthCoordinator(
                         clientState = pkce.clientState,
                     )
                 }
+                if (!stillCurrent()) return@launch
                 if (!startRes.success || startRes.authorizeUrl.isNullOrBlank()) {
                     setGoogleFlowError(purpose, startRes.errorMessage ?: "auth_error_google_failed")
                     return@launch
@@ -156,10 +164,12 @@ class DesktopAuthCoordinator(
                 withContext(ioDispatcher) {
                     client.openUrlInBrowser(authorizeUrl)
                 }
+                if (!stillCurrent()) return@launch
 
                 val outcome = withContext(ioDispatcher) {
                     listener.awaitCallback()
                 }
+                if (!stillCurrent()) return@launch
 
                 when (outcome) {
                     DesktopGoogleCallbackOutcome.Cancelled -> {
@@ -201,6 +211,7 @@ class DesktopAuthCoordinator(
                                 codeVerifier = pkce.codeVerifier,
                             )
                         }
+                        if (!stillCurrent()) return@launch
 
                         if (completeRes.success) {
                             when (purpose) {
@@ -277,10 +288,10 @@ class DesktopAuthCoordinator(
                     }
                 }
             } catch (ce: CancellationException) {
-                clearGoogleBrowserState()
+                if (stillCurrent()) clearGoogleBrowserState()
                 throw ce
             } catch (_: Throwable) {
-                setGoogleFlowError(purpose, "auth_error_google_failed")
+                if (stillCurrent()) setGoogleFlowError(purpose, "auth_error_google_failed")
             } finally {
                 if (listener != null) {
                     if (activeLoopbackListener === listener) {
@@ -294,6 +305,7 @@ class DesktopAuthCoordinator(
             }
         }
         activeGoogleJob = job
+        job.start()
     }
 
     private fun clearGoogleBrowserState() {
