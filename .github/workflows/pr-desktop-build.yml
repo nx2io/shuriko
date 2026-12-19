@@ -1,4 +1,4 @@
-name: Verify Desktop Build (PR to main)
+name: Verify Desktop Build
 
 on:
   pull_request:
