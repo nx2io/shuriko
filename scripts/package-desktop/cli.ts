@@ -24,6 +24,7 @@ Options:
 
 Environment:
   DESKTOP_JAVA_HOME   Override JDK used by Compose jpackage / AppImage jlink (JDK 22+ recommended for .deb/.rpm)
+  PACKAGE_VERSION     Override packageVersion with MAJOR.MINOR.PATCH (set from the git tag in CI)
   APPIMAGETOOL        Path to a pre-installed appimagetool binary on Linux
 `);
 }

@@ -5,6 +5,23 @@ import type { HostOs, JdkCandidate, PackageFormat } from '../types';
 import { findFilesWithExtensions } from './checksums';
 import { runCommand } from './command';
 
+export function appendDesktopPackageArgs(
+    gradleArgs: string[],
+    desktopJdk: JdkCandidate | null,
+): void {
+    if (desktopJdk) {
+        gradleArgs.push(`-PdesktopJavaHome=${desktopJdk.home}`);
+    }
+    const version = process.env.PACKAGE_VERSION?.trim();
+    if (!version) return;
+    if (!/^\d+\.\d+\.\d+$/.test(version)) {
+        throw new Error(
+            `PACKAGE_VERSION must be MAJOR.MINOR.PATCH (jpackage accepts only numbers and dots), got "${version}"`,
+        );
+    }
+    gradleArgs.push(`-PpackageVersion=${version}`);
+}
+
 export function resolveGradleCommand(hostOs: HostOs): string[] {
     if (hostOs === 'windows') {
         const wrapper = join(CLIENTS_DIR, 'gradlew.bat');
@@ -56,9 +73,7 @@ export function buildGradleInstaller(params: {
     );
 
     const gradleArgs = [...gradleCmd, task];
-    if (desktopJdk) {
-        gradleArgs.push(`-PdesktopJavaHome=${desktopJdk.home}`);
-    }
+    appendDesktopPackageArgs(gradleArgs, desktopJdk);
 
     console.log(`\n==> Building .${format} installer (${task})...`);
     runCommand(gradleArgs, { cwd: CLIENTS_DIR, env: gradleEnv, dryRun });

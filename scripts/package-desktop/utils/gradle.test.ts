@@ -46,6 +46,28 @@ describe('package-desktop utils/gradle', () => {
         }
     });
 
+    test('buildGradleInstaller forwards PACKAGE_VERSION to Gradle', () => {
+        const previous = process.env.PACKAGE_VERSION;
+        process.env.PACKAGE_VERSION = '4.5.6';
+        const logSpy = spyOn(console, 'log').mockImplementation(() => {});
+        try {
+            buildGradleInstaller({
+                format: 'deb',
+                gradleCmd: ['sh', './gradlew'],
+                desktopJdk: null,
+                outDir: '/tmp/out',
+                release: false,
+                dryRun: true,
+            });
+            const logs = logSpy.mock.calls.map((c) => String(c[0])).join('\n');
+            expect(logs).toContain('-PpackageVersion=4.5.6');
+        } finally {
+            logSpy.mockRestore();
+            if (previous === undefined) delete process.env.PACKAGE_VERSION;
+            else process.env.PACKAGE_VERSION = previous;
+        }
+    });
+
     test('buildGradleInstaller throws when expected output artifacts do not exist after command', () => {
         const logSpy = spyOn(console, 'log').mockImplementation(() => {});
         try {

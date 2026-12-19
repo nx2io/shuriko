@@ -17,7 +17,7 @@ import type {
     PlatformPrepareResult,
 } from '../types';
 import { runCommand, tryRunCommand } from '../utils/command';
-import { buildGradleInstaller } from '../utils/gradle';
+import { appendDesktopPackageArgs, buildGradleInstaller } from '../utils/gradle';
 import { resolveDesktopJdk } from '../utils/jdk';
 
 type LinuxPkgManager = 'apt' | 'pacman' | 'dnf' | 'zypper' | 'apk';
@@ -319,9 +319,7 @@ async function buildLinuxAppImage(ctx: PlatformBuildContext): Promise<string> {
     );
 
     const gradleArgs = [...gradleCmd, task];
-    if (desktopJdk) {
-        gradleArgs.push(`-PdesktopJavaHome=${desktopJdk.home}`);
-    }
+    appendDesktopPackageArgs(gradleArgs, desktopJdk);
 
     console.log(`\n==> Building Linux distributable (${task})...`);
     runCommand(gradleArgs, { cwd: CLIENTS_DIR, env: gradleEnv, dryRun });
