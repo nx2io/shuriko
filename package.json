@@ -22,6 +22,7 @@
     "generate:signingkey": "cd packages/token && bun scripts/generate-signing-key.ts",
     "generate:keypair": "cd packages/token && bun scripts/generate-keypair.ts",
     "dev:api": "bun run backend/api/src/index.ts",
+    "dev:download": "bun run backend/download/src/index.ts",
     "dev:node": "bun run backend/node-agent/src/index.ts",
     "node:config": "bun run scripts/node-config.ts",
     "dev:landing": "bun run --filter @vpn/landing dev",
