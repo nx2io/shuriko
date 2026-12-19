@@ -61,7 +61,7 @@ export interface ReleaseDoc {
     version: string;
     channel: ReleaseChannel;
     publishedAt: string;
-    downloads: Partial<Record<ReleasePlatform, ReleaseDownload>>;
+    downloads: Partial<Record<ReleasePlatform, ReleaseDownload[]>>;
     files: ReleaseFile[];
 }
 
@@ -272,7 +272,8 @@ export function mergeReleaseDocs(base: ReleaseDoc | null, incoming: ReleaseDoc):
     const downloads: ReleaseDoc['downloads'] = { ...base.downloads };
     for (const platform of PLATFORMS) {
         const next = incoming.downloads[platform];
-        if (next) downloads[platform] = next;
+        if (!next) continue;
+        downloads[platform] = mergePackageList(base.downloads[platform], next);
     }
     const files = new Map<string, ReleaseFile>();
     for (const file of base.files) files.set(file.path, file);
@@ -312,18 +313,9 @@ export function mergeChecksumText(
 export function serializeRelease(doc: ReleaseDoc, includeFiles: boolean): string {
     const downloads: Record<string, unknown> = {};
     for (const platform of PLATFORMS) {
-        const item = doc.downloads[platform];
-        if (!item) continue;
-        const entry: Record<string, unknown> = {
-            label: item.label,
-            primary_url: item.primaryUrl,
-        };
-        if (item.direct && item.directUrl) entry.direct_url = item.directUrl;
-        entry.fallback_url = item.fallbackUrl;
-        entry.sha256 = item.sha256;
-        entry.bytes = item.bytes;
-        entry.direct = item.direct;
-        downloads[platform] = entry;
+        const items = doc.downloads[platform];
+        if (!items || items.length === 0) continue;
+        downloads[platform] = sortPackages(items).map(serializeDownload);
     }
     const payload: Record<string, unknown> = {
         version: doc.version,
@@ -370,7 +362,7 @@ export function parseReleaseDoc(raw: string, key: string): ReleaseDoc {
     for (const platform of PLATFORMS) {
         const item = (downloadsIn as Record<string, unknown>)[platform];
         if (item === undefined) continue;
-        downloads[platform] = parseDownload(item, `${key} downloads.${platform}`);
+        downloads[platform] = parseDownloadList(item, `${key} downloads.${platform}`);
     }
     const files = parseFiles(record.files, key);
     return { version, channel, publishedAt, downloads, files };
@@ -667,35 +659,25 @@ function buildPartialDoc(input: {
     storeFile: ReleaseFile;
 }): ReleaseDoc {
     const downloads: ReleaseDoc['downloads'] = {
-        ios: {
-            label: 'App Store',
-            primaryUrl: input.iosUrl,
-            fallbackUrl: null,
-            sha256: null,
-            bytes: null,
-            direct: false,
-        },
+        ios: [
+            {
+                label: 'App Store',
+                primaryUrl: input.iosUrl,
+                fallbackUrl: null,
+                sha256: null,
+                bytes: null,
+                direct: false,
+            },
+        ],
     };
-    const android = input.files.find((file) => file.kind === 'apk');
-    if (android) downloads.android = directDownload('Android APK', input, android, true);
-    const appimage = input.files.find((file) => file.kind === 'appimage');
-    if (appimage) {
-        const label = appimage.arch === 'x86_64' ? 'Linux (AppImage)' : `Linux (AppImage, ${appimage.arch})`;
-        downloads.linux = directDownload(label, input, appimage, false);
-    }
-    const exe = input.files.find((file) => file.kind === 'exe');
-    if (exe) downloads.windows = directDownload('Windows (x64)', input, exe, false);
-    const armDmg = input.files.find((file) => file.kind === 'dmg' && file.arch === 'arm64');
-    const intelDmg = input.files.find((file) => file.kind === 'dmg' && file.arch === 'x64');
-    const dmg = armDmg ?? intelDmg;
-    if (dmg) {
-        downloads.macos = directDownload(
-            dmg.arch === 'x64' ? 'macOS (Intel)' : 'macOS (Apple Silicon)',
-            input,
-            dmg,
-            false,
-        );
-    }
+    const android = sortPackages(input.files.filter((file) => file.platform === 'android').map((file) => packageDownload(input, file)));
+    const linux = sortPackages(input.files.filter((file) => file.platform === 'linux').map((file) => packageDownload(input, file)));
+    const macos = sortPackages(input.files.filter((file) => file.platform === 'macos').map((file) => packageDownload(input, file)));
+    const windows = sortPackages(input.files.filter((file) => file.platform === 'windows').map((file) => packageDownload(input, file)));
+    if (android.length > 0) downloads.android = android;
+    if (linux.length > 0) downloads.linux = linux;
+    if (macos.length > 0) downloads.macos = macos;
+    if (windows.length > 0) downloads.windows = windows;
     const files = [...input.files, input.storeFile]
         .map((file) => ({
             path: file.path,
@@ -713,23 +695,84 @@ function buildPartialDoc(input: {
     };
 }
 
-function directDownload(
-    label: string,
+function packageDownload(
     input: { repository: string; publicBase: string; prefix: string },
     file: PlannedUpload,
-    includeDirectUrl: boolean,
 ): ReleaseDownload {
     const url = publicObjectUrl(input.publicBase, `${input.prefix}/${file.path}`);
     const download: ReleaseDownload = {
-        label,
-        primaryUrl: includeDirectUrl ? PLAY_STORE_URL : url,
+        label: packageLabel(file),
+        primaryUrl: file.platform === 'android' ? PLAY_STORE_URL : url,
         fallbackUrl: githubReleaseUrl(input.repository, input.prefix.slice(1), file.sourceName),
         sha256: file.sha256,
         bytes: file.bytes,
         direct: true,
     };
-    if (includeDirectUrl) download.directUrl = url;
+    if (file.platform === 'android') download.directUrl = url;
     return download;
+}
+
+function packageLabel(file: PlannedUpload): string {
+    switch (file.kind) {
+        case 'apk':
+            return 'Android APK';
+        case 'aab':
+            return 'Android App Bundle';
+        case 'appimage':
+            return file.arch && file.arch !== 'x86_64' ? `Linux (AppImage, ${file.arch})` : 'Linux (AppImage)';
+        case 'deb':
+            return 'Linux (deb)';
+        case 'rpm':
+            return 'Linux (rpm)';
+        case 'exe':
+            return 'Windows (x64)';
+        case 'msi':
+            return 'Windows (MSI)';
+        case 'dmg':
+            return file.arch === 'x64' ? 'macOS (Intel)' : 'macOS (Apple Silicon)';
+    }
+}
+
+function mergePackageList(base: ReleaseDownload[] | undefined, incoming: ReleaseDownload[]): ReleaseDownload[] {
+    const merged = new Map<string, ReleaseDownload>();
+    for (const item of base ?? []) merged.set(packageIdentity(item), item);
+    for (const item of incoming) merged.set(packageIdentity(item), item);
+    return sortPackages([...merged.values()]);
+}
+
+function packageIdentity(item: ReleaseDownload): string {
+    return item.directUrl ?? item.primaryUrl ?? item.label;
+}
+
+function sortPackages<T extends ReleaseDownload>(items: T[]): T[] {
+    return [...items].sort((a, b) => packageRank(a) - packageRank(b) || a.label.localeCompare(b.label));
+}
+
+function packageRank(item: ReleaseDownload): number {
+    const url = item.directUrl ?? item.primaryUrl ?? '';
+    if (url.endsWith('.apk')) return 0;
+    if (url.endsWith('.aab')) return 1;
+    if (url.endsWith('.AppImage')) return 2;
+    if (url.endsWith('.deb')) return 3;
+    if (url.endsWith('.rpm')) return 4;
+    if (url.includes('-arm64.dmg')) return 5;
+    if (url.includes('-x64.dmg')) return 6;
+    if (url.endsWith('-setup.exe') || url.endsWith('.exe')) return 7;
+    if (url.endsWith('.msi')) return 8;
+    return 9;
+}
+
+function serializeDownload(item: ReleaseDownload): Record<string, unknown> {
+    const entry: Record<string, unknown> = {
+        label: item.label,
+        primary_url: item.primaryUrl,
+    };
+    if (item.direct && item.directUrl) entry.direct_url = item.directUrl;
+    entry.fallback_url = item.fallbackUrl;
+    entry.sha256 = item.sha256;
+    entry.bytes = item.bytes;
+    entry.direct = item.direct;
+    return entry;
 }
 
 async function writeIndexes(input: {
@@ -868,6 +911,13 @@ function contentType(kind: PlannedUpload['kind']): string {
         default:
             return 'application/octet-stream';
     }
+}
+
+function parseDownloadList(value: unknown, label: string): ReleaseDownload[] {
+    if (Array.isArray(value)) {
+        return sortPackages(value.map((item, index) => parseDownload(item, `${label}[${index}]`)));
+    }
+    return [parseDownload(value, label)];
 }
 
 function parseDownload(value: unknown, label: string): ReleaseDownload {
