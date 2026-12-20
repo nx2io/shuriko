@@ -25,10 +25,14 @@ if (rootElement) {
         const { docType, operatorConfig } = window.__SHURIKO_LEGAL_STATE__;
         hydrateRoot(rootElement, <LegalApp docType={docType} operatorConfig={operatorConfig} />);
     } else if (window.__SHURIKO_PLATFORM_STATE__) {
-        const { platformId, availableDownloads } = window.__SHURIKO_PLATFORM_STATE__;
+        const { platformId, availableDownloads, releases } = window.__SHURIKO_PLATFORM_STATE__;
         hydrateRoot(
             rootElement,
-            <PlatformPageApp platformId={platformId} availableDownloads={availableDownloads} />,
+            <PlatformPageApp
+                platformId={platformId}
+                availableDownloads={availableDownloads}
+                releases={releases}
+            />,
         );
     } else if (window.__SHURIKO_GUIDE_STATE__) {
         const { slug } = window.__SHURIKO_GUIDE_STATE__;

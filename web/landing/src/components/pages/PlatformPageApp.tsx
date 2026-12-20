@@ -5,9 +5,7 @@ import {
     ArrowRight,
     Check,
     ChevronDown,
-    Clock,
     Copy,
-    Download,
     Laptop,
     PackageCheck,
     ShieldCheck,
@@ -16,19 +14,26 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { CLIENT_PLATFORMS, type ClientPlatform } from '../../data/landingData.ts';
 import { GUIDE_PAGE_SPECS, OS_PAGE_SPECS, type SeoPlatformId } from '../../data/seoPagesData.ts';
+import { formatReleaseBytes, type ReleaseCatalogView } from '../../releaseCatalog.ts';
 import FinalCtaFooter from '../FinalCtaFooter.tsx';
 import Navbar from '../Navbar.tsx';
+import { ReleaseDownloadLinks } from '../ReleaseDownloadLinks.tsx';
 
 const THEME_STORAGE_KEY = 'shuriko_landing_theme';
 
 export interface PlatformPageInitialState {
     platformId: SeoPlatformId;
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
+    releases?: ReleaseCatalogView;
 }
 
 const PLATFORM_ORDER: SeoPlatformId[] = ['android', 'ios', 'macos', 'windows', 'linux'];
 
-export function PlatformPageApp({ platformId, availableDownloads }: PlatformPageInitialState) {
+export function PlatformPageApp({
+    platformId,
+    availableDownloads,
+    releases,
+}: PlatformPageInitialState) {
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
     const [showChecksum, setShowChecksum] = useState(false);
     const [copiedChecksum, setCopiedChecksum] = useState(false);
@@ -37,7 +42,18 @@ export function PlatformPageApp({ platformId, availableDownloads }: PlatformPage
 
     const spec = OS_PAGE_SPECS[platformId] ?? OS_PAGE_SPECS.android;
     const platform = CLIENT_PLATFORMS.find((p) => p.id === spec.id) ?? CLIENT_PLATFORMS[0];
-    const isReleaseAvailable = Boolean(availableDownloads?.[spec.id]);
+    const packages = releases?.packages[spec.id] ?? [];
+    const publishedChecksums = packages.filter((pkg) => pkg.sha256);
+    const checksumBody = publishedChecksums.length
+        ? publishedChecksums.map((pkg) => `${pkg.label}\n${pkg.sha256}`).join('\n\n')
+        : releases?.version
+          ? ''
+          : platform.sha256Preview;
+    const releaseLabel = releases?.version
+        ? `v${releases.version}${releases.channel === 'beta' ? ' · Beta' : ''}`
+        : platform.version;
+    const sized = packages.find((pkg) => typeof pkg.bytes === 'number');
+    const named = packages.find((pkg) => pkg.fileName);
 
     useEffect(() => {
         const resolveTheme = (): 'dark' | 'light' => {
@@ -79,7 +95,7 @@ export function PlatformPageApp({ platformId, availableDownloads }: PlatformPage
     const handleCopyChecksum = async () => {
         try {
             if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(platform.sha256Preview);
+                await navigator.clipboard.writeText(checksumBody);
                 setCopiedChecksum(true);
                 if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current);
                 copyTimerRef.current = setTimeout(() => setCopiedChecksum(false), 2000);
@@ -163,36 +179,31 @@ export function PlatformPageApp({ platformId, availableDownloads }: PlatformPage
                             </p>
 
                             <div className="flex flex-wrap items-center gap-3 pt-1">
-                                {isReleaseAvailable ? (
-                                    <a
-                                        href={`/download/${platform.id}`}
-                                        className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline"
-                                    >
-                                        <Download size={16} aria-hidden="true" />
-                                        <span>{platform.primaryCta}</span>
-                                    </a>
-                                ) : (
-                                    <span className="badge-pill rounded-inner bg-amber-container border border-amber/35 text-amber text-xs font-bold py-2 px-3">
-                                        <Clock size={14} className="shrink-0" aria-hidden="true" />
-                                        <span>Release pending for {platform.name}</span>
-                                    </span>
-                                )}
+                                <ReleaseDownloadLinks
+                                    platform={platform}
+                                    packages={packages}
+                                    fallbackAvailable={Boolean(availableDownloads?.[spec.id])}
+                                />
 
-                                <button
-                                    type="button"
-                                    onClick={() => setShowChecksum((prev) => !prev)}
-                                    aria-expanded={showChecksum}
-                                    className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary text-xs font-semibold cursor-pointer"
-                                >
-                                    <span>{showChecksum ? 'Hide SHA-256' : 'Verify SHA-256'}</span>
-                                </button>
+                                {checksumBody ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowChecksum((prev) => !prev)}
+                                        aria-expanded={showChecksum}
+                                        className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary text-xs font-semibold cursor-pointer"
+                                    >
+                                        <span>
+                                            {showChecksum ? 'Hide SHA-256' : 'Verify SHA-256'}
+                                        </span>
+                                    </button>
+                                ) : null}
                             </div>
 
-                            {showChecksum && (
+                            {showChecksum && checksumBody ? (
                                 <div className="enter-disclosure w-full pt-4 border-t border-border-subtle flex flex-col gap-2.5">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <span className="text-xs font-bold uppercase tracking-[0.06em] text-text-muted">
-                                            SHA-256 · {platform.installerLabel}
+                                            SHA-256 · {named?.fileName ?? platform.installerLabel}
                                         </span>
                                         <button
                                             type="button"
@@ -213,10 +224,10 @@ export function PlatformPageApp({ platformId, availableDownloads }: PlatformPage
                                         </button>
                                     </div>
                                     <code className="p-3 rounded-inner bg-band border border-border-subtle font-mono text-xs text-emerald break-all select-all">
-                                        {platform.sha256Preview}
+                                        {checksumBody}
                                     </code>
                                 </div>
-                            )}
+                            ) : null}
                         </div>
 
                         {/* Framed Install & Spec Panel */}
@@ -225,11 +236,18 @@ export function PlatformPageApp({ platformId, availableDownloads }: PlatformPage
                                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald">
                                     <ShieldCheck size={14} aria-hidden="true" />
                                     <span className="font-mono">
-                                        {platform.packageFormat} · {platform.version}
+                                        {packages.length > 0
+                                            ? packages.map((pkg) => pkg.label).join(' · ')
+                                            : platform.packageFormat}{' '}
+                                        · {releaseLabel}
                                     </span>
                                 </span>
                                 <span className="font-mono text-xs text-text-muted">
-                                    {platform.fileSize}
+                                    {sized
+                                        ? formatReleaseBytes(sized.bytes ?? 0)
+                                        : releases?.version
+                                          ? 'Unavailable'
+                                          : platform.fileSize}
                                 </span>
                             </div>
 
@@ -240,7 +258,10 @@ export function PlatformPageApp({ platformId, availableDownloads }: PlatformPage
                                         <span>{platform.installChannel}</span>
                                     </span>
                                     <span className="font-mono text-xs font-semibold text-text-primary break-words">
-                                        {platform.installerLabel}
+                                        {named?.fileName ??
+                                            (releases?.version
+                                                ? 'Not available yet'
+                                                : platform.installerLabel)}
                                     </span>
                                     <p className="text-xs text-text-secondary m-0 leading-relaxed">
                                         {platform.releaseNote}

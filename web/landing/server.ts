@@ -23,6 +23,12 @@ import {
 import { createIpRateLimiter } from './src/legal/rateLimit.ts';
 import { parseLandingPricing } from './src/pricingCatalog.ts';
 import {
+    EMPTY_RELEASE_CATALOG,
+    parseReleaseCatalog,
+    type ResolvedReleaseCatalog,
+    sanitizeDownloadUrl,
+} from './src/releaseCatalog.ts';
+import {
     renderCheckoutStream,
     renderGuideStream,
     renderLandingStream,
@@ -57,19 +63,19 @@ const PLATFORM_DOWNLOAD_ENV_KEYS: Record<ClientPlatform['id'], string> = {
     linux: 'SHURIKO_DOWNLOAD_LINUX_URL',
 };
 
-function sanitizeDownloadUrl(raw: string | undefined): string | null {
-    if (!raw) return null;
-    const trimmed = raw.trim();
-    if (!trimmed) return null;
-    try {
-        const parsed = new URL(trimmed);
-        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-            return null;
-        }
-        return parsed.toString();
-    } catch {
-        return null;
+const DEFAULT_RELEASE_INDEX_URL = 'https://dl.shuriko.cc/releases.json';
+
+function resolveReleaseIndexUrl(
+    env: Record<string, string | undefined>,
+    override: string | null | undefined,
+): string | null {
+    if (override !== undefined) return override;
+    const fromEnv = env.SHURIKO_RELEASE_INDEX_URL;
+    if (fromEnv !== undefined) {
+        const trimmed = fromEnv.trim();
+        return trimmed ? trimmed : null;
     }
+    return DEFAULT_RELEASE_INDEX_URL;
 }
 
 function resolveDownloadUrls(
@@ -148,6 +154,8 @@ export interface CreateLandingServerOptions {
     dev?: boolean;
     env?: Record<string, string | undefined>;
     downloadUrls?: Partial<Record<ClientPlatform['id'], string>>;
+    releaseIndexUrl?: string | null;
+    releaseCatalog?: unknown;
     operatorConfig?: Partial<LegalOperatorConfig>;
     apiBaseUrl?: string;
     fetch?: typeof globalThis.fetch;
@@ -180,13 +188,46 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
     });
 
     const downloadUrls = resolveDownloadUrls(env, options?.downloadUrls);
-    const availableDownloads: Record<ClientPlatform['id'], boolean> = {
-        android: Boolean(downloadUrls.android),
-        ios: Boolean(downloadUrls.ios),
-        macos: Boolean(downloadUrls.macos),
-        windows: Boolean(downloadUrls.windows),
-        linux: Boolean(downloadUrls.linux),
-    };
+    const releaseIndexUrl = resolveReleaseIndexUrl(env, options?.releaseIndexUrl);
+    const pinnedRelease =
+        options?.releaseCatalog !== undefined
+            ? parseReleaseCatalog(options.releaseCatalog)
+            : null;
+    let releaseCache: { expiresAt: number; value: ResolvedReleaseCatalog } | null = pinnedRelease
+        ? { expiresAt: Number.POSITIVE_INFINITY, value: pinnedRelease }
+        : null;
+
+    async function loadReleaseCatalog(): Promise<ResolvedReleaseCatalog> {
+        if (pinnedRelease) return pinnedRelease;
+        if (!releaseIndexUrl) return EMPTY_RELEASE_CATALOG;
+        const now = Date.now();
+        if (releaseCache && releaseCache.expiresAt > now) return releaseCache.value;
+        try {
+            const upstream = await fetchImpl(releaseIndexUrl, {
+                method: 'GET',
+                headers: { accept: 'application/json' },
+                signal: AbortSignal.timeout(2000),
+            });
+            if (!upstream.ok) return releaseCache?.value ?? EMPTY_RELEASE_CATALOG;
+            const parsed = parseReleaseCatalog(await upstream.json());
+            releaseCache = { expiresAt: now + 60_000, value: parsed };
+            return parsed;
+        } catch {
+            return releaseCache?.value ?? EMPTY_RELEASE_CATALOG;
+        }
+    }
+
+    function availabilityFor(
+        catalog: ResolvedReleaseCatalog,
+    ): Record<ClientPlatform['id'], boolean> {
+        return {
+            android: Boolean(downloadUrls.android || catalog.primaryTarget.android),
+            ios: Boolean(downloadUrls.ios || catalog.primaryTarget.ios),
+            macos: Boolean(downloadUrls.macos || catalog.primaryTarget.macos),
+            windows: Boolean(downloadUrls.windows || catalog.primaryTarget.windows),
+            linux: Boolean(downloadUrls.linux || catalog.primaryTarget.linux),
+        };
+    }
     const downloadCounts: Record<ClientPlatform['id'], number> = {
         android: 0,
         ios: 0,
@@ -329,10 +370,12 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
 
             if (request.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
                 const pricing = await loadLandingPricing();
+                const catalog = await loadReleaseCatalog();
                 const stream = await renderLandingStream({
                     initialState: {
                         ...INITIAL_LANDING_STATE,
-                        availableDownloads,
+                        availableDownloads: availabilityFor(catalog),
+                        releases: catalog.view,
                         pricing,
                     },
                     dev,
@@ -478,9 +521,11 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
 
             const matchedPlatformId = OS_PAGE_ROUTE_MAP[pathname];
             if (request.method === 'GET' && matchedPlatformId) {
+                const catalog = await loadReleaseCatalog();
                 const stream = await renderPlatformStream({
                     platformId: matchedPlatformId,
-                    availableDownloads,
+                    availableDownloads: availabilityFor(catalog),
+                    releases: catalog.view,
                     dev,
                     siteOrigin,
                 });
@@ -530,10 +575,16 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 (request.method === 'GET' || request.method === 'HEAD') &&
                 pathname.startsWith('/download/')
             ) {
-                const platformParam = pathname.slice('/download/'.length).toLowerCase();
+                const platformParts = pathname
+                    .slice('/download/'.length)
+                    .toLowerCase()
+                    .split('/')
+                    .filter((part) => part.length > 0);
+                const platformParam = platformParts[0] ?? '';
+                const packageParam = platformParts[1] ?? '';
                 if (
-                    !platformParam ||
-                    platformParam.includes('/') ||
+                    platformParts.length === 0 ||
+                    platformParts.length > 2 ||
                     !PLATFORM_IDS.has(platformParam as ClientPlatform['id'])
                 ) {
                     const acceptsJson = (request.headers.get('accept') ?? '').includes(
@@ -555,7 +606,31 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 }
 
                 const platformId = platformParam as ClientPlatform['id'];
-                const targetUrl = downloadUrls[platformId];
+                const catalog = await loadReleaseCatalog();
+                const packageTarget = packageParam
+                    ? (catalog.targets[platformId]?.[packageParam] ?? null)
+                    : null;
+                if (packageParam && !packageTarget) {
+                    const acceptsJson = (request.headers.get('accept') ?? '').includes(
+                        'application/json',
+                    );
+                    if (acceptsJson) {
+                        return Response.json(
+                            { ok: false, error: 'Unknown package' },
+                            { status: 404, headers: { 'cache-control': 'no-store' } },
+                        );
+                    }
+                    return new Response(renderNotFoundHtml(pathname), {
+                        status: 404,
+                        headers: {
+                            'content-type': 'text/html; charset=utf-8',
+                            'cache-control': 'no-store',
+                        },
+                    });
+                }
+                const targetUrl = packageParam
+                    ? packageTarget
+                    : (downloadUrls[platformId] ?? catalog.primaryTarget[platformId] ?? null);
                 if (!targetUrl) {
                     return Response.json(
                         {
@@ -656,6 +731,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
             }
 
             if (request.method === 'GET' && pathname === '/api/status') {
+                const catalog = await loadReleaseCatalog();
                 return Response.json(
                     {
                         protocol: INITIAL_LANDING_STATE.protocol,
@@ -669,7 +745,10 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                             load: node.load,
                         })),
                         platforms: CLIENT_PLATFORMS.map((platform) => platform.id),
-                        availableDownloads,
+                        availableDownloads: availabilityFor(catalog),
+                        release: catalog.view.version
+                            ? { version: catalog.view.version, channel: catalog.view.channel }
+                            : null,
                     },
                     {
                         headers: { 'cache-control': 'no-store' },

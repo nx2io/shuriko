@@ -10,7 +10,7 @@ Customer-facing SSR commercial landing page and Google Play / store legal compli
 - `GET /delete-account` (`/delete-account.html`, `/account-deletion`): Account & Data Deletion portal.
 - `GET /data-safety` (`/data-safety.html`): Google Play Data Safety matrix & Android permissions audit.
 - `POST /api/account-deletion`: Proxies password-verified deletion to `${API_BASE_URL}/v1/accounts/deletion-request` or persists passwordless deletion tickets to Firestore (`deletion_requests`) with rate limiting and honeypot protection.
-- `GET /download/:platform`: Cookieless 302 download redirects configured via `SHURIKO_DOWNLOAD_<PLATFORM>_URL`.
+- `GET /download/:platform` and `GET /download/:platform/:package`: Cookieless 302 redirects. Package links come from `SHURIKO_RELEASE_INDEX_URL` (default `https://dl.shuriko.cc/releases.json`). A null iOS URL renders "Not available yet". `SHURIKO_DOWNLOAD_<PLATFORM>_URL` still overrides the bare platform redirect.
 - `GET /healthz` & `GET /api/status`: Runtime status and node metadata.
 
 ## Environment Variables
@@ -21,7 +21,8 @@ Copy [`web/landing/.env.example`](.env.example) to `web/landing/.env` (never com
 - `OPERATOR_LEGAL_NAME`, `OPERATOR_CONTACT_EMAIL`, `OPERATOR_SUPPORT_EMAIL`, `OPERATOR_ABUSE_EMAIL`, `OPERATOR_JURISDICTION`, `EFFECTIVE_DATE`, `APP_NAME`, `ANDROID_PACKAGE_NAME`: Dynamic legal entity and contact metadata rendered across all compliance pages.
 - `API_BASE_URL` (or `CONTROL_API_BASE_URL`): Control Plane API URL for password-verified `/api/account-deletion` proxying.
 - `GOOGLE_SERVICE_ACCOUNT` (or `FIREBASE_SERVICE_ACCOUNT_JSON` / `GOOGLE_APPLICATION_CREDENTIALS`) & `FIREBASE_PROJECT_ID`: Firebase Admin SDK credentials for persisting passwordless deletion tickets in Firestore (`deletion_requests`).
-- `SHURIKO_DOWNLOAD_ANDROID_URL`, `SHURIKO_DOWNLOAD_IOS_URL`, `SHURIKO_DOWNLOAD_MACOS_URL`, `SHURIKO_DOWNLOAD_WINDOWS_URL`, `SHURIKO_DOWNLOAD_LINUX_URL`: Signed release download targets.
+- `SHURIKO_RELEASE_INDEX_URL`: Release index JSON. Defaults to `https://dl.shuriko.cc/releases.json`. Empty disables it.
+- `SHURIKO_DOWNLOAD_ANDROID_URL`, `SHURIKO_DOWNLOAD_IOS_URL`, `SHURIKO_DOWNLOAD_MACOS_URL`, `SHURIKO_DOWNLOAD_WINDOWS_URL`, `SHURIKO_DOWNLOAD_LINUX_URL`: Optional overrides for `GET /download/:platform`.
 
 ## Commands
 

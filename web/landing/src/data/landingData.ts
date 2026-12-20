@@ -145,6 +145,7 @@ export interface LandingInitialState {
     freeAllowance: string;
     nodeCount: number;
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
+    releases?: import('../releaseCatalog.ts').ReleaseCatalogView;
     pricing?: LandingPricingData;
 }
 
