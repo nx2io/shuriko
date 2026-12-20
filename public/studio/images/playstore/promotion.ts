@@ -2,7 +2,6 @@
 import { FONTS } from '@studio/tokens.mjs';
 
 import {
-    BG_LIGHT_16X9_URL,
     baseStyles,
     flagSvg,
     hankoProtectedChipHtml,
@@ -23,7 +22,7 @@ export function renderPromotionBanner(logos: PlaystoreLogos): string {
 <head>
 <meta charset="UTF-8" />
 <style>
-${baseStyles(W, H, BG_LIGHT_16X9_URL)}
+${baseStyles(W, H)}
 .banner {
     width: ${W}px;
     height: ${H}px;
@@ -320,10 +319,7 @@ ${baseStyles(W, H, BG_LIGHT_16X9_URL)}
     </svg>
 
     <div class="left-col">
-        <div class="brand-lockup">
-            <div class="brand-icon">${inlineLogo(logos.red, 30)}</div>
-            <div class="wordmark"><span class="s">SHURIKO</span><span class="v">VPN</span></div>
-        </div>
+       
         <h1 class="headline">Turn on real<br />privacy in<br /><span class="crimson">one tap</span></h1>
         <p class="kicker">WireGuard&#xAE; &middot; RFC 9474 Blind Tokens &middot; Zero Logs</p>
         <div class="pill-row">
@@ -415,10 +411,7 @@ ${baseStyles(W, H, BG_LIGHT_16X9_URL)}
                     </div>
                 </div>
             </div>
-            <div class="power-orb">
-                ${inlineLogo(logos.white, 34)}
-                <span>SHURIKO</span>
-            </div>
+            
         </div>
     </div>
 </div>

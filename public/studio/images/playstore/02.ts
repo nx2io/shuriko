@@ -3,110 +3,111 @@ import { FONTS } from '@studio/tokens.mjs';
 
 import {
     ICONS,
-    inlineLogo,
-    LOGO_DARK_BG,
     type PlaystoreLogos,
     renderSlideShell,
 } from '@playstore/shared';
 
-export function renderSlide02(logos: PlaystoreLogos): string {
+interface Perk {
+    tone: 'red' | 'green';
+    icon: (color: string, size: number) => string;
+    title: string;
+    sub: string;
+    width: number;
+    left: number;
+    top: number;
+    rot: number;
+}
+
+const PERKS: Perk[] = [
+    { tone: 'red', icon: ICONS.ban, title: 'Zero Ads', sub: 'No banners or interruptions', width: 484, left: 0, top: 8, rot: -1.3 },
+    { tone: 'red', icon: ICONS.zap, title: 'WireGuard&#xAE;', sub: 'Fast, modern, audited', width: 452, left: 500, top: 110, rot: 1.6 },
+    { tone: 'green', icon: ICONS.userCheck, title: 'Guest Mode', sub: 'No signup, no email needed', width: 468, left: 10, top: 304, rot: 1.1 },
+    { tone: 'green', icon: ICONS.refresh, title: 'Monthly Reset', sub: '2 GB refilled on the 1st', width: 456, left: 496, top: 400, rot: -1.7 },
+    { tone: 'green', icon: ICONS.globe, title: 'Private DNS', sub: 'Encrypted DNS, no leaks', width: 448, left: 0, top: 590, rot: 1.5 },
+    { tone: 'red', icon: ICONS.eyeOff, title: 'Zero Trackers', sub: 'No analytics or ad SDKs', width: 460, left: 492, top: 688, rot: -1.2 },
+];
+
+export function renderSlide02(_logos: PlaystoreLogos): string {
     const extraCss = `
-    .orbit-scene {
-        width: 960px;
-        height: 1080px;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .orbit-rings {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-    }
-    .center-hub {
-        position: relative;
-        z-index: 4;
-        width: 310px;
-        height: 310px;
-        border-radius: 50%;
-        background: ${LOGO_DARK_BG};
-        border: 8px solid #FFFFFF;
-        box-shadow: 0 0 0 3px #D93829, 0 28px 60px -16px rgba(16, 21, 26, 0.36);
+    .plan-stage {
+        width: 952px;
+        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: 28px;
     }
-    .hub-label {
+    .plan-kicker {
         font-family: '${FONTS.display}', sans-serif;
         font-size: 22px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        color: #00E676;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        color: #4A5968;
+        padding-left: 0.16em;
     }
-    .sat-chip {
+    .perk-board {
+        position: relative;
+        width: 952px;
+        height: 846px;
+    }
+    .perk-card {
         position: absolute;
-        z-index: 5;
-        width: 224px;
-        padding: 24px 20px;
-        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 26px;
+        border-radius: 32px;
         background: #FFFFFF;
         border: 2px solid #E2DCD0;
-        box-shadow: 0 10px 24px rgba(16, 21, 26, 0.08), 0 26px 48px -18px rgba(16, 21, 26, 0.16);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        text-align: center;
+        box-shadow: 0 6px 16px rgba(16, 21, 26, 0.05), 0 24px 44px -22px rgba(16, 21, 26, 0.16);
     }
-    .sat-chip.dark {
-        background: #0F1317;
-        border-color: #25303A;
-        color: #FFFFFF;
-    }
-    .sat-icon {
-        width: 68px;
-        height: 68px;
-        border-radius: 20px;
-        background: #FDF1EF;
-        border: 1.5px solid #F3CBC6;
+    .perk-icon {
+        width: 90px;
+        height: 90px;
+        border-radius: 24px;
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
+        border: 1.5px solid;
     }
-    .sat-icon.green {
+    .perk-icon.red {
+        background: #FDF1EF;
+        border-color: #F3CBC6;
+    }
+    .perk-icon.green {
         background: #EAF8F0;
         border-color: #BCE5CE;
     }
-    .sat-chip.dark .sat-icon {
-        background: #1B232C;
-        border-color: #2E3A47;
+    .perk-text {
+        min-width: 0;
     }
-    .sat-title {
+    .perk-title {
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 26px;
+        font-size: 35px;
         font-weight: 700;
-        line-height: 1.15;
+        color: #10151A;
+        line-height: 1.12;
+        white-space: nowrap;
     }
-    .pos-1 { top: 44px; left: 368px; }
-    .pos-2 { top: 242px; right: 24px; }
-    .pos-3 { bottom: 252px; right: 24px; }
-    .pos-4 { bottom: 54px; left: 368px; }
-    .pos-5 { bottom: 252px; left: 24px; }
-    .pos-6 { top: 242px; left: 24px; }
-
+    .perk-sub {
+        margin-top: 7px;
+        font-family: '${FONTS.sans}', sans-serif;
+        font-size: 22px;
+        font-weight: 500;
+        color: #4A5968;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
     .pro-footer-pill {
-        margin-bottom: 66px;
-        padding: 24px 40px;
+        padding: 24px 42px;
         border-radius: 999px;
         background: #0F1317;
         border: 2px solid #25303A;
         color: #F0F4F8;
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 27px;
+        font-size: 28px;
         font-weight: 600;
         display: inline-flex;
         align-items: center;
@@ -124,56 +125,34 @@ export function renderSlide02(logos: PlaystoreLogos): string {
     }
     `;
 
+    const perkIconColor = (tone: Perk['tone']) => (tone === 'red' ? '#C5281A' : '#008A3B');
+
+    const perksHtml = PERKS.map(
+        (perk) => `
+                <div class="perk-card" style="left:${perk.left}px;top:${perk.top}px;width:${perk.width}px;transform:rotate(${perk.rot}deg)">
+                    <div class="perk-icon ${perk.tone}">${perk.icon(perkIconColor(perk.tone), 44)}</div>
+                    <div class="perk-text">
+                        <div class="perk-title">${perk.title}</div>
+                        <div class="perk-sub">${perk.sub}</div>
+                    </div>
+                </div>`,
+    ).join('');
+
     const stageHtml = `
-    <div class="orbit-scene">
-        <svg class="orbit-rings" viewBox="0 0 960 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="480" cy="535" r="245" stroke="#D9D2C4" stroke-width="2.5"/>
-            <circle cx="480" cy="535" r="355" stroke="#D9D2C4" stroke-width="2.5" stroke-dasharray="10 10"/>
-            <circle cx="480" cy="535" r="455" stroke="#E2DCD0" stroke-width="2"/>
-            <line x1="480" y1="210" x2="480" y2="860" stroke="#E5DFD2" stroke-width="2"/>
-            <line x1="180" y1="360" x2="780" y2="710" stroke="#E5DFD2" stroke-width="2"/>
-            <line x1="780" y1="360" x2="180" y2="710" stroke="#E5DFD2" stroke-width="2"/>
-        </svg>
-
-        <div class="center-hub">
-            ${inlineLogo(logos.red, 146)}
-            <span class="hub-label">AD-FREE</span>
+    <div class="plan-stage">
+        <div class="plan-kicker">FREE PLAN INCLUDES</div>
+        <div class="perk-board">${perksHtml}
         </div>
 
-        <div class="sat-chip pos-1">
-            <div class="sat-icon">${ICONS.ban('#C5281A', 34)}</div>
-            <div class="sat-title">Zero Ads</div>
+        <div class="pro-footer-pill">
+            <span class="pro-tag">SHURIKO PRO</span>
+            <span>Go unlimited anytime via Google Play</span>
         </div>
-        <div class="sat-chip dark pos-2">
-            <div class="sat-icon">${ICONS.zap('#FF4D3D', 34)}</div>
-            <div class="sat-title">WireGuard&#xAE;</div>
-        </div>
-        <div class="sat-chip pos-3">
-            <div class="sat-icon green">${ICONS.userCheck('#008A3B', 34)}</div>
-            <div class="sat-title">Guest Mode</div>
-        </div>
-        <div class="sat-chip dark pos-4">
-            <div class="sat-icon">${ICONS.refresh('#00E676', 34)}</div>
-            <div class="sat-title">Monthly Reset</div>
-        </div>
-        <div class="sat-chip pos-5">
-            <div class="sat-icon green">${ICONS.globe('#008A3B', 34)}</div>
-            <div class="sat-title">Private DNS</div>
-        </div>
-        <div class="sat-chip dark pos-6">
-            <div class="sat-icon">${ICONS.eyeOff('#FF4D3D', 34)}</div>
-            <div class="sat-title">Zero Trackers</div>
-        </div>
-    </div>
-
-    <div class="pro-footer-pill">
-        <span class="pro-tag">SHURIKO PRO</span>
-        <span>Go unlimited anytime via Google Play</span>
     </div>`;
 
     return renderSlideShell({
-        logos,
-        showBrand: true,
+        logos: _logos,
+        showBrand: false,
         headlineHtml: '<span class="crimson">2 GB free</span><br />every month',
         sublineHtml: '<p class="hero-subline">No ads &middot; No credit card &middot; No email needed</p>',
         stageHtml,

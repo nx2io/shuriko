@@ -5,7 +5,6 @@ import {
     flagSvg,
     hankoProtectedChipHtml,
     ICONS,
-    inlineLogo,
     latencyBadgeHtml,
     loadIndicatorHtml,
     type PlaystoreLogos,
@@ -290,10 +289,7 @@ export function renderSlide01(logos: PlaystoreLogos): string {
                 </div>
                 <div class="c-proto">WireGuard&#xAE; &middot; ChaCha20-Poly1305</div>
             </div>
-            <div class="big-start-btn">
-                ${inlineLogo(logos.white, 72)}
-                <span>PROTECTED</span>
-            </div>
+            
         </div>
 
         <div class="obsidian-float card-telemetry">
@@ -321,7 +317,7 @@ export function renderSlide01(logos: PlaystoreLogos): string {
 
     return renderSlideShell({
         logos,
-        showBrand: true,
+        showBrand: false,
         headlineHtml: 'Turn on privacy<br />with <span class="crimson">one tap</span>',
         pillHtml: '<span class="hero-callout-pill">Guest Mode &middot; No Email Needed</span>',
         stageHtml,

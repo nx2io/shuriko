@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-10T14:39:45.210Z",
-  "theme": "washi-light-asanoha-obsidian-v2",
-  "backgroundSource": "public/marketing/shuriko_asanoha_light_*.png",
+  "theme": "washi-light-obsidian-v2",
+  "backgroundSource": "flat Shuriko Washi light canvas (#F5F1E8)",
   "generator": "bun public/studio/images/playstore/generate.ts",
   "textAssets": {
     "appName": "Shuriko VPN",
@@ -60,7 +60,7 @@
       "format": "PNG (24-bit RGB, no alpha)",
       "maxSize": "Up to 15 MB",
       "caption": "Turn on real privacy in one tap",
-      "description": "Google Play Console Feature Graphic (1024 × 500 px) on Shuriko Washi light Asanoha background with tilted Obsidian UI showcase."
+      "description": "Google Play Console Feature Graphic (1024 × 500 px) on a flat Shuriko Washi light background with tilted Obsidian UI showcase."
     },
     {
       "id": "app-icon",
