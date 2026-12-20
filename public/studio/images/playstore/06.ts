@@ -21,8 +21,8 @@ export function renderSlide06(logos: PlaystoreLogos): string {
         padding-top: 18px;
     }
     .crest-wrap {
-        width: 410px;
-        height: 410px;
+        width: 600px;
+        height: 420px;
         position: relative;
         display: flex;
         align-items: center;
@@ -34,40 +34,32 @@ export function renderSlide06(logos: PlaystoreLogos): string {
         width: 100%;
         height: 100%;
     }
-    .crest-core {
+    .license-tag {
         position: relative;
         z-index: 3;
-        width: 228px;
-        height: 228px;
-        border-radius: 58px;
-        background: ${LOGO_DARK_BG};
-        border: 6px solid #FFFFFF;
-        box-shadow: 0 0 0 3px #C5281A, 0 26px 54px -16px rgba(16, 21, 26, 0.34);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-    }
-    .crest-tag {
-        padding: 7px 18px;
+        padding: 38px 76px;
         border-radius: 999px;
         background: #C5281A;
+        border: 8px solid #FFFFFF;
+        box-shadow: 0 0 0 3px #C5281A, 0 26px 54px -16px rgba(197, 40, 26, 0.48);
         color: #FFFFFF;
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 20px;
+        font-size: 86px;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.01em;
+        line-height: 1;
+        white-space: nowrap;
     }
     .pillars-list {
-        width: 920px;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
+        position: relative;
+        width: 1000px;
+        height: 708px;
         z-index: 3;
     }
     .pillar {
-        padding: 24px 32px;
+        position: absolute;
+        min-height: 152px;
+        padding: 32px 34px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -79,9 +71,9 @@ export function renderSlide06(logos: PlaystoreLogos): string {
         gap: 24px;
     }
     .pl-icon {
-        width: 68px;
-        height: 68px;
-        border-radius: 20px;
+        width: 84px;
+        height: 84px;
+        border-radius: 24px;
         background: #1A232C;
         border: 1.5px solid #2C3845;
         display: flex;
@@ -91,15 +83,18 @@ export function renderSlide06(logos: PlaystoreLogos): string {
     }
     .pl-title {
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 32px;
+        font-size: 36px;
         font-weight: 700;
         color: #FFFFFF;
+        line-height: 1.12;
+        white-space: nowrap;
     }
     .pl-sub {
-        font-size: 22px;
+        font-size: 24px;
         font-weight: 500;
         color: #93A4B3;
-        margin-top: 3px;
+        margin-top: 5px;
+        white-space: nowrap;
     }
     .pl-chip {
         padding: 10px 20px;
@@ -108,7 +103,7 @@ export function renderSlide06(logos: PlaystoreLogos): string {
         border: 1.5px solid #1E5A3E;
         color: #00E676;
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 19px;
+        font-size: 20px;
         font-weight: 700;
         white-space: nowrap;
     }
@@ -156,20 +151,17 @@ export function renderSlide06(logos: PlaystoreLogos): string {
     const stageHtml = `
     <div class="trust-stage">
         <div class="crest-wrap">
-            <svg class="crest-rings" viewBox="0 0 470 470" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="235" cy="235" r="175" stroke="#DDD6C8" stroke-width="3"/>
-                <circle cx="235" cy="235" r="222" stroke="#DDD6C8" stroke-width="2.5" stroke-dasharray="10 10"/>
+            <svg class="crest-rings" viewBox="0 0 600 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="300" cy="210" rx="294" ry="204" stroke="#DDD6C8" stroke-width="3"/>
+                <ellipse cx="300" cy="210" rx="252" ry="162" stroke="#DDD6C8" stroke-width="2.5" stroke-dasharray="10 10"/>
             </svg>
-            <div class="crest-core">
-                ${inlineLogo(logos.red, 112)}
-                <span class="crest-tag">AGPL-3.0</span>
-            </div>
+            <div class="license-tag">AGPL-3.0</div>
         </div>
 
         <div class="pillars-list">
-            <div class="obsidian-float pillar">
+            <div class="obsidian-float pillar" style="left:0px;top:0px;width:940px;transform:rotate(-1.1deg)">
                 <div class="pl-left">
-                    <div class="pl-icon">${ICONS.code('#FF5D4E', 34)}</div>
+                    <div class="pl-icon">${ICONS.code('#FF5D4E', 42)}</div>
                     <div>
                         <div class="pl-title">100% Open-Source</div>
                         <div class="pl-sub">Inspect client, crypto &amp; server code publicly</div>
@@ -177,9 +169,9 @@ export function renderSlide06(logos: PlaystoreLogos): string {
                 </div>
                 <span class="pl-chip">PUBLIC CODE</span>
             </div>
-            <div class="obsidian-float pillar">
+            <div class="obsidian-float pillar" style="left:48px;top:180px;width:952px;transform:rotate(1.25deg)">
                 <div class="pl-left">
-                    <div class="pl-icon">${ICONS.shieldCheck('#00E676', 34)}</div>
+                    <div class="pl-icon">${ICONS.shieldCheck('#00E676', 42)}</div>
                     <div>
                         <div class="pl-title">Diagnostics Off by Default</div>
                         <div class="pl-sub">Zero ad SDKs &middot; Opt-in only in Settings</div>
@@ -187,9 +179,9 @@ export function renderSlide06(logos: PlaystoreLogos): string {
                 </div>
                 <span class="pl-chip">OPT-IN ONLY</span>
             </div>
-            <div class="obsidian-float pillar">
+            <div class="obsidian-float pillar" style="left:20px;top:360px;width:952px;transform:rotate(-0.85deg)">
                 <div class="pl-left">
-                    <div class="pl-icon">${ICONS.lock('#FF5D4E', 34)}</div>
+                    <div class="pl-icon">${ICONS.lock('#FF5D4E', 42)}</div>
                     <div>
                         <div class="pl-title">Android Keystore &amp; Instant Delete</div>
                         <div class="pl-sub">Keys encrypted on device &middot; Erase account in 1 tap</div>
@@ -197,9 +189,9 @@ export function renderSlide06(logos: PlaystoreLogos): string {
                 </div>
                 <span class="pl-chip" style="background:#2A1718;border-color:#6E2420;color:#FF6B5B">YOUR DATA</span>
             </div>
-            <div class="obsidian-float pillar">
+            <div class="obsidian-float pillar" style="left:76px;top:540px;width:920px;transform:rotate(1.15deg)">
                 <div class="pl-left">
-                    <div class="pl-icon">${ICONS.languages('#FFFFFF', 34)}</div>
+                    <div class="pl-icon">${ICONS.languages('#FFFFFF', 42)}</div>
                     <div>
                         <div class="pl-title">11 Languages &amp; Washi Themes</div>
                         <div class="pl-sub">EN &middot; 日本語 &middot; العربية &middot; Español &middot; 中文 + RTL support</div>
