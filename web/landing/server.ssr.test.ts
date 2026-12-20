@@ -106,7 +106,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).toContain('How Blind Privacy Works');
         expect(html).toMatch(/how blind privacy works/i);
         expect(html).toContain('Small team. Independent. Built to be honest and affordable.');
-        expect(html).toContain('We have 13 server locations today');
+        expect(html).toContain('We have 14 server locations today');
         expect(html).toContain('Hysteria 2');
         expect(html).toContain('VLESS');
 
@@ -121,7 +121,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).not.toContain('hero-spotlight');
         expect(html).not.toContain('hero-cursor-glow');
         expect(html).not.toContain('bg-dot-grid');
-        expect(html).toContain('World map showing 13 Shuriko VPN RAM-only server locations');
+        expect(html).toContain('World map showing 14 Shuriko VPN RAM-only server locations');
         expect(html).toContain('fill-map-land');
 
         expect(html).toContain('href="#main-content"');
@@ -187,7 +187,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(stripTag).not.toMatch(/\bborder\b/);
 
         const mapSvgMatch = networkHtml.match(
-            /<svg\b[^>]*aria-label="World map showing 13 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
+            /<svg\b[^>]*aria-label="World map showing 14 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
         );
         expect(mapSvgMatch).not.toBeNull();
         const mapSvgInner = mapSvgMatch?.[1] ?? '';

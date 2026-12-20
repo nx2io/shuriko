@@ -39,7 +39,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
         expect(body.ssr).toBe('react-19');
     });
 
-    test('GET /api/status returns 13 exit nodes and 5 client platforms', async () => {
+    test('GET /api/status returns 14 exit nodes and 5 client platforms', async () => {
         const response = await fetch(`${ctx.baseUrl}/api/status`);
         expect(response.status).toBe(200);
         const body = (await response.json()) as {
@@ -47,7 +47,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
             platforms: unknown[];
             freeAllowance: string;
         };
-        expect(body.nodes).toHaveLength(13);
+        expect(body.nodes).toHaveLength(14);
         expect(body.platforms).toHaveLength(5);
         expect(body.freeAllowance).toBe('2 GB / month');
     });

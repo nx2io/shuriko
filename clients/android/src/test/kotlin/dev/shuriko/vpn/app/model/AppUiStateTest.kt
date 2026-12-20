@@ -55,7 +55,7 @@ class AppUiStateTest {
     }
 
     @Test
-    fun filteredServersMatchesQueryAndLowLoadFilterAndSortsByScoreThenLoadThenPing() {
+    fun filteredServersMatchesQueryAndLowLoadFilterAndSortsByLocalizedCountryThenLocation() {
         val highLoad = sampleAndroidServerNode(
             id = "de-fra-01",
             label = "Frankfurt",
@@ -86,10 +86,10 @@ class AppUiStateTest {
             serversState = ServersListState.Success(listOf(highLoad, lowLoadSlowPing, lowLoadFastPing)),
         )
         assertEquals(3, state.allServers.size)
-        assertEquals(listOf("us-nyc-01", "nl-ams-01", "de-fra-01"), state.filteredServers.map { it.id })
+        assertEquals(listOf("de-fra-01", "nl-ams-01", "us-nyc-01"), state.filteredServers.map { it.id })
 
         val lowLoadOnly = state.copy(serverFilter = ServerFilter.LOW_LOAD)
-        assertEquals(listOf("us-nyc-01", "nl-ams-01"), lowLoadOnly.filteredServers.map { it.id })
+        assertEquals(listOf("nl-ams-01", "us-nyc-01"), lowLoadOnly.filteredServers.map { it.id })
 
         val searched = state.copy(searchQuery = "  frankfurt ")
         assertEquals(listOf("de-fra-01"), searched.filteredServers.map { it.id })

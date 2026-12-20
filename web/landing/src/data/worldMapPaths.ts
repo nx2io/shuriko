@@ -711,17 +711,17 @@ export const WORLD_COUNTRY_PATHS: CountryPath[] = [
 ];
 
 export const EXIT_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
-    'switzerland-zurich-node-01': {
+    'germany-frankfurt-node-01': {
         x: 500,
-        y: 134.7,
+        y: 118.6,
+    },
+    'india-mumbai-node-01': {
+        x: 668.5,
+        y: 217,
     },
     'sweden-stockholm-node-01': {
         x: 519.1,
         y: 96.1,
-    },
-    'germany-frankfurt-node-01': {
-        x: 500,
-        y: 118.6,
     },
     'uk-london-node-01': {
         x: 479.7,
@@ -731,22 +731,6 @@ export const EXIT_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
         x: 291.1,
         y: 155.8,
     },
-    'canada-montreal-node-01': {
-        x: 306.1,
-        y: 136.3,
-    },
-    'brazil-saopaulo-node-01': {
-        x: 360.5,
-        y: 347,
-    },
-    'singapore-node-01': {
-        x: 753.2,
-        y: 275,
-    },
-    'india-mumbai-node-01': {
-        x: 668.5,
-        y: 217,
-    },
     'hongkong-node-01': {
         x: 773.4,
         y: 207,
@@ -755,16 +739,32 @@ export const EXIT_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
         x: 825.1,
         y: 166.1,
     },
+    'netherlands-amsterdam-node-01': {
+        x: 491.1,
+        y: 116,
+    },
+    'singapore-node-01': {
+        x: 753.2,
+        y: 275,
+    },
+    'southkorea-seoul-node-01': {
+        x: 791.5,
+        y: 160.3,
+    },
     'australia-sydney-node-01': {
         x: 856.1,
         y: 378.6,
     },
-    'netherlands-amsterdam-node-01': {
-        x: 492,
-        y: 112,
+    'brazil-saopaulo-node-01': {
+        x: 360.5,
+        y: 347,
     },
-    'southkorea-seoul-node-01': {
-        x: 820,
-        y: 158,
+    'canada-montreal-node-01': {
+        x: 306.1,
+        y: 136.3,
+    },
+    'switzerland-zurich-node-01': {
+        x: 500,
+        y: 134.7,
     },
 };
