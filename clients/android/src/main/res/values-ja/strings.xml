@@ -145,7 +145,6 @@
     <string name="map_quick_connect_button">クイック接続</string>
     <string name="map_cancel_connect_button">キャンセル</string>
     <string name="simple_pull_up_servers_cd">サーバー一覧を開く</string>
-    <string name="launch_loading_caption">暗号化トンネルと世界地図を準備中…</string>
     <string name="layout_onboarding_title">ホームレイアウトを選択</string>
     <string name="layout_onboarding_subtitle">Shuriko VPNの起動時の表示を選択してください。設定 → 外観と表示からいつでも変更できます。</string>
     <string name="layout_onboarding_map_title">インタラクティブマップ</string>

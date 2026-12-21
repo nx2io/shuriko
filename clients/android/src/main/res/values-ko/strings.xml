@@ -145,7 +145,6 @@
     <string name="map_quick_connect_button">빠른 연결</string>
     <string name="map_cancel_connect_button">취소</string>
     <string name="simple_pull_up_servers_cd">서버 목록 열기</string>
-    <string name="launch_loading_caption">암호화된 터널과 세계 지도를 준비하는 중…</string>
     <string name="layout_onboarding_title">홈 레이아웃 선택</string>
     <string name="layout_onboarding_subtitle">Shuriko VPN을 열 때 표시할 화면을 선택하세요. 설정 → 테마 및 언어에서 언제든 변경할 수 있습니다.</string>
     <string name="layout_onboarding_map_title">대화형 지도</string>

@@ -145,7 +145,6 @@
     <string name="map_quick_connect_button">اتصال سريع</string>
     <string name="map_cancel_connect_button">إلغاء</string>
     <string name="simple_pull_up_servers_cd">فتح قائمة الخوادم</string>
-    <string name="launch_loading_caption">جارٍ تجهيز النفق المشفر والخريطة العالمية…</string>
     <string name="layout_onboarding_title">اختر تخطيط الشاشة الرئيسية</string>
     <string name="layout_onboarding_subtitle">اختر كيف تريد أن يفتح Shuriko VPN. يمكنك تغيير ذلك في أي وقت من الإعدادات ← المظهر.</string>
     <string name="layout_onboarding_map_title">خريطة تفاعلية</string>

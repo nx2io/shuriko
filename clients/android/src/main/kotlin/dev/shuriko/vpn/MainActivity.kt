@@ -35,12 +35,17 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         val tunnelViewModel = ViewModelProvider(this)[VpnConnectionViewModel::class.java]
         val appViewModel = ViewModelProvider(this)[VpnAppViewModel::class.java]
+
+        // One startup screen: hold the system splash until the map cache and catalog are ready.
+        splashScreen.setKeepOnScreenCondition {
+            appViewModel.uiState.value.isAppLaunching
+        }
 
         tunnelViewModel.killSwitch = appViewModel.uiState.value.killSwitch
 

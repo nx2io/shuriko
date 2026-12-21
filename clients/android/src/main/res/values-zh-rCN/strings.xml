@@ -145,7 +145,6 @@
     <string name="map_quick_connect_button">快速连接</string>
     <string name="map_cancel_connect_button">取消</string>
     <string name="simple_pull_up_servers_cd">打开服务器列表</string>
-    <string name="launch_loading_caption">正在准备加密隧道与全球地图…</string>
     <string name="layout_onboarding_title">选择您的主屏布局</string>
     <string name="layout_onboarding_subtitle">选择 Shuriko VPN 打开时的默认界面。您随时可以在 设置 → 外观与语言 中更改。</string>
     <string name="layout_onboarding_map_title">交互式地图</string>

@@ -188,7 +188,6 @@
     <string name="map_quick_connect_button">Quick Connect</string>
     <string name="map_cancel_connect_button">Cancel</string>
     <string name="simple_pull_up_servers_cd">Open server list</string>
-    <string name="launch_loading_caption">Preparing encrypted tunnel &amp; global map…</string>
     <string name="layout_onboarding_title">Choose Your Home Layout</string>
     <string name="layout_onboarding_subtitle">Pick how you want Shuriko VPN to open. You can change this anytime in Settings → Appearance.</string>
     <string name="layout_onboarding_map_title">Interactive Map</string>

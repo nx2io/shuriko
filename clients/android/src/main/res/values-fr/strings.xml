@@ -145,7 +145,6 @@
     <string name="map_quick_connect_button">Connexion Rapide</string>
     <string name="map_cancel_connect_button">Annuler</string>
     <string name="simple_pull_up_servers_cd">Ouvrir la liste des serveurs</string>
-    <string name="launch_loading_caption">Préparation du tunnel chiffré et de la carte mondiale…</string>
     <string name="layout_onboarding_title">Choisissez Votre Disposition</string>
     <string name="layout_onboarding_subtitle">Choisissez comment Shuriko VPN s\'ouvre. Vous pouvez modifier ce choix à tout moment dans Paramètres → Apparence.</string>
     <string name="layout_onboarding_map_title">Carte Interactive</string>

@@ -145,7 +145,6 @@
     <string name="map_quick_connect_button">اتصال سریع</string>
     <string name="map_cancel_connect_button">لغو</string>
     <string name="simple_pull_up_servers_cd">باز کردن فهرست سرورها</string>
-    <string name="launch_loading_caption">در حال آماده‌سازی تونل رمزنگاری‌شده و نقشه جهانی…</string>
     <string name="layout_onboarding_title">چیدمان صفحه اصلی را انتخاب کنید</string>
     <string name="layout_onboarding_subtitle">نحوه باز شدن Shuriko VPN را انتخاب کنید. هر زمان می‌توانید آن را در تنظیمات ← ظاهر تغییر دهید.</string>
     <string name="layout_onboarding_map_title">نقشه تعاملی</string>
