@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">Afficher/masquer les applications système</string>
     <string name="split_cd_clear_apps">Effacer la sélection</string>
     <string name="split_empty_apps">Aucune application trouvée. Appuyez sur l\'icône Android ci-dessus pour inclure les paquets système.</string>
+    <string name="split_search_placeholder">Rechercher une application</string>
+    <string name="split_cd_clear_search">Effacer la recherche d\'applications</string>
+    <string name="split_search_empty">Aucune application ne correspond à votre recherche.</string>
     <string name="section_account_access">COMPTE ET ACCÈS</string>
     <string name="settings_end_guest_session">Terminer la Session Invité</string>
     <string name="settings_sign_out_device">Se Déconnecter de l\'Appareil</string>

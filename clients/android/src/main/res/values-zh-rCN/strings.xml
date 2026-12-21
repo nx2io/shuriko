@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">切换显示系统应用</string>
     <string name="split_cd_clear_apps">清空已选应用</string>
     <string name="split_empty_apps">未找到用户应用。轻触上方 Android 图标以包含系统应用。</string>
+    <string name="split_search_placeholder">搜索应用</string>
+    <string name="split_cd_clear_search">清除应用搜索</string>
+    <string name="split_search_empty">没有匹配的应用。</string>
     <string name="section_account_access">账户与访问权限</string>
     <string name="settings_end_guest_session">结束访客会话</string>
     <string name="settings_sign_out_device">退出当前设备</string>

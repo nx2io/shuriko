@@ -44,4 +44,31 @@ class SettingsModelsTest {
         assertEquals(SplitTunnelingMode.INCLUDE, SplitTunnelingMode.fromKey("include"))
         assertEquals(SplitTunnelingMode.EXCLUDE, SplitTunnelingMode.fromKey("exclude"))
     }
+
+    @Test
+    fun splitTunnelAppSearchMatchesLabelOrPackageAndHidesUnselectedSystemApps() {
+        val apps = listOf(
+            InstalledAppInfo("org.mozilla.firefox", "Firefox", isSystemApp = false),
+            InstalledAppInfo("com.android.settings", "Settings", isSystemApp = true),
+            InstalledAppInfo("com.spotify.music", "Spotify", isSystemApp = false),
+        )
+        val selected = setOf("com.android.settings")
+
+        assertEquals(
+            listOf("org.mozilla.firefox", "com.android.settings", "com.spotify.music"),
+            filterSplitTunnelApps(apps, showSystemApps = false, selected, query = " ").map { it.packageName },
+        )
+        assertEquals(
+            listOf("org.mozilla.firefox"),
+            filterSplitTunnelApps(apps, showSystemApps = false, emptySet(), query = "fire").map { it.packageName },
+        )
+        assertEquals(
+            listOf("com.spotify.music"),
+            filterSplitTunnelApps(apps, showSystemApps = true, emptySet(), query = "SPOTIFY.MUSIC").map { it.packageName },
+        )
+        assertEquals(
+            emptyList(),
+            filterSplitTunnelApps(apps, showSystemApps = true, emptySet(), query = "chrome").map { it.packageName },
+        )
+    }
 }

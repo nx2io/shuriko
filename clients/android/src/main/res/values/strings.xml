@@ -331,6 +331,9 @@
     <string name="split_cd_toggle_system">Toggle system apps</string>
     <string name="split_cd_clear_apps">Clear selected apps</string>
     <string name="split_empty_apps">No user apps found. Tap the Android icon above to include system packages.</string>
+    <string name="split_search_placeholder">Search apps</string>
+    <string name="split_cd_clear_search">Clear app search</string>
+    <string name="split_search_empty">No apps match your search.</string>
     <string name="section_account_access">ACCOUNT &amp; ACCESS</string>
     <string name="settings_end_guest_session">End Guest Session</string>
     <string name="settings_sign_out_device">Sign Out of Device</string>

@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">تبديل تطبيقات النظام</string>
     <string name="split_cd_clear_apps">مسح التطبيقات المحددة</string>
     <string name="split_empty_apps">لم يتم العثور على تطبيقات مستخدم. اضغط على أيقونة Android أعلاه لتضمين حزم النظام.</string>
+    <string name="split_search_placeholder">البحث في التطبيقات</string>
+    <string name="split_cd_clear_search">مسح بحث التطبيقات</string>
+    <string name="split_search_empty">لا توجد تطبيقات تطابق البحث.</string>
     <string name="section_account_access">الحساب والوصول</string>
     <string name="settings_end_guest_session">إنهاء جلسة الضيف</string>
     <string name="settings_sign_out_device">تسجيل الخروج من الجهاز</string>

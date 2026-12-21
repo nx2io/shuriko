@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">تغییر وضعیت برنامه‌های سیستمی</string>
     <string name="split_cd_clear_apps">پاک کردن برنامه‌های انتخاب‌شده</string>
     <string name="split_empty_apps">برنامه کاربری یافت نشد. برای افزودن بسته‌های سیستمی روی نماد اندروید در بالا ضربه بزنید.</string>
+    <string name="split_search_placeholder">جستجوی برنامه‌ها</string>
+    <string name="split_cd_clear_search">پاک کردن جستجوی برنامه</string>
+    <string name="split_search_empty">برنامه‌ای با این جستجو یافت نشد.</string>
     <string name="section_account_access">حساب و دسترسی</string>
     <string name="settings_end_guest_session">پایان نشست مهمان</string>
     <string name="settings_sign_out_device">خروج از حساب در دستگاه</string>

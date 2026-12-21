@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">시스템 앱 표시 전환</string>
     <string name="split_cd_clear_apps">선택한 앱 지우기</string>
     <string name="split_empty_apps">사용자 앱을 찾을 수 없습니다. 위의 Android 아이콘을 탭하여 시스템 패키지를 포함하세요.</string>
+    <string name="split_search_placeholder">앱 검색</string>
+    <string name="split_cd_clear_search">앱 검색 지우기</string>
+    <string name="split_search_empty">검색과 일치하는 앱이 없습니다.</string>
     <string name="section_account_access">계정 및 액세스</string>
     <string name="settings_end_guest_session">게스트 세션 종료</string>
     <string name="settings_sign_out_device">기기에서 로그아웃</string>

@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">Alternar apps del sistema</string>
     <string name="split_cd_clear_apps">Limpiar selección de apps</string>
     <string name="split_empty_apps">No se encontraron apps de usuario. Toca el icono de Android arriba para incluir paquetes del sistema.</string>
+    <string name="split_search_placeholder">Buscar apps</string>
+    <string name="split_cd_clear_search">Borrar búsqueda de apps</string>
+    <string name="split_search_empty">Ninguna app coincide con la búsqueda.</string>
     <string name="section_account_access">CUENTA Y ACCESO</string>
     <string name="settings_end_guest_session">Finalizar Sesión de Invitado</string>
     <string name="settings_sign_out_device">Cerrar Sesión en el Dispositivo</string>

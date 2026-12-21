@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">Показать системные приложения</string>
     <string name="split_cd_clear_apps">Очистить выбранные приложения</string>
     <string name="split_empty_apps">Пользовательские приложения не найдены. Нажмите на значок Android выше для показа системных пакетов.</string>
+    <string name="split_search_placeholder">Поиск приложений</string>
+    <string name="split_cd_clear_search">Очистить поиск приложений</string>
+    <string name="split_search_empty">Нет приложений по вашему запросу.</string>
     <string name="section_account_access">АККАУНТ И ДОСТУП</string>
     <string name="settings_end_guest_session">Завершить Гостевую Сессию</string>
     <string name="settings_sign_out_device">Выйти на Устройстве</string>

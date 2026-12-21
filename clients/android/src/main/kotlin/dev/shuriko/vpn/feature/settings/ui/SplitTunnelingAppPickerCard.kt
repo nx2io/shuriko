@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -21,8 +22,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material3.Icon
@@ -30,24 +37,34 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.settings.model.InstalledAppInfo
 import dev.shuriko.vpn.feature.settings.model.SplitTunnelingMode
+import dev.shuriko.vpn.feature.settings.model.filterSplitTunnelApps
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -63,12 +80,19 @@ internal fun SplitTunnelAppsCard(
 ) {
     val colors = ShurikoTheme.colors
     val dimens = ShurikoTheme.dimens
-
-    val visibleApps = remember(installedApps, showSystemApps, selectedPackages) {
-        if (showSystemApps) {
-            installedApps
-        } else {
-            installedApps.filter { !it.isSystemApp || it.packageName in selectedPackages }
+    var appQuery by remember { mutableStateOf("") }
+    val visibleApps = remember(installedApps, showSystemApps, selectedPackages, appQuery) {
+        filterSplitTunnelApps(
+            apps = installedApps,
+            showSystemApps = showSystemApps,
+            selectedPackages = selectedPackages,
+            query = appQuery,
+        )
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(appQuery) {
+        if (appQuery.isNotBlank() && visibleApps.isNotEmpty()) {
+            listState.scrollToItem(0)
         }
     }
 
@@ -177,6 +201,14 @@ internal fun SplitTunnelAppsCard(
 
         Spacer(Modifier.height(dimens.md))
 
+        SplitTunnelAppSearchField(
+            query = appQuery,
+            onQueryChange = { appQuery = it },
+            modifier = Modifier.padding(horizontal = dimens.cardPadding),
+        )
+
+        Spacer(Modifier.height(dimens.md))
+
         if (visibleApps.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -185,13 +217,16 @@ internal fun SplitTunnelAppsCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = stringResource(R.string.split_empty_apps),
+                    text = stringResource(
+                        if (appQuery.isBlank()) R.string.split_empty_apps else R.string.split_search_empty,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                 )
             }
         } else {
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = dimens.splitAppListMaxHeight),
@@ -210,6 +245,98 @@ internal fun SplitTunnelAppsCard(
             }
         }
     }
+}
+
+@Composable
+private fun SplitTunnelAppSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ShurikoTheme.colors
+    val dimens = ShurikoTheme.dimens
+    val focusManager = LocalFocusManager.current
+    val placeholder = stringResource(R.string.split_search_placeholder)
+    val clearSearchLabel = stringResource(R.string.split_cd_clear_search)
+    var searchFocused by remember { mutableStateOf(false) }
+
+    BasicTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
+        cursorBrush = SolidColor(colors.crimson),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(dimens.searchBarHeight)
+            .clip(MaterialTheme.shapes.medium)
+            .background(colors.surfaceLow)
+            .border(
+                width = if (searchFocused) dimens.activeBorder else dimens.hairlineBorder,
+                color = if (searchFocused) colors.crimson else colors.borderSubtle,
+                shape = MaterialTheme.shapes.medium,
+            )
+            .onFocusChanged { searchFocused = it.isFocused }
+            .semantics { contentDescription = placeholder }
+            .padding(
+                horizontal = dimens.lg,
+                vertical = dimens.searchBarVerticalPadding,
+            )
+            .testTag("split_tunnel_app_search"),
+        decorationBox = { innerTextField ->
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = null,
+                    tint = if (searchFocused) colors.crimson else colors.textMuted,
+                    modifier = Modifier.size(dimens.searchBarIconSize),
+                )
+                Spacer(Modifier.width(dimens.searchBarIconGap))
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    innerTextField()
+                }
+                if (query.isNotEmpty()) {
+                    Spacer(Modifier.width(dimens.xs))
+                    Box(
+                        modifier = Modifier
+                            .size(dimens.searchBarClearButtonSize)
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .clickable(
+                                role = Role.Button,
+                                onClickLabel = clearSearchLabel,
+                                onClick = { onQueryChange("") },
+                            )
+                            .testTag("split_tunnel_app_search_clear"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Clear,
+                            contentDescription = clearSearchLabel,
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(dimens.searchBarClearIconSize),
+                        )
+                    }
+                }
+            }
+        },
+    )
 }
 
 @Composable

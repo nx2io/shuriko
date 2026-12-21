@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">システムアプリの表示切替</string>
     <string name="split_cd_clear_apps">選択したアプリをクリア</string>
     <string name="split_empty_apps">ユーザーアプリが見つかりません。上のAndroidアイコンをタップしてシステムアプリを表示できます。</string>
+    <string name="split_search_placeholder">アプリを検索</string>
+    <string name="split_cd_clear_search">アプリ検索をクリア</string>
+    <string name="split_search_empty">一致するアプリがありません。</string>
     <string name="section_account_access">アカウントとアクセス</string>
     <string name="settings_end_guest_session">ゲストセッションを終了</string>
     <string name="settings_sign_out_device">このデバイスからサインアウト</string>

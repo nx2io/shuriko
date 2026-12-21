@@ -193,3 +193,27 @@ data class InstalledAppInfo(
     val label: String,
     val isSystemApp: Boolean,
 )
+
+/**
+ * Apps shown in the split-tunnel picker. System packages stay hidden unless the user
+ * asks for them, except packages already selected. A non-blank query matches the
+ * visible label or the package name.
+ */
+fun filterSplitTunnelApps(
+    apps: List<InstalledAppInfo>,
+    showSystemApps: Boolean,
+    selectedPackages: Set<String>,
+    query: String,
+): List<InstalledAppInfo> {
+    val visible = if (showSystemApps) {
+        apps
+    } else {
+        apps.filter { !it.isSystemApp || it.packageName in selectedPackages }
+    }
+    val needle = query.trim()
+    if (needle.isEmpty()) return visible
+    return visible.filter { app ->
+        app.label.contains(needle, ignoreCase = true) ||
+            app.packageName.contains(needle, ignoreCase = true)
+    }
+}

@@ -269,6 +269,9 @@
     <string name="split_cd_toggle_system">सिस्टम ऐप्स टॉगल करें</string>
     <string name="split_cd_clear_apps">चयनित ऐप्स साफ़ करें</string>
     <string name="split_empty_apps">कोई उपयोगकर्ता ऐप नहीं मिला। सिस्टम पैकेज शामिल करने के लिए ऊपर Android आइकन पर टैप करें।</string>
+    <string name="split_search_placeholder">ऐप खोजें</string>
+    <string name="split_cd_clear_search">ऐप खोज साफ़ करें</string>
+    <string name="split_search_empty">आपकी खोज से कोई ऐप मेल नहीं खाता।</string>
     <string name="section_account_access">खाता और एक्सेस</string>
     <string name="settings_end_guest_session">अतिथि सत्र समाप्त करें</string>
     <string name="settings_sign_out_device">डिवाइस से साइन आउट करें</string>
