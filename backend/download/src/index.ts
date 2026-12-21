@@ -28,13 +28,6 @@ const server = Bun.serve({
     port: PORT,
     hostname: '0.0.0.0',
     async fetch(req) {
-        const host = req.headers.get('host') ?? '';
-        const hostname = host.split(':')[0];
-
-        if (hostname !== ALLOWED_HOST) {
-            return new Response('Not Found', { status: 404 });
-        }
-
         const url = new URL(req.url);
         const key = url.pathname.replace(/^\/+/, '');
 
@@ -43,6 +36,13 @@ const server = Bun.serve({
                 status: 200,
                 headers: { 'content-type': 'application/json' },
             });
+        }
+
+        const host = req.headers.get('host') ?? '';
+        const hostname = host.split(':')[0];
+
+        if (hostname !== ALLOWED_HOST) {
+            return new Response('Not Found', { status: 404 });
         }
 
         const s3file = client.file(key);
