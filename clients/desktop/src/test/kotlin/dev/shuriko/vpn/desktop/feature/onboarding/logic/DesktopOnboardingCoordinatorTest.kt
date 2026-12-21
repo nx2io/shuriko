@@ -3,7 +3,6 @@ package dev.shuriko.vpn.desktop.feature.onboarding.logic
 import dev.shuriko.vpn.connect.DesktopWgInstallResult
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthMode
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopOnboardingStep
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnUseCase
@@ -95,12 +94,6 @@ class DesktopOnboardingCoordinatorTest {
                 guestStatus = 201
                 coordinator.completeOnboardingFree()
                 DesktopTestFixtures.awaitCondition { enteredHome.get() == 1 && uiState.value.isGuest }
-
-                // Layout chooser persists
-                coordinator.confirmHomeLayoutChoice(DesktopHomeViewMode.SIMPLE)
-                assertEquals(DesktopHomeViewMode.SIMPLE, settings.homeViewMode)
-                assertTrue(settings.homeLayoutChosen)
-                assertFalse(uiState.value.showHomeLayoutChooser)
             } finally {
                 scope.cancel()
             }

@@ -23,7 +23,6 @@ import dev.shuriko.vpn.desktop.core.ui.craft.DesktopActionButton
 import dev.shuriko.vpn.desktop.core.ui.craft.DesktopButtonTier
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
 import dev.shuriko.vpn.desktop.feature.auth.ui.DesktopUpgradeGuestModal
-import dev.shuriko.vpn.desktop.feature.home.ui.DesktopHomeLayoutChooserModal
 import dev.shuriko.vpn.desktop.feature.home.ui.DesktopQuotaExceededModal
 import dev.shuriko.vpn.desktop.feature.home.ui.DesktopVpnDisclosureModal
 import dev.shuriko.vpn.desktop.feature.servers.ui.DesktopServerOverlaySheet
@@ -54,13 +53,6 @@ internal fun DesktopModalsHost(
             onDismiss = { controller.setServerSheetVisible(false) },
         )
     }
-
-    // First-launch Home Layout Chooser Modal
-    DesktopHomeLayoutChooserModal(
-        visible = uiState.screen == DesktopScreen.HOME && uiState.showHomeLayoutChooser,
-        initialMode = uiState.homeViewMode,
-        onConfirmMode = controller::confirmHomeLayoutChoice,
-    )
 
     // Prominent VPN Disclosure Modal prior to first connect
     DesktopVpnDisclosureModal(

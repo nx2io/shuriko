@@ -2,7 +2,6 @@ package dev.shuriko.vpn.desktop.feature.settings.ui
 
 import androidx.compose.runtime.Composable
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
@@ -14,7 +13,6 @@ internal fun DesktopSettingsAppearanceSection(
     onToggleSection: (ExpandedSettingSection) -> Unit,
     onCollapse: () -> Unit,
     onSelectThemeMode: (DesktopThemeMode) -> Unit,
-    onSelectHomeViewMode: (DesktopHomeViewMode) -> Unit,
     onSelectAppLanguage: (DesktopAppLanguage) -> Unit,
 ) {
     SettingsSectionLabel(desktopString("section_appearance"))
@@ -39,48 +37,6 @@ internal fun DesktopSettingsAppearanceSection(
                     testTag = "settings_theme_${option.storageKey}",
                 )
             }
-        }
-
-        SettingsDivider()
-
-        val layoutLabel = if (uiState.homeViewMode == DesktopHomeViewMode.MAP) {
-            desktopString("home_mode_map")
-        } else {
-            desktopString("home_mode_simple")
-        }
-        val layoutDesc = if (uiState.homeViewMode == DesktopHomeViewMode.MAP) {
-            desktopString("home_mode_map_desc")
-        } else {
-            desktopString("home_mode_simple_desc")
-        }
-        ExpandableSettingRow(
-            title = desktopString("settings_home_layout_title"),
-            value = layoutLabel,
-            description = layoutDesc,
-            expanded = expanded == ExpandedSettingSection.HOME_LAYOUT,
-            onClick = { onToggleSection(ExpandedSettingSection.HOME_LAYOUT) },
-            testTag = "settings_home_layout_row",
-        ) {
-            RadioOptionItem(
-                title = desktopString("layout_onboarding_map_title"),
-                description = desktopString("home_mode_map_desc"),
-                selected = uiState.homeViewMode == DesktopHomeViewMode.MAP,
-                onClick = {
-                    onSelectHomeViewMode(DesktopHomeViewMode.MAP)
-                    onCollapse()
-                },
-                testTag = "settings_layout_map",
-            )
-            RadioOptionItem(
-                title = desktopString("layout_onboarding_simple_title"),
-                description = desktopString("home_mode_simple_desc"),
-                selected = uiState.homeViewMode == DesktopHomeViewMode.SIMPLE,
-                onClick = {
-                    onSelectHomeViewMode(DesktopHomeViewMode.SIMPLE)
-                    onCollapse()
-                },
-                testTag = "settings_layout_simple",
-            )
         }
 
         SettingsDivider()

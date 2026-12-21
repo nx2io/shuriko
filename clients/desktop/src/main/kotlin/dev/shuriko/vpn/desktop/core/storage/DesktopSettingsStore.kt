@@ -3,7 +3,6 @@ package dev.shuriko.vpn.desktop.core.storage
 import dev.shuriko.vpn.connect.DesktopSecretCipher
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
 import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
@@ -66,6 +65,13 @@ class DesktopSettingsStore(
             secretStore.put(key, value)
         }
     }
+
+    init {
+        // Simple home is gone. Drop any saved layout choice so it cannot return.
+        prefs.remove(KEY_HOME_VIEW_MODE)
+        prefs.remove(KEY_HOME_LAYOUT_CHOSEN)
+    }
+
     val deviceId: String
         get() {
             val existing = prefs.getString(KEY_DEVICE_ID, null)
@@ -80,14 +86,6 @@ class DesktopSettingsStore(
     var onboardingCompleted: Boolean
         get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
         set(value) = prefs.putBoolean(KEY_ONBOARDING_COMPLETED, value)
-
-    var homeLayoutChosen: Boolean
-        get() = prefs.getBoolean(KEY_HOME_LAYOUT_CHOSEN, false)
-        set(value) = prefs.putBoolean(KEY_HOME_LAYOUT_CHOSEN, value)
-
-    var homeViewMode: DesktopHomeViewMode
-        get() = DesktopHomeViewMode.fromKey(prefs.getString(KEY_HOME_VIEW_MODE, DesktopHomeViewMode.MAP.storageKey))
-        set(value) = prefs.putString(KEY_HOME_VIEW_MODE, value.storageKey)
 
     var appLanguage: DesktopAppLanguage
         get() = DesktopAppLanguage.fromTag(prefs.getString(KEY_APP_LANGUAGE, ""))
@@ -383,7 +381,6 @@ class DesktopSettingsStore(
 
     fun resetSettingsToDefaults() {
         themeMode = DesktopThemeMode.SYSTEM
-        homeViewMode = DesktopHomeViewMode.MAP
         appLanguage = DesktopAppLanguage.SYSTEM
         vpnProtocol = DesktopVpnProtocolOption.AUTOMATIC
         localNetworkOption = DesktopLocalNetworkOption.REACHABLE

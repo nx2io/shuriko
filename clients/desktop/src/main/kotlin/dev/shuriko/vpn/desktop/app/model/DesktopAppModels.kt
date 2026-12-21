@@ -62,8 +62,6 @@ data class DesktopAppUiState(
     val wireGuardInstallMessage: String? = null,
     val wireGuardInstallError: Boolean = false,
     val showWireGuardInstallModal: Boolean = false,
-    val homeViewMode: DesktopHomeViewMode = DesktopHomeViewMode.MAP,
-    val showHomeLayoutChooser: Boolean = false,
     val showVpnDisclosure: Boolean = false,
     val showQuotaExceededModal: Boolean = false,
     val showServerSheet: Boolean = false,

@@ -2,7 +2,6 @@ package dev.shuriko.vpn.desktop.app
 
 import dev.shuriko.vpn.connect.BillingInterval
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthMode
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopOnboardingStep
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
@@ -20,7 +19,6 @@ import kotlinx.coroutines.runBlocking
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DesktopAppControllerTest {
@@ -41,7 +39,6 @@ class DesktopAppControllerTest {
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             )
             assertEquals(DesktopScreen.ONBOARDING, c1.uiState.value.screen)
-            assertFalse(c1.uiState.value.showHomeLayoutChooser)
             c1.shutdown()
 
             // 2. Onboarding completed, logged out -> AUTH
@@ -54,11 +51,10 @@ class DesktopAppControllerTest {
             assertEquals(DesktopScreen.AUTH, c2.uiState.value.screen)
             c2.shutdown()
 
-            // 3. Signed in, layout not yet chosen -> HOME + layout chooser
+            // 3. Signed in -> HOME, map only
             val s3 = DesktopTestFixtures.createSettingsStore().apply {
                 onboardingCompleted = true
                 sessionToken = "tok-123"
-                homeLayoutChosen = false
             }
             val c3 = DesktopAppController(
                 client = DesktopTestFixtures.createTestVpnClient(apiBase = srv.baseUrl, settingsStore = s3),
@@ -66,7 +62,6 @@ class DesktopAppControllerTest {
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             )
             assertEquals(DesktopScreen.HOME, c3.uiState.value.screen)
-            assertTrue(c3.uiState.value.showHomeLayoutChooser)
             c3.shutdown()
         }
     }
@@ -103,11 +98,9 @@ class DesktopAppControllerTest {
             assertTrue(DesktopVpnUseCase.PRIVACY in controller.uiState.value.selectedUseCases)
 
             controller.setThemeMode(DesktopThemeMode.DARK)
-            controller.setHomeViewMode(DesktopHomeViewMode.SIMPLE)
             controller.setVpnProtocol(DesktopVpnProtocolOption.VLESS)
             controller.selectBillingInterval(BillingInterval.MONTHLY)
             assertEquals(DesktopThemeMode.DARK, controller.uiState.value.themeMode)
-            assertEquals(DesktopHomeViewMode.SIMPLE, controller.uiState.value.homeViewMode)
             assertEquals(DesktopVpnProtocolOption.VLESS, controller.uiState.value.vpnProtocol)
             assertEquals(BillingInterval.MONTHLY, controller.uiState.value.selectedBillingInterval)
 

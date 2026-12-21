@@ -2,7 +2,6 @@ package dev.shuriko.vpn.desktop.feature.onboarding.logic
 
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthMode
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopOnboardingStep
 import dev.shuriko.vpn.desktop.app.model.DesktopProPlansState
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
@@ -149,17 +148,6 @@ class DesktopOnboardingCoordinator(
                 screen = DesktopScreen.ONBOARDING,
                 onboardingStep = DesktopOnboardingStep.VALUE_PROP,
                 authError = null,
-            )
-        }
-    }
-
-    fun confirmHomeLayoutChoice(mode: DesktopHomeViewMode) {
-        client.homeViewMode = mode
-        client.homeLayoutChosen = true
-        uiState.update {
-            it.copy(
-                homeViewMode = mode,
-                showHomeLayoutChooser = false,
             )
         }
     }

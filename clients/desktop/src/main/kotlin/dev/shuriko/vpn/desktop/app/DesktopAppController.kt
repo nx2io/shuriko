@@ -4,7 +4,6 @@ import dev.shuriko.vpn.connect.BillingInterval
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthMode
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopOnboardingStep
 import dev.shuriko.vpn.desktop.app.model.DesktopProPlansState
@@ -54,8 +53,6 @@ class DesktopAppController(
             screen = initialScreen,
             selectedUseCases = client.selectedUseCases,
             wireGuardInstalled = false,
-            homeViewMode = client.homeViewMode,
-            showHomeLayoutChooser = initialScreen == DesktopScreen.HOME && !client.homeLayoutChosen,
             appLanguage = client.appLanguage,
             themeMode = client.themeMode,
             email = client.email,
@@ -145,10 +142,7 @@ class DesktopAppController(
 
     private fun enterHome() {
         _uiState.update {
-            it.copy(
-                screen = DesktopScreen.HOME,
-                showHomeLayoutChooser = !client.homeLayoutChosen,
-            )
+            it.copy(screen = DesktopScreen.HOME)
         }
         refreshServers()
         syncBillingAndQuota()
@@ -201,7 +195,6 @@ class DesktopAppController(
     fun completeOnboardingFree() = onboardingCoordinator.completeOnboardingFree()
     fun openLoginFromOnboarding() = onboardingCoordinator.openLoginFromOnboarding()
     fun backToOnboarding() = onboardingCoordinator.backToOnboarding()
-    fun confirmHomeLayoutChoice(mode: DesktopHomeViewMode) = onboardingCoordinator.confirmHomeLayoutChoice(mode)
 
     // Authentication & Account lifecycle
     fun setAuthMode(mode: DesktopAuthMode) = authCoordinator.setAuthMode(mode)
@@ -243,7 +236,6 @@ class DesktopAppController(
 
     // Settings
     fun setThemeMode(mode: DesktopThemeMode) = settingsCoordinator.setThemeMode(mode)
-    fun setHomeViewMode(mode: DesktopHomeViewMode) = settingsCoordinator.setHomeViewMode(mode)
     fun setAppLanguage(language: DesktopAppLanguage) = settingsCoordinator.setAppLanguage(language)
     fun setKillSwitch(enabled: Boolean) = settingsCoordinator.setKillSwitch(enabled)
     fun setVpnProtocol(option: DesktopVpnProtocolOption) = settingsCoordinator.setVpnProtocol(option)

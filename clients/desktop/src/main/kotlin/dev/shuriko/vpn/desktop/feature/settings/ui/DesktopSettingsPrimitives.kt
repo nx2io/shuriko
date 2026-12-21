@@ -43,7 +43,6 @@ import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
 internal enum class ExpandedSettingSection {
     NONE,
     THEME,
-    HOME_LAYOUT,
     LANGUAGE,
     PROTOCOL,
     LOCAL_NETWORK,
