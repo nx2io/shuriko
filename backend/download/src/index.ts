@@ -38,6 +38,13 @@ const server = Bun.serve({
         const url = new URL(req.url);
         const key = url.pathname.replace(/^\/+/, '');
 
+        if (key === 'healthz') {
+            return new Response(JSON.stringify({ ok: true }), {
+                status: 200,
+                headers: { 'content-type': 'application/json' },
+            });
+        }
+
         const s3file = client.file(key);
 
         if (!(await s3file.exists())) {
