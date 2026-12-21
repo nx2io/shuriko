@@ -38,6 +38,7 @@ import dev.shuriko.vpn.core.platform.CountryLocaleFormatter
 import dev.shuriko.vpn.core.tunnel.ConnectionPhase
 import dev.shuriko.vpn.core.ui.components.LatencyBadge
 import dev.shuriko.vpn.core.ui.components.LoadIndicator
+import dev.shuriko.vpn.core.ui.components.localizedLocationDetail
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.home.model.HomeServer
 import dev.shuriko.vpn.feature.servers.ui.CountryFlagBadge
@@ -133,7 +134,7 @@ fun MapNodeDetailPopup(
                     }
                     Spacer(Modifier.height(dimens.xxs))
                     Text(
-                        text = node.locationDetail,
+                        text = localizedLocationDetail(node.region, node.displayName),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.textMuted,
                         maxLines = 1,

@@ -473,15 +473,6 @@
   .cursor-pointer {
     cursor: pointer;
   }
-  .snap-x {
-    scroll-snap-type: x var(--tw-scroll-snap-strictness);
-  }
-  .snap-mandatory {
-    --tw-scroll-snap-strictness: mandatory;
-  }
-  .snap-start {
-    scroll-snap-align: start;
-  }
   .list-none {
     list-style-type: none;
   }
@@ -502,9 +493,6 @@
   }
   .flex-col {
     flex-direction: column;
-  }
-  .flex-nowrap {
-    flex-wrap: nowrap;
   }
   .flex-wrap {
     flex-wrap: wrap;
@@ -931,9 +919,6 @@
   .pt-10 {
     padding-top: calc(var(--spacing) * 10);
   }
-  .pt-14 {
-    padding-top: calc(var(--spacing) * 14);
-  }
   .pt-22 {
     padding-top: calc(var(--spacing) * 22);
   }
@@ -1352,6 +1337,9 @@
     .sm\:h-auto {
       height: auto;
     }
+    .sm\:min-h-screen {
+      min-height: 100vh;
+    }
     .sm\:w-80 {
       width: calc(var(--spacing) * 80);
     }
@@ -1445,6 +1433,9 @@
     }
     .sm\:py-24 {
       padding-block: calc(var(--spacing) * 24);
+    }
+    .sm\:pt-14 {
+      padding-top: calc(var(--spacing) * 14);
     }
     .sm\:pt-16 {
       padding-top: calc(var(--spacing) * 16);
@@ -1986,11 +1977,6 @@ html, body {
   syntax: "*";
   inherits: false;
 }
-@property --tw-scroll-snap-strictness {
-  syntax: "*";
-  inherits: false;
-  initial-value: proximity;
-}
 @property --tw-divide-x-reverse {
   syntax: "*";
   inherits: false;
@@ -2123,7 +2109,6 @@ html, body {
       --tw-rotate-z: initial;
       --tw-skew-x: initial;
       --tw-skew-y: initial;
-      --tw-scroll-snap-strictness: proximity;
       --tw-divide-x-reverse: 0;
       --tw-border-style: solid;
       --tw-divide-y-reverse: 0;

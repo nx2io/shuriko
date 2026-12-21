@@ -16,6 +16,7 @@ import androidx.compose.ui.window.rememberWindowState
 import dev.shuriko.vpn.desktop.app.DesktopAppController
 import dev.shuriko.vpn.desktop.app.ShurikoDesktopApp
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
+import dev.shuriko.vpn.desktop.core.i18n.DesktopStringsLoader
 import dev.shuriko.vpn.desktop.core.platform.DesktopTrayHost
 import dev.shuriko.vpn.desktop.core.platform.ShurikoTrayIconPainter
 import dev.shuriko.vpn.desktop.core.platform.applyDesktopAppWindowIcon
@@ -43,7 +44,13 @@ fun main() = application {
     val isConnected = uiState.connectionPhase == DesktopConnectionPhase.ACTIVE
     val isBusy = uiState.connectionPhase == DesktopConnectionPhase.PREPARING ||
         uiState.connectionPhase == DesktopConnectionPhase.STARTING
+    val appLanguage = uiState.appLanguage
+    val trayBundle = remember(appLanguage) { DesktopStringsLoader.loadBundle(appLanguage) }
     val activeServer = controller.effectiveSelectedServer(uiState)
+    val activeServerCountryName = activeServer?.localizedCountryName(
+        trayBundle.locale,
+        trayBundle.get("home_local_relay"),
+    )
     val appWindowIconPainter = remember { loadDesktopAppIconPainter() }
     val trayIconPainter = remember(isConnected, isBusy) {
         ShurikoTrayIconPainter(connected = isConnected, connecting = isBusy)
@@ -59,12 +66,13 @@ fun main() = application {
     }
 
     DesktopTrayHost(
+        appLanguage = appLanguage,
         traySupported = traySupported,
         iconPainter = trayIconPainter,
         isWindowVisible = isWindowVisible,
         isConnected = isConnected,
         isBusy = isBusy,
-        activeServerCountryName = activeServer?.countryName,
+        activeServerCountryName = activeServerCountryName,
         onToggleWindowVisibility = { isWindowVisible = !isWindowVisible },
         onShowWindow = { isWindowVisible = true },
         onQuickConnect = controller::quickConnect,

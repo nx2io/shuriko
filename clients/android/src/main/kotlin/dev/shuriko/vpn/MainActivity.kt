@@ -1,6 +1,7 @@
 package dev.shuriko.vpn
 
 import android.app.Activity
+import android.content.Context
 import android.net.VpnService
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -23,16 +24,28 @@ import dev.shuriko.vpn.app.VpnAppViewModel
 import dev.shuriko.vpn.core.billing.RevenueCatBilling
 import dev.shuriko.vpn.core.billing.StripeBilling
 import dev.shuriko.vpn.core.tunnel.VpnConnectionViewModel
+import dev.shuriko.vpn.core.ui.theme.AppLanguage
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        val prefs = newBase.getSharedPreferences("vpn", Context.MODE_PRIVATE)
+        val appLanguage = AppLanguage.fromKey(prefs.getString("appLanguage", AppLanguage.SYSTEM.storageKey))
+        super.attachBaseContext(AppLanguage.createLocalizedContext(newBase, appLanguage))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         val tunnelViewModel = ViewModelProvider(this)[VpnConnectionViewModel::class.java]
         val appViewModel = ViewModelProvider(this)[VpnAppViewModel::class.java]
+
+        // One startup screen: hold the system splash until the map cache and catalog are ready.
+        splashScreen.setKeepOnScreenCondition {
+            appViewModel.uiState.value.isAppLaunching
+        }
 
         tunnelViewModel.killSwitch = appViewModel.uiState.value.killSwitch
 

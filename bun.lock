@@ -21,6 +21,10 @@
         "zod": "^4.6.6",
       },
     },
+    "backend/download": {
+      "name": "@vpn/download",
+      "version": "0.1.0",
+    },
     "backend/node-agent": {
       "name": "@vpn/node-agent",
       "version": "0.1.0",
@@ -279,6 +283,8 @@
     "@unhead/schema": ["@unhead/schema@1.11.21", "", { "dependencies": { "hookable": "^5.5.3", "zhead": "^2.2.4" } }, "sha512-ZVJM11z42obYHRTaJkLv91WaqIcjzA8fm4sh6JRgp3wFazdiCljQdgc2XmhxMlVWzwvVdAIeEcAfdbEVye3j1A=="],
 
     "@vpn/api": ["@vpn/api@workspace:backend/api"],
+
+    "@vpn/download": ["@vpn/download@workspace:backend/download"],
 
     "@vpn/landing": ["@vpn/landing@workspace:web/landing"],
 

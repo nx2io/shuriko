@@ -5,13 +5,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
-import { COLORS, FONTS, FONTS_DIR, type LogoSvgData, MARKETING_DIR, REPO_ROOT } from '@studio/tokens.mjs';
+import { COLORS, FONTS, FONTS_DIR, type LogoSvgData, REPO_ROOT } from '@studio/tokens.mjs';
 
 const execFileAsync = promisify(execFile);
 
 export const PLAYSTORE_DIR = join(REPO_ROOT, 'clients', 'android', 'playstore');
-export const BG_LIGHT_16X9_URL = pathToFileURL(join(MARKETING_DIR, 'shuriko_asanoha_light_16x9.png')).href;
-export const BG_LIGHT_9X16_URL = pathToFileURL(join(MARKETING_DIR, 'shuriko_asanoha_light_9x16.png')).href;
 export const LOGO_DARK_BG = '#1C2327';
 
 const CHROMIUM_BIN = '/usr/bin/chromium';
@@ -247,7 +245,7 @@ export const ICONS = {
         `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4"/><path d="m5 11 7-7 7 7"/></svg>`,
 };
 
-export function baseStyles(width: number, height: number, bgUrl: string): string {
+export function baseStyles(width: number, height: number): string {
     const p = COLORS.light;
     return `
         ${fontFaceCss()}
@@ -262,10 +260,6 @@ export function baseStyles(width: number, height: number, bgUrl: string): string
             height: ${height}px;
             overflow: hidden;
             background-color: ${p.canvas};
-            background-image: url('${bgUrl}');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
             font-family: '${FONTS.sans}', sans-serif;
             color: ${p.textPrimary};
             position: relative;
@@ -316,7 +310,7 @@ export function renderSlideShell({
 <head>
 <meta charset="UTF-8" />
 <style>
-${baseStyles(W, H, BG_LIGHT_9X16_URL)}
+${baseStyles(W, H)}
 .canvas {
     width: ${W}px;
     height: ${H}px;

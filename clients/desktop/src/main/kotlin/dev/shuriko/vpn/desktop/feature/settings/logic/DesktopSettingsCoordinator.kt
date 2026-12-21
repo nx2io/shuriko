@@ -3,7 +3,6 @@ package dev.shuriko.vpn.desktop.feature.settings.logic
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
@@ -23,12 +22,6 @@ class DesktopSettingsCoordinator(
     fun setThemeMode(mode: DesktopThemeMode) {
         client.themeMode = mode
         uiState.update { it.copy(themeMode = mode) }
-    }
-
-    fun setHomeViewMode(mode: DesktopHomeViewMode) {
-        client.homeViewMode = mode
-        client.homeLayoutChosen = true
-        uiState.update { it.copy(homeViewMode = mode) }
     }
 
     fun setAppLanguage(language: DesktopAppLanguage) {
@@ -73,7 +66,6 @@ class DesktopSettingsCoordinator(
         uiState.update {
             it.copy(
                 themeMode = client.themeMode,
-                homeViewMode = client.homeViewMode,
                 appLanguage = client.appLanguage,
                 killSwitch = client.killSwitch,
                 vpnProtocol = client.vpnProtocol,

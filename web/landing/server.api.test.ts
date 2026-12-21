@@ -39,7 +39,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
         expect(body.ssr).toBe('react-19');
     });
 
-    test('GET /api/status returns 13 exit nodes and 5 client platforms', async () => {
+    test('GET /api/status returns 14 exit nodes and 5 client platforms', async () => {
         const response = await fetch(`${ctx.baseUrl}/api/status`);
         expect(response.status).toBe(200);
         const body = (await response.json()) as {
@@ -47,7 +47,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
             platforms: unknown[];
             freeAllowance: string;
         };
-        expect(body.nodes).toHaveLength(13);
+        expect(body.nodes).toHaveLength(14);
         expect(body.platforms).toHaveLength(5);
         expect(body.freeAllowance).toBe('2 GB / month');
     });
@@ -114,6 +114,76 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 });
             },
         );
+    });
+
+    test('GET / and /download list every published package and leave a null iOS URL unavailable', async () => {
+        const index = {
+            version: '2.1.1-exp.1',
+            channel: 'beta',
+            downloads: {
+                android: [
+                    {
+                        label: 'Android APK',
+                        primary_url: 'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
+                        direct_url: 'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
+                        sha256: '299fabc090319f24a66be48ca92c4c4fde78c41dca46860a971e6cfa6fff0d8c',
+                        bytes: 115670904,
+                    },
+                ],
+                ios: [{ label: 'App Store', primary_url: null, direct_url: null, sha256: null, bytes: null }],
+                macos: [
+                    {
+                        label: 'macOS (Apple Silicon)',
+                        primary_url: 'https://dl.shuriko.cc/v2.1.1-exp.1/macos/shuriko-2.1.1-exp.1-arm64.dmg',
+                        sha256: 'a53efbb8068c32e072226aaa73d9800649d97ed46e566b8386af2872e6a5487e',
+                        bytes: 138801960,
+                    },
+                ],
+            },
+        };
+
+        await withTestLandingServer({ releaseCatalog: index }, async ({ baseUrl }) => {
+            const home = await fetch(`${baseUrl}/`);
+            const homeHtml = await home.text();
+            expect(homeHtml).toContain('href="/download/android/apk"');
+            expect(homeHtml).toContain('href="/download/android/play"');
+            expect(homeHtml).not.toContain('https://dl.shuriko.cc/');
+            expect(homeHtml).not.toContain('href="/download/ios"');
+
+            const macPage = await fetch(`${baseUrl}/vpn-for-macos`);
+            expect(await macPage.text()).toContain('macOS (Apple Silicon)');
+
+            const iosPage = await fetch(`${baseUrl}/vpn-for-ios`);
+            const iosHtml = await iosPage.text();
+            expect(iosHtml).toContain('Not available yet');
+            expect(iosHtml).not.toContain('href="/download/ios"');
+
+            const apk = await fetch(`${baseUrl}/download/android/apk`, { redirect: 'manual' });
+            expect(apk.status).toBe(302);
+            expect(apk.headers.get('location')).toBe(
+                'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
+            );
+            expect(apk.headers.get('referrer-policy')).toBe('no-referrer');
+
+            const play = await fetch(`${baseUrl}/download/android/play`, { redirect: 'manual' });
+            expect(play.status).toBe(302);
+            expect(play.headers.get('location')).toContain('play.google.com');
+
+            const mac = await fetch(`${baseUrl}/download/macos/arm64`, { redirect: 'manual' });
+            expect(mac.status).toBe(302);
+            expect(mac.headers.get('location')).toContain('-arm64.dmg');
+
+            const iphone = await fetch(`${baseUrl}/download/ios`, { redirect: 'manual' });
+            expect(iphone.status).toBe(503);
+            const pending = (await iphone.json()) as { status: string; platform: string };
+            expect(pending.status).toBe('pending');
+            expect(pending.platform).toBe('ios');
+
+            const missing = await fetch(`${baseUrl}/download/android/nope`, {
+                headers: { accept: 'application/json' },
+            });
+            expect(missing.status).toBe(404);
+        });
     });
 
     test('POST /api/account-deletion logs tickets, refuses fake password verification without API_BASE_URL, enforces honeypot/rate-limit, and proxies to API_BASE_URL', async () => {

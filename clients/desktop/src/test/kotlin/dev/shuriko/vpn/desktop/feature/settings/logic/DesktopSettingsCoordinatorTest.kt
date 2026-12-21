@@ -3,7 +3,6 @@ package dev.shuriko.vpn.desktop.feature.settings.logic
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
@@ -31,15 +30,12 @@ class DesktopSettingsCoordinatorTest {
         )
 
         coordinator.setThemeMode(DesktopThemeMode.DARK)
-        coordinator.setHomeViewMode(DesktopHomeViewMode.SIMPLE)
         coordinator.setAppLanguage(DesktopAppLanguage.JAPANESE)
         coordinator.setKillSwitch(false)
         coordinator.setVpnProtocol(DesktopVpnProtocolOption.HYSTERIA2)
         coordinator.setDiagnosticsEnabled(true)
 
         assertEquals(DesktopThemeMode.DARK, uiState.value.themeMode)
-        assertEquals(DesktopHomeViewMode.SIMPLE, uiState.value.homeViewMode)
-        assertTrue(client.homeLayoutChosen)
         assertEquals(DesktopAppLanguage.JAPANESE, uiState.value.appLanguage)
         assertFalse(uiState.value.killSwitch)
         assertEquals(DesktopVpnProtocolOption.HYSTERIA2, uiState.value.vpnProtocol)
@@ -59,7 +55,6 @@ class DesktopSettingsCoordinatorTest {
         coordinator.resetSettingsToDefaults()
         assertEquals(3, reconfigures.get())
         assertEquals(DesktopThemeMode.SYSTEM, uiState.value.themeMode)
-        assertEquals(DesktopHomeViewMode.MAP, uiState.value.homeViewMode)
         assertEquals(DesktopAppLanguage.SYSTEM, uiState.value.appLanguage)
         assertTrue(uiState.value.killSwitch)
         assertEquals(DesktopVpnProtocolOption.AUTOMATIC, uiState.value.vpnProtocol)

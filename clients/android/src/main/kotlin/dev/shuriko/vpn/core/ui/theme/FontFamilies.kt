@@ -68,8 +68,13 @@ val PlusJakartaSansFontFamily = FontFamily(
 /** Bundled full variable Noto Sans for Cyrillic (Russian) and extended pan-European scripts. */
 val NotoSansFontFamily = variableFontFamily(R.font.noto_sans)
 
-/** Bundled full variable Noto Sans Arabic for Arabic script (`ar`). */
-val NotoSansArabicFontFamily = variableFontFamily(R.font.noto_sans_arabic)
+/** IBM Plex Sans Arabic — crisp geometric Arabic with full weight coverage for the `ar` locale. */
+val IbmPlexSansArabicFontFamily: FontFamily = FontFamily(
+    Font(R.font.ibm_plex_sans_arabic, FontWeight.Normal),
+    Font(R.font.ibm_plex_sans_arabic_medium, FontWeight.Medium),
+    Font(R.font.ibm_plex_sans_arabic_semibold, FontWeight.SemiBold),
+    Font(R.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
+)
 
 /** Bundled full variable Vazirmatn for Persian / Parsee (`fa`) script. */
 val VazirmatnFontFamily = variableFontFamily(R.font.vazirmatn)
@@ -95,7 +100,7 @@ fun uiFontFamilyForLanguage(languageCode: String): FontFamily {
     val normalized = languageCode.lowercase(Locale.ROOT).substringBefore('-').substringBefore('_')
     return when (normalized) {
         "ru" -> NotoSansFontFamily
-        "ar" -> NotoSansArabicFontFamily
+        "ar" -> IbmPlexSansArabicFontFamily
         "fa" -> VazirmatnFontFamily
         "hi" -> NotoSansDevanagariFontFamily
         "zh" -> NotoSansScFontFamily

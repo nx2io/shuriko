@@ -41,4 +41,15 @@ describe('package-desktop config', () => {
         expect(meta.packageVersion).toMatch(/^\d+\.\d+\.\d+/);
         expect(meta.mainClass).toBe('dev.shuriko.vpn.desktop.MainKt');
     });
+
+    test('readDesktopMetadata prefers a numeric PACKAGE_VERSION from the environment', () => {
+        const previous = process.env.PACKAGE_VERSION;
+        process.env.PACKAGE_VERSION = '9.8.7';
+        try {
+            expect(readDesktopMetadata().packageVersion).toBe('9.8.7');
+        } finally {
+            if (previous === undefined) delete process.env.PACKAGE_VERSION;
+            else process.env.PACKAGE_VERSION = previous;
+        }
+    });
 });

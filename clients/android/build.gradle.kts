@@ -39,14 +39,16 @@ fun resolveSetting(
     default: String,
     injectedProp: String? = null,
 ): String {
-    return providers.gradleProperty(propName).orNull
-        ?.takeIf { it.isNotBlank() }
-        ?: providers.gradleProperty(envName).orNull?.takeIf { it.isNotBlank() }
-        ?: injectedProp?.let { providers.gradleProperty(it).orNull }?.takeIf { it.isNotBlank() }
-        ?: providers.environmentVariable(envName).orNull?.takeIf { it.isNotBlank() }
-        ?: dotEnvValues[envName]?.takeIf { it.isNotBlank() }
-        ?: dotEnvValues[propName]?.takeIf { it.isNotBlank() }
-        ?: default
+    return (
+        providers.gradleProperty(propName).orNull
+            ?.takeIf { it.isNotBlank() }
+            ?: providers.gradleProperty(envName).orNull?.takeIf { it.isNotBlank() }
+            ?: injectedProp?.let { providers.gradleProperty(it).orNull }?.takeIf { it.isNotBlank() }
+            ?: providers.environmentVariable(envName).orNull?.takeIf { it.isNotBlank() }
+            ?: dotEnvValues[envName]?.takeIf { it.isNotBlank() }
+            ?: dotEnvValues[propName]?.takeIf { it.isNotBlank() }
+            ?: default
+        ).trim()
 }
 
 fun resolveKeystoreFile(rawPath: String): File? {
@@ -126,6 +128,46 @@ fun resolveGoogleWebClientIdForFlavor(flavorName: String, expectedPackageName: S
 fun googleWebClientId(flavorName: String, expectedPackageName: String): String =
     quoted(resolveGoogleWebClientIdForFlavor(flavorName, expectedPackageName))
 
+// Keep this formula aligned with scripts/release-version.ts.
+// v2.1.3 -> 2010399, v2.1.3-rc.2 -> 2010302. Stable (99) sorts above pre-releases
+// (1..98) of the same triple, and the next patch sorts above both.
+fun automaticAndroidVersionCode(versionName: String): Int {
+    val match = Regex("""^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.]+))?$""").matchEntire(versionName)
+        ?: throw GradleException(
+            "versionName '$versionName' must look like 2.1.0 or 2.1.0-rc.1",
+        )
+    val major = match.groupValues[1].toInt()
+    val minor = match.groupValues[2].toInt()
+    val patch = match.groupValues[3].toInt()
+    val pre = match.groupValues[4]
+    val preCode = if (pre.isEmpty()) {
+        99
+    } else {
+        val trailing = Regex("""(\d+)$""").find(pre)?.groupValues?.get(1)?.toInt() ?: 1
+        if (trailing !in 1..98) {
+            throw GradleException(
+                "Pre-release '$versionName' must end with a number from 1 to 98",
+            )
+        }
+        trailing
+    }
+    val code = major * 1_000_000 + minor * 10_000 + patch * 100 + preCode
+    if (code <= 0 || code > 2_100_000_000) {
+        throw GradleException("versionCode $code is outside the Play Store range")
+    }
+    return code
+}
+
+val releaseVersionName = resolveSetting("versionName", "APP_VERSION_NAME", "")
+val releaseVersionCodeRaw = resolveSetting("versionCode", "APP_VERSION_CODE", "")
+val resolvedVersionCode = when {
+    releaseVersionCodeRaw.isNotBlank() -> releaseVersionCodeRaw.toIntOrNull()
+        ?: throw GradleException("versionCode '$releaseVersionCodeRaw' is not an integer")
+    releaseVersionName.isNotBlank() -> automaticAndroidVersionCode(releaseVersionName)
+    else -> 6
+}
+val resolvedVersionName = releaseVersionName.ifBlank { "2.0.0" }
+
 // Generate Signed Bundle passes the keystore chosen in the Android Studio dialog
 // as android.injected.signing.* properties. .env / -P values still take priority.
 val releaseKeystorePath = resolveSetting(
@@ -169,8 +211,8 @@ android {
         applicationId = "dev.shuriko.vpn"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "2.0.0"
+        versionCode = resolvedVersionCode
+        versionName = resolvedVersionName
         buildConfigField("String", "LEGAL_BASE_URL", legalBase("https://shuriko.cc"))
         buildConfigField("String", "REVENUECAT_API_KEY", revenueCatApiKey())
         buildConfigField("boolean", "PAYWALL_DISMISSIBLE", paywallDismissible())

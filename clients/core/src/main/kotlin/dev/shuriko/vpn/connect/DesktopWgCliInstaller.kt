@@ -10,6 +10,8 @@ data class DesktopWgInstallResult(
     val installed: Boolean,
     val method: String? = null,
     val message: String,
+    val messageKey: String? = null,
+    val messageArgs: List<Any> = emptyList(),
 )
 
 /**
@@ -35,6 +37,7 @@ class DesktopWgCliInstaller(
                 installed = true,
                 method = "existing",
                 message = "WireGuard CLI is already installed.",
+                messageKey = "desktop_wg_msg_already_installed",
             )
         }
 
@@ -45,6 +48,7 @@ class DesktopWgCliInstaller(
             else -> DesktopWgInstallResult(
                 installed = false,
                 message = "Automatic WireGuard CLI installation is only supported on Windows, Linux, and macOS.",
+                messageKey = "desktop_wg_msg_unsupported_os",
             )
         }
     }
@@ -74,6 +78,7 @@ class DesktopWgCliInstaller(
                     installed = true,
                     method = "winget",
                     message = "WireGuard installed successfully via winget.",
+                    messageKey = "desktop_wg_msg_installed_winget",
                 )
             }
         }
@@ -88,6 +93,7 @@ class DesktopWgCliInstaller(
                     installed = true,
                     method = "choco",
                     message = "WireGuard installed successfully via Chocolatey.",
+                    messageKey = "desktop_wg_msg_installed_choco",
                 )
             }
         }
@@ -113,6 +119,7 @@ class DesktopWgCliInstaller(
                     installed = true,
                     method = "official-installer",
                     message = "WireGuard installed successfully via the official installer.",
+                    messageKey = "desktop_wg_msg_installed_official",
                 )
             }
         }
@@ -121,6 +128,8 @@ class DesktopWgCliInstaller(
             installed = false,
             message = "Could not install WireGuard automatically (tried: ${attempted.joinToString(", ")}). " +
                 "Approve the administrator prompt or install manually from wireguard.com/install.",
+            messageKey = "desktop_wg_msg_install_failed_windows",
+            messageArgs = listOf(attempted.joinToString(", ")),
         )
     }
 
@@ -131,6 +140,7 @@ class DesktopWgCliInstaller(
                 installed = false,
                 message = "No supported Linux package manager found (apt-get, pacman, dnf, zypper, apk, xbps-install). " +
                     "Install wireguard-tools manually and click Re-check.",
+                messageKey = "desktop_wg_msg_linux_no_pkg_manager",
             )
 
         val cmd = if (isRoot) {
@@ -141,6 +151,8 @@ class DesktopWgCliInstaller(
             return DesktopWgInstallResult(
                 installed = false,
                 message = "Administrator elevation (pkexec) is not available. Run: sudo ${pmSpec.humanCommand}",
+                messageKey = "desktop_wg_msg_linux_no_pkexec",
+                messageArgs = listOf(pmSpec.humanCommand),
             )
         }
 
@@ -150,6 +162,8 @@ class DesktopWgCliInstaller(
                 installed = true,
                 method = pmSpec.name,
                 message = "wireguard-tools installed successfully via ${pmSpec.name}.",
+                messageKey = "desktop_wg_msg_installed_linux",
+                messageArgs = listOf(pmSpec.name),
             )
         }
 
@@ -159,6 +173,16 @@ class DesktopWgCliInstaller(
             installed = false,
             message = "Automatic installation via ${pmSpec.name} did not complete$hint. " +
                 "You can also run: sudo ${pmSpec.humanCommand}",
+            messageKey = if (detail != null) {
+                "desktop_wg_msg_linux_incomplete_detail"
+            } else {
+                "desktop_wg_msg_linux_incomplete"
+            },
+            messageArgs = if (detail != null) {
+                listOf(pmSpec.name, detail, pmSpec.humanCommand)
+            } else {
+                listOf(pmSpec.name, pmSpec.humanCommand)
+            },
         )
     }
 
@@ -173,6 +197,7 @@ class DesktopWgCliInstaller(
                     installed = true,
                     method = "homebrew",
                     message = "wireguard-tools installed successfully via Homebrew.",
+                    messageKey = "desktop_wg_msg_installed_homebrew",
                 )
             }
             val detail = out?.stderr?.trim()?.takeIf { it.isNotEmpty() }?.lines()?.lastOrNull()
@@ -181,6 +206,12 @@ class DesktopWgCliInstaller(
                 installed = false,
                 message = "Homebrew installation of wireguard-tools did not complete$hint. " +
                     "Run 'brew install wireguard-tools' in Terminal and click Re-check.",
+                messageKey = if (detail != null) {
+                    "desktop_wg_msg_homebrew_incomplete_detail"
+                } else {
+                    "desktop_wg_msg_homebrew_incomplete"
+                },
+                messageArgs = if (detail != null) listOf(detail) else emptyList(),
             )
         }
 
@@ -207,12 +238,14 @@ class DesktopWgCliInstaller(
                 method = "homebrew-terminal",
                 message = "Opened Terminal to install Homebrew and wireguard-tools. " +
                     "Complete the prompt there, then click Re-check WireGuard Engine.",
+                messageKey = "desktop_wg_msg_homebrew_terminal",
             )
         }
 
         return DesktopWgInstallResult(
             installed = false,
             message = "Homebrew was not found. Install Homebrew from brew.sh, then run 'brew install wireguard-tools'.",
+            messageKey = "desktop_wg_msg_homebrew_not_found",
         )
     }
 

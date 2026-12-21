@@ -13,7 +13,7 @@ const ABOUT_FACTS = [
     },
     {
         label: 'Network Today',
-        value: '13 RAM-only locations online now, with new regions added as we grow',
+        value: '14 RAM-only locations online now, with new regions added as we grow',
     },
     {
         label: 'Try Risk-Free',
@@ -38,7 +38,7 @@ export function AboutSection() {
                     <p className="text-base sm:text-[17px] leading-[1.65] text-text-secondary max-w-[54ch] m-0">
                         We&apos;re a small, independent team. No big investors, no ads, and no
                         selling your data. We keep our prices low because we&apos;re growing, and
-                        we&apos;re honest about where we are. We have 13 server locations today, and
+                        we&apos;re honest about where we are. We have 14 server locations today, and
                         we&apos;re adding more. Try it for one dollar, and if it&apos;s not for you,
                         cancel anytime.
                     </p>

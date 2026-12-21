@@ -2,13 +2,13 @@ package dev.shuriko.vpn.desktop.feature.onboarding.logic
 
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthMode
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopOnboardingStep
 import dev.shuriko.vpn.desktop.app.model.DesktopProPlansState
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnUseCase
 import dev.shuriko.vpn.desktop.app.model.toDesktopQuota
 import dev.shuriko.vpn.desktop.core.DesktopVpnClient
+import dev.shuriko.vpn.desktop.core.i18n.desktopStringFor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,17 +47,23 @@ class DesktopOnboardingCoordinator(
         uiState.update {
             it.copy(
                 wireGuardInstalling = true,
-                wireGuardInstallMessage = "Installing WireGuard CLI engine…",
+                wireGuardInstallMessage = desktopStringFor(
+                    it.appLanguage,
+                    "desktop_wg_installing_message",
+                ),
                 wireGuardInstallError = false,
             )
         }
         scope.launch {
             val result = withContext(ioDispatcher) { client.installWireGuard() }
             uiState.update {
+                val resolvedMessage = result.messageKey?.let { key ->
+                    desktopStringFor(it.appLanguage, key, *result.messageArgs.toTypedArray())
+                } ?: result.message
                 it.copy(
                     wireGuardInstalled = result.installed,
                     wireGuardInstalling = false,
-                    wireGuardInstallMessage = result.message,
+                    wireGuardInstallMessage = resolvedMessage,
                     wireGuardInstallError = !result.installed,
                     showWireGuardInstallModal = if (result.installed) false else it.showWireGuardInstallModal,
                 )
@@ -142,17 +148,6 @@ class DesktopOnboardingCoordinator(
                 screen = DesktopScreen.ONBOARDING,
                 onboardingStep = DesktopOnboardingStep.VALUE_PROP,
                 authError = null,
-            )
-        }
-    }
-
-    fun confirmHomeLayoutChoice(mode: DesktopHomeViewMode) {
-        client.homeViewMode = mode
-        client.homeLayoutChosen = true
-        uiState.update {
-            it.copy(
-                homeViewMode = mode,
-                showHomeLayoutChooser = false,
             )
         }
     }

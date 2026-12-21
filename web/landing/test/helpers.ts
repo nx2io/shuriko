@@ -37,6 +37,7 @@ export function startTestLandingServer(
         hostname: '127.0.0.1',
         dev: false,
         deletionStore: options.deletionStore ?? new MemoryDeletionStore(),
+        releaseIndexUrl: null,
         ...options,
     });
     const baseUrl = `http://127.0.0.1:${handle.port}`;

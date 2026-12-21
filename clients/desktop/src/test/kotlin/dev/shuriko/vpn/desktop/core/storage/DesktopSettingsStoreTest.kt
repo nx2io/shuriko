@@ -1,7 +1,6 @@
 package dev.shuriko.vpn.desktop.core.storage
 
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
@@ -87,7 +86,6 @@ class DesktopSettingsStoreTest {
         assertEquals(1, store.loadSpareTokenPool().size())
 
         store.themeMode = DesktopThemeMode.DARK
-        store.homeViewMode = DesktopHomeViewMode.SIMPLE
         store.appLanguage = DesktopAppLanguage.JAPANESE
         store.vpnProtocol = DesktopVpnProtocolOption.VLESS
         store.killSwitch = false
@@ -96,7 +94,6 @@ class DesktopSettingsStoreTest {
         store.resetSettingsToDefaults()
 
         assertEquals(DesktopThemeMode.SYSTEM, store.themeMode)
-        assertEquals(DesktopHomeViewMode.MAP, store.homeViewMode)
         assertEquals(DesktopAppLanguage.SYSTEM, store.appLanguage)
         assertEquals(DesktopVpnProtocolOption.AUTOMATIC, store.vpnProtocol)
         assertEquals(DesktopLocalNetworkOption.REACHABLE, store.localNetworkOption)
@@ -104,5 +101,17 @@ class DesktopSettingsStoreTest {
         assertTrue(store.killSwitch)
         assertTrue(store.autoSelectServer)
         assertFalse(store.diagnosticsEnabled)
+    }
+
+    @Test
+    fun dropsRetiredHomeLayoutPreferences() {
+        val prefs = InMemoryDesktopPreferencesStore()
+        prefs.putString(DesktopSettingsStore.KEY_HOME_VIEW_MODE, "simple")
+        prefs.putBoolean(DesktopSettingsStore.KEY_HOME_LAYOUT_CHOSEN, true)
+
+        DesktopSettingsStore(prefs)
+
+        assertNull(prefs.getString(DesktopSettingsStore.KEY_HOME_VIEW_MODE, null))
+        assertFalse(prefs.getBoolean(DesktopSettingsStore.KEY_HOME_LAYOUT_CHOSEN, false))
     }
 }

@@ -51,7 +51,15 @@ private val CyrillicFontFamily: FontFamily by lazy { singleScriptFontFamily("fon
 private val JapaneseFontFamily: FontFamily by lazy { singleScriptFontFamily("font/noto_sans_jp.ttf") }
 private val KoreanFontFamily: FontFamily by lazy { singleScriptFontFamily("font/noto_sans_kr.ttf") }
 private val ChineseScFontFamily: FontFamily by lazy { singleScriptFontFamily("font/noto_sans_sc.ttf") }
-private val ArabicFontFamily: FontFamily by lazy { singleScriptFontFamily("font/noto_sans_arabic.ttf") }
+private val ArabicFontFamily: FontFamily by lazy {
+    val fonts = listOfNotNull(
+        safeFont("font/ibm_plex_sans_arabic.ttf", FontWeight.Normal),
+        safeFont("font/ibm_plex_sans_arabic_medium.ttf", FontWeight.Medium),
+        safeFont("font/ibm_plex_sans_arabic_semibold.ttf", FontWeight.SemiBold),
+        safeFont("font/ibm_plex_sans_arabic_bold.ttf", FontWeight.Bold),
+    )
+    if (fonts.isNotEmpty()) FontFamily(fonts) else FontFamily.SansSerif
+}
 private val PersianFontFamily: FontFamily by lazy { singleScriptFontFamily("font/vazirmatn.ttf") }
 private val HindiFontFamily: FontFamily by lazy { singleScriptFontFamily("font/noto_sans_devanagari.ttf") }
 
@@ -66,34 +74,43 @@ internal fun buildDesktopTypography(effectiveLanguage: DesktopAppLanguage): Typo
         DesktopAppLanguage.HINDI -> HindiFontFamily to HindiFontFamily
         else -> LatinDisplayFontFamily to LatinBodyFontFamily
     }
+    val nonLatin = effectiveLanguage != DesktopAppLanguage.ENGLISH &&
+        effectiveLanguage != DesktopAppLanguage.PORTUGUESE &&
+        effectiveLanguage != DesktopAppLanguage.SPANISH &&
+        effectiveLanguage != DesktopAppLanguage.FRENCH &&
+        effectiveLanguage != DesktopAppLanguage.SYSTEM
+    // Non-Latin scripts must use 0 sp letter-spacing to avoid breaking ligatures (Arabic/Persian)
+    // or disrupting glyph spacing in CJK and Devanagari.
+    fun ls(latin: Float) = if (nonLatin) 0.sp else latin.sp
+
     return Typography(
         displayLarge = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 36.sp,
             lineHeight = 42.sp,
-            letterSpacing = (-0.8).sp,
+            letterSpacing = ls(-0.8f),
         ),
         displayMedium = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 30.sp,
             lineHeight = 36.sp,
-            letterSpacing = (-0.5).sp,
+            letterSpacing = ls(-0.5f),
         ),
         headlineLarge = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
             lineHeight = 30.sp,
-            letterSpacing = (-0.3).sp,
+            letterSpacing = ls(-0.3f),
         ),
         headlineMedium = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 20.sp,
             lineHeight = 26.sp,
-            letterSpacing = (-0.2).sp,
+            letterSpacing = ls(-0.2f),
         ),
         titleLarge = TextStyle(
             fontFamily = displayFamily,
@@ -136,21 +153,21 @@ internal fun buildDesktopTypography(effectiveLanguage: DesktopAppLanguage): Typo
             fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
             lineHeight = 18.sp,
-            letterSpacing = 0.2.sp,
+            letterSpacing = ls(0.2f),
         ),
         labelMedium = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 11.sp,
             lineHeight = 15.sp,
-            letterSpacing = 0.9.sp,
+            letterSpacing = ls(0.9f),
         ),
         labelSmall = TextStyle(
             fontFamily = displayFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 10.sp,
             lineHeight = 13.sp,
-            letterSpacing = 0.8.sp,
+            letterSpacing = ls(0.8f),
         ),
     )
 }

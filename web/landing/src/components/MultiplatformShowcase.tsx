@@ -7,7 +7,6 @@ import {
     CheckCircle2,
     Clock,
     Copy,
-    Download,
     Laptop,
     PackageCheck,
     ShieldCheck,
@@ -19,14 +18,20 @@ import {
     type ClientPlatform,
     detectClientPlatform,
 } from '../data/landingData.ts';
+import { formatReleaseBytes, type ReleaseCatalogView } from '../releaseCatalog.ts';
+import { ReleaseDownloadLinks } from './ReleaseDownloadLinks.tsx';
 
 interface MultiplatformShowcaseProps {
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
+    releases?: ReleaseCatalogView;
 }
 
 const PLATFORM_ORDER: ClientPlatform['id'][] = ['android', 'ios', 'macos', 'windows', 'linux'];
 
-export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowcaseProps) {
+export function MultiplatformShowcase({
+    availableDownloads,
+    releases,
+}: MultiplatformShowcaseProps) {
     const [activeId, setActiveId] = useState<ClientPlatform['id']>('android');
     const [showChecksum, setShowChecksum] = useState(false);
     const [downloadStartedFor, setDownloadStartedFor] = useState<ClientPlatform['id'] | null>(null);
@@ -92,6 +97,21 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
         tabRefs.current[nextIdx]?.focus();
     };
 
+    const packages = releases?.packages[active.id] ?? [];
+    const isReleaseAvailable = packages.length > 0 || Boolean(availableDownloads?.[active.id]);
+    const isDownloadStarted = downloadStartedFor === active.id;
+    const publishedChecksums = packages.filter((pkg) => pkg.sha256);
+    const checksumBody = publishedChecksums.length
+        ? publishedChecksums.map((pkg) => `${pkg.label}\n${pkg.sha256}`).join('\n\n')
+        : releases?.version
+          ? ''
+          : active.sha256Preview;
+    const releaseLabel = releases?.version
+        ? `v${releases.version}${releases.channel === 'beta' ? ' · Beta' : ''}`
+        : active.version;
+    const sizeLabel = packages.find((pkg) => pkg.bytes)?.bytes;
+    const fileLabel = packages.find((pkg) => pkg.fileName)?.fileName;
+
     const handleCopyChecksum = async () => {
         if (copyTimerRef.current !== null) {
             clearTimeout(copyTimerRef.current);
@@ -101,7 +121,7 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
             if (!navigator.clipboard?.writeText) {
                 throw new Error('Clipboard API unavailable');
             }
-            await navigator.clipboard.writeText(active.sha256Preview);
+            await navigator.clipboard.writeText(checksumBody);
             setChecksumStatus('copied');
             copyTimerRef.current = setTimeout(() => {
                 setChecksumStatus('idle');
@@ -120,9 +140,6 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
             }
         }
     };
-
-    const isReleaseAvailable = Boolean(availableDownloads?.[active.id]);
-    const isDownloadStarted = downloadStartedFor === active.id;
 
     return (
         <section
@@ -198,7 +215,10 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald">
                                 <ShieldCheck size={13} aria-hidden="true" />
                                 <span className="font-mono">
-                                    {active.packageFormat} · {active.version}
+                                    {packages.length > 0
+                                        ? packages.map((pkg) => pkg.label).join(' · ')
+                                        : active.packageFormat}{' '}
+                                    · {releaseLabel}
                                 </span>
                             </span>
                             <h3 className="font-display text-2xl sm:text-3xl font-bold text-text-primary m-0">
@@ -231,7 +251,7 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                                     Release
                                 </dt>
                                 <dd className="text-xs font-semibold text-text-primary m-0">
-                                    {active.version} · Ad-Free
+                                    {releaseLabel} · Ad-Free
                                 </dd>
                             </div>
                             <div className="flex flex-col gap-1">
@@ -239,37 +259,34 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                                     Size
                                 </dt>
                                 <dd className="font-mono text-xs font-semibold text-text-primary m-0">
-                                    {active.fileSize}
+                                    {typeof sizeLabel === 'number'
+                                        ? formatReleaseBytes(sizeLabel)
+                                        : releases?.version
+                                          ? 'Unavailable'
+                                          : active.fileSize}
                                 </dd>
                             </div>
                         </dl>
 
                         <div className="flex flex-wrap items-center gap-3">
-                            {isReleaseAvailable ? (
-                                <a
-                                    href={`/download/${active.id}`}
-                                    onClick={() => setDownloadStartedFor(active.id)}
-                                    className="btn-lg rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline cursor-pointer"
-                                >
-                                    <Download size={16} aria-hidden="true" />
-                                    <span>{active.primaryCta}</span>
-                                </a>
-                            ) : (
-                                <span className="badge-pill rounded-inner bg-amber-container border border-amber/35 text-amber text-xs font-bold py-2 px-3">
-                                    <Clock size={14} className="shrink-0" aria-hidden="true" />
-                                    <span>Release pending for {active.name}</span>
-                                </span>
-                            )}
+                            <ReleaseDownloadLinks
+                                platform={active}
+                                packages={packages}
+                                fallbackAvailable={Boolean(availableDownloads?.[active.id])}
+                                onDownload={() => setDownloadStartedFor(active.id)}
+                            />
 
-                            <button
-                                type="button"
-                                onClick={() => setShowChecksum((prev) => !prev)}
-                                aria-expanded={showChecksum}
-                                aria-controls={`checksum-panel-${active.id}`}
-                                className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary text-xs font-semibold cursor-pointer"
-                            >
-                                <span>{showChecksum ? 'Hide SHA-256' : 'Verify SHA-256'}</span>
-                            </button>
+                            {checksumBody ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowChecksum((prev) => !prev)}
+                                    aria-expanded={showChecksum}
+                                    aria-controls={`checksum-panel-${active.id}`}
+                                    className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary text-xs font-semibold cursor-pointer"
+                                >
+                                    <span>{showChecksum ? 'Hide SHA-256' : 'Verify SHA-256'}</span>
+                                </button>
+                            ) : null}
 
                             <a
                                 href={`/vpn-for-${active.id}`}
@@ -311,21 +328,20 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                                     aria-hidden="true"
                                 />
                                 <div className="leading-relaxed">
-                                    The signed {active.name} package ({active.installerLabel}) is
-                                    preparing for public release. You can inspect its setup steps
-                                    and SHA-256 checksum or switch platforms above.
+                                    {active.name} is not available yet. You can read the setup steps
+                                    or switch platforms above.
                                 </div>
                             </div>
                         )}
 
-                        {showChecksum && (
+                        {showChecksum && checksumBody ? (
                             <div
                                 id={`checksum-panel-${active.id}`}
                                 className="enter-disclosure pt-5 border-t border-border-subtle flex flex-col gap-3"
                             >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="text-xs font-bold uppercase tracking-[0.06em] text-text-muted">
-                                        SHA-256 Checksum · {active.installerLabel}
+                                        SHA-256 Checksum · {fileLabel ?? active.installerLabel}
                                     </span>
                                     <button
                                         type="button"
@@ -349,7 +365,7 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                                     ref={checksumCodeRef}
                                     className="p-3 rounded-inner bg-band border border-border-subtle font-mono text-xs text-emerald break-all select-all"
                                 >
-                                    {active.sha256Preview}
+                                    {checksumBody}
                                 </code>
                                 {checksumStatus === 'error' && (
                                     <div
@@ -368,7 +384,7 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                                     </div>
                                 )}
                             </div>
-                        )}
+                        ) : null}
                     </div>
 
                     {/* Right: Single Authoritative Install & Highlights Column */}
@@ -379,7 +395,8 @@ export function MultiplatformShowcase({ availableDownloads }: MultiplatformShowc
                                 <span>{active.installChannel}</span>
                             </span>
                             <span className="font-mono text-xs font-semibold text-text-primary break-words">
-                                {active.installerLabel}
+                                {fileLabel ??
+                                    (releases?.version ? 'Not available yet' : active.installerLabel)}
                             </span>
                             <p className="text-xs text-text-secondary m-0 leading-relaxed">
                                 {active.releaseNote}

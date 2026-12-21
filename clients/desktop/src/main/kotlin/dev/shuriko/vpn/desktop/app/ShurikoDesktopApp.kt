@@ -13,14 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopScreen
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopTheme
 import dev.shuriko.vpn.desktop.core.ui.theme.ShurikoDesktopThemeTokens
 import dev.shuriko.vpn.desktop.feature.auth.ui.DesktopAuthScreen
 import dev.shuriko.vpn.desktop.feature.home.ui.DesktopMapHomeContent
-import dev.shuriko.vpn.desktop.feature.home.ui.DesktopSimpleHomeContent
 import dev.shuriko.vpn.desktop.feature.onboarding.ui.DesktopOnboardingScreen
 import dev.shuriko.vpn.desktop.feature.pro.ui.DesktopProScreen
 import dev.shuriko.vpn.desktop.feature.servers.ui.DesktopLocationsPanel
@@ -29,7 +27,7 @@ import dev.shuriko.vpn.desktop.feature.settings.ui.DesktopSettingsScreen
 /**
  * Root Compose UI shell for Shuriko VPN Desktop.
  * - Compact window (< 840dp wide): Android-like single-pane flow with slide-up Server Overlay Sheet.
- * - Expanded window (>= 840dp wide): Responsive split-pane layout on Home showing Map/Simple on the left
+ * - Expanded window (>= 840dp wide): Responsive split-pane layout on Home showing the map on the left
  *   and the live Exit Locations directory on the right.
  */
 @Composable
@@ -158,7 +156,6 @@ fun ShurikoDesktopApp(
                         uiState = uiState,
                         onBack = { controller.navigateTo(DesktopScreen.HOME) },
                         onSelectThemeMode = controller::setThemeMode,
-                        onSelectHomeViewMode = controller::setHomeViewMode,
                         onSelectAppLanguage = controller::setAppLanguage,
                         onToggleKillSwitch = controller::setKillSwitch,
                         onSelectProtocol = controller::setVpnProtocol,
@@ -220,36 +217,20 @@ private fun HomePane(
     showCompactLocationsTrigger: Boolean,
     controller: DesktopAppController,
 ) {
-    when (uiState.homeViewMode) {
-        DesktopHomeViewMode.MAP -> {
-            DesktopMapHomeContent(
-                uiState = uiState,
-                selectedServer = selectedServer,
-                optimalServer = optimalServer,
-                focusedServer = focusedServer,
-                onServerDotClick = { node -> controller.focusMapServer(node) },
-                onDismissPopup = { controller.focusMapServer(null) },
-                onQuickConnect = controller::quickConnect,
-                onConnectToNode = { node -> controller.connectToServer(node) },
-                onDisconnect = { controller.handlePrimaryConnectClick() },
-                onCancelConnect = controller::cancelConnect,
-                onOpenLocations = { controller.setServerSheetVisible(true) },
-                onOpenPro = { controller.navigateTo(DesktopScreen.PRO) },
-                onOpenSettings = { controller.navigateTo(DesktopScreen.SETTINGS) },
-                showLocationsTrigger = showCompactLocationsTrigger,
-            )
-        }
-
-        DesktopHomeViewMode.SIMPLE -> {
-            DesktopSimpleHomeContent(
-                uiState = uiState,
-                selectedServer = selectedServer,
-                onConnectOrDisconnect = controller::handlePrimaryConnectClick,
-                onOpenLocations = { controller.setServerSheetVisible(true) },
-                onOpenPro = { controller.navigateTo(DesktopScreen.PRO) },
-                onOpenSettings = { controller.navigateTo(DesktopScreen.SETTINGS) },
-                showServerCard = showCompactLocationsTrigger,
-            )
-        }
-    }
+    DesktopMapHomeContent(
+        uiState = uiState,
+        selectedServer = selectedServer,
+        optimalServer = optimalServer,
+        focusedServer = focusedServer,
+        onServerDotClick = { node -> controller.focusMapServer(node) },
+        onDismissPopup = { controller.focusMapServer(null) },
+        onQuickConnect = controller::quickConnect,
+        onConnectToNode = { node -> controller.connectToServer(node) },
+        onDisconnect = { controller.handlePrimaryConnectClick() },
+        onCancelConnect = controller::cancelConnect,
+        onOpenLocations = { controller.setServerSheetVisible(true) },
+        onOpenPro = { controller.navigateTo(DesktopScreen.PRO) },
+        onOpenSettings = { controller.navigateTo(DesktopScreen.SETTINGS) },
+        showLocationsTrigger = showCompactLocationsTrigger,
+    )
 }

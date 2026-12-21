@@ -15,7 +15,6 @@ import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
 import dev.shuriko.vpn.desktop.app.model.DesktopAuthResult
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectResult
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.app.model.DesktopServersFetchResult
@@ -88,8 +87,6 @@ class DesktopVpnClient(
 
     val deviceId: String get() = settingsStore.deviceId
     var onboardingCompleted: Boolean by settingsStore::onboardingCompleted
-    var homeLayoutChosen: Boolean by settingsStore::homeLayoutChosen
-    var homeViewMode: DesktopHomeViewMode by settingsStore::homeViewMode
     var appLanguage: DesktopAppLanguage by settingsStore::appLanguage
     var vpnDisclosureAccepted: Boolean by settingsStore::vpnDisclosureAccepted
     var autoSelectServer: Boolean by settingsStore::autoSelectServer

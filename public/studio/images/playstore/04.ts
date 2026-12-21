@@ -5,11 +5,36 @@ import { FONTS } from '@studio/tokens.mjs';
 import {
     flagSvg,
     ICONS,
-    latencyBadgeHtml,
-    loadIndicatorHtml,
     type PlaystoreLogos,
     renderSlideShell,
+    signalBarsSvg,
 } from '@playstore/shared';
+
+/** Android `ShurikenBadge` (kamon 剣花菱) — 4-pointed shuriken used as the Pro-tier lock badge. */
+function shurikenSvg(color: string, size: number): string {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 0 15.22 8.78 24 12 15.22 15.22 12 24 8.78 15.22 0 12 8.78 8.78Z" fill="${color}"/></svg>`;
+}
+
+/** Android `LoadIndicator` — 32×4 dp track + tone fill and percentage label (Sumi-e dark). */
+function loadIndicatorHtml(loadPercent: number): string {
+    const clamped = Math.max(0, Math.min(100, loadPercent));
+    const tone = clamped < 50 ? '#2ECC8A' : clamped < 80 ? '#E8A838' : '#F04E3E';
+    const fillPct = Math.max(6, clamped);
+    return `<div class="load-indicator">
+        <span class="load-track"><span class="load-fill" style="width:${fillPct}%;background:${tone}"></span></span>
+        <span class="load-pct">${clamped}%</span>
+    </div>`;
+}
+
+/** Android `ServerListRow` ping line — SignalBarsIcon + "<n> ms" in muted bodySmall. */
+function pingRowHtml(pingMs: number): string {
+    const tone = pingMs <= 80 ? '#2ECC8A' : pingMs <= 160 ? '#E8A838' : '#F04E3E';
+    const activeBars = pingMs <= 80 ? 3 : pingMs <= 160 ? 2 : 1;
+    return `<div class="ping-row">
+        ${signalBarsSvg(activeBars, tone, 28)}
+        <span>${pingMs} ms</span>
+    </div>`;
+}
 
 export function renderSlide04(logos: PlaystoreLogos): string {
     const mapPathsSvg = WORLD_COUNTRY_PATHS.map((p) => `<path d="${p.d}" />`).join('');
@@ -80,115 +105,190 @@ export function renderSlide04(logos: PlaystoreLogos): string {
     }
     .popout-picker {
         position: absolute;
-        top: 410px;
-        left: 36px;
-        width: 1008px;
-        padding: 30px 32px;
-        border-radius: 34px;
+        top: 338px;
+        left: 6px;
+        width: 1068px;
+        padding: 44px 40px 48px;
+        border-radius: 48px;
         background: #131920;
         border: 2.5px solid #2F3C4A;
         box-shadow: 0 28px 66px -14px rgba(0, 0, 0, 0.55);
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 24px;
         z-index: 4;
     }
     .opt-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 20px 26px;
-        border-radius: 22px;
+        padding: 30px 36px;
+        border-radius: 32px;
         background: #C5281A;
         color: #FFFFFF;
     }
     .opt-l {
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 24px;
     }
     .opt-t {
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 30px;
+        font-size: 45px;
         font-weight: 700;
     }
     .opt-tag {
-        padding: 8px 18px;
+        padding: 12px 26px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.18);
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 20px;
+        font-size: 29px;
         font-weight: 700;
         letter-spacing: 0.06em;
+    }
+    /* Android GroupedServerList + ServerListRow (Sumi-e dark tokens) */
+    .srv-group {
+        border-radius: 40px;
+        overflow: hidden;
+        background: #1B1816;
+        border: 1.5px solid rgba(244, 239, 230, 0.10);
     }
     .p-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 18px 24px;
-        border-radius: 20px;
-        background: #13181D;
-        border: 1.5px solid #232C35;
+        min-height: 162px;
+        padding: 30px 36px;
+        background: transparent;
     }
     .p-row.active {
-        background: #1B1517;
-        border-color: rgba(217, 56, 41, 0.55);
+        background: rgba(212, 56, 42, 0.13);
     }
     .p-left {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 30px;
+        min-width: 0;
+    }
+    .p-flag-wrap {
+        position: relative;
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+    }
+    .p-flag {
+        display: block;
+        width: 76px;
+        height: 76px;
+        border-radius: 17px;
+        overflow: hidden;
+        border: 1.5px solid rgba(244, 239, 230, 0.10);
+        box-sizing: border-box;
+        line-height: 0;
+    }
+    .p-flag svg {
+        border-radius: 0 !important;
+    }
+    .p-flag.dim {
+        opacity: 0.45;
+    }
+    .lock-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
     .p-city {
         font-family: '${FONTS.display}', sans-serif;
-        font-size: 28px;
-        font-weight: 700;
-        color: #FFFFFF;
+        font-size: 42px;
+        font-weight: 600;
+        color: #F4EFE6;
+        line-height: 1.15;
+    }
+    .p-city.muted {
+        color: #948B7E;
     }
     .p-sub {
-        font-size: 20px;
+        font-size: 30px;
         font-weight: 500;
-        color: #7D8E9E;
+        color: #948B7E;
+        margin-top: 9px;
+        line-height: 1.25;
     }
     .p-right {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 28px;
+        flex-shrink: 0;
     }
     .p-metrics {
         display: flex;
         flex-direction: column;
         align-items: flex-end;
-        gap: 7px;
+        gap: 13px;
+    }
+    .load-indicator {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .load-track {
+        width: 86px;
+        height: 10px;
+        border-radius: 10px;
+        background: #2F2A26;
+        overflow: hidden;
+        display: inline-flex;
+    }
+    .load-fill {
+        display: block;
+        height: 100%;
+        border-radius: 10px;
+    }
+    .load-pct {
+        font-family: '${FONTS.display}', sans-serif;
+        font-size: 27px;
+        font-weight: 600;
+        color: #C7BFB3;
+        line-height: 1;
+        min-width: 52px;
+        text-align: right;
+    }
+    .ping-row {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 28px;
+        font-weight: 500;
+        color: #948B7E;
+        line-height: 1.25;
+        white-space: nowrap;
     }
     .p-check {
-        width: 36px;
-        height: 36px;
+        width: 58px;
+        height: 58px;
         border-radius: 50%;
-        background: #D93829;
+        background: #D4382A;
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
     }
     .p-uncheck {
-        width: 36px;
-        height: 36px;
+        width: 58px;
+        height: 58px;
         border-radius: 50%;
-        background: #0F1317;
-        border: 1.5px solid #2A343E;
+        background: #141210;
+        border: 1.5px solid rgba(244, 239, 230, 0.11);
+        box-sizing: border-box;
         flex-shrink: 0;
     }
-    .pro-mini {
-        padding: 8px 16px;
-        border-radius: 999px;
-        background: #2C1819;
-        border: 1.5px solid #752520;
-        color: #FF6B5B;
-        font-family: '${FONTS.display}', sans-serif;
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
+    .srv-divider {
+        height: 1.5px;
+        margin-left: 142px;
+        background: rgba(244, 239, 230, 0.06);
     }
     .corner-chip {
         position: absolute;
@@ -239,74 +339,80 @@ export function renderSlide04(logos: PlaystoreLogos): string {
         <div class="popout-picker">
             <div class="opt-bar">
                 <div class="opt-l">
-                    ${ICONS.zap('#FFFFFF', 34)}
+                    ${ICONS.zap('#FFFFFF', 50)}
                     <span class="opt-t">Optimal Auto-Select</span>
                 </div>
                 <span class="opt-tag">FASTEST NODE</span>
             </div>
-            <div class="p-row active">
-                <div class="p-left">
-                    ${flagSvg('CH', 48)}
-                    <div>
-                        <div class="p-city">Switzerland</div>
-                        <div class="p-sub">Zurich &middot; ch-zrh-01</div>
+            <div class="srv-group">
+                <div class="p-row active">
+                    <div class="p-left">
+                        <span class="p-flag">${flagSvg('CH', 76)}</span>
+                        <div>
+                            <div class="p-city">Switzerland</div>
+                            <div class="p-sub">Zurich &middot; ch-zrh-01</div>
+                        </div>
+                    </div>
+                    <div class="p-right">
+                        <div class="p-metrics">
+                            ${loadIndicatorHtml(18)}
+                            ${pingRowHtml(24)}
+                        </div>
+                        <div class="p-check">${ICONS.check('#FFFFFF', 30)}</div>
                     </div>
                 </div>
-                <div class="p-right">
-                    <div class="p-metrics">
-                        ${loadIndicatorHtml(18, 'large')}
-                        ${latencyBadgeHtml(24, 'large')}
+                <div class="srv-divider"></div>
+
+                <div class="p-row">
+                    <div class="p-left">
+                        <span class="p-flag">${flagSvg('DE', 76)}</span>
+                        <div>
+                            <div class="p-city">Germany</div>
+                            <div class="p-sub">Frankfurt &middot; de-fra-02</div>
+                        </div>
                     </div>
-                    <div class="p-check">${ICONS.check('#FFFFFF', 20)}</div>
-                </div>
-            </div>
-            <div class="p-row">
-                <div class="p-left">
-                    ${flagSvg('DE', 48)}
-                    <div>
-                        <div class="p-city">Germany</div>
-                        <div class="p-sub">Frankfurt &middot; de-fra-02</div>
-                    </div>
-                </div>
-                <div class="p-right">
-                    <div class="p-metrics">
-                        ${loadIndicatorHtml(29, 'large')}
-                        ${latencyBadgeHtml(19, 'large')}
-                    </div>
-                    <div class="p-uncheck"></div>
-                </div>
-            </div>
-            <div class="p-row">
-                <div class="p-left">
-                    ${flagSvg('US', 48)}
-                    <div>
-                        <div class="p-city">United States</div>
-                        <div class="p-sub">New York &middot; us-nyc-01</div>
+                    <div class="p-right">
+                        <div class="p-metrics">
+                            ${loadIndicatorHtml(29)}
+                            ${pingRowHtml(19)}
+                        </div>
+                        <div class="p-uncheck"></div>
                     </div>
                 </div>
-                <div class="p-right">
-                    <div class="p-metrics">
-                        ${loadIndicatorHtml(45, 'large')}
-                        ${latencyBadgeHtml(64, 'large')}
+                <div class="srv-divider"></div>
+
+                <div class="p-row">
+                    <div class="p-left">
+                        <span class="p-flag">${flagSvg('US', 76)}</span>
+                        <div>
+                            <div class="p-city">United States</div>
+                            <div class="p-sub">New York &middot; us-nyc-01</div>
+                        </div>
                     </div>
-                    <div class="p-uncheck"></div>
+                    <div class="p-right">
+                        <div class="p-metrics">
+                            ${loadIndicatorHtml(45)}
+                            ${pingRowHtml(64)}
+                        </div>
+                        <div class="p-uncheck"></div>
+                    </div>
                 </div>
-            </div>
-            <div class="p-row">
-                <div class="p-left">
-                    ${flagSvg('JP', 48)}
-                    <div>
-                        <div class="p-city">Japan</div>
-                        <div class="p-sub">Tokyo &middot; jp-tyo-01</div>
+                <div class="srv-divider"></div>
+
+                <div class="p-row">
+                    <div class="p-left">
+                        <span class="p-flag-wrap">
+                            <span class="p-flag dim">${flagSvg('JP', 76)}</span>
+                            <span class="lock-badge">${shurikenSvg('#D4382A', 21)}</span>
+                        </span>
+                        <div>
+                            <div class="p-city muted">Japan</div>
+                            <div class="p-sub">Pro &mdash; Upgrade to unlock</div>
+                        </div>
                     </div>
-                </div>
-                <div class="p-right">
-                    <span class="pro-mini">PRO</span>
-                    <div class="p-metrics">
-                        ${loadIndicatorHtml(41, 'large')}
-                        ${latencyBadgeHtml(89, 'large')}
+                    <div class="p-right">
+                        ${shurikenSvg('#D4382A', 42)}
                     </div>
-                    <div class="p-uncheck"></div>
                 </div>
             </div>
         </div>

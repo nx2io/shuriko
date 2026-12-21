@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.components.LoadIndicator
+import dev.shuriko.vpn.core.ui.components.localizedLocationDetail
 import dev.shuriko.vpn.core.ui.components.SignalBarsIcon
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.servers.model.ServerNode
@@ -159,7 +160,11 @@ fun ServerListRow(
             )
             Spacer(Modifier.height(dimens.xxs))
             Text(
-                text = if (locked) stringResource(R.string.servers_pro_required) else server.locationDetail,
+                text = if (locked) {
+                    stringResource(R.string.servers_pro_required)
+                } else {
+                    localizedLocationDetail(server.region, server.displayName)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.textMuted,
                 maxLines = 1,
@@ -231,7 +236,7 @@ fun ServerListRow(
                 if (selected) {
                     Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = "Selected",
+                        contentDescription = stringResource(R.string.cd_selected),
                         tint = Color.White,
                         modifier = Modifier.size(dimens.checkIconSize),
                     )

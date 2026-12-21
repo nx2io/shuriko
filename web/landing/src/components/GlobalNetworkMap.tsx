@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
 import { Activity, Lock, Radio, RotateCcw, X, ZoomIn } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef, useEffect } from 'react';
 import { EXIT_NODES } from '../data/landingData.ts';
 import {
     EXIT_NODE_POSITIONS,
@@ -21,9 +21,14 @@ const ZOOM_SCALE = 2.45;
 
 export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
     const [filter, setFilter] = useState<TierFilter>('all');
-    const [selectedNodeId, setSelectedNodeId] = useState('ch-zur-01');
+    const [selectedNodeId, setSelectedNodeId] = useState('switzerland-zurich-node-01');
     const [isZoomed, setIsZoomed] = useState(false);
     const [popupOpen, setPopupOpen] = useState(true);
+    const [marqueePaused, setMarqueePaused] = useState(false);
+    const [hoverTimer, setHoverTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
+    const marqueeRef = useRef<HTMLDivElement>(null);
+    const animFrameRef = useRef<number>(null);
+    const lastTimeRef = useRef<number>(0);
 
     const totalCount = EXIT_NODES.length;
     const freeCount = useMemo(() => EXIT_NODES.filter((node) => node.freeTier).length, []);
@@ -77,6 +82,38 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
         setIsZoomed(false);
         setPopupOpen(true);
     };
+
+    useEffect(() => {
+        return () => {
+            if (hoverTimer) clearTimeout(hoverTimer);
+            if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+        };
+    }, [hoverTimer]);
+
+    useEffect(() => {
+        const el = marqueeRef.current;
+        if (!el) return undefined;
+
+        const speedPxPerMs = 0.06;
+        const singleWidth = el.scrollWidth / 2;
+
+        const animate = (time: number) => {
+            if (marqueePaused || !el) {
+                lastTimeRef.current = time;
+                return;
+            }
+            const last = lastTimeRef.current || time;
+            const delta = time - last;
+            lastTimeRef.current = time;
+            el.scrollLeft = (el.scrollLeft + delta * speedPxPerMs) % singleWidth;
+            animFrameRef.current = requestAnimationFrame(animate);
+        };
+
+        animFrameRef.current = requestAnimationFrame(animate);
+        return () => {
+            if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+        };
+    }, [marqueePaused]);
 
     const invScale = 1 / cameraTransform.scale;
 
@@ -246,8 +283,7 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                                     : `${activeNode.city}, ${activeNode.country}`}
                                             </h3>
                                             <div className="font-mono text-xs text-text-muted truncate">
-                                                {activeNode.region}, {activeNode.tag},{' '}
-                                                {activeNode.throughputMbps} Mbps
+                                                {activeNode.region}, {activeNode.tag}
                                             </div>
                                         </div>
                                     </div>
@@ -315,21 +351,34 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                         )}
                     </div>
 
-                    {/* Horizontal X-Axis Snap-Scrolling Flag Location Strip (seamless, no box) */}
+                    {/* Continuous looping location strip. Scrolls infinitely by default; pauses + becomes manually scrollable on hover/click, resumes 2s after cursor leaves. */}
                     <nav
-                        className="flex flex-nowrap items-center gap-2 overflow-x-auto snap-x snap-mandatory no-scrollbar py-1"
+                        className="relative overflow-x-auto no-scrollbar py-1"
                         aria-label="Scrollable server locations"
+                        onMouseEnter={() => {
+                            setMarqueePaused(true);
+                            if (hoverTimer) clearTimeout(hoverTimer);
+                        }}
+                        onMouseLeave={() => {
+                            setHoverTimer(setTimeout(() => setMarqueePaused(false), 2000));
+                        }}
                     >
-                        {visibleNodes.map((node) => {
-                            const isActive = node.id === activeNode.id;
-                            return (
+                        <div
+                            ref={marqueeRef}
+                            className={`flex items-center gap-2 shrink-0`}
+                        >
+                            {visibleNodes.map((node) => (
                                 <button
                                     key={node.id}
                                     type="button"
-                                    onClick={() => handleSelectLocation(node.id)}
-                                    aria-pressed={isActive}
-                                    className={`btn-sm shrink-0 snap-start rounded-inner border font-semibold cursor-pointer ${
-                                        isActive
+                                    onClick={() => {
+                                        handleSelectLocation(node.id);
+                                        setMarqueePaused(true);
+                                        if (hoverTimer) clearTimeout(hoverTimer);
+                                    }}
+                                    aria-pressed={node.id === activeNode.id}
+                                    className={`btn-sm shrink-0 rounded-inner border font-semibold cursor-pointer ${
+                                        node.id === activeNode.id
                                             ? 'bg-ink-pill-bg border-transparent text-ink-pill-fg'
                                             : 'bg-band/60 border-border-subtle text-text-secondary hover:text-text-primary hover:border-border'
                                     }`}
@@ -338,14 +387,41 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                                     <span>{node.city}</span>
                                     <span
                                         className={`font-mono text-xs tabular-nums ${
-                                            isActive ? 'opacity-80' : 'text-text-muted'
+                                            node.id === activeNode.id ? 'opacity-80' : 'text-text-muted'
                                         }`}
                                     >
                                         {node.pingMs}ms
                                     </span>
                                 </button>
-                            );
-                        })}
+                            ))}
+                            {visibleNodes.map((node) => (
+                                <button
+                                    key={`${node.id}-dup`}
+                                    type="button"
+                                    onClick={() => {
+                                        handleSelectLocation(node.id);
+                                        setMarqueePaused(true);
+                                        if (hoverTimer) clearTimeout(hoverTimer);
+                                    }}
+                                    aria-pressed={node.id === activeNode.id}
+                                    className={`btn-sm shrink-0 rounded-inner border font-semibold cursor-pointer ${
+                                        node.id === activeNode.id
+                                            ? 'bg-ink-pill-bg border-transparent text-ink-pill-fg'
+                                            : 'bg-band/60 border-border-subtle text-text-secondary hover:text-text-primary hover:border-border'
+                                    }`}
+                                >
+                                    <CountryFlag code={node.code} size={14} />
+                                    <span>{node.city}</span>
+                                    <span
+                                        className={`font-mono text-xs tabular-nums ${
+                                            node.id === activeNode.id ? 'opacity-80' : 'text-text-muted'
+                                        }`}
+                                    >
+                                        {node.pingMs}ms
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
                     </nav>
                 </div>
             </div>

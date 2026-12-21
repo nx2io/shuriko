@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.desktop.app.model.DesktopServerNode
 import dev.shuriko.vpn.desktop.core.i18n.LocalDesktopLocale
+import dev.shuriko.vpn.desktop.core.i18n.desktopLocationDetail
 import dev.shuriko.vpn.desktop.core.i18n.desktopString
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopCountryFlagBadge
 import dev.shuriko.vpn.desktop.core.ui.components.DesktopLatencyBadge
@@ -108,7 +109,7 @@ internal fun DesktopMapNodeDetailPopup(
                     }
                 }
                 Text(
-                    text = "${node.locationDetail} · ${node.load}%",
+                    text = "${desktopLocationDetail(node.region, node.displayName)} · ${node.load}%",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                     maxLines = 1,

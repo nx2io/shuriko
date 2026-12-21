@@ -62,7 +62,19 @@ compose.desktop {
                 TargetFormat.Rpm,
             )
             packageName = "ShurikoVPN"
-            packageVersion = "2.0.0"
+            // Local builds keep this default. CI sets PACKAGE_VERSION / -PpackageVersion
+            // from the git tag (numeric MAJOR.MINOR.PATCH; jpackage rejects suffixes).
+            val defaultPackageVersion = "2.0.0"
+            val releasePackageVersion = providers.gradleProperty("packageVersion").orNull
+                ?.takeIf { it.isNotBlank() }
+                ?: providers.environmentVariable("PACKAGE_VERSION").orNull?.takeIf { it.isNotBlank() }
+                ?: defaultPackageVersion
+            if (!releasePackageVersion.matches(Regex("""\d+\.\d+\.\d+"""))) {
+                throw GradleException(
+                    "packageVersion '$releasePackageVersion' must be MAJOR.MINOR.PATCH",
+                )
+            }
+            packageVersion = releasePackageVersion
             description = "Privacy-first WireGuard VPN client with unlinkable blind-token authentication"
             vendor = "Shuriko VPN"
 

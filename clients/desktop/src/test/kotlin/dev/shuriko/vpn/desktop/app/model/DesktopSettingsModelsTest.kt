@@ -14,9 +14,6 @@ class DesktopSettingsModelsTest {
         assertEquals("", DesktopDnsServerOption.NODE_UNBOUND.dnsValue)
         assertEquals(DesktopDnsServerOption.NODE_UNBOUND, DesktopDnsServerOption.fromDnsValue(""))
         assertEquals(DesktopDnsServerOption.CLOUDFLARE, DesktopDnsServerOption.fromDnsValue("1.1.1.1, 1.0.0.1"))
-
-        assertEquals(DesktopHomeViewMode.MAP, DesktopHomeViewMode.fromKey(null))
-        assertEquals(DesktopHomeViewMode.SIMPLE, DesktopHomeViewMode.fromKey("simple"))
     }
 
     @Test

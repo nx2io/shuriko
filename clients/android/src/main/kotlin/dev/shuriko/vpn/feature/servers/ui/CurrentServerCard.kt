@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.platform.CountryLocaleFormatter
 import dev.shuriko.vpn.core.ui.components.LatencyBadge
+import dev.shuriko.vpn.core.ui.components.localizedRegionLabel
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.home.model.HomeServer
 import java.util.Locale
@@ -68,7 +69,7 @@ fun CurrentServerCard(
     val title = when {
         server == null -> stringResource(R.string.home_select_location_title)
         !countryName.isNullOrBlank() -> countryName
-        server.region.isNotBlank() -> server.region
+        server.region.isNotBlank() -> localizedRegionLabel(server.region, server.displayName)
         else -> server.displayName
     }
 

@@ -101,7 +101,7 @@ export function HeroShowcase({ theme }: HeroShowcaseProps) {
         <section
             id="top"
             data-theme-mode={theme}
-            className="bg-canvas border-b border-border-subtle pt-14"
+            className="bg-canvas border-b border-border-subtle pt-10 sm:pt-14 sm:min-h-screen flex flex-col"
         >
             {/* Quiet Independence Banner */}
             <div className="bg-band border-b border-border-subtle">
@@ -119,7 +119,7 @@ export function HeroShowcase({ theme }: HeroShowcaseProps) {
                 </div>
             </div>
 
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center">
+            <div className="flex-1 max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 sm:pt-16 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center align-content-center">
                 {/* Left Column: Direct Pitch, Primary Action & Proof Strip */}
                 <div className="flex flex-col items-start gap-6">
                     <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">

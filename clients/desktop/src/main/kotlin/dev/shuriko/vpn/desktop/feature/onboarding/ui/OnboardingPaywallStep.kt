@@ -60,7 +60,7 @@ internal fun OnboardingPaywallStep(
     )
     Spacer(Modifier.height(8.dp))
     Text(
-        text = desktopString("onboarding_paywall_subtitle"),
+        text = desktopString("pro_subtitle"),
         style = MaterialTheme.typography.bodyMedium,
         color = colors.textSecondary,
         textAlign = TextAlign.Center,

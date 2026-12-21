@@ -13,6 +13,7 @@ interface DesktopTunnelDriver {
     fun installWireGuard(): DesktopWgInstallResult = DesktopWgInstallResult(
         installed = isWireGuardInstalled(),
         message = "Automatic installation is not supported by this tunnel driver.",
+        messageKey = "desktop_wg_msg_driver_unsupported",
     )
     fun isTunnelActive(): Boolean?
     fun start(configText: String): Boolean

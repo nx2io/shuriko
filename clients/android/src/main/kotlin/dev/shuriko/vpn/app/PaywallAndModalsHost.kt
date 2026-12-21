@@ -2,10 +2,6 @@ package dev.shuriko.vpn.app
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -39,7 +35,6 @@ import dev.shuriko.vpn.app.model.AppUiState
 import dev.shuriko.vpn.core.billing.RevenueCatBilling
 import dev.shuriko.vpn.core.billing.StripeBilling
 import dev.shuriko.vpn.core.tunnel.VpnConnectionViewModel
-import dev.shuriko.vpn.core.ui.components.AppLaunchLoadingScreen
 import dev.shuriko.vpn.core.ui.components.HomeLayoutChooserModal
 import dev.shuriko.vpn.core.ui.components.QuotaExceededModal
 import dev.shuriko.vpn.core.ui.components.ShurikoConfirmModal
@@ -263,18 +258,5 @@ internal fun PaywallAndLaunchOverlays(
                 },
             )
         }
-    }
-
-    AnimatedVisibility(
-        visible = uiState.isAppLaunching,
-        enter = fadeIn(animationSpec = tween(durationMillis = 120)),
-        exit = fadeOut(
-            animationSpec = tween(
-                durationMillis = 320,
-                easing = FastOutSlowInEasing,
-            ),
-        ),
-    ) {
-        AppLaunchLoadingScreen()
     }
 }

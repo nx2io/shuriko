@@ -2,16 +2,6 @@ package dev.shuriko.vpn.desktop.app.model
 
 import dev.shuriko.vpn.protocol.ProtocolPreference
 
-enum class DesktopHomeViewMode(val storageKey: String) {
-    MAP("map"),
-    SIMPLE("simple");
-
-    companion object {
-        fun fromKey(key: String?): DesktopHomeViewMode =
-            entries.firstOrNull { it.storageKey == key } ?: MAP
-    }
-}
-
 enum class DesktopVpnUseCase(
     val id: String,
     val titleKey: String,

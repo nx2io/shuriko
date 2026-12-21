@@ -148,12 +148,12 @@ fun DesktopProPlanSelector(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = "Shuriko Web Checkout",
+                    text = desktopString("pro_web_checkout_title"),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = "View live localized pricing, introductory discounts, and complete your Pro upgrade on the Shuriko web paywall — no separate web login required.",
+                    text = desktopString("pro_web_checkout_body"),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                 )
@@ -179,7 +179,7 @@ fun DesktopProPlanSelector(
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                        contentDescription = "Open purchase link",
+                        contentDescription = desktopString("pro_cd_open_purchase_link"),
                         tint = colors.crimsonBright,
                         modifier = Modifier.size(15.dp),
                     )
@@ -207,7 +207,7 @@ fun DesktopProPlanSelector(
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = "We could not load subscription plans or the RevenueCat checkout link from the server. Check your connection and retry.",
+                    text = desktopString("pro_pricing_unavailable_link_body"),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                 )
@@ -225,13 +225,18 @@ fun DesktopProPlanSelector(
                 catalog.yearly?.let { yearly ->
                     val selected = selectedInterval == BillingInterval.YEARLY
                     val introBadge = yearly.introDiscountPercent?.takeIf { it > 0 }?.let {
-                        "$it% OFF INTRO"
+                        desktopString("pro_plan_discount_intro_badge", it)
                     } ?: yearly.trialPeriodDuration?.let { formatTrialBadge(it) }
                     val badge = introBadge ?: catalog.discountPercent?.takeIf { it > 0 }?.let {
                         desktopString("pro_plan_save_badge", it)
                     }
-                    val subtitle = if (!yearly.introFormattedPrice.isNullOrBlank()) {
-                        "Intro offer ${yearly.introFormattedPrice}, then ${desktopString("pro_plan_price_per_year", yearly.formattedPrice)}"
+                    val yearlyIntro = yearly.introFormattedPrice
+                    val subtitle = if (!yearlyIntro.isNullOrBlank()) {
+                        desktopString(
+                            "pro_plan_intro_offer_then",
+                            yearlyIntro,
+                            desktopString("pro_plan_price_per_year", yearly.formattedPrice),
+                        )
                     } else {
                         yearly.equivalentMonthlyFormatted?.let {
                             desktopString("pro_plan_per_month_equiv", it)
@@ -250,10 +255,15 @@ fun DesktopProPlanSelector(
                 catalog.monthly?.let { monthly ->
                     val selected = selectedInterval == BillingInterval.MONTHLY
                     val badge = monthly.introDiscountPercent?.takeIf { it > 0 }?.let {
-                        "$it% OFF INTRO"
+                        desktopString("pro_plan_discount_intro_badge", it)
                     } ?: monthly.trialPeriodDuration?.let { formatTrialBadge(it) }
-                    val subtitle = if (!monthly.introFormattedPrice.isNullOrBlank()) {
-                        "Intro offer ${monthly.introFormattedPrice}, then ${desktopString("pro_plan_price_per_month", monthly.formattedPrice)}"
+                    val monthlyIntro = monthly.introFormattedPrice
+                    val subtitle = if (!monthlyIntro.isNullOrBlank()) {
+                        desktopString(
+                            "pro_plan_intro_offer_then",
+                            monthlyIntro,
+                            desktopString("pro_plan_price_per_month", monthly.formattedPrice),
+                        )
                     } else {
                         desktopString("pro_plan_monthly_subtitle")
                     }
@@ -272,18 +282,20 @@ fun DesktopProPlanSelector(
     }
 }
 
+@Composable
 private fun formatTrialBadge(isoDuration: String): String {
     val clean = isoDuration.trim().uppercase()
-    val match = Regex("""^P(\d+)([DWMY])$""").matchEntire(clean) ?: return "FREE TRIAL"
-    val count = match.groupValues[1].toIntOrNull() ?: return "FREE TRIAL"
-    val unit = when (match.groupValues[2]) {
-        "D" -> "DAY"
-        "W" -> "WEEK"
-        "M" -> "MONTH"
-        "Y" -> "YEAR"
-        else -> return "FREE TRIAL"
+    val match = Regex("""^P(\d+)([DWMY])$""").matchEntire(clean)
+        ?: return desktopString("pro_plan_free_trial_badge")
+    val count = match.groupValues[1].toIntOrNull()
+        ?: return desktopString("pro_plan_free_trial_badge")
+    return when (match.groupValues[2]) {
+        "D" -> desktopString("pro_plan_free_trial_days_badge", count)
+        "W" -> desktopString("pro_plan_free_trial_weeks_badge", count)
+        "M" -> desktopString("pro_plan_free_trial_months_badge", count)
+        "Y" -> desktopString("pro_plan_free_trial_years_badge", count)
+        else -> desktopString("pro_plan_free_trial_badge")
     }
-    return "$count-$unit FREE TRIAL"
 }
 
 @Composable
@@ -403,12 +415,12 @@ internal fun DesktopProCheckoutLinkActions(
         ) {
             Icon(
                 imageVector = if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy,
-                contentDescription = "Copy purchase link",
+                contentDescription = desktopString("pro_cd_copy_purchase_link"),
                 modifier = Modifier.size(14.dp),
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = if (copied) "Link Copied" else "Copy Link",
+                text = if (copied) desktopString("pro_link_copied") else desktopString("pro_copy_link"),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
             )
@@ -430,12 +442,12 @@ internal fun DesktopProCheckoutLinkActions(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                contentDescription = "Open purchase link",
+                contentDescription = desktopString("pro_cd_open_purchase_link"),
                 modifier = Modifier.size(14.dp),
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Open in Browser",
+                text = desktopString("pro_open_in_browser"),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
             )

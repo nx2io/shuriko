@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
-import dev.shuriko.vpn.desktop.app.model.DesktopHomeViewMode
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
@@ -40,7 +39,6 @@ fun DesktopSettingsScreen(
     uiState: DesktopAppUiState,
     onBack: () -> Unit,
     onSelectThemeMode: (DesktopThemeMode) -> Unit,
-    onSelectHomeViewMode: (DesktopHomeViewMode) -> Unit,
     onSelectAppLanguage: (DesktopAppLanguage) -> Unit,
     onToggleKillSwitch: (Boolean) -> Unit,
     onSelectProtocol: (DesktopVpnProtocolOption) -> Unit,
@@ -110,7 +108,6 @@ fun DesktopSettingsScreen(
                     onToggleSection = ::toggle,
                     onCollapse = { expanded = ExpandedSettingSection.NONE },
                     onSelectThemeMode = onSelectThemeMode,
-                    onSelectHomeViewMode = onSelectHomeViewMode,
                     onSelectAppLanguage = onSelectAppLanguage,
                 )
 

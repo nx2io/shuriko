@@ -77,11 +77,19 @@ export function readDesktopMetadata(): DesktopMetadata {
     if (!existsSync(DESKTOP_BUILD_GRADLE)) return fallback;
     const content = readFileSync(DESKTOP_BUILD_GRADLE, 'utf8');
     const nameMatch = content.match(/packageName\s*=\s*"([^"]+)"/);
-    const versionMatch = content.match(/packageVersion\s*=\s*"([^"]+)"/);
+    const versionMatch =
+        content.match(/defaultPackageVersion\s*=\s*"([^"]+)"/) ??
+        content.match(/packageVersion\s*=\s*"([^"]+)"/);
     const mainMatch = content.match(/mainClass\s*=\s*"([^"]+)"/);
+    const envVersion = process.env.PACKAGE_VERSION?.trim();
+    if (envVersion && !/^\d+\.\d+\.\d+$/.test(envVersion)) {
+        throw new Error(
+            `PACKAGE_VERSION must be MAJOR.MINOR.PATCH (jpackage accepts only numbers and dots), got "${envVersion}"`,
+        );
+    }
     return {
         packageName: nameMatch?.[1] ?? fallback.packageName,
-        packageVersion: versionMatch?.[1] ?? fallback.packageVersion,
+        packageVersion: envVersion || versionMatch?.[1] || fallback.packageVersion,
         mainClass: mainMatch?.[1] ?? fallback.mainClass,
     };
 }

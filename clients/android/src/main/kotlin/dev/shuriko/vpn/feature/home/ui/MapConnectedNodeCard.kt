@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.shuriko.vpn.R
 import dev.shuriko.vpn.core.ui.components.LatencyBadge
+import dev.shuriko.vpn.core.ui.components.localizedLocationDetail
 import dev.shuriko.vpn.core.ui.theme.ShurikoTheme
 import dev.shuriko.vpn.feature.home.model.HomeServer
 import dev.shuriko.vpn.feature.servers.ui.CountryFlagBadge
@@ -103,7 +104,7 @@ internal fun MapConnectedNodeCard(
                 }
                 Spacer(Modifier.height(dimens.xxs))
                 Text(
-                    text = "${node.locationDetail} · ${node.load}%",
+                    text = "${localizedLocationDetail(node.region, node.displayName)} · ${node.load}%",
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
                     maxLines = 1,

@@ -213,20 +213,26 @@ ${dev ? DEV_RELOAD_SCRIPT : ''}
 export async function renderPlatformStream(options: {
     platformId: SeoPlatformId;
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
+    releases?: PlatformPageInitialState['releases'];
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
-    const { platformId, availableDownloads, dev = false } = options;
+    const { platformId, availableDownloads, releases, dev = false } = options;
     const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
     const spec = OS_PAGE_SPECS[platformId] ?? OS_PAGE_SPECS.android;
     const platform = CLIENT_PLATFORMS.find((p) => p.id === spec.id) ?? CLIENT_PLATFORMS[0];
     const reactStream = await renderToReadableStream(
-        <PlatformPageApp platformId={spec.id} availableDownloads={availableDownloads} />,
+        <PlatformPageApp
+            platformId={spec.id}
+            availableDownloads={availableDownloads}
+            releases={releases}
+        />,
     );
 
     const platformState: PlatformPageInitialState = {
         platformId: spec.id,
         availableDownloads,
+        releases,
     };
     const canonicalUrl = `${siteOrigin}${spec.path}`;
     const jsonLd = serializeJsonScript(buildPlatformJsonLd(siteOrigin, spec, platform));

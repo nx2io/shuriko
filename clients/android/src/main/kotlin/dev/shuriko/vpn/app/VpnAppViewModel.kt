@@ -57,7 +57,6 @@ import dev.shuriko.vpn.feature.settings.model.VpnProtocolOption
 import dev.shuriko.vpn.feature.home.ui.WorldGeoJsonCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -197,7 +196,6 @@ class VpnAppViewModel(application: Application) : AndroidViewModel(application) 
     private fun runColdStartPreload() {
         val appContext = getApplication<Application>()
         viewModelScope.launch {
-            val minDisplay = async { delay(550L) }
             val geoJsonWarm = async(Dispatchers.IO) { WorldGeoJsonCache.getOrLoad(appContext) }
             val serverWarm = async {
                 if (api.session != null) {
@@ -206,7 +204,6 @@ class VpnAppViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 }
             }
-            minDisplay.await()
             geoJsonWarm.await()
             serverWarm.await()
             mutableUiState.update { it.copy(isAppLaunching = false) }
