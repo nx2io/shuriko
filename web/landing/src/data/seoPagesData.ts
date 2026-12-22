@@ -372,7 +372,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'WireGuard vs Hysteria 2 vs VLESS.',
         summary:
-            'WireGuard vs Hysteria 2 vs VLESS is a network question, not a brand question. Shuriko tries WireGuard first, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds when the path fails. The choice stays on your device. All three are on the free plan.',
+            'WireGuard vs Hysteria 2 vs VLESS is a network question, not a brand question. Shuriko tries WireGuard first, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds when the path fails. The choice stays on your device. All of them are on the free plan.',
         schemaType: 'TechArticle',
         keyFacts: [
             { label: 'Default Order', value: 'WireGuard® -> Hysteria 2 -> VLESS/REALITY' },
