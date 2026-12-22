@@ -44,7 +44,7 @@ const FEATURE_PILLARS: FeaturePillar[] = [
         label: 'Diskless RAM-Only Servers',
         title: 'Nothing written to disk. Nothing tied to you.',
         description:
-            'Every Shuriko exit holds active WireGuard®, Hysteria 2, and VLESS credentials strictly in volatile memory with local no-log DNS. Disconnect or reboot wipes state immediately.',
+            'Shuriko is a RAM-only VPN: every exit holds active WireGuard®, Hysteria 2, and VLESS credentials strictly in volatile memory with local no-log DNS. Disconnect or reboot wipes all state immediately.',
         points: [
             'Fresh ephemeral keypair, UUID, or session secret minted per pass',
             'Exit servers never hold names, emails, or billing records',
@@ -68,9 +68,9 @@ const FEATURE_PILLARS: FeaturePillar[] = [
     {
         id: 'free-guest',
         label: 'Ad-Free Guest Mode',
-        title: 'Connect in one tap without an account.',
+        title: 'Free VPN with no ads, connect without an account.',
         description:
-            'Most free VPNs monetize traffic with ads or trackers. Shuriko ships zero ad SDKs, keeps optional diagnostics off by default, and lets you connect immediately in Guest Mode.',
+            'Most free VPNs monetize traffic with ads or trackers. Shuriko ships zero ad SDKs, keeps optional diagnostics off by default, and lets you start in Guest Mode without creating an account or handing over an email.',
         points: [
             '2 GB/month encrypted quota resetting automatically each month',
             'Start immediately in Guest Mode, no email address required',
@@ -129,7 +129,7 @@ export function FeatureShowcase() {
                         Architecture
                     </p>
                     <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
-                        Built for everyday speed and verifiable privacy.
+                        Free VPN without an account: fast, private, no ads.
                     </h2>
                     <p className="text-base text-text-secondary m-0">
                         Multi-protocol resilience, zero-gap tunnel swaps, no ad SDKs, and granular

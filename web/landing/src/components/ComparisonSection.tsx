@@ -15,11 +15,11 @@ export function ComparisonSection() {
                         Comparison
                     </p>
                     <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
-                        Built-In Privacy vs. Policy Promises
+                        Free VPN No Ads vs. Ad-Supported & Paid VPNs
                     </h2>
                     <p className="text-sm sm:text-base text-text-secondary m-0">
-                        Compare Shuriko VPN against ad-supported free VPNs and traditional paid VPNs
-                        that rely purely on privacy policies.
+                        Compare Shuriko, a free VPN without an account with RAM-only servers, against
+                        ad-supported free VPNs and traditional paid VPNs that rely purely on privacy policies.
                     </p>
                 </div>
 
