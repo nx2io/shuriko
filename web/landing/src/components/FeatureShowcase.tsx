@@ -68,7 +68,7 @@ const FEATURE_PILLARS: FeaturePillar[] = [
     {
         id: 'free-guest',
         label: 'Ad-Free Guest Mode',
-        title: 'Free VPN with no ads — connect without an account.',
+        title: 'Free VPN with no ads, connect without an account.',
         description:
             'Most free VPNs monetize traffic with ads or trackers. Shuriko ships zero ad SDKs, keeps optional diagnostics off by default, and lets you start in Guest Mode without creating an account or handing over an email.',
         points: [
@@ -129,7 +129,7 @@ export function FeatureShowcase() {
                         Architecture
                     </p>
                     <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
-                        Free VPN without an account — fast, private, no ads.
+                        Free VPN without an account: fast, private, no ads.
                     </h2>
                     <p className="text-base text-text-secondary m-0">
                         Multi-protocol resilience, zero-gap tunnel swaps, no ad SDKs, and granular

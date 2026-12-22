@@ -18,7 +18,7 @@ export function ComparisonSection() {
                         Free VPN No Ads vs. Ad-Supported & Paid VPNs
                     </h2>
                     <p className="text-sm sm:text-base text-text-secondary m-0">
-                        Compare Shuriko — a free VPN without an account and RAM-only servers — against
+                        Compare Shuriko, a free VPN without an account with RAM-only servers, against
                         ad-supported free VPNs and traditional paid VPNs that rely purely on privacy policies.
                     </p>
                 </div>

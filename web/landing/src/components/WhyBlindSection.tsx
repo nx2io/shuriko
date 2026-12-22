@@ -40,7 +40,7 @@ export function WhyBlindSection() {
                     </h2>
                     <p className="text-base text-text-secondary m-0 leading-relaxed">
                         Conventional VPNs ask you to believe they never record who connected.
-                        Shuriko removes the technical ability to link you in the first place —
+                        Shuriko removes the technical ability to link you in the first place,
                         with RAM-only exit servers that never write to disk and a free VPN without
                         an account requirement.
                     </p>
