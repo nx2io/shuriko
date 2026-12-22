@@ -4,6 +4,10 @@ import { renderToReadableStream } from 'react-dom/server';
 import CheckoutApp, { type CheckoutInitialState } from './components/checkout/CheckoutApp.tsx';
 import LegalApp from './components/legal/LegalApp.tsx';
 import GuidePageApp, { type GuidePageInitialState } from './components/pages/GuidePageApp.tsx';
+import {
+    LocationPageApp,
+    type LocationPageInitialState,
+} from './components/pages/LocationPageApp.tsx';
 import PlatformPageApp, {
     type PlatformPageInitialState,
 } from './components/pages/PlatformPageApp.tsx';
@@ -24,9 +28,11 @@ import {
     type LegalDocType,
     type LegalOperatorConfig,
 } from './legal/legalConfig.ts';
+import { locationPageBySlug } from './data/locationPages.ts';
 import {
     buildGuideJsonLd,
     buildLandingJsonLd,
+    buildLocationJsonLd,
     buildPlatformJsonLd,
     resolveSiteOrigin,
     SITE_KEYWORDS,
@@ -131,6 +137,8 @@ export async function renderLandingStream(options: {
 <title>${escapeHtmlAttr(SITE_META.title)}</title>
 <meta name="description" content="${escapeHtmlAttr(SITE_META.description)}" />
 <meta name="keywords" content="${escapeHtmlAttr(SITE_KEYWORDS)}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="alternate" type="text/plain" href="${escapeHtmlAttr(`${siteOrigin}/llms-full.txt`)}" title="AI site brief" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Shuriko VPN" />
 <meta property="og:title" content="${escapeHtmlAttr(SITE_META.title)}" />
@@ -245,6 +253,8 @@ export async function renderPlatformStream(options: {
 <title>${escapeHtmlAttr(spec.metaTitle)}</title>
 <meta name="description" content="${escapeHtmlAttr(spec.metaDescription)}" />
 <meta name="keywords" content="${escapeHtmlAttr(spec.keywords.join(', '))}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="alternate" type="text/plain" href="${escapeHtmlAttr(`${siteOrigin}/llms-full.txt`)}" title="AI site brief" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Shuriko VPN" />
 <meta property="og:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
@@ -296,6 +306,8 @@ export async function renderGuideStream(options: {
 <title>${escapeHtmlAttr(spec.metaTitle)}</title>
 <meta name="description" content="${escapeHtmlAttr(spec.metaDescription)}" />
 <meta name="keywords" content="${escapeHtmlAttr(spec.keywords.join(', '))}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="alternate" type="text/plain" href="${escapeHtmlAttr(`${siteOrigin}/llms-full.txt`)}" title="AI site brief" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="Shuriko VPN" />
 <meta property="og:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
@@ -317,6 +329,61 @@ ${PRE_PAINT_THEME_SCRIPT}
 
     const tailHtml = `</div>
 <script>window.__SHURIKO_GUIDE_STATE__=${serializeJsonScript(guideState)};</script>
+<script type="module" src="/dist/client.js"></script>
+${dev ? DEV_RELOAD_SCRIPT : ''}
+</body>
+</html>`;
+
+    return wrapReactStream(reactStream, headHtml, tailHtml);
+}
+
+export async function renderLocationStream(options: {
+    slug: string;
+    dev?: boolean;
+    siteOrigin?: string;
+}): Promise<ReadableStream<Uint8Array>> {
+    const { slug, dev = false } = options;
+    const spec = locationPageBySlug(slug);
+    if (!spec) {
+        throw new Error(`Unknown location page: ${slug}`);
+    }
+    const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
+    const reactStream = await renderToReadableStream(<LocationPageApp slug={spec.slug} />);
+    const locationState: LocationPageInitialState = { slug: spec.slug };
+    const canonicalUrl = `${siteOrigin}${spec.path}`;
+    const jsonLd = serializeJsonScript(buildLocationJsonLd(siteOrigin, spec));
+
+    const headHtml = `<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escapeHtmlAttr(spec.metaTitle)}</title>
+<meta name="description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<meta name="keywords" content="${escapeHtmlAttr(spec.keywords.join(', '))}" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="alternate" type="text/plain" href="${escapeHtmlAttr(`${siteOrigin}/llms-full.txt`)}" title="AI site brief" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Shuriko VPN" />
+<meta property="og:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
+<meta property="og:description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="${escapeHtmlAttr(spec.metaTitle)}" />
+<meta name="twitter:description" content="${escapeHtmlAttr(spec.metaDescription)}" />
+<link rel="canonical" href="${escapeHtmlAttr(canonicalUrl)}" />
+<link rel="icon" type="image/svg+xml" href="/icons/symbol-red.svg" />
+<link rel="preload" href="/fonts/space_grotesk_bold.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="/fonts/plus_jakarta_sans.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="stylesheet" href="/styles.css" />
+<script type="application/ld+json">${jsonLd}</script>
+${PRE_PAINT_THEME_SCRIPT}
+</head>
+<body class="bg-canvas text-text-primary antialiased overflow-x-clip">
+<div id="root">`;
+
+    const tailHtml = `</div>
+<script>window.__SHURIKO_LOCATION_STATE__=${serializeJsonScript(locationState)};</script>
 <script type="module" src="/dist/client.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>

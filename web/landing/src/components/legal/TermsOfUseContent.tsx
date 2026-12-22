@@ -171,7 +171,7 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     Upgrading to <strong className="text-text-primary">{appName} Pro</strong>{' '}
                     (available on a flexible <strong className="text-text-primary">Monthly</strong>{' '}
                     plan or a discounted <strong className="text-text-primary">Yearly</strong> plan)
-                    removes the 2 GB monthly data cap, unlocks all global exit nodes, and issues
+                    removes the 2 GB monthly data cap on the same exit nodes, covers up to 5 devices, and issues
                     24-hour auto-rotating blind tokens:
                 </p>
                 <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">

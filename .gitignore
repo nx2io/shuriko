@@ -45,3 +45,4 @@ service-account*.json
 clients/android/libs/*.aar
 
 .openidea
+/public/studio/LAUNCH_POSTS.md

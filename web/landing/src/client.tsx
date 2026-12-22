@@ -3,6 +3,10 @@
 import { hydrateRoot } from 'react-dom/client';
 import LegalApp from './components/legal/LegalApp.tsx';
 import GuidePageApp, { type GuidePageInitialState } from './components/pages/GuidePageApp.tsx';
+import {
+    LocationPageApp,
+    type LocationPageInitialState,
+} from './components/pages/LocationPageApp.tsx';
 import PlatformPageApp, {
     type PlatformPageInitialState,
 } from './components/pages/PlatformPageApp.tsx';
@@ -16,6 +20,7 @@ declare global {
         __SHURIKO_LEGAL_STATE__?: LegalPageInitialState;
         __SHURIKO_PLATFORM_STATE__?: PlatformPageInitialState;
         __SHURIKO_GUIDE_STATE__?: GuidePageInitialState;
+        __SHURIKO_LOCATION_STATE__?: LocationPageInitialState;
     }
 }
 
@@ -33,6 +38,11 @@ if (rootElement) {
                 availableDownloads={availableDownloads}
                 releases={releases}
             />,
+        );
+    } else if (window.__SHURIKO_LOCATION_STATE__) {
+        hydrateRoot(
+            rootElement,
+            <LocationPageApp slug={window.__SHURIKO_LOCATION_STATE__.slug} />,
         );
     } else if (window.__SHURIKO_GUIDE_STATE__) {
         const { slug } = window.__SHURIKO_GUIDE_STATE__;

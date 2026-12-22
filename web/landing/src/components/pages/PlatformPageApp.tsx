@@ -385,11 +385,19 @@ export function PlatformPageApp({
                                                 />
                                             </button>
                                         </h3>
-                                        {isOpen && (
-                                            <div className="enter-disclosure pb-4 text-sm leading-relaxed text-text-secondary">
-                                                {faq.answer}
+                                        <div
+                                            className={`grid ${
+                                                isOpen
+                                                    ? 'grid-rows-[1fr] opacity-100'
+                                                    : 'grid-rows-[0fr] opacity-0'
+                                            }`}
+                                        >
+                                            <div className="overflow-hidden">
+                                                <div className="pb-4 text-sm leading-relaxed text-text-secondary">
+                                                    {faq.answer}
+                                                </div>
                                             </div>
-                                        )}
+                                        </div>
                                     </div>
                                 );
                             })}

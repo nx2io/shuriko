@@ -7,6 +7,7 @@ import {
     INITIAL_LANDING_STATE,
     type LandingPricingData,
 } from './src/data/landingData.ts';
+import { LOCATION_PAGE_ROUTE_MAP } from './src/data/locationPages.ts';
 import { GUIDE_PAGE_ROUTE_MAP, OS_PAGE_ROUTE_MAP } from './src/data/seoPagesData.ts';
 import {
     createDeletionStore,
@@ -33,11 +34,13 @@ import {
     renderGuideStream,
     renderLandingStream,
     renderLegalStream,
+    renderLocationStream,
     renderNotFoundHtml,
     renderPlatformStream,
 } from './src/render.tsx';
 import {
     buildSitemapEntries,
+    renderLlmsFullTxt,
     renderLlmsTxt,
     renderRobotsTxt,
     renderSitemapXml,
@@ -554,6 +557,22 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 });
             }
 
+            const matchedLocationSlug = LOCATION_PAGE_ROUTE_MAP[pathname];
+            if (request.method === 'GET' && matchedLocationSlug) {
+                const stream = await renderLocationStream({
+                    slug: matchedLocationSlug,
+                    dev,
+                    siteOrigin,
+                });
+                return new Response(stream, {
+                    status: 200,
+                    headers: {
+                        'content-type': 'text/html; charset=utf-8',
+                        'cache-control': dev ? 'no-store' : 'no-cache',
+                    },
+                });
+            }
+
             if (request.method === 'POST' && pathname === '/api/account-deletion') {
                 let payload: Record<string, unknown> = {};
                 try {
@@ -663,9 +682,13 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
 
             if (
                 (request.method === 'GET' || request.method === 'HEAD') &&
-                pathname === '/llms.txt'
+                pathname === '/llms.txt' ||
+                pathname === '/llms-full.txt'
             ) {
-                const body = renderLlmsTxt(siteOrigin);
+                const body =
+                    pathname === '/llms-full.txt'
+                        ? renderLlmsFullTxt(siteOrigin)
+                        : renderLlmsTxt(siteOrigin);
                 return new Response(request.method === 'HEAD' ? null : body, {
                     status: 200,
                     headers: {

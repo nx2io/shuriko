@@ -131,8 +131,10 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                         </h2>
                         <p className="text-sm sm:text-base text-text-secondary m-0">
                             We have {totalCount} RAM-only locations today and are adding more. Every
-                            region supports WireGuard®, Hysteria 2, and VLESS/REALITY. {freeCount}{' '}
-                            regions are Free forever; all {totalCount} unlock in Pro.
+                            region supports WireGuard®, Hysteria 2, and VLESS/REALITY.{' '}
+                            {freeCount === totalCount
+                                ? `All ${totalCount} are included on the Free plan. Pro removes the 2 GB cap.`
+                                : `${freeCount} regions are on Free; all ${totalCount} are on Pro.`}
                         </p>
                     </div>
 
