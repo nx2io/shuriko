@@ -454,9 +454,9 @@ export const PLAN_MODE_SPECS: PlanModeSpec[] = [
         label: 'Pro Plan, Unlimited Bandwidth',
         shortLabel: 'Pro Plan',
         badge: '30-DAY GUARANTEE',
-        headline: 'Unlimited data across all 14 high-speed global locations',
+        headline: 'Unlimited data on the same 14 locations',
         summary:
-            'Shuriko Pro removes the monthly data cap, unlocks all 14 global server locations including Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, and Zurich, and covers up to 5 devices.',
+            'Shuriko Pro removes the monthly data cap and covers up to 5 devices. The locations stay the same as Free: Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, and Zurich.',
         specs: [
             { label: 'Privacy Architecture', value: 'Unlinkable Blind Tokens' },
             { label: 'Connected Devices', value: 'Up to 5 Devices' },
@@ -818,7 +818,7 @@ export const FREE_PLAN_FEATURES: string[] = [
 
 export const PRO_PLAN_FEATURES: string[] = [
     'Unlimited high-speed bandwidth every month',
-    'All 14 RAM-only locations today, plus new regions as we grow',
+    'Same 14 RAM-only locations as the Free plan',
     'Protect up to 5 devices simultaneously',
     'Full multi-protocol access: WireGuard®, Hysteria 2 & VLESS',
     '30-day money-back guarantee, cancel anytime',

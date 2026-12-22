@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CLIENT_PLATFORMS, EXIT_NODES, PROTOCOL_SPECS } from '../../data/landingData.ts';
+import { locationSlug } from '../../data/locationPages.ts';
 import { GUIDE_PAGE_SPECS, OS_PAGE_SPECS, type SeoGuideSlug } from '../../data/seoPagesData.ts';
 import CountryFlag from '../CountryFlag.tsx';
 import FinalCtaFooter from '../FinalCtaFooter.tsx';
@@ -197,7 +198,9 @@ export function GuidePageApp({ slug }: GuidePageInitialState) {
                                         [
                                             { id: 'all', label: `All (${totalCount})` },
                                             { id: 'free', label: `Free (${freeCount})` },
-                                            { id: 'pro', label: `Pro (${proCount})` },
+                                            ...(proCount > 0
+                                                ? [{ id: 'pro' as const, label: `Pro (${proCount})` }]
+                                                : []),
                                         ] as const
                                     ).map((item) => (
                                         <button
@@ -234,11 +237,14 @@ export function GuidePageApp({ slug }: GuidePageInitialState) {
                                                 <td className="py-3.5 px-4 font-semibold text-text-primary">
                                                     <span className="inline-flex items-center gap-2.5">
                                                         <CountryFlag code={node.code} size={18} />
-                                                        <span>
+                                                        <a
+                                                            href={`/locations/${locationSlug(node.city)}`}
+                                                            className="text-text-primary no-underline hover:underline"
+                                                        >
                                                             {node.city === node.country
                                                                 ? node.city
                                                                 : `${node.city}, ${node.country}`}
-                                                        </span>
+                                                        </a>
                                                     </span>
                                                 </td>
                                                 <td className="py-3.5 px-4">{node.region}</td>
@@ -326,11 +332,19 @@ export function GuidePageApp({ slug }: GuidePageInitialState) {
                                                 />
                                             </button>
                                         </h3>
-                                        {isOpen && (
-                                            <div className="enter-disclosure pb-4 text-sm leading-relaxed text-text-secondary">
-                                                {faq.answer}
+                                        <div
+                                            className={`grid ${
+                                                isOpen
+                                                    ? 'grid-rows-[1fr] opacity-100'
+                                                    : 'grid-rows-[0fr] opacity-0'
+                                            }`}
+                                        >
+                                            <div className="overflow-hidden">
+                                                <div className="pb-4 text-sm leading-relaxed text-text-secondary">
+                                                    {faq.answer}
+                                                </div>
                                             </div>
-                                        )}
+                                        </div>
                                     </div>
                                 );
                             })}

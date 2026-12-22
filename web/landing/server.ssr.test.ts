@@ -90,14 +90,15 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
             '<meta name="google-site-verification" content="xGP-4hok6spRyH_gv472wpgJ4CpvBgNJYINNeeDAXZY" />',
         );
         expect(html).toContain(
-            '<title>Shuriko VPN: free vpn, private vpn and secure vpn for everyday privacy</title>',
+            '<title>Free VPN with no ads or account | Shuriko</title>',
         );
         expect(html).toContain(
-            '<meta name="description" content="Shuriko: vpn, free vpn, private vpn, secure vpn, wireguard vpn, no log vpn, free vpn no ads, open source vpn, vpn no email, vpn for public wi-fi, 2 GB/mo, ad-free." />',
+            '<meta name="description" content="Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices." />',
         );
-        expect(html).toContain(
-            '<meta name="keywords" content="vpn, free vpn, private vpn, secure vpn, wireguard vpn, no log vpn, free vpn no ads, open source vpn, vpn no email, vpn for public wi-fi, vpn android ios windows linux, privacy vpn switzerland, ram-only vpn, vpn without signup, kill switch vpn" />',
-        );
+        expect(html).toContain('name="keywords"');
+        expect(html).toContain('free vpn no ads');
+        expect(html).toContain('rel="alternate"');
+        expect(html).toContain('/llms-full.txt');
         expect(
             html.includes('Privacy that doesn’t ask for trust.') ||
                 html.includes("Privacy that doesn't ask for trust."),
@@ -562,6 +563,22 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                     expect(html).toContain('application/ld+json');
                     expect(html).toContain('FAQPage');
                     expect(html).toContain('window.__SHURIKO_GUIDE_STATE__=');
+                }
+
+                for (const locationPath of [
+                    '/locations/frankfurt',
+                    '/locations/sao-paulo',
+                    '/locations/zurich',
+                ]) {
+                    const res = await fetch(`${baseUrl}${locationPath}`);
+                    expect(res.status).toBe(200);
+                    const html = await res.text();
+                    expect(html).toContain(
+                        `<link rel="canonical" href="https://shuriko.cc${locationPath}" />`,
+                    );
+                    expect(html).toContain('included on the free plan');
+                    expect(html).toContain('FAQPage');
+                    expect(html).toContain('window.__SHURIKO_LOCATION_STATE__=');
                 }
             },
         );

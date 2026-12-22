@@ -545,7 +545,7 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                             </div>
                             <p className="text-sm text-text-secondary leading-relaxed m-0">
                                 {errorMessage ??
-                                    'Unlimited encrypted data and all 14 global exit locations are now unlocked. Return to the Shuriko VPN desktop app — it will refresh automatically.'}
+                                    'Unlimited encrypted data is now on for the same 14 locations. Return to the Shuriko VPN desktop app — it will refresh automatically.'}
                             </p>
                             {formatExpiryDate(activatedExpiryMs) && (
                                 <div className="rounded-inner bg-surface-low border border-border-subtle px-4 py-3 text-xs text-text-secondary font-mono">

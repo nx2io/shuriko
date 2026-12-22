@@ -5,18 +5,28 @@ import {
     buildSitemapEntries,
     CRAWLER_DISALLOWED_PATHS,
     DEFAULT_SITE_URL,
+    renderLlmsFullTxt,
     renderLlmsTxt,
     renderRobotsTxt,
     renderSitemapXml,
     resolveSiteOrigin,
+    SEO_CONTENT_UPDATED,
     SITE_KEYWORDS,
     SITE_META,
 } from './seo.ts';
+import { LOCATION_PAGE_SPECS } from './data/locationPages.ts';
+import { GUIDE_PAGE_SPECS, OS_PAGE_SPECS } from './data/seoPagesData.ts';
 
 describe('@vpn/landing SEO helpers', () => {
     test('exposes canonical site metadata and keywords string', () => {
-        expect(SITE_META.title).toContain('Shuriko VPN');
+        expect(SITE_META.title).toContain('Shuriko');
+        expect(SITE_META.title.length).toBeGreaterThanOrEqual(40);
+        expect(SITE_META.title.length).toBeLessThanOrEqual(60);
+        expect(SITE_META.description.length).toBeGreaterThanOrEqual(70);
+        expect(SITE_META.description.length).toBeLessThanOrEqual(160);
         expect(SITE_KEYWORDS).toBe(SITE_META.keywords.join(', '));
+        expect(AI_CRAWLERS).toContain('Googlebot');
+        expect(AI_CRAWLERS).toContain('Bingbot');
         expect(AI_CRAWLERS).toContain('GPTBot');
         expect(AI_CRAWLERS).toContain('ClaudeBot');
         expect(CRAWLER_DISALLOWED_PATHS).toContain('/checkout');
@@ -37,12 +47,17 @@ describe('@vpn/landing SEO helpers', () => {
 
     test('renderRobotsTxt includes disallowed paths, AI crawlers, and sitemap URL', () => {
         const robots = renderRobotsTxt('https://shuriko.cc');
-        expect(robots).toContain('User-agent: *\nAllow: /');
+        expect(robots).toContain(
+            'User-agent: *\nContent-Signal: search=yes,ai-input=yes,ai-train=yes\nAllow: /',
+        );
+        expect(robots).toContain('https://shuriko.cc/llms-full.txt');
         for (const disallowed of CRAWLER_DISALLOWED_PATHS) {
             expect(robots).toContain(`Disallow: ${disallowed}`);
         }
         for (const bot of AI_CRAWLERS) {
-            expect(robots).toContain(`User-agent: ${bot}\nAllow: /`);
+            expect(robots).toContain(
+                `User-agent: ${bot}\nContent-Signal: search=yes,ai-input=yes,ai-train=yes\nAllow: /`,
+            );
         }
         expect(robots).toContain('Sitemap: https://shuriko.cc/sitemap.xml');
     });
@@ -50,8 +65,10 @@ describe('@vpn/landing SEO helpers', () => {
     test('buildSitemapEntries and renderSitemapXml emit escaped canonical URLs', () => {
         const entries = buildSitemapEntries({
             legalEffectiveDate: '2026-11-28',
-            now: new Date('2026-12-10T12:00:00Z'),
         });
+        const locationPaths = [...LOCATION_PAGE_SPECS]
+            .map((spec) => spec.path)
+            .sort((a, b) => a.localeCompare(b));
         expect(entries.map((e) => e.path)).toEqual([
             '/',
             '/vpn-for-android',
@@ -63,12 +80,17 @@ describe('@vpn/landing SEO helpers', () => {
             '/blind-tokens',
             '/locations',
             '/free-vpn',
+            ...locationPaths,
             '/privacy',
             '/terms',
             '/data-safety',
             '/delete-account',
         ]);
-        expect(entries[0]?.lastmod).toBe('2026-12-10');
+        expect(locationPaths).toHaveLength(14);
+        expect(entries[0]?.lastmod).toBe(SEO_CONTENT_UPDATED);
+        expect(entries.find((e) => e.path === '/locations/zurich')?.lastmod).toBe(
+            SEO_CONTENT_UPDATED,
+        );
         expect(entries.find((e) => e.path === '/privacy')?.lastmod).toBe('2026-11-28');
 
         const llms = renderLlmsTxt('https://shuriko.cc');
@@ -76,6 +98,31 @@ describe('@vpn/landing SEO helpers', () => {
         expect(llms).toContain('https://shuriko.cc/vpn-for-android');
         expect(llms).toContain('https://shuriko.cc/protocols');
         expect(llms).toContain('https://shuriko.cc/blind-tokens');
+        expect(llms).toContain('https://shuriko.cc/llms-full.txt');
+
+        const full = renderLlmsFullTxt('https://shuriko.cc');
+        expect(full).toContain('no finished independent audit');
+        expect(full).toContain('https://shuriko.cc/locations/frankfurt');
+        expect(full.length).toBeLessThan(25_000);
+
+        for (const spec of [...Object.values(OS_PAGE_SPECS), ...Object.values(GUIDE_PAGE_SPECS)]) {
+            expect(spec.metaTitle.length).toBeGreaterThanOrEqual(35);
+            expect(spec.metaTitle.length).toBeLessThanOrEqual(60);
+            expect(spec.metaDescription.length).toBeGreaterThanOrEqual(70);
+            expect(spec.metaDescription.length).toBeLessThanOrEqual(160);
+            expect(spec.keywords.length).toBeGreaterThanOrEqual(4);
+            const hay = `${spec.metaTitle} ${spec.headline}`.toLowerCase().replace(/-/g, ' ');
+            for (const word of spec.keywords[0].toLowerCase().split(' ')) {
+                if (word.length < 4) continue;
+                expect(hay).toContain(word);
+            }
+        }
+        for (const spec of LOCATION_PAGE_SPECS) {
+            expect(spec.metaTitle.length).toBeLessThanOrEqual(60);
+            expect(spec.metaDescription.length).toBeLessThanOrEqual(160);
+            expect(spec.keywords[0]).toContain(spec.city.toLowerCase());
+            expect(spec.headline).toContain(spec.city);
+        }
 
         const xml = renderSitemapXml({
             origin: 'https://shuriko.cc?a=1&b="2"',

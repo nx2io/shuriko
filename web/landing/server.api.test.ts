@@ -457,10 +457,14 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 expect(robots).toContain('Allow: /');
                 expect(robots).toContain('Disallow: /checkout');
                 expect(robots).toContain('Disallow: /api/');
+                expect(robots).toContain('Content-Signal: search=yes,ai-input=yes,ai-train=yes');
+                expect(robots).toContain('User-agent: Googlebot');
+                expect(robots).toContain('User-agent: Bingbot');
                 expect(robots).toContain('User-agent: GPTBot');
                 expect(robots).toContain('User-agent: ClaudeBot');
                 expect(robots).toContain('User-agent: PerplexityBot');
                 expect(robots).toContain('User-agent: Google-Extended');
+                expect(robots).toContain('https://shuriko.cc/llms-full.txt');
                 expect(robots).toContain('Sitemap: https://shuriko.cc/sitemap.xml');
 
                 const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
@@ -477,6 +481,9 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 expect(sitemap).toContain('<loc>https://shuriko.cc/protocols</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/blind-tokens</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/locations</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/locations/frankfurt</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/locations/sao-paulo</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/locations/zurich</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/free-vpn</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/privacy</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/terms</loc>');
@@ -496,6 +503,14 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 );
                 expect(llms).toContain('https://shuriko.cc/vpn-for-linux');
                 expect(llms).toContain('https://shuriko.cc/protocols');
+
+                const fullRes = await fetch(`${baseUrl}/llms-full.txt`);
+                expect(fullRes.status).toBe(200);
+                expect(fullRes.headers.get('content-type')).toContain('text/plain');
+                const full = await fullRes.text();
+                expect(full).toContain('Free VPN with no ads and no account');
+                expect(full).toContain('https://shuriko.cc/locations/zurich');
+                expect(full).toContain('no finished independent audit');
             },
         );
     });
