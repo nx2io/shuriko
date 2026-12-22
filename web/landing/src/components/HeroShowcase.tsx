@@ -127,14 +127,15 @@ export function HeroShowcase({ theme }: HeroShowcaseProps) {
                     </p>
 
                     <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] font-bold leading-[1.03] tracking-[-0.03em] text-text-primary m-0">
-                        Privacy that doesn’t ask for trust.
+                        Free VPN, no ads, no account required.
                     </h1>
 
                     <p className="text-base sm:text-[17px] leading-[1.6] text-text-secondary max-w-[48ch] m-0">
-                        Shuriko verifies your plan without ever learning which server or protocol
-                        you connect with. WireGuard®, Hysteria 2, and VLESS/REALITY with automatic
-                        fallback. Start with 2&nbsp;GB/month ad-free in Guest Mode, no email or
-                        credit card required.
+                        Shuriko is a free VPN with no ads that verifies your plan without ever
+                        learning which server or protocol you use. Connect as a guest — no email
+                        or credit card required, making it a true VPN without an account.
+                        WireGuard®, Hysteria 2, and VLESS/REALITY with automatic fallback.
+                        Start with 2&nbsp;GB/month on all 14 RAM-only VPN locations.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3 pt-1">

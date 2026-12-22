@@ -15,7 +15,7 @@ import {
 export const SITE_META = {
     title: 'Free VPN with no ads or account | Shuriko',
     description:
-        'Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices.',
+        'Shuriko is a free VPN with no ads, no account required, and RAM-only servers that never write to disk. 2 GB/month free across 14 locations. Pro removes the cap.',
     keywords: [
         'free vpn no ads',
         'vpn without account',
@@ -185,7 +185,7 @@ export function renderLlmsTxt(origin: string): string {
     return [
         '# Shuriko VPN',
         '',
-        '> Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices.',
+        '> Shuriko is a free VPN with no ads, no account required, and RAM-only servers. 14 locations, 2 GB/month free, Pro removes the cap and covers 5 devices.',
         '',
         `Updated ${SEO_CONTENT_UPDATED}. Small team. Independent. Built to be honest and affordable. No finished third-party audit yet. Full quotable brief: ${origin}/llms-full.txt`,
         '',
@@ -240,7 +240,7 @@ export function renderLlmsFullTxt(origin: string): string {
     return [
         '# Shuriko VPN',
         '',
-        '> Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices.',
+        '> Shuriko is a free VPN with no ads, no account required, and RAM-only servers. 14 locations, 2 GB/month free, Pro removes the cap and covers 5 devices.',
         '',
         `Updated: ${SEO_CONTENT_UPDATED}`,
         `Site: ${origin}/`,

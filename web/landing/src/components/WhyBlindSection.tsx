@@ -36,11 +36,13 @@ export function WhyBlindSection() {
                         Blind Signatures
                     </p>
                     <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
-                        Math, not policy promises.
+                        A RAM-only VPN with no ads and no account needed.
                     </h2>
                     <p className="text-base text-text-secondary m-0 leading-relaxed">
                         Conventional VPNs ask you to believe they never record who connected.
-                        Shuriko removes the technical ability to link you in the first place.
+                        Shuriko removes the technical ability to link you in the first place —
+                        with RAM-only exit servers that never write to disk and a free VPN without
+                        an account requirement.
                     </p>
                 </div>
 
