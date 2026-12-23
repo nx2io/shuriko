@@ -323,6 +323,9 @@
   .mt-0\.5 {
     margin-top: calc(var(--spacing) * 0.5);
   }
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
   .-mr-1\.5 {
     margin-right: calc(var(--spacing) * -1.5);
   }
@@ -1236,6 +1239,9 @@
     :is(:where(.group):hover .group-hover\:text-crimson-text) {
       color: var(--color-crimson-text);
     }
+    :is(:where(.group):hover .group-hover\:text-text-secondary) {
+      color: var(--color-text-secondary);
+    }
   }
   .placeholder\:text-text-muted::placeholder {
     color: var(--color-text-muted);
@@ -1579,8 +1585,8 @@
     .lg\:grid-cols-\[1\.05fr_0\.95fr\] {
       grid-template-columns: 1.05fr 0.95fr;
     }
-    .lg\:grid-cols-\[1\.5fr_1fr_1fr_1fr_1fr\] {
-      grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr;
+    .lg\:grid-cols-\[1\.5fr_1fr_1fr_1fr_1fr_1fr\] {
+      grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr;
     }
     .lg\:grid-cols-\[1\.15fr_0\.85fr\] {
       grid-template-columns: 1.15fr 0.85fr;

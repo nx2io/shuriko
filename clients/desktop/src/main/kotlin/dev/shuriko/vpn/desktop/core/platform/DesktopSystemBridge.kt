@@ -31,6 +31,19 @@ class JvmDesktopSystemBridge(
         return runCatching {
             val parsed = URI(url)
             val scheme = parsed.scheme?.lowercase(Locale.US)
+            if (scheme == "mailto") {
+                return if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.MAIL)) {
+                    Desktop.getDesktop().mail(parsed)
+                    true
+                } else {
+                    when (hostOs) {
+                        TargetOs.MACOS -> ProcessBuilder("open", url).start()
+                        TargetOs.WINDOWS -> ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", url).start()
+                        else -> ProcessBuilder("xdg-open", url).start()
+                    }
+                    true
+                }
+            }
             if (scheme != "https" && scheme != "http") {
                 return false
             }

@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">Portail Web de Suppression de Compte</string>
     <string name="legal_web_deletion_desc">Demandez l\'effacement des données de compte ou de liste d\'attente depuis n\'importe quel navigateur</string>
     <string name="legal_open_action">Ouvrir</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">Code source ouvert, problèmes et versions</string>
+    <string name="settings_x_title">X / Twitter</string>
+    <string name="settings_x_desc">Mises à jour et annonces de @ShurikoVPN</string>
+    <string name="settings_contact_support_title">Support</string>
+    <string name="settings_contact_support_desc">Aide pour le compte, la facturation ou la connexion</string>
+    <string name="settings_contact_privacy_title">Questions de confidentialité</string>
+    <string name="settings_contact_privacy_desc">Gestion des données, suppression et politique</string>
+    <string name="settings_contact_bugs_title">Signaler un bug</string>
+    <string name="settings_contact_bugs_desc">Quelque chose ne fonctionne pas ? Dites-le nous</string>
+    <string name="settings_contact_feedback_title">Commentaires et idées</string>
+    <string name="settings_contact_feedback_desc">Demandes de fonctionnalités, suggestions et plus</string>
+    <string name="section_connect_with_us">NOUS CONTACTER</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">Langue de l\'Application</string>

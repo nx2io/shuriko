@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">بوابة حذف الحساب عبر الويب</string>
     <string name="legal_web_deletion_desc">طلب مسح بيانات الحساب أو قائمة الانتظار من أي متصفح ويب</string>
     <string name="legal_open_action">فتح</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">الكود المفتوح والإصدارات وتقارير الأخطاء</string>
+    <string name="settings_x_title">X / تويتر</string>
+    <string name="settings_x_desc">التحديثات والإعلانات من @ShurikoVPN</string>
+    <string name="settings_contact_support_title">الدعم الفني</string>
+    <string name="settings_contact_support_desc">مساعدة في الحساب أو الفوترة أو الاتصال</string>
+    <string name="settings_contact_privacy_title">أسئلة الخصوصية</string>
+    <string name="settings_contact_privacy_desc">التعامل مع البيانات والحذف والسياسة</string>
+    <string name="settings_contact_bugs_title">الإبلاغ عن أخطاء</string>
+    <string name="settings_contact_bugs_desc">وجدت مشكلة؟ أخبرنا مباشرةً</string>
+    <string name="settings_contact_feedback_title">ملاحظات وأفكار</string>
+    <string name="settings_contact_feedback_desc">طلبات الميزات والاقتراحات وأي شيء آخر</string>
+    <string name="section_connect_with_us">تواصل معنا</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">لغة التطبيق</string>

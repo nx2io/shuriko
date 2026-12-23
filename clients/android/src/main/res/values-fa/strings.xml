@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">پورتال وب حذف حساب</string>
     <string name="legal_web_deletion_desc">درخواست پاک‌سازی اطلاعات حساب یا فهرست انتظار از طریق هر مرورگر وب</string>
     <string name="legal_open_action">باز کردن</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">کد منبع باز، مشکلات و انتشارها</string>
+    <string name="settings_x_title">X / توییتر</string>
+    <string name="settings_x_desc">اخبار و اطلاعیه‌ها از @ShurikoVPN</string>
+    <string name="settings_contact_support_title">پشتیبانی</string>
+    <string name="settings_contact_support_desc">کمک در مورد حساب، صورت‌حساب یا اتصال</string>
+    <string name="settings_contact_privacy_title">سؤالات حریم خصوصی</string>
+    <string name="settings_contact_privacy_desc">مدیریت داده، حذف و سیاست حریم خصوصی</string>
+    <string name="settings_contact_bugs_title">گزارش اشکال</string>
+    <string name="settings_contact_bugs_desc">مشکلی پیدا کردید؟ مستقیم به ما بگویید</string>
+    <string name="settings_contact_feedback_title">بازخورد و ایده‌ها</string>
+    <string name="settings_contact_feedback_desc">درخواست ویژگی، پیشنهادات و هر چیز دیگری</string>
+    <string name="section_connect_with_us">ارتباط با ما</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">زبان برنامه</string>

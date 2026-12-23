@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 
 const ABOUT_FACTS = [
     {
@@ -18,6 +18,29 @@ const ABOUT_FACTS = [
     {
         label: 'Try Risk-Free',
         value: 'Start with a one-dollar intro offer, and cancel anytime if it is not for you',
+    },
+] as const;
+
+const CONTACT_CHANNELS = [
+    {
+        label: 'Privacy questions',
+        address: 'privacy@shuriko.cc',
+        note: 'Data handling, deletion, and policy',
+    },
+    {
+        label: 'Bug reports',
+        address: 'bugs@shuriko.cc',
+        note: 'Something broken? Tell us directly',
+    },
+    {
+        label: 'Feedback & ideas',
+        address: 'feedback@shuriko.cc',
+        note: 'Feature requests, suggestions, anything',
+    },
+    {
+        label: 'Support',
+        address: 'support@shuriko.cc',
+        note: 'Account, billing, or connection help',
     },
 ] as const;
 
@@ -56,6 +79,39 @@ export function AboutSection() {
                         >
                             <span>Read Our Honest Limits</span>
                         </a>
+                    </div>
+
+                    {/* Direct contact channels */}
+                    <div className="w-full mt-2 rounded-card border border-border bg-surface p-4 flex flex-col gap-3">
+                        <div className="flex items-center gap-2">
+                            <Mail size={13} className="text-crimson-text shrink-0" aria-hidden="true" />
+                            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-text-primary">
+                                Reach Us Directly
+                            </span>
+                        </div>
+                        <p className="text-xs text-text-secondary m-0 leading-relaxed">
+                            We read every email. No ticket queues, no bots — just reply to whatever
+                            fits your question.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {CONTACT_CHANNELS.map((ch) => (
+                                <a
+                                    key={ch.address}
+                                    href={`mailto:${ch.address}`}
+                                    className="group flex flex-col gap-0.5 rounded-inner bg-band hover:bg-surface-high border border-border-subtle hover:border-border px-3 py-2.5 no-underline transition-colors"
+                                >
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted group-hover:text-text-secondary">
+                                        {ch.label}
+                                    </span>
+                                    <span className="text-xs font-medium text-crimson-text">
+                                        {ch.address}
+                                    </span>
+                                    <span className="text-[11px] text-text-muted leading-snug">
+                                        {ch.note}
+                                    </span>
+                                </a>
+                            ))}
+                        </div>
                     </div>
                 </div>
 

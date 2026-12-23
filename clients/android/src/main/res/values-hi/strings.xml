@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">वेब खाता विलोपन पोर्टल</string>
     <string name="legal_web_deletion_desc">किसी भी वेब ब्राउज़र से खाता या प्रतीक्षा सूची डेटा मिटाने का अनुरोध करें</string>
     <string name="legal_open_action">खोलें</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">ओपन-सोर्स कोड, समस्याएं और रिलीज़</string>
+    <string name="settings_x_title">X / Twitter</string>
+    <string name="settings_x_desc">@ShurikoVPN से अपडेट और घोषणाएं</string>
+    <string name="settings_contact_support_title">सहायता</string>
+    <string name="settings_contact_support_desc">खाता, बिलिंग या कनेक्शन संबंधी सहायता</string>
+    <string name="settings_contact_privacy_title">गोपनीयता संबंधी प्रश्न</string>
+    <string name="settings_contact_privacy_desc">डेटा प्रबंधन, हटाना और नीति</string>
+    <string name="settings_contact_bugs_title">बग रिपोर्ट करें</string>
+    <string name="settings_contact_bugs_desc">कुछ टूटा है? सीधे हमें बताएं</string>
+    <string name="settings_contact_feedback_title">फीडबैक और विचार</string>
+    <string name="settings_contact_feedback_desc">फ़ीचर अनुरोध, सुझाव और कुछ भी</string>
+    <string name="section_connect_with_us">हमसे जुड़ें</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">ऐप की भाषा</string>

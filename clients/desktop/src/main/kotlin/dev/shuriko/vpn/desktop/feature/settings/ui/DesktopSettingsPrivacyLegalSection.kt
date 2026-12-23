@@ -11,6 +11,12 @@ internal fun DesktopSettingsPrivacyLegalSection(
     onOpenTermsOfUse: () -> Unit,
     onOpenDataSafety: () -> Unit,
     onOpenDeletionPortal: () -> Unit,
+    onOpenGitHub: () -> Unit,
+    onOpenX: () -> Unit,
+    onOpenSupportEmail: () -> Unit,
+    onOpenPrivacyEmail: () -> Unit,
+    onOpenBugsEmail: () -> Unit,
+    onOpenFeedbackEmail: () -> Unit,
 ) {
     SettingsSectionLabel(desktopString("section_legal_privacy"))
     SettingsCard {
@@ -48,6 +54,51 @@ internal fun DesktopSettingsPrivacyLegalSection(
             checked = diagnosticsEnabled,
             onCheckedChange = onToggleDiagnostics,
             testTag = "settings_diagnostics_toggle",
+        )
+    }
+
+    SettingsSectionLabel(desktopString("section_connect_with_us"))
+    SettingsCard {
+        LegalLinkRow(
+            title = desktopString("settings_github_title"),
+            description = desktopString("settings_github_desc"),
+            onClick = onOpenGitHub,
+            testTag = "settings_github_row",
+        )
+        SettingsDivider()
+        LegalLinkRow(
+            title = desktopString("settings_x_title"),
+            description = desktopString("settings_x_desc"),
+            onClick = onOpenX,
+            testTag = "settings_x_row",
+        )
+        SettingsDivider()
+        LegalLinkRow(
+            title = desktopString("settings_contact_support_title"),
+            description = desktopString("settings_contact_support_desc"),
+            onClick = onOpenSupportEmail,
+            testTag = "settings_contact_support_row",
+        )
+        SettingsDivider()
+        LegalLinkRow(
+            title = desktopString("settings_contact_privacy_title"),
+            description = desktopString("settings_contact_privacy_desc"),
+            onClick = onOpenPrivacyEmail,
+            testTag = "settings_contact_privacy_row",
+        )
+        SettingsDivider()
+        LegalLinkRow(
+            title = desktopString("settings_contact_bugs_title"),
+            description = desktopString("settings_contact_bugs_desc"),
+            onClick = onOpenBugsEmail,
+            testTag = "settings_contact_bugs_row",
+        )
+        SettingsDivider()
+        LegalLinkRow(
+            title = desktopString("settings_contact_feedback_title"),
+            description = desktopString("settings_contact_feedback_desc"),
+            onClick = onOpenFeedbackEmail,
+            testTag = "settings_contact_feedback_row",
         )
     }
 }

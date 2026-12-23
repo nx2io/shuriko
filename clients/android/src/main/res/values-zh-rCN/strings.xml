@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">网页端账户删除门户</string>
     <string name="legal_web_deletion_desc">通过任意浏览器申请删除账户或候补名单数据</string>
     <string name="legal_open_action">打开</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">开源代码、问题反馈与版本发布</string>
+    <string name="settings_x_title">X / Twitter</string>
+    <string name="settings_x_desc">来自 @ShurikoVPN 的最新动态与公告</string>
+    <string name="settings_contact_support_title">技术支持</string>
+    <string name="settings_contact_support_desc">账户、账单或连接问题帮助</string>
+    <string name="settings_contact_privacy_title">隐私问题</string>
+    <string name="settings_contact_privacy_desc">数据处理、删除与隐私政策</string>
+    <string name="settings_contact_bugs_title">报告错误</string>
+    <string name="settings_contact_bugs_desc">发现问题？直接告诉我们</string>
+    <string name="settings_contact_feedback_title">反馈与建议</string>
+    <string name="settings_contact_feedback_desc">功能请求、建议及任何想法</string>
+    <string name="section_connect_with_us">联系我们</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">应用语言</string>

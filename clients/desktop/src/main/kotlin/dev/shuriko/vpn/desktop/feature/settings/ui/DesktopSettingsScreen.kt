@@ -58,6 +58,12 @@ fun DesktopSettingsScreen(
     onOpenTermsOfUse: () -> Unit,
     onOpenDataSafety: () -> Unit,
     onOpenDeletionPortal: () -> Unit,
+    onOpenGitHub: () -> Unit,
+    onOpenX: () -> Unit,
+    onOpenSupportEmail: () -> Unit,
+    onOpenPrivacyEmail: () -> Unit,
+    onOpenBugsEmail: () -> Unit,
+    onOpenFeedbackEmail: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ShurikoDesktopThemeTokens.colors
@@ -141,6 +147,12 @@ fun DesktopSettingsScreen(
                     onOpenTermsOfUse = onOpenTermsOfUse,
                     onOpenDataSafety = onOpenDataSafety,
                     onOpenDeletionPortal = onOpenDeletionPortal,
+                    onOpenGitHub = onOpenGitHub,
+                    onOpenX = onOpenX,
+                    onOpenSupportEmail = onOpenSupportEmail,
+                    onOpenPrivacyEmail = onOpenPrivacyEmail,
+                    onOpenBugsEmail = onOpenBugsEmail,
+                    onOpenFeedbackEmail = onOpenFeedbackEmail,
                 )
 
                 Spacer(Modifier.height(24.dp))

@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">Веб-портал Удаления Аккаунта</string>
     <string name="legal_web_deletion_desc">Запросите удаление данных аккаунта или списка ожидания из любого браузера</string>
     <string name="legal_open_action">Открыть</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">Открытый код, задачи и релизы</string>
+    <string name="settings_x_title">X / Twitter</string>
+    <string name="settings_x_desc">Новости и объявления от @ShurikoVPN</string>
+    <string name="settings_contact_support_title">Поддержка</string>
+    <string name="settings_contact_support_desc">Помощь с аккаунтом, оплатой или подключением</string>
+    <string name="settings_contact_privacy_title">Вопросы конфиденциальности</string>
+    <string name="settings_contact_privacy_desc">Обработка данных, удаление и политика</string>
+    <string name="settings_contact_bugs_title">Сообщить об ошибке</string>
+    <string name="settings_contact_bugs_desc">Что-то сломалось? Напишите нам напрямую</string>
+    <string name="settings_contact_feedback_title">Отзывы и идеи</string>
+    <string name="settings_contact_feedback_desc">Запросы функций, предложения и всё остальное</string>
+    <string name="section_connect_with_us">СВЯЗАТЬСЯ С НАМИ</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">Язык Приложения</string>

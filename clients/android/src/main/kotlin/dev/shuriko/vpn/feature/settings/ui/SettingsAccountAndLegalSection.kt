@@ -15,9 +15,13 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.MaterialTheme
@@ -229,6 +233,72 @@ internal fun SettingsLegalSection(
             description = stringResource(R.string.legal_data_safety_desc),
             testTag = "settings_data_safety_row",
             onClick = { runCatching { uriHandler.openUri("$legalBaseUrl/data-safety") } },
+        )
+
+        SettingsDivider()
+
+        SettingsOptionRow(
+            icon = Icons.Outlined.Hub,
+            title = stringResource(R.string.settings_github_title),
+            selectedValue = stringResource(R.string.legal_open_action),
+            description = stringResource(R.string.settings_github_desc),
+            testTag = "settings_github_row",
+            onClick = { runCatching { uriHandler.openUri("https://github.com/nx2io/shuriko") } },
+        )
+
+        SettingsDivider()
+
+        SettingsOptionRow(
+            icon = Icons.Outlined.AlternateEmail,
+            title = stringResource(R.string.settings_x_title),
+            selectedValue = stringResource(R.string.legal_open_action),
+            description = stringResource(R.string.settings_x_desc),
+            testTag = "settings_x_row",
+            onClick = { runCatching { uriHandler.openUri("https://x.com/ShurikoVPN") } },
+        )
+
+        SettingsDivider()
+
+        SettingsOptionRow(
+            icon = Icons.Outlined.SupportAgent,
+            title = stringResource(R.string.settings_contact_support_title),
+            selectedValue = stringResource(R.string.legal_open_action),
+            description = stringResource(R.string.settings_contact_support_desc),
+            testTag = "settings_contact_support_row",
+            onClick = { runCatching { uriHandler.openUri("mailto:support@shuriko.cc") } },
+        )
+
+        SettingsDivider()
+
+        SettingsOptionRow(
+            icon = Icons.Outlined.PrivacyTip,
+            title = stringResource(R.string.settings_contact_privacy_title),
+            selectedValue = stringResource(R.string.legal_open_action),
+            description = stringResource(R.string.settings_contact_privacy_desc),
+            testTag = "settings_contact_privacy_row",
+            onClick = { runCatching { uriHandler.openUri("mailto:privacy@shuriko.cc") } },
+        )
+
+        SettingsDivider()
+
+        SettingsOptionRow(
+            icon = Icons.Outlined.BugReport,
+            title = stringResource(R.string.settings_contact_bugs_title),
+            selectedValue = stringResource(R.string.legal_open_action),
+            description = stringResource(R.string.settings_contact_bugs_desc),
+            testTag = "settings_contact_bugs_row",
+            onClick = { runCatching { uriHandler.openUri("mailto:bugs@shuriko.cc") } },
+        )
+
+        SettingsDivider()
+
+        SettingsOptionRow(
+            icon = Icons.Outlined.Lightbulb,
+            title = stringResource(R.string.settings_contact_feedback_title),
+            selectedValue = stringResource(R.string.legal_open_action),
+            description = stringResource(R.string.settings_contact_feedback_desc),
+            testTag = "settings_contact_feedback_row",
+            onClick = { runCatching { uriHandler.openUri("mailto:feedback@shuriko.cc") } },
         )
 
         if (BuildConfig.DEBUG || BuildConfig.DEV) {

@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">웹 계정 삭제 포털</string>
     <string name="legal_web_deletion_desc">모든 웹 브라우저에서 계정 또는 대기자 명단 데이터 삭제 요청</string>
     <string name="legal_open_action">열기</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">오픈소스 코드, 이슈 및 릴리스</string>
+    <string name="settings_x_title">X / 트위터</string>
+    <string name="settings_x_desc">@ShurikoVPN의 업데이트 및 공지</string>
+    <string name="settings_contact_support_title">고객 지원</string>
+    <string name="settings_contact_support_desc">계정, 결제 또는 연결 관련 도움</string>
+    <string name="settings_contact_privacy_title">개인정보 문의</string>
+    <string name="settings_contact_privacy_desc">데이터 처리, 삭제 및 정책</string>
+    <string name="settings_contact_bugs_title">버그 신고</string>
+    <string name="settings_contact_bugs_desc">문제가 있으신가요? 직접 알려주세요</string>
+    <string name="settings_contact_feedback_title">피드백 및 아이디어</string>
+    <string name="settings_contact_feedback_desc">기능 요청, 제안, 무엇이든 환영합니다</string>
+    <string name="section_connect_with_us">소통하기</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">앱 언어</string>

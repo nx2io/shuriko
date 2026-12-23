@@ -49,6 +49,19 @@
     <string name="legal_web_deletion">Webアカウント削除ポータル</string>
     <string name="legal_web_deletion_desc">任意のWebブラウザからアカウントやウェイトリストのデータ消去を申請</string>
     <string name="legal_open_action">開く</string>
+    <string name="settings_github_title">GitHub</string>
+    <string name="settings_github_desc">オープンソースコード、Issue、リリース</string>
+    <string name="settings_x_title">X / Twitter</string>
+    <string name="settings_x_desc">@ShurikoVPN からの最新情報とお知らせ</string>
+    <string name="settings_contact_support_title">サポート</string>
+    <string name="settings_contact_support_desc">アカウント、請求、接続に関するサポート</string>
+    <string name="settings_contact_privacy_title">プライバシーに関するお問い合わせ</string>
+    <string name="settings_contact_privacy_desc">データ管理、削除、プライバシーポリシー</string>
+    <string name="settings_contact_bugs_title">バグ報告</string>
+    <string name="settings_contact_bugs_desc">不具合を見つけたら直接お知らせください</string>
+    <string name="settings_contact_feedback_title">フィードバックとアイデア</string>
+    <string name="settings_contact_feedback_desc">機能リクエスト、提案など何でも</string>
+    <string name="section_connect_with_us">つながる</string>
 
     <!-- Language Picker -->
     <string name="settings_language_title">アプリの言語</string>
