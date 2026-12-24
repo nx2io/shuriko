@@ -10,7 +10,7 @@
   "scripts": {
     "start": "bun run backend/api/src/index.ts",
     "test": "bun test",
-    "test:ts": "bun test ./backend/api ./backend/node-agent ./packages ./scripts ./web/landing ./infra ./clients/ios/run-tests.test.ts",
+    "test:ts": "bun test ./backend/api ./backend/node-agent ./backend/download ./packages ./scripts ./web/landing ./infra ./clients/ios/run-tests.test.ts",
     "test:go": "cd clients/engine && go test -race -count=1 ./...",
     "test:kotlin": "bun run scripts/test-kotlin.ts",
     "test:engine-licenses": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s clients/engine/scripts -p 'test_*.py'",
@@ -22,7 +22,7 @@
     "generate:signingkey": "cd packages/token && bun scripts/generate-signing-key.ts",
     "generate:keypair": "cd packages/token && bun scripts/generate-keypair.ts",
     "dev:api": "bun run backend/api/src/index.ts",
-    "dev:download": "bun run backend/download/src/index.ts",
+    "dev:download": "bun run --env-file=backend/download/.env backend/download/src/index.ts",
     "dev:node": "bun run backend/node-agent/src/index.ts",
     "node:config": "bun run scripts/node-config.ts",
     "dev:landing": "bun run --filter @vpn/landing dev",
