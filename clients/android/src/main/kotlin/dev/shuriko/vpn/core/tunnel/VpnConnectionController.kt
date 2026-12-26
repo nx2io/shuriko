@@ -12,6 +12,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val SESSION_CLOSE_WAIT_MS = 2_000L
 
 class VpnConnectionController(
     private val driver: TunnelDriver,
@@ -26,6 +29,7 @@ class VpnConnectionController(
     private var pendingBuild: (() -> PreparedTunnel)? = null
     private var permissionRequested = false
     private var generation = 0
+    private var closeSession: (() -> Unit)? = null
 
     /**
      * Updates the live progress message (and optional granted token expiration timestamp)
@@ -80,6 +84,7 @@ class VpnConnectionController(
             try {
                 val prepared = withContext(worker) { build() }
                 if (request != generation) return@launch
+                closeSession = prepared.closeSession
                 if (prepared.expiresAtMs <= now()) {
                     throw ConnectionFailure(
                         message = "Connection token expired. Tap to request a fresh session.",
@@ -156,6 +161,7 @@ class VpnConnectionController(
             try {
                 val prepared = withContext(worker) { build() }
                 if (request != generation) return@launch
+                closeSession = prepared.closeSession
                 if (prepared.expiresAtMs <= now()) {
                     throw ConnectionFailure(
                         message = "Connection token expired. Tap to request a fresh session.",
@@ -312,6 +318,7 @@ class VpnConnectionController(
         operation = scope.launch {
             try {
                 tunnelLock.withLock { withContext(worker) { driver.stop() } }
+                closeSessionOnNode()
                 mutableState.value = ConnectionState(
                     phase = ConnectionPhase.IDLE,
                     message = "VPN disconnected",
@@ -323,6 +330,17 @@ class VpnConnectionController(
                 fail(error, "Could not stop the VPN tunnel. Try Disconnect again.")
             }
         }
+    }
+
+    /**
+     * Runs after the tunnel is down. The request keeps running in [scope] if the node is slow,
+     * so an unreachable node cannot hold the UI in [ConnectionPhase.STOPPING].
+     */
+    private suspend fun closeSessionOnNode() {
+        val close = closeSession ?: return
+        closeSession = null
+        val closing = scope.launch(worker) { runCatching(close) }
+        withTimeoutOrNull(SESSION_CLOSE_WAIT_MS) { closing.join() }
     }
 
     /**
@@ -348,6 +366,7 @@ class VpnConnectionController(
             try {
                 val prepared = withContext(worker) { build() }
                 if (request != generation) return@launch
+                closeSession = prepared.closeSession
                 if (prepared.expiresAtMs <= now()) {
                     throw ConnectionFailure(
                         message = "Connection token expired. Tap to request a fresh session.",

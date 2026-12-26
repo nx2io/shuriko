@@ -54,6 +54,9 @@ class TunnelSessionUseCase(
         var activeResumeState: SessionResumeState? = null
             internal set
 
+        @Volatile
+        internal var closedSessionToken: String? = null
+
         val networkProtocolCache: NetworkProtocolCache = NetworkProtocolCache()
     }
 
@@ -61,15 +64,19 @@ class TunnelSessionUseCase(
      * Voluntary disconnect teardown (`DELETE /v1/session`) so the exit node immediately purges
      * ephemeral WG keys, VLESS UUIDs, and Hysteria 2 credentials from RAM.
      */
-    fun teardownActiveSessionOnNode() {
-        val state = activeResumeState ?: return
-        activeResumeState = null
-        runCatching {
-            MultiProtocolSessionClient.closeSession(
-                agentUrl = state.agentUrl,
-                sessionSecret = state.sessionSecret,
-                addressCache = api.addressCache,
-            )
+    private fun sessionCloser(agentUrl: String?, sessionSecret: String?, token: String?): (() -> Unit)? {
+        if (agentUrl.isNullOrBlank() || sessionSecret.isNullOrBlank()) return null
+        return {
+            // The node keeps a closed session's token marked as spent, so the next connect needs a new one.
+            closedSessionToken = token
+            if (activeResumeState?.sessionSecret == sessionSecret) activeResumeState = null
+            runCatching {
+                MultiProtocolSessionClient.closeSession(
+                    agentUrl = agentUrl,
+                    sessionSecret = sessionSecret,
+                    addressCache = api.addressCache,
+                )
+            }
         }
     }
 
@@ -119,7 +126,8 @@ class TunnelSessionUseCase(
 
         val buildTunnel: () -> PreparedTunnel = {
             AppCheckTokenProvider.refresh(api)
-            val tokenStep = stepForcingFreshToken(effectiveStep, forceFreshToken, currentPlan)
+            val heldTokenClosed = held.prepared != null && held.prepared == closedSessionToken
+            val tokenStep = stepForcingFreshToken(effectiveStep, forceFreshToken || heldTokenClosed, currentPlan)
             val poppedSpare = if (
                 tokenStep == ConnectStep.REFRESH_PAID ||
                 tokenStep == ConnectStep.REFRESH_FREE ||
@@ -324,9 +332,12 @@ class TunnelSessionUseCase(
                         localNetwork = snapshot.localNetwork,
                         includedApplications = included,
                         excludedApplications = excluded,
+                    ).copy(
+                        closeSession = sessionCloser(primaryServer.agentUrl, assignment.sessionSecret, held.prepared),
                     )
                 }
 
+                var negotiatedParams: ActiveSessionParams? = null
                 return WireGuardSessionClient.requestTunnelWithRetry(
                     candidateServers = candidateServers,
                     held = held,
@@ -341,7 +352,16 @@ class TunnelSessionUseCase(
                             onServerSelected(chosenServer)
                         }
                     },
-                    onSessionNegotiated = { params -> activeSessionParams = params },
+                    onSessionNegotiated = { params ->
+                        activeSessionParams = params
+                        negotiatedParams = params
+                    },
+                ).copy(
+                    closeSession = sessionCloser(
+                        negotiatedParams?.agentUrl,
+                        negotiatedParams?.sessionSecret,
+                        held.prepared,
+                    ),
                 )
             }
 

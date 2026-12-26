@@ -1,10 +1,12 @@
 package dev.shuriko.vpn.core.tunnel
 
+import dev.shuriko.vpn.testutil.AndroidTestFixtures.waitUntil
 import dev.shuriko.vpn.testutil.RecordingTunnelDriver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import java.util.concurrent.CountDownLatch
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -118,6 +120,46 @@ class VpnConnectionControllerTest {
         assertEquals(1, driver.stops)
         assertEquals(ConnectionPhase.IDLE, connection.state.value.phase)
         assertEquals(2000L, connection.state.value.expiresAtMs)
+    }
+
+    @Test
+    fun disconnectClosesTheNodeSessionOnceAfterTheTunnelStops() {
+        var closes = 0
+        connection.prepare {
+            PreparedTunnel("config", 2000, closeSession = {
+                closes++
+                assertEquals(1, driver.stops)
+                assertEquals(ConnectionPhase.STOPPING, connection.state.value.phase)
+            })
+        }
+        connection.permissionResult(true)
+        assertEquals(0, closes)
+        connection.disconnect()
+        assertEquals(1, closes)
+        assertEquals(ConnectionPhase.IDLE, connection.state.value.phase)
+        connection.disconnect()
+        assertEquals(1, closes)
+    }
+
+    @Test
+    fun aFailingSessionCloseStillReportsTheDisconnect() {
+        connection.prepare { PreparedTunnel("config", 2000, closeSession = { error("node unreachable") }) }
+        connection.permissionResult(true)
+        connection.disconnect()
+        assertEquals(ConnectionPhase.IDLE, connection.state.value.phase)
+    }
+
+    @Test
+    fun aSlowSessionCloseDoesNotHoldTheDisconnect() {
+        val release = CountDownLatch(1)
+        val slow = VpnConnectionController(driver, scope, Dispatchers.IO) { time }
+        slow.prepare { PreparedTunnel("config", 2000, closeSession = { release.await() }) }
+        slow.permissionResult(true)
+        waitUntil { slow.state.value.phase == ConnectionPhase.ACTIVE }
+        slow.disconnect()
+        waitUntil { slow.state.value.phase == ConnectionPhase.IDLE }
+        assertEquals(1L, release.count)
+        release.countDown()
     }
 
     @Test

@@ -17,6 +17,7 @@ import dev.shuriko.vpn.feature.servers.model.ServerNode
 import dev.shuriko.vpn.feature.settings.model.LocalNetworkOption
 import dev.shuriko.vpn.core.json.optInt
 import dev.shuriko.vpn.core.json.optJsonArray
+import dev.shuriko.vpn.core.json.optString
 import dev.shuriko.vpn.core.json.parseJsonObject
 import dev.shuriko.vpn.core.json.reqLong
 import dev.shuriko.vpn.core.json.reqString
@@ -42,6 +43,8 @@ data class ActiveSessionParams(
     val serverAllowedIps: List<String>,
     val persistentKeepalive: Int,
     val expiresAtMs: Long,
+    val agentUrl: String? = null,
+    val sessionSecret: String? = null,
 )
 
 object WireGuardSessionClient {
@@ -203,6 +206,8 @@ object WireGuardSessionClient {
                 serverAllowedIps = serverAllowedIps,
                 persistentKeepalive = persistentKeepalive,
                 expiresAtMs = expiresAtMs,
+                agentUrl = agentUrl,
+                sessionSecret = session.optString("sessionSecret").takeIf { it.isNotBlank() },
             ),
         )
 
