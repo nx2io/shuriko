@@ -273,6 +273,22 @@ curl -s https://api.example.com/healthz    # through Caddy
 
 ---
 
+## Optional: error reports to Instatus
+
+Everything here is off until you set a value. Never commit the values.
+
+| Part | Setting | When it is read |
+| ---- | ------- | --------------- |
+| API | `INSTATUS_API_KEY`, `INSTATUS_SITE_ID` in `/etc/shuriko/api.env` | At start |
+| VPN node | `INSTATUS_DSN` in `/etc/shuriko-node/node.env` | At start |
+| Website | `INSTATUS_DSN` (Docker: `--build-arg`) | When the site is built |
+| Desktop | `INSTATUS_DSN` in the packaging environment | When the app is packaged |
+| iOS | `InstatusDSN` in the app's Info.plist | In the app |
+
+`INSTATUS_RELEASE` is optional for the API, node, and website. Keep the API key on the API
+server only: a node refuses to start with it. The DSN can only add errors, and it is readable in
+the website and the apps.
+
 ## 6. Deploy a VPN node server
 
 ### 6.1 Host preparation
@@ -298,8 +314,8 @@ Follow `docs/node-boot.md` for the RAM-only image. In short, on the host:
 
 Give the node **only** the token public key and the shared node secret. The agent exits
 immediately if `FIRESTORE`, `FIREBASE`, `REDIS_URL`, `TOKEN_SIGNING_KEY_PEM`,
-`GOOGLE_SERVICE_ACCOUNT`, or `GOOGLE_APPLICATION_CREDENTIALS` appear anywhere in its
-environment (`backend/node-agent/src/shared/env.ts`).
+`GOOGLE_SERVICE_ACCOUNT`, `GOOGLE_APPLICATION_CREDENTIALS`, or `INSTATUS_API_KEY` appear
+anywhere in its environment (`backend/node-agent/src/shared/env.ts`).
 
 ```sh
 # /etc/vpn/node.env

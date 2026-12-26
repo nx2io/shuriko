@@ -54,6 +54,21 @@ The Android app bundles **Firebase Analytics** and **Firebase Crashlytics** (Goo
 - **If enabled:** Sends onboarding/paywall funnel events (step viewed/completed/skipped, paywall viewed/dismissed, trial/purchase/restore outcomes) and release-build crash/non-fatal stack traces (with app flavor/version; emails, IP addresses, and bearer tokens redacted; Advertising ID and SSAID disabled) to **Google**.
 - **If disabled:** Collection stops immediately and unsent local Crashlytics reports are deleted. Browsing history, DNS queries, destination IPs, and tunnel traffic are never collected regardless of this setting.
 
+## Error and health reports (Instatus)
+
+We use **Instatus** (Instatus, Inc., United States) to find errors. Where reporting is turned on, it receives:
+
+- **Website:** the error type, a filtered error message, the script file and line, and the site version. No page address, clicks, visit tracking, or visitor ID.
+- **API server:** filtered errors, memory use and uptime, request counts, and traces of the health check and VPN server heartbeats. Sign-in, account, quota, token, and server-list requests are only counted together, never logged or traced one by one.
+- **VPN servers:** the error type, code location, and server name when our software fails. No error message, session, or traffic data.
+- **Desktop and iOS apps:** crash type, code location, app version, and system version (plus the device model on iOS). **Off by default.** Sent only after you turn on crash reports in Settings.
+
+We remove IP addresses, emails, account and device IDs, tokens, and web addresses from error text before sending it. DNS queries and VPN traffic are never part of a report.
+
+**Your IP address:** the website and the apps send reports straight to Instatus, so Instatus can see the IP address each report comes from. We do not put it in the report. While the VPN is connected, this is normally the VPN server's address. Reports from our API and VPN servers show only our servers' addresses.
+
+Instatus keeps reports for up to 30 days. The Android app does not use Instatus.
+
 ## What this architecture does not guarantee
 
 - **Account & billing identity:** Email/Google Sign-In accounts, Guest device quota keys, and store/Stripe purchases remain linkable to you at the control plane or payment provider.
@@ -68,6 +83,7 @@ Data is shared only with infrastructure and payment processors required to opera
 - **Apple**, for iOS App Store subscription verification
 - **Stripe**, for desktop and web subscription verification
 - **Google Firebase**, for Authentication, Cloud Firestore (account, quota, and waitlist records), App Check, Remote Config, and—only if you explicitly opt in—Android Analytics and Crashlytics
+- **Instatus**, for error and health reports, as described above
 
 We do not sell personal information.
 

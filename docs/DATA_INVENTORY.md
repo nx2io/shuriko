@@ -55,6 +55,17 @@ The Android app encrypts the session bearer token, the WireGuard private key, an
 - **Google Play & RevenueCat:** Android in-app subscriptions are processed exclusively through Google Play Billing via RevenueCat using the opaque `billingAccountToken` UUID (never your email address).
 - **Apple / Stripe:** Apple knows when an iOS purchase occurs; Stripe knows when a desktop/web purchase occurs (Stripe is not used for Android Play purchases and does not receive the account email from our API).
 - **Google Firebase:** Used for Firebase Authentication, Cloud Firestore, Firebase App Check (Play Integrity device attestation to prevent automated abuse), and Firebase Remote Config. The Android app also bundles **Firebase Analytics** and **Firebase Crashlytics**, both **disabled by default** in the manifest (`firebase_analytics_collection_enabled=false`, `firebase_crashlytics_collection_enabled=false`) and not initialized unless the user explicitly opts in via **Settings → Legal & Privacy → Optional Analytics & Crash Reports**. If enabled, onboarding/paywall funnel events and release-build crash stack traces (with app flavor/version; emails, IPs, and bearer tokens redacted; Advertising ID and SSAID disabled) are sent to Google; toggling it off stops collection immediately and deletes unsent crash reports.
+- **Instatus:** Error and health reports, sent only where a DSN or API key is configured. Kept for up to 30 days (depends on the Instatus plan).
+
+  | Source | Sent | Turned on by |
+  | ------ | ---- | ------------ |
+  | Website | Error type, filtered message, script file and line, site version | `INSTATUS_DSN` at build time |
+  | API | Filtered errors, memory, uptime, request counts, traces of the health check and node heartbeat, Redis and Firestore reconnect lines | `INSTATUS_API_KEY` and `INSTATUS_SITE_ID` |
+  | VPN node | Error type, code, stack frames, node id | `INSTATUS_DSN` |
+  | Desktop app | Exception class names, stack frames, app version, OS name | `INSTATUS_DSN` at build time **and** the Settings switch (default off) |
+  | iOS app | Signal, stack offsets, app version, iOS version, device model | `InstatusDSN` in Info.plist **and** the Settings switch (default off) |
+
+  Never sent: account id, email, device id, token or its hash, client IP, DNS query, traffic data, page address. The website and apps connect to Instatus directly, so Instatus sees the sender's IP address. Android does not use Instatus.
 - Someone who can observe traffic on both sides of the network can still attempt timing or volume correlation. This service does not claim to prevent that.
 
 ## Logs and metrics

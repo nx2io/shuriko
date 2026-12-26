@@ -202,6 +202,31 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                             </tr>
                             <tr>
                                 <td className="py-3 px-4 font-semibold text-text-primary">
+                                    Website, Desktop &amp; iOS Errors
+                                </td>
+                                <td className="py-3 px-4">
+                                    Error type, code location, app or site version, system version,
+                                    iOS device model
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber text-[13px] font-semibold">
+                                        Website: Yes · Apps: Opt-In Only
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary text-[13px] font-semibold">
+                                        Instatus
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    Used to find and fix errors. Emails, account IDs, IP addresses,
+                                    and tokens are removed from the report. The report goes straight
+                                    to Instatus, which can see the IP address it comes from. Kept
+                                    for up to 30 days. Not used in the Android app.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
                                     App Activity
                                 </td>
                                 <td className="py-3 px-4">

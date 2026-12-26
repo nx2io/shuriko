@@ -61,6 +61,7 @@ Blind signatures solve only one narrow problem (hiding the token value from the 
    - Guest accounts bind monthly free-tier byte quota (`device_quotas`) and monthly free-tier Option 3A token budgets (`tokbudget:<month>:dev:<guestDeviceKey>:<tier>`) to a server-salted HMAC-SHA256 `guestDeviceKey`.
    - Payment processors (Google Play, RevenueCat, Apple App Store, Stripe) know that a user purchased a subscription.
    - If the user explicitly enables the opt-in Android diagnostics toggle, Firebase Analytics and Crashlytics transmit onboarding/paywall events and crash stack traces to Google.
+   - Where Instatus reporting is configured, the website and opted-in desktop and iOS apps send error reports straight to Instatus, which can see the sender's IP address and the time of the report. The API sends 5-minute request totals; sign-in, token, quota, and session routes are never traced or logged there.
 8. **End-to-end network traffic correlation:**
    A global or ISP-level passive observer watching encrypted packets entering an exit node and decrypted packets leaving it can still perform timing and packet-size correlation.
 

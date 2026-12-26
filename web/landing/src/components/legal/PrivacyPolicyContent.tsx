@@ -637,6 +637,27 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         personalization explicitly disabled. VPN browsing or connection activity is
                         never sent.
                     </li>
+                    <li>
+                        <strong className="text-text-primary">
+                            Instatus (Error &amp; Health Reports):
+                        </strong>{' '}
+                        Where reporting is turned on, Instatus, Inc. (United States) receives
+                        website script errors, errors and health figures from our API server, and
+                        errors from our VPN server software. The desktop and iOS apps send crash
+                        reports only after you turn them on in Settings; they are off by default.
+                        The Android app does not use Instatus. Reports hold the error type, the code
+                        location, and the version, plus a filtered message from the website and API
+                        and the system version and device model from the apps. Before sending, we
+                        remove IP addresses, emails, account and device IDs, tokens, and web
+                        addresses. Reports never include DNS queries, VPN traffic, or a log of your
+                        requests. Instatus keeps them for up to 30 days.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Your IP Address and Instatus:</strong>{' '}
+                        The website and the apps send reports straight to Instatus, so Instatus can
+                        see the IP address each report comes from. We do not put it in the report.
+                        While the VPN is connected, this is normally the VPN server&apos;s address.
+                    </li>
                 </ul>
             </section>
 
