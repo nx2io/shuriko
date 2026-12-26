@@ -43,6 +43,13 @@ export async function buildTailwindCss(options?: { minify?: boolean }) {
     }
 }
 
+function errorReportingDefines(): Record<string, string> {
+    return {
+        'process.env.INSTATUS_DSN': JSON.stringify(process.env.INSTATUS_DSN?.trim() ?? ''),
+        'process.env.INSTATUS_RELEASE': JSON.stringify(process.env.INSTATUS_RELEASE?.trim() ?? ''),
+    };
+}
+
 export async function buildClientBundle(options?: { dev?: boolean }) {
     const isDev = options?.dev ?? false;
     const distDir = join(rootDir, 'public', 'dist');
@@ -59,6 +66,7 @@ export async function buildClientBundle(options?: { dev?: boolean }) {
         minify: !isDev,
         sourcemap: isDev ? 'inline' : 'none',
         tsconfig: join(rootDir, 'tsconfig.json'),
+        define: errorReportingDefines(),
     });
 
     if (!clientResult.success) {
@@ -76,6 +84,7 @@ export async function buildClientBundle(options?: { dev?: boolean }) {
         minify: !isDev,
         sourcemap: isDev ? 'inline' : 'none',
         tsconfig: join(rootDir, 'tsconfig.json'),
+        define: errorReportingDefines(),
     });
 
     if (!checkoutResult.success) {

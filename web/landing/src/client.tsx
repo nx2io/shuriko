@@ -13,6 +13,7 @@ import PlatformPageApp, {
 } from './components/pages/PlatformPageApp.tsx';
 import { ServiceStatusProvider } from './components/ServiceStatus.tsx';
 import { INITIAL_LANDING_STATE, type LandingInitialState } from './data/landingData.ts';
+import { startErrorReporting } from './errorReporting.ts';
 import LandingApp from './LandingApp.tsx';
 import type { LegalPageInitialState } from './render.tsx';
 import type { ServiceStatusView } from './serviceStatus.ts';
@@ -27,6 +28,8 @@ declare global {
         __SHURIKO_SERVICE_STATUS__?: ServiceStatusView;
     }
 }
+
+startErrorReporting();
 
 function resolvePage(): ReactNode {
     if (window.__SHURIKO_LEGAL_STATE__) {

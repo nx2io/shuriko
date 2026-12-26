@@ -3,6 +3,7 @@
 import { hydrateRoot } from 'react-dom/client';
 import CheckoutApp, { type CheckoutInitialState } from './components/checkout/CheckoutApp.tsx';
 import { ServiceStatusProvider } from './components/ServiceStatus.tsx';
+import { startErrorReporting } from './errorReporting.ts';
 import type { ServiceStatusView } from './serviceStatus.ts';
 
 declare global {
@@ -11,6 +12,8 @@ declare global {
         __SHURIKO_SERVICE_STATUS__?: ServiceStatusView;
     }
 }
+
+startErrorReporting();
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
