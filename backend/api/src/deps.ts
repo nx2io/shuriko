@@ -5,6 +5,7 @@ import type { Identity } from './infra/identity'
 import type { LimitSource } from './infra/limits'
 import type { AdVerifier } from './infra/ssv'
 import type { AccountStore, Kv } from './infra/store'
+import type { Telemetry } from './infra/telemetry'
 import type { BillingGateway } from './modules/billing/billing.provider'
 import type { AccountEntitlementRepository } from './modules/billing/entitlement.repository'
 import type { Clock } from './shared/clock'
@@ -79,6 +80,8 @@ export type ApiDeps = {
   appCheck: AppCheckVerifier
   log: Logger
   metrics: Metrics
+  /** Set only when Instatus reporting is configured. */
+  telemetry?: Telemetry
   identity: Identity
   googleAuth: GoogleIdTokenVerifier
   googleOAuth: GoogleOAuthCodeExchanger

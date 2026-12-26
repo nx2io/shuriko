@@ -11,7 +11,7 @@ export type LogRecord = {
   maxAttempts?: number
 }
 
-export type LogSink = (line: string) => void
+export type LogSink = (line: string, record: LogRecord) => void
 
 /**
  * Request logs keep an allowlist of fields. Bodies, emails, tokens, and IPs never enter. Billing
@@ -72,7 +72,7 @@ export class Logger {
       }
       this.records.push(clean)
     }
-    this.sink(JSON.stringify(clean))
+    this.sink(JSON.stringify(clean), clean)
   }
 
   text(): string {

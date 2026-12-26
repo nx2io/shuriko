@@ -25,6 +25,7 @@ import type { PlayVerifier } from './infra/play'
 import type { RevenueCatVerifier } from './infra/revenuecat'
 import { type AdVerifier, KeyedAdVerifier } from './infra/ssv'
 import { type Kv, MemoryAccounts, MemoryKv } from './infra/store'
+import type { Telemetry } from './infra/telemetry'
 import type { StripeVerifier } from './infra/stripe'
 import { BillingProviderFactory } from './modules/billing/billing.factory'
 import { AccountEntitlementRepository } from './modules/billing/entitlement.repository'
@@ -57,6 +58,7 @@ export async function createTestApi(options?: {
   appEnv?: 'development' | 'production'
   env?: Record<string, string | undefined>
   kv?: Kv
+  telemetry?: Telemetry
 }) {
   const clock = manualClock(Date.parse('2026-10-16T00:00:00Z'))
   const config = loadConfig({
@@ -118,6 +120,7 @@ export async function createTestApi(options?: {
     appCheck: options?.appCheck ?? new AllowAppCheck(),
     log,
     metrics,
+    telemetry: options?.telemetry,
     identity: options?.identity ?? new LocalIdentity(config.argon2, dummyPasswordHash),
     googleAuth: options?.googleAuth ?? new DisabledGoogleIdTokenVerifier(),
     googleOAuth: options?.googleOAuth ?? new DisabledGoogleOAuthCodeExchanger(),

@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 KYRAZO LLC and contributors
 // Additional terms under AGPL section 7 apply. See ADDITIONAL_TERMS.md.
+import { reportCrashes } from '@vpn/error-report'
+
+import { createTelemetry } from './infra/telemetry'
 import { buildApi } from './runtime'
 
+const telemetry = createTelemetry(process.env)
+if (telemetry) {
+  reportCrashes(telemetry)
+}
+
 try {
-  const { app, publicKeyPem, config } = await buildApi()
+  const { app, publicKeyPem, config } = await buildApi(process.env, telemetry)
   const port = Number(process.env.PORT ?? 3000)
   const hostname = process.env.HOST ?? '0.0.0.0'
   app.listen({ port, hostname })
@@ -39,5 +47,7 @@ try {
       reason: error instanceof Error ? error.message : 'unknown_error',
     }),
   )
+  telemetry?.capture(error, { fatal: true })
+  await telemetry?.flush(2_000)
   process.exit(1)
 }
