@@ -86,6 +86,7 @@ DENIED_PATTERNS=(
     "TOKEN_SIGNING_KEY_PEM"
     "GOOGLE_SERVICE_ACCOUNT"
     "GOOGLE_APPLICATION_CREDENTIALS"
+    "INSTATUS_API_KEY"
 )
 
 while IFS='=' read -r env_key _; do
@@ -180,6 +181,8 @@ PEER_IDLE_MS="${PEER_IDLE_MS:-1800000}"
 FREE_SESSION_MAX_TTL_MS="${FREE_SESSION_MAX_TTL_MS:-21600000}"
 PAID_SESSION_MAX_TTL_MS="${PAID_SESSION_MAX_TTL_MS:-86400000}"
 LEGACY_V1_SUNSET_AT="${LEGACY_V1_SUNSET_AT:-}"
+INSTATUS_DSN="${INSTATUS_DSN:-}"
+INSTATUS_RELEASE="${INSTATUS_RELEASE:-}"
 WG_INTERFACE="${WG_INTERFACE:-wg0}"
 WG_ADDRESS="${WG_ADDRESS:-10.8.0.1/16}"
 WG_SUBNET="${WG_SUBNET:-10.8.0.0/16}"
@@ -522,8 +525,9 @@ umask 022
 chmod 0755 /usr/local/bin/bun
 install -d -m 0755 /opt "${INSTALL_DIR}" "${INSTALL_DIR}/packages" "${INSTALL_DIR}/backend"
 cp -f "${REPO_ROOT}/package.json" "${REPO_ROOT}/bun.lock" "${REPO_ROOT}/tsconfig.json" "${INSTALL_DIR}/"
-rm -rf "${INSTALL_DIR}/packages/token" "${INSTALL_DIR}/backend/node-agent" "${INSTALL_DIR}/node_modules"
+rm -rf "${INSTALL_DIR}/packages/token" "${INSTALL_DIR}/packages/error-report" "${INSTALL_DIR}/backend/node-agent" "${INSTALL_DIR}/node_modules"
 cp -R "${REPO_ROOT}/packages/token" "${INSTALL_DIR}/packages/token"
+cp -R "${REPO_ROOT}/packages/error-report" "${INSTALL_DIR}/packages/error-report"
 cp -R "${REPO_ROOT}/backend/node-agent" "${INSTALL_DIR}/backend/node-agent"
 
 pushd "${INSTALL_DIR}" >/dev/null
@@ -557,6 +561,8 @@ PEER_IDLE_MS=${PEER_IDLE_MS}
 FREE_SESSION_MAX_TTL_MS=${FREE_SESSION_MAX_TTL_MS}
 PAID_SESSION_MAX_TTL_MS=${PAID_SESSION_MAX_TTL_MS}
 LEGACY_V1_SUNSET_AT=${LEGACY_V1_SUNSET_AT}
+INSTATUS_DSN=${INSTATUS_DSN}
+INSTATUS_RELEASE=${INSTATUS_RELEASE}
 API_BASE_URL=${API_BASE_URL}
 NODE_SECRET=${NODE_SECRET}
 WG_DRIVER=cli

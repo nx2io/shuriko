@@ -76,6 +76,7 @@ describe('infra/systemd/node/node.sh', () => {
         'REDIS_URL',
         'TOKEN_SIGNING_KEY_PEM',
         'GOOGLE_SERVICE_ACCOUNT',
+        'INSTATUS_API_KEY',
       ]) {
         const res = runWithEnv(validNodeEnv(), { [badVar]: 'forbidden' })
         expect(res.exitCode, badVar).toBe(1)
@@ -115,7 +116,7 @@ describe('infra/systemd/node/node.sh', () => {
       const sb = createHostSandbox(root)
       const script = sb.rewriteAndInstallScript('systemd/node/node.sh')
       const envFile = join(root, 'node.env')
-      writeEnvFile(envFile, validNodeEnv())
+      writeEnvFile(envFile, validNodeEnv({ INSTATUS_DSN: 'https://key@example.com/sentry/1' }))
 
       const res = Bun.spawnSync(['bash', script], {
         env: { ...sb.env, ENV_FILE: envFile },
@@ -166,6 +167,7 @@ describe('infra/systemd/node/node.sh', () => {
       )
       expect(renderedEnv.NODE_COUNTRY).toBe('US')
       expect(renderedEnv.WG_DRIVER).toBe('cli')
+      expect(renderedEnv.INSTATUS_DSN).toBe('https://key@example.com/sentry/1')
       expect(renderedEnv.NODE_BIND_HOST).toBe('127.0.0.1')
 
       // Hardened shuriko-node.service

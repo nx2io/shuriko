@@ -150,12 +150,17 @@ export function createHostSandbox(root: string): SandboxEnv {
 
   // Minimal repo skeleton so SCRIPT_DIR/../../.. and cp steps succeed inside sandbox
   mkdirSync(join(repoDir, 'packages', 'token'), { recursive: true })
+  mkdirSync(join(repoDir, 'packages', 'error-report'), { recursive: true })
   mkdirSync(join(repoDir, 'backend', 'api', 'src'), { recursive: true })
   mkdirSync(join(repoDir, 'backend', 'node-agent', 'src'), { recursive: true })
   writeFileSync(join(repoDir, 'package.json'), '{"name":"shuriko","private":true}\n')
   writeFileSync(join(repoDir, 'bun.lock'), '{}\n')
   writeFileSync(join(repoDir, 'tsconfig.json'), '{}\n')
   writeFileSync(join(repoDir, 'packages', 'token', 'package.json'), '{"name":"@vpn/token"}\n')
+  writeFileSync(
+    join(repoDir, 'packages', 'error-report', 'package.json'),
+    '{"name":"@vpn/error-report"}\n',
+  )
   writeFileSync(join(repoDir, 'backend', 'api', 'src', 'index.ts'), '// stub\n')
   writeFileSync(join(repoDir, 'backend', 'node-agent', 'src', 'index.ts'), '// stub\n')
 

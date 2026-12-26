@@ -4,6 +4,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json bun.lock tsconfig.json ./
+COPY packages/error-report packages/error-report
 COPY packages/token packages/token
 COPY backend/node-agent backend/node-agent
 COPY infra/docker/dockerfiles/node-entrypoint.sh /entrypoint.sh
