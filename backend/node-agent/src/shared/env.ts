@@ -12,6 +12,7 @@ const DENIED = [
   'TOKEN_SIGNING_KEY_PEM',
   'GOOGLE_SERVICE_ACCOUNT',
   'GOOGLE_APPLICATION_CREDENTIALS',
+  'INSTATUS_API_KEY',
 ]
 
 export function assertNodeEnv(env: Record<string, string | undefined>) {
@@ -69,6 +70,8 @@ export type NodeEnv = {
   apiBase?: string
   nodeSecret?: string
   metricsToken?: string
+  instatusDsn?: string
+  instatusRelease?: string
   wgDriver: 'memory' | 'cli'
   wgInterface: string
   wgPublicKey?: string
@@ -227,6 +230,8 @@ export function loadNodeEnv(env: Record<string, string | undefined>): NodeEnv {
     apiBase: env.API_BASE_URL,
     nodeSecret: env.NODE_SECRET,
     metricsToken: env.METRICS_TOKEN?.trim() || env.NODE_SECRET?.trim() || undefined,
+    instatusDsn: env.INSTATUS_DSN?.trim() || undefined,
+    instatusRelease: env.INSTATUS_RELEASE?.trim() || undefined,
     wgDriver: env.WG_DRIVER === 'cli' ? 'cli' : 'memory',
     wgInterface: env.WG_INTERFACE ?? 'wg0',
     wgPublicKey: env.WG_PUBLIC_KEY?.trim() || undefined,

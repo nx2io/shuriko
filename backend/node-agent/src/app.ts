@@ -30,6 +30,7 @@ export type NodeDeps = {
   legacyV1SunsetAtMs?: number | null
   maxPeers?: number
   log: Logger
+  onUnexpectedError?: (error: unknown) => void
   nodeId?: string
   region?: string
   metricsToken?: string
@@ -118,8 +119,11 @@ export function createNode(deps: NodeDeps) {
         status: Number(set.status ?? 200),
       })
     })
-    .onError(({ code, set }) => {
+    .onError(({ code, error, set }) => {
       const status = code === 'NOT_FOUND' ? 404 : 500
+      if (status === 500 && code !== 'PARSE' && code !== 'VALIDATION') {
+        deps.onUnexpectedError?.(error)
+      }
       set.status = status
       deps.log.info({ msg: 'error', route: 'node', status, err: code })
       return { error: status === 404 ? 'not_found' : 'internal' }
@@ -138,7 +142,10 @@ export function createNode(deps: NodeDeps) {
 
   // Separate loopback-only HTTP app for Hysteria 2 HTTP auth (zero request logging).
   const hysteriaAuthApp = new Elysia()
-    .onError(({ set }) => {
+    .onError(({ code, error, set }) => {
+      if (code !== 'NOT_FOUND' && code !== 'PARSE' && code !== 'VALIDATION') {
+        deps.onUnexpectedError?.(error)
+      }
       set.status = 200
       return { ok: false, id: '' }
     })

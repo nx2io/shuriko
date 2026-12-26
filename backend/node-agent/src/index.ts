@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 KYRAZO LLC and contributors
 // Additional terms under AGPL section 7 apply. See ADDITIONAL_TERMS.md.
+import { createErrorSender, reportCrashes } from '@vpn/error-report'
 import { importPublicKeyPem } from '@vpn/token'
 
 import { createNode } from './app'
@@ -12,6 +13,15 @@ import { calculateLoadPercent, loadNodeEnv } from './shared/env'
 import { Logger } from './shared/log'
 
 const env = loadNodeEnv(process.env)
+const errors = createErrorSender({
+  dsn: env.instatusDsn,
+  service: 'shuriko-node',
+  release: env.instatusRelease,
+  tags: { node: env.nodeId },
+})
+if (errors) {
+  reportCrashes(errors)
+}
 const publicKey = await importPublicKeyPem(env.publicKeyPem)
 const driver = env.wgDriver === 'cli' ? new WgCliDriver(env.wgInterface) : new MemoryDriver()
 const serverPublicKey =
@@ -61,6 +71,7 @@ const node = createNode({
   legacyV1SunsetAtMs: env.legacyV1SunsetAtMs,
   maxPeers: env.maxPeers,
   log,
+  onUnexpectedError: (error) => errors?.capture(error),
   nodeId: env.nodeId,
   region: env.region,
   metricsToken: env.metricsToken,
@@ -104,7 +115,8 @@ async function heartbeat() {
 }
 
 setInterval(() => {
-  node.sweep().catch(() => {
+  node.sweep().catch((error) => {
+    errors?.capture(error)
     log.info({
       msg: 'error',
       route: '/sweep',
@@ -116,7 +128,8 @@ setInterval(() => {
 
 if (env.apiBase && env.nodeSecret) {
   setInterval(() => {
-    heartbeat().catch(() => {
+    heartbeat().catch((error) => {
+      errors?.capture(error)
       log.info({
         msg: 'error',
         route: '/heartbeat',
