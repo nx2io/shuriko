@@ -412,6 +412,22 @@ class TunnelSessionUseCaseTest {
         assertEquals(0, driver.starts)
     }
 
+    @Test
+    fun settingsChangeOnVlessDoesNotBringBackAnEarlierWireGuardTunnel() {
+        disconnectClosesTheWireGuardSessionAndTheNextConnectUsesANewToken()
+        TunnelSessionUseCase.activeResumeState = null
+        val (connection, driver) = connectVless { listOf("203.0.113.10") }
+        val vlessConfig = driver.config
+
+        FakeControlApiServer { 200 to "{}" }.use { server ->
+            TunnelSessionUseCase(server.createControlApi(), "dev.shuriko.vpn.dev")
+                .reconfigureTunnelIfActive(connection, AppUiState(dnsServer = DnsServerOption.CLOUDFLARE))
+        }
+
+        assertEquals(vlessConfig, driver.config)
+        assertEquals(0, driver.reconfigures)
+    }
+
     private fun connectVless(resolver: (String) -> List<String>): Pair<VpnConnectionController, RecordingTunnelDriver> {
         val expSec = (System.currentTimeMillis() / 1000L) + 3600L
         return FakeControlApiServer { req ->

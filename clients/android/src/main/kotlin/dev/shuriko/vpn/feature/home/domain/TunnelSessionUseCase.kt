@@ -467,6 +467,8 @@ class TunnelSessionUseCase(
                 protocol = VpnProtocol.WIREGUARD,
             )
         }
+        // A settings change must not rebuild the WireGuard tunnel of an earlier session.
+        activeSessionParams = null
         val dnsList = dnsOverride
             ?.split(',')
             ?.map { it.trim() }
