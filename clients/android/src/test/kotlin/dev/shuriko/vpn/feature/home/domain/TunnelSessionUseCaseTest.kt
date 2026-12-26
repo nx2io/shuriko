@@ -3,13 +3,17 @@ package dev.shuriko.vpn.feature.home.domain
 import com.wireguard.crypto.KeyPair
 import dev.shuriko.vpn.app.model.AppUiState
 import dev.shuriko.vpn.connect.ConnectStep
+import dev.shuriko.vpn.connect.ControlPlaneAddressCache
+import dev.shuriko.vpn.core.network.ControlApi
 import dev.shuriko.vpn.core.network.HeldToken
+import dev.shuriko.vpn.core.tunnel.ConnectionFailureReason
 import dev.shuriko.vpn.core.tunnel.ConnectionPhase
 import dev.shuriko.vpn.core.tunnel.VpnConnectionController
 import dev.shuriko.vpn.feature.servers.model.ServersListState
 import dev.shuriko.vpn.feature.settings.model.DnsServerOption
 import dev.shuriko.vpn.feature.settings.model.LocalNetworkOption
 import dev.shuriko.vpn.feature.settings.model.SplitTunnelingMode
+import dev.shuriko.vpn.feature.settings.model.VpnProtocolOption
 import dev.shuriko.vpn.testutil.AndroidTestFixtures.sampleAndroidServerNode
 import dev.shuriko.vpn.testutil.AndroidTestFixtures.sampleHeldToken
 import dev.shuriko.vpn.testutil.AndroidTestFixtures.signBlindedMessageWithTestKey
@@ -17,7 +21,9 @@ import dev.shuriko.vpn.testutil.AndroidTestFixtures.testRsaPublicKeyPem
 import dev.shuriko.vpn.testutil.AndroidTestFixtures.waitUntil
 import dev.shuriko.vpn.testutil.FakeControlApiServer
 import dev.shuriko.vpn.testutil.RecordingTunnelDriver
+import dev.shuriko.vpn.protocol.NodeProtocolCapabilities
 import dev.shuriko.vpn.protocol.SessionResumeState
+import dev.shuriko.vpn.protocol.VlessCapability
 import dev.shuriko.vpn.protocol.VpnProtocol
 import dev.shuriko.vpn.token.BlindTokenTier
 import dev.shuriko.vpn.token.SpareTokenPool
@@ -27,6 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.Base64
 import kotlin.test.AfterTest
@@ -375,6 +382,99 @@ class TunnelSessionUseCaseTest {
             val closed = server.requests.single { it.method == "DELETE" }
             assertTrue(closed.body.contains("resumed-secret-0123456789"))
             assertNull(TunnelSessionUseCase.activeResumeState)
+        }
+    }
+
+    @Test
+    fun vlessEngineConfigUsesTheServerIpAddress() {
+        val (connection, driver) = connectVless { host -> if (host == "node.shuriko.invalid") listOf("203.0.113.10") else emptyList() }
+
+        assertEquals(ConnectionPhase.ACTIVE, connection.state.value.phase)
+        val engine = parseJsonObject(driver.config!!)["vless"]!!.jsonObject
+        assertEquals("203.0.113.10:443", engine["server_address"]!!.jsonPrimitive.content)
+        assertEquals("www.cloudflare.com", engine["server_name"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun vlessEngineConfigPutsBracketsAroundAnIpv6Server() {
+        val (_, driver) = connectVless { host -> if (host == "node.shuriko.invalid") listOf("2001:db8::10") else emptyList() }
+
+        val address = parseJsonObject(driver.config!!)["vless"]!!.jsonObject["server_address"]!!.jsonPrimitive.content
+        assertTrue(address.startsWith("[2001:") && address.endsWith("]:443"), address)
+    }
+
+    @Test
+    fun vlessDoesNotStartATunnelWhenTheServerNameCannotBeResolved() {
+        val (connection, driver) = connectVless { emptyList() }
+
+        assertEquals(ConnectionPhase.ERROR, connection.state.value.phase)
+        assertEquals(ConnectionFailureReason.VPN_SERVER_UNREACHABLE, connection.state.value.failureReason)
+        assertEquals(0, driver.starts)
+    }
+
+    private fun connectVless(resolver: (String) -> List<String>): Pair<VpnConnectionController, RecordingTunnelDriver> {
+        val expSec = (System.currentTimeMillis() / 1000L) + 3600L
+        return FakeControlApiServer { req ->
+            when (req.path) {
+                "/v1/session" -> 200 to """
+                    {
+                      "protocol": "vless",
+                      "uuid": "11111111-2222-3333-4444-555555555555",
+                      "flow": "xtls-rprx-vision",
+                      "endpoint": "node.shuriko.invalid:443",
+                      "sni": "www.cloudflare.com",
+                      "realityPublicKey": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                      "shortId": "a1b2c3d4",
+                      "fingerprint": "chrome",
+                      "expiresAt": $expSec,
+                      "sessionSecret": "vless-secret-0123456789"
+                    }
+                """.trimIndent()
+                else -> 404 to "{}"
+            }
+        }.use { server ->
+            val api = ControlApi(
+                base = server.baseUrl,
+                addressCache = ControlPlaneAddressCache(resolver = resolver),
+                protectSocketProvider = { null },
+                isKillSwitchLockdownActive = { false },
+            )
+            val driver = RecordingTunnelDriver()
+            val connection = VpnConnectionController(driver, scope, Dispatchers.Unconfined)
+            val node = sampleAndroidServerNode(
+                id = "us-1",
+                agentUrl = server.baseUrl,
+                protocols = NodeProtocolCapabilities(
+                    vless = VlessCapability(
+                        enabled = true,
+                        healthy = true,
+                        realityPublicKey = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                        shortIds = listOf("a1b2c3d4"),
+                        sni = "www.cloudflare.com",
+                    ),
+                ),
+            )
+            TunnelSessionUseCase(api, "dev.shuriko.vpn.dev").prepareConnection(
+                connection = connection,
+                effectiveStep = ConnectStep.CONNECT,
+                initialServer = node,
+                held = sampleHeldToken(expiresAtMs = expSec * 1000L),
+                currentStateProvider = {
+                    AppUiState(
+                        serversState = ServersListState.Success(listOf(node)),
+                        selectedServer = node,
+                        vpnProtocol = VpnProtocolOption.VLESS,
+                    )
+                },
+                onPersistHeldToken = {},
+                onSessionExpired = { false },
+                onQuotaExceeded = {},
+                onServerSelected = {},
+                onMeasureMissingPings = {},
+            )
+            connection.permissionResult(true)
+            waitUntil { !connection.state.value.busy }
+            connection to driver
         }
     }
 }

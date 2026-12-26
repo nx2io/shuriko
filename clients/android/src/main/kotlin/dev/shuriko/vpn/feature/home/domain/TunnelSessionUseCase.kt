@@ -474,7 +474,7 @@ class TunnelSessionUseCase(
             ?.ifEmpty { listOf("1.1.1.1", "1.0.0.1") }
             ?: listOf("1.1.1.1", "1.0.0.1")
         val engineJson = ProtocolConfigBuilder.buildEngineStartConfigJson(
-            assignment = assignment,
+            assignment = withNumericEndpoint(assignment),
             tunFd = -1,
             wgPrivateKey = wgPrivateKey,
             dnsServers = dnsList,
@@ -486,6 +486,28 @@ class TunnelSessionUseCase(
             expiresAtMs = expiresAtMs,
             protocol = assignment.protocol,
         )
+    }
+
+    /**
+     * Replaces the server name with its IP address before the tunnel exists. `protect(fd)` covers
+     * the engine's own sockets but not name lookups, so a lookup made once the tunnel is up is sent
+     * into the tunnel that is waiting for it.
+     */
+    private fun withNumericEndpoint(assignment: SessionAssignment): SessionAssignment {
+        val host = assignment.endpoint.substringBeforeLast(':')
+        val port = assignment.endpoint.substringAfterLast(':')
+        val ip = api.addressCache.getCachedIps(host).ifEmpty { api.addressCache.refresh(host) }.firstOrNull()
+            ?: throw ConnectionFailure(
+                message = "Could not reach the VPN server. Check your connection or try another location.",
+                reason = ConnectionFailureReason.VPN_SERVER_UNREACHABLE,
+                shortHint = "server unreachable · tap to retry",
+            )
+        val endpoint = if (ip.contains(':')) "[$ip]:$port" else "$ip:$port"
+        return when (assignment) {
+            is SessionAssignment.WireGuard -> assignment
+            is SessionAssignment.Vless -> assignment.copy(endpoint = endpoint)
+            is SessionAssignment.Hysteria2 -> assignment.copy(endpoint = endpoint)
+        }
     }
 
     private fun resolveSplitTunnelApps(snapshot: AppUiState): Pair<Set<String>, Set<String>> {
