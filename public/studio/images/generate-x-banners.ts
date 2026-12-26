@@ -3,21 +3,14 @@
 /**
  * Shuriko VPN — X (Twitter) 3:1 Header Banner Generator
  *
- * Renders sibling header banners on the flat Washi seigaiha background
- * `public/marketing/shuriko_seigaiha_light_16x9.png`, mirroring the scale
- * and hierarchy of the 4K GitHub banner.
- *
- *   brand    → SHURIKO VPN · tagline · shuriko.cc
- *   personal → Abdullah Alagi · @nx_2io · shuriko.cc
+ *   brand    → full-bleed dark obsidian, asanoha pattern faded in from the top
+ *              and bottom edges (app `WagaraMask.TOP_FADE`/`BOTTOM_FADE` pair),
+ *              centred tagline + url (avatar already carries logo and name)
+ *   personal → washi light background, editorial left-rail lockup
  *
  * Layout is authored at 1500 × 500 CSS px (X's upload spec) and rasterised
  * once at the 4K master scale (device scale 2.56 → 3840 × 1280), so every
  * size variant is a clean Lanczos downscale of a single crisp render.
- *
- * Styles:
- *   editorial (default) — crimson mark + wordmark lockup on the left rail
- *   dark                — reversed lockup inside an obsidian panel, right half
- *   center              — centred stack (mark / wordmark / tagline / url)
  *
  * Output (`public/marketing/`):
  *   shuriko_x_banner_brand_1500x500.png      ← X upload
@@ -27,8 +20,9 @@
  *
  * Usage:
  *   bun public/studio/images/generate-x-banners.ts
- *   bun public/studio/images/generate-x-banners.ts --style dark
- *   bun public/studio/images/generate-x-banners.ts --style center --only brand
+ *   bun public/studio/images/generate-x-banners.ts --only brand
+ *   bun public/studio/images/generate-x-banners.ts --only personal
+ *   bun public/studio/images/generate-x-banners.ts --preview
  */
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -49,7 +43,7 @@ import {
 const execFileAsync = promisify(execFile);
 
 const CHROMIUM_BIN = '/usr/bin/chromium';
-const BACKGROUND_FILE = join(MARKETING_DIR, 'shuriko_seigaiha_light_16x9.png');
+const WASHI_BACKGROUND = join(MARKETING_DIR, 'shuriko_seigaiha_light_16x9.png');
 
 /** Authoring space — X's recommended header size. */
 const DESIGN_WIDTH = 1500;
@@ -62,35 +56,21 @@ const MASTER_SCALE = MASTER_WIDTH / DESIGN_WIDTH;
 const LIGHT = COLORS.light;
 const DARK = COLORS.dark;
 
-type BannerStyle = 'editorial' | 'dark' | 'center';
-
 interface BannerContent {
     /** File stem in `public/marketing/`. */
-    slug: string;
-    /** Left edge of the mark (the wordmark follows the 56 px gap). */
-    lockupLeft: number;
-    /** Wordmark size — tuned so X's mobile crop never cuts a letter. */
-    titleSize: number;
-    /** Title line: already-split <span> markup. */
-    title: string;
+    slug: 'brand' | 'personal';
     /** Support line under the title. */
     tagline: string;
 }
 
 const BRAND: BannerContent = {
     slug: 'brand',
-    lockupLeft: 344,
-    titleSize: 104,
-    title: '<span>SHURIKO</span><span class="accent">VPN</span>',
-    tagline: 'Unlinkable WireGuard® VPN &#xB7; RFC 9474 Blind Signatures',
+    tagline: 'The exit server cannot know who you are.',
 };
 
 const PERSONAL: BannerContent = {
     slug: 'personal',
-    lockupLeft: 450,
-    titleSize: 96,
-    title: '<span>Abdullah</span><span class="accent">Alagi</span>',
-    tagline: '<span class="handle">@nx_2io</span> &#xB7; Building Shuriko VPN',
+    tagline: '@nx_2io · Building Shuriko VPN',
 };
 
 interface SizeVariant {
@@ -106,21 +86,15 @@ const VARIANTS: SizeVariant[] = [
 ];
 
 function parseArgs(argv: string[]): {
-    style: BannerStyle;
-    urlStyle: 'chip' | 'text';
     only: 'all' | 'brand' | 'personal';
     preview: boolean;
 } {
     const opts = {
-        style: 'editorial' as BannerStyle,
-        urlStyle: 'text' as 'chip' | 'text',
         only: 'all' as 'all' | 'brand' | 'personal',
         preview: false,
     };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
-        if (arg === '--style' && argv[i + 1]) opts.style = argv[++i] as BannerStyle;
-        if (arg === '--url-style' && argv[i + 1]) opts.urlStyle = argv[++i] as 'chip' | 'text';
         if (arg === '--only' && argv[i + 1]) opts.only = argv[++i] as 'all' | 'brand' | 'personal';
         if (arg === '--preview') opts.preview = true;
     }
@@ -155,18 +129,69 @@ function inlineLogo(logo: LogoSvgData, sizePx: number): string {
 }
 
 /**
- * Three interchangeable compositions. All keep the wordmark inside the
- * central band so the banner still reads on X's mobile centre-crop.
+ * Seigaiha (overlapping wave arc) SVG pattern for the brand banner,
+ * masked with the app's TOP_FADE + BOTTOM_FADE treatment: full presence in
+ * the top and bottom 20% strips, quadratically faded to nothing in the centre.
  */
-function bannerHtml(
-    content: BannerContent,
-    logo: LogoSvgData,
-    style: BannerStyle,
-    urlStyle: 'chip' | 'text',
+function seigaihaPatternSvg(
+    waveRadius: number,
+    strokeColor: string,
+    canvasWidth: number,
+    canvasHeight: number,
 ): string {
-    const backgroundUrl = pathToFileURL(BACKGROUND_FILE).href;
-    const urlMarkup = urlStyle === 'chip' ? '<div class="url">shuriko.cc</div>' : '<div class="url plain">shuriko.cc</div>';
-    const markSize = style === 'center' ? 150 : style === 'dark' ? 126 : 190;
+    const r = waveRadius;
+    const colStep = r * 2;
+    const rowStep = r * 0.55;
+    // Build all arc paths as a single tiled <path> inside the pattern cell
+    // Each cell is colStep × rowStep; arcs are drawn at (r, r) relative to the cell origin
+    const ringRatios = [1.0, 0.74, 0.48, 0.24];
+    const arcs = ringRatios.map((ratio) => {
+        const cr = r * ratio;
+        // arc from ~195° sweep 150° — same params as the Compose implementation
+        const startDeg = 195;
+        const sweepDeg = 150;
+        const startRad = (startDeg * Math.PI) / 180;
+        const endRad = ((startDeg + sweepDeg) * Math.PI) / 180;
+        const x1 = r + cr * Math.cos(startRad);
+        const y1 = r + cr * Math.sin(startRad);
+        const x2 = r + cr * Math.cos(endRad);
+        const y2 = r + cr * Math.sin(endRad);
+        return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${cr.toFixed(2)} ${cr.toFixed(2)} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    }).join(' ');
+
+    // Fade: fully opaque in the outer 20% (0–0.20, 0.80–1.0), zero in the centre band
+    return `<defs>
+        <pattern id="sg" width="${colStep.toFixed(1)}" height="${rowStep.toFixed(1)}" patternUnits="userSpaceOnUse">
+            <path d="${arcs}" fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round" />
+        </pattern>
+        <linearGradient id="edgeFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0"    stop-color="#fff" stop-opacity="1" />
+            <stop offset="0.20" stop-color="#fff" stop-opacity="0" />
+            <stop offset="0.80" stop-color="#fff" stop-opacity="0" />
+            <stop offset="1"    stop-color="#fff" stop-opacity="1" />
+        </linearGradient>
+        <mask id="edgeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${canvasWidth}" height="${canvasHeight}">
+            <rect x="0" y="0" width="${canvasWidth}" height="${canvasHeight}" fill="url(#edgeFade)" />
+        </mask>
+    </defs>
+    <rect width="${canvasWidth}" height="${canvasHeight}" fill="url(#sg)" mask="url(#edgeMask)" />`;
+}
+
+/**
+ * Brand banner: pure atmosphere — seigaiha pattern fading in from top/bottom 20%
+ * edges + tagline in the lower third + url. No logo or wordmark (avatar carries both).
+ * Authored at 3840×1280 master (MASTER_SCALE=2.56).
+ */
+function brandBannerHtml(content: BannerContent, _logo: LogoSvgData): string {
+    const S = MASTER_SCALE; // 2.56
+
+    // Wave radius 32px design-space → tighter than the asanoha, matches app tile sizes
+    const pattern = seigaihaPatternSvg(
+        Math.round(32 * S),
+        DARK.patternLine,
+        MASTER_WIDTH,
+        MASTER_HEIGHT,
+    );
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -174,15 +199,74 @@ function bannerHtml(
 <meta charset="UTF-8" />
 <style>
 ${fontFaceCss()}
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-font-smoothing: antialiased;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
 html, body {
-    width: ${DESIGN_WIDTH}px;
-    height: ${DESIGN_HEIGHT}px;
+    width: ${MASTER_WIDTH}px;
+    height: ${MASTER_HEIGHT}px;
+    overflow: hidden;
+    background: ${DARK.canvas};
+    font-family: '${FONTS.sans}', sans-serif;
+}
+.stage {
+    position: relative;
+    width: ${MASTER_WIDTH}px;
+    height: ${MASTER_HEIGHT}px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: ${Math.round(110 * S)}px;
+    gap: ${Math.round(22 * S)}px;
+}
+.bg { position: absolute; inset: 0; pointer-events: none; }
+.tagline {
+    position: relative;
+    z-index: 1;
+    font-family: '${FONTS.display}', sans-serif;
+    font-weight: 700;
+    font-size: ${Math.round(52 * S)}px;
+    letter-spacing: 0.01em;
+    color: ${DARK.textPrimary};
+    white-space: nowrap;
+}
+.url {
+    position: relative;
+    z-index: 1;
+    font-family: '${FONTS.display}', sans-serif;
+    font-weight: 600;
+    font-size: ${Math.round(22 * S)}px;
+    letter-spacing: 0.12em;
+    color: ${DARK.crimsonBright};
+    text-transform: lowercase;
+}
+</style>
+</head>
+<body>
+<div class="stage">
+    <svg class="bg" width="${MASTER_WIDTH}" height="${MASTER_HEIGHT}" xmlns="http://www.w3.org/2000/svg">
+        ${pattern}
+    </svg>
+    <div class="tagline">${content.tagline}</div>
+    <div class="url">shuriko.cc</div>
+</div>
+</body>
+</html>`;
+}
+
+function personalBannerHtml(content: BannerContent, logo: LogoSvgData): string {
+    const backgroundUrl = pathToFileURL(WASHI_BACKGROUND).href;
+    const S = MASTER_SCALE;
+    const logoSvg = inlineLogo(logo, Math.round(190 * S));
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+${fontFaceCss()}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+html, body {
+    width: ${MASTER_WIDTH}px;
+    height: ${MASTER_HEIGHT}px;
     overflow: hidden;
     background-color: ${LIGHT.canvas};
     background-image: url('${backgroundUrl}');
@@ -194,166 +278,60 @@ html, body {
 }
 .stage {
     position: relative;
-    width: ${DESIGN_WIDTH}px;
-    height: ${DESIGN_HEIGHT}px;
+    width: ${MASTER_WIDTH}px;
+    height: ${MASTER_HEIGHT}px;
 }
-.panel {
-    display: none;
-}
-.mark {
-    flex: none;
+.lockup {
+    position: absolute;
+    left: ${Math.round(450 * S)}px;
+    top: 50%;
+    transform: translateY(-50%);
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: ${Math.round(56 * S)}px;
 }
-.mark svg {
-    display: block;
-}
-.copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-}
+.mark { flex: none; display: flex; align-items: center; justify-content: center; }
+.mark svg { display: block; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; gap: ${Math.round(16 * S)}px; }
 .title {
     font-family: '${FONTS.display}', sans-serif;
     font-weight: 700;
+    font-size: ${Math.round(96 * S)}px;
     line-height: 1;
     letter-spacing: 0.005em;
     color: ${LIGHT.textPrimary};
     display: flex;
     align-items: baseline;
-    gap: 26px;
+    gap: ${Math.round(26 * S)}px;
     white-space: nowrap;
 }
-.title .accent {
-    font-weight: 500;
-    color: ${LIGHT.crimson};
-}
+.title .accent { font-weight: 500; color: ${LIGHT.crimson}; }
 .tagline {
     font-family: '${FONTS.sans}', sans-serif;
     font-weight: 500;
+    font-size: ${Math.round(24 * S)}px;
     letter-spacing: 0.01em;
-    line-height: 1.3;
     color: ${LIGHT.textSecondary};
     white-space: nowrap;
 }
-.tagline .handle {
-    font-weight: 700;
-    color: ${LIGHT.textPrimary};
-}
+.tagline .handle { font-weight: 700; color: ${LIGHT.textPrimary}; }
 .url {
-    display: inline-flex;
-    align-items: center;
-    height: 46px;
-    padding: 0 24px;
-    border-radius: 999px;
-    border: 2px solid ${LIGHT.crimson};
-    background: transparent;
-    color: ${LIGHT.crimson};
     font-family: '${FONTS.display}', sans-serif;
-    font-size: 23px;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-}
-.url.plain {
-    height: auto;
-    padding: 0;
-    border: none;
-    font-size: 24px;
-}
-
-/* ---------- editorial: left-rail lockup ---------- */
-.style-editorial .lockup {
-    position: absolute;
-    left: var(--lockup-left, 345px);
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    gap: 56px;
-}
-.style-editorial .title {
-    font-size: var(--title-size, 104px);
-}
-.style-editorial .tagline {
-    font-size: 24px;
-}
-
-/* ---------- dark: reversed lockup on an obsidian panel ---------- */
-.style-dark .panel {
-    display: block;
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 800px;
-    height: ${DESIGN_HEIGHT}px;
-    background: ${DARK.canvas};
-}
-.style-dark .lockup {
-    position: absolute;
-    left: 760px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-}
-.style-dark .title {
-    font-size: 80px;
-    color: ${DARK.textPrimary};
-}
-.style-dark .title .accent {
-    color: ${DARK.crimsonBright};
-}
-.style-dark .tagline {
-    font-size: 24px;
-    color: ${DARK.textSecondary};
-}
-.style-dark .tagline .handle {
-    color: ${DARK.textPrimary};
-}
-.style-dark .url {
-    border-color: ${DARK.crimsonBright};
-    color: ${DARK.crimsonBright};
-}
-.style-dark .url.plain {
-    font-size: 24px;
-}
-
-/* ---------- center: centred stack ---------- */
-.style-center .lockup {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 22px;
-}
-.style-center .copy {
-    align-items: center;
-}
-.style-center .title {
-    font-size: 88px;
-}
-.style-center .tagline {
-    font-size: 26px;
+    font-size: ${Math.round(22 * S)}px;
+    letter-spacing: 0.03em;
+    color: ${LIGHT.crimson};
 }
 </style>
 </head>
 <body>
-<div class="stage style-${style}" style="--lockup-left: ${content.lockupLeft}px; --title-size: ${content.titleSize}px">
-    <div class="panel"></div>
+<div class="stage">
     <div class="lockup">
-        <div class="mark">${inlineLogo(logo, markSize)}</div>
+        <div class="mark">${logoSvg}</div>
         <div class="copy">
-            <div class="title">${content.title}</div>
-            <div class="tagline">${content.tagline}</div>
-            ${urlMarkup}
+            <div class="title"><span>Abdullah</span><span class="accent">Alagi</span></div>
+            <div class="tagline"><span class="handle">@nx_2io</span> · Building Shuriko VPN</div>
+            <div class="url">shuriko.cc</div>
         </div>
     </div>
 </div>
@@ -362,7 +340,13 @@ html, body {
 }
 
 /** Screenshots the HTML at the 4K master scale and flattens it to opaque RGB. */
-async function renderMaster(html: string, outPath: string, workDir: string, name: string): Promise<void> {
+async function renderMaster(
+    html: string,
+    outPath: string,
+    workDir: string,
+    name: string,
+    bgColor: string,
+): Promise<void> {
     const htmlPath = join(workDir, `${name}.html`);
     const rawPath = join(workDir, `${name}.raw.png`);
     await writeFile(htmlPath, html, 'utf8');
@@ -372,8 +356,7 @@ async function renderMaster(html: string, outPath: string, workDir: string, name
         '--disable-gpu',
         '--no-sandbox',
         '--hide-scrollbars',
-        '--force-device-scale-factor=${MASTER_SCALE}',
-        `--window-size=${DESIGN_WIDTH},${DESIGN_HEIGHT}`,
+        `--window-size=${MASTER_WIDTH},${MASTER_HEIGHT}`,
         '--virtual-time-budget=3000',
         `--screenshot=${rawPath}`,
         pathToFileURL(htmlPath).href,
@@ -381,15 +364,9 @@ async function renderMaster(html: string, outPath: string, workDir: string, name
 
     await execFileAsync('magick', [
         rawPath,
-        '-crop',
-        `${MASTER_WIDTH}x${MASTER_HEIGHT}+0+0`,
-        '+repage',
-        '-background',
-        LIGHT.canvas,
-        '-alpha',
-        'remove',
-        '-alpha',
-        'off',
+        '-background', bgColor,
+        '-alpha', 'remove',
+        '-alpha', 'off',
         '-strip',
         `PNG24:${outPath}`,
     ]);
@@ -399,10 +376,8 @@ async function renderMaster(html: string, outPath: string, workDir: string, name
 async function renderVariant(masterPath: string, outPath: string, width: number, height: number): Promise<void> {
     await execFileAsync('magick', [
         masterPath,
-        '-filter',
-        'Lanczos',
-        '-resize',
-        `${width}x${height}!`,
+        '-filter', 'Lanczos',
+        '-resize', `${width}x${height}!`,
         '-strip',
         `PNG24:${outPath}`,
     ]);
@@ -414,34 +389,33 @@ async function main(): Promise<void> {
     const workDir = await mkdtemp(join(tmpdir(), 'shuriko-x-banners-'));
 
     try {
-        const logo =
-            opts.style === 'dark'
-                ? await loadLogoSvg('white')
-                : await loadLogoSvg('red');
-        const contents = [BRAND, PERSONAL].filter((c) => opts.only === 'all' || c.slug === opts.only);
+        const logoWhite = await loadLogoSvg('white');
+        const logoRed   = await loadLogoSvg('red');
 
-        for (const content of contents) {
+        const jobs: Array<{ content: BannerContent; html: string; bgColor: string }> = [];
+
+        if (opts.only === 'all' || opts.only === 'brand') {
+            jobs.push({ content: BRAND, html: brandBannerHtml(BRAND, logoWhite), bgColor: DARK.canvas });
+        }
+        if (opts.only === 'all' || opts.only === 'personal') {
+            jobs.push({ content: PERSONAL, html: personalBannerHtml(PERSONAL, logoRed), bgColor: LIGHT.canvas });
+        }
+
+        for (const { content, html, bgColor } of jobs) {
             const masterPath = join(workDir, `${content.slug}.master.png`);
-            await renderMaster(
-                bannerHtml(content, logo, opts.style, opts.urlStyle),
-                masterPath,
-                workDir,
-                content.slug,
-            );
+            await renderMaster(html, masterPath, workDir, content.slug, bgColor);
 
             const targets = opts.preview
-                ? [{ suffix: `style-${opts.style}_1500x500`, width: 1500, height: 500 }]
+                ? [{ suffix: '1500x500_preview', width: 1500, height: 500 }]
                 : VARIANTS;
 
             for (const variant of targets) {
                 const outPath = join(
                     MARKETING_DIR,
-                    opts.preview
-                        ? `shuriko_x_banner_${content.slug}_${variant.suffix}.png`
-                        : `shuriko_x_banner_${content.slug}_${variant.suffix}.png`,
+                    `shuriko_x_banner_${content.slug}_${variant.suffix}.png`,
                 );
                 await renderVariant(masterPath, outPath, variant.width, variant.height);
-                console.log(`Generated ${outPath} (${variant.width}x${variant.height})`);
+                console.log(`✓  ${outPath}  (${variant.width}×${variant.height})`);
             }
         }
     } finally {

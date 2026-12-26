@@ -67,6 +67,7 @@ Always source the symbol directly from `public/logos/` (never redraw approximate
   - **No radial glow, spotlight, bloom, or colored vignette** behind logos, text, or patterns.
   - Background color and pattern stroke opacity must remain **completely flat and uniform** across the entire canvas.
 - **Subtlety:** Pattern strokes must stay low-contrast (`#1E242D` on `#0F1317` for dark; `#E5E1D8` on `#F5F1E8` for light) so typography and the crimson symbol remain the sole focal point.
+- **Edge-fade exception (X headers only):** The brand X header masks its pattern with the app's `WagaraMask.TOP_FADE` + `BOTTOM_FADE` pair — full pattern presence along the top and bottom edges, quadratically faded to nothing in the centre band where the copy sits. This mirrors in-app surfaces (Optimal Server card, simple-layout state chips); it is an alpha attenuation of the flat stroke colour, not a glow or vignette.
 
 ---
 
