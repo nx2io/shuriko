@@ -180,12 +180,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
 
         const networkOpenTag = networkHtml.match(/^<section\b[^>]*>/)?.[0] ?? '';
         expect(networkOpenTag).not.toMatch(/\bborder\b/);
-        const stripTag =
-            networkHtml.match(
-                /<(?:div|nav)\b[^>]*aria-label="Scrollable server locations"[^>]*>/,
-            )?.[0] ?? '';
-        expect(stripTag).not.toBe('');
-        expect(stripTag).not.toMatch(/\bborder\b/);
+        expect(networkHtml).toContain('aria-label="Server locations"');
 
         const mapSvgMatch = networkHtml.match(
             /<svg\b[^>]*aria-label="World map showing 14 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
@@ -466,7 +461,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(pricingHtml).toContain('$39.99');
                 expect(pricingHtml).toContain('$1.00');
                 expect(pricingHtml).toContain('-40%');
-                expect(pricingHtml).toContain('SAVE 40% YEARLY');
+                expect(pricingHtml).toContain('Save 40% yearly');
                 expect(pricingHtml).toContain('Then $47.99 / year');
                 expect(pricingHtml).toContain('/ year');
                 expect(pricingHtml).toContain(
@@ -484,6 +479,50 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(offlineHtml).toContain('Welcome price at checkout');
         expect(offlineHtml).not.toContain('$5.00');
         expect(offlineHtml).not.toContain('$36.00');
+    });
+
+    test('links the status page from every page and shows live health from the server', async () => {
+        const paths = ['/', '/locations', '/locations/zurich', '/vpn-for-linux', '/privacy', '/checkout'];
+        for (const path of paths) {
+            const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
+            expect(html).toContain('href="https://status.shuriko.cc"');
+            expect(html).toContain('Service status');
+            expect(html).not.toContain('All systems operational');
+        }
+
+        const statusMock = createMockApiFetch((url) =>
+            url.endsWith('/summary.json')
+                ? Response.json({ page: { status: 'HASISSUES' } })
+                : Response.json({
+                      components: [
+                          { name: 'Germany Nodes', status: 'OPERATIONAL' },
+                          { name: 'Japan Nodes', status: 'MAJOROUTAGE' },
+                      ],
+                  }),
+        );
+        await withTestLandingServer(
+            { statusPageUrl: 'https://status.shuriko.cc', fetch: statusMock.fetch },
+            async ({ baseUrl }) => {
+                const homeHtml = await (await fetch(`${baseUrl}/`)).text();
+                expect(homeHtml).toContain('Some systems have issues');
+                expect(homeHtml).toContain('window.__SHURIKO_SERVICE_STATUS__=');
+
+                const tokyoHtml = await (await fetch(`${baseUrl}/locations/tokyo`)).text();
+                expect(tokyoHtml).toContain('data-health="down"');
+                const zurichHtml = await (await fetch(`${baseUrl}/locations/zurich`)).text();
+                expect(zurichHtml).toContain('Status not reported');
+                expect(statusMock.calls).toHaveLength(2);
+            },
+        );
+    });
+
+    test('footer links on sub-pages lead back to the home page sections', async () => {
+        for (const path of ['/locations/zurich', '/checkout', '/protocols', '/privacy']) {
+            const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
+            expect(html).toContain('href="/#pricing"');
+            expect(html).not.toContain('href="#pricing"');
+            expect(html).not.toContain('href="#download"');
+        }
     });
 
     test('GET /checkout renders custom Shuriko paywall and embeds sanitized checkout state', async () => {

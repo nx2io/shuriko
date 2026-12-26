@@ -19,24 +19,24 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
     } = config;
 
     return (
-        <div className="flex flex-col divide-y divide-border-subtle">
+        <div className="flex flex-col divide-y divide-border">
             <section id="acceptance" className="pb-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">01</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Acceptance of Terms
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        01
+                    </span>
+                    <h2 className="display-3">Acceptance of Terms</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     These Terms of Use (&ldquo;Terms&rdquo;) constitute a binding agreement between
                     you and <strong className="text-text-primary">{operatorName}</strong> governing
                     your access to and use of the{' '}
                     <strong className="text-text-primary">{appName}</strong> Android application (
-                    <code className="font-mono text-xs text-text-primary">{packageName}</code>), iOS
-                    and desktop clients, APIs, multi-protocol VPN exit nodes (WireGuard®, Hysteria
-                    2, and VLESS/REALITY), and web portal (collectively, the &ldquo;Service&rdquo;).
-                    By downloading, installing, creating an account, or connecting to the Service,
-                    you agree to abide by these Terms and our{' '}
+                    <code className="font-mono text-[13px] text-text-primary">{packageName}</code>),
+                    iOS and desktop clients, APIs, multi-protocol VPN exit nodes (WireGuard®,
+                    Hysteria 2, and VLESS/REALITY), and web portal (collectively, the
+                    &ldquo;Service&rdquo;). By downloading, installing, creating an account, or
+                    connecting to the Service, you agree to abide by these Terms and our{' '}
                     <a
                         href="/privacy"
                         className="text-crimson-text underline hover:text-crimson-bright"
@@ -49,33 +49,33 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="service-architecture" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">02</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Service Description &amp; Unlinkable Blind Tokens
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        02
+                    </span>
+                    <h2 className="display-3">Service Description &amp; Unlinkable Blind Tokens</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     {appName} provides encrypted network routing across{' '}
                     <strong className="text-text-primary">
                         WireGuard®, Hysteria 2, and VLESS/REALITY
                     </strong>{' '}
                     with automatic protocol fallback, zero-gap tunnel replacement, and a blackhole
                     Kill Switch. Tunnel sessions are authorized using IETF RFC 9474 (
-                    <code className="font-mono text-xs">RSAPBSSA-SHA384-PSS-Randomized</code>)
+                    <code className="font-mono text-[13px]">RSAPBSSA-SHA384-PSS-Randomized</code>)
                     partially blind RSA signatures whose metadata omits your server and protocol
                     selection. While our architecture prevents linking your account identity to your
                     VPN exit traffic, you acknowledge that no network security tool can guarantee
                     immunity from endpoint compromise, user-side malware, or global traffic-timing
                     correlation.
                 </p>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     The Android client bundles optional{' '}
                     <strong className="text-text-primary">Firebase Crashlytics</strong> and{' '}
                     <strong className="text-text-primary">Firebase Analytics</strong> (with Android
                     Advertising ID disabled), both{' '}
                     <strong className="text-text-primary">disabled by default (opt-in only)</strong>
                     . Neither SDK is initialized unless you explicitly enable{' '}
-                    <code className="font-mono text-xs">
+                    <code className="font-mono text-[13px]">
                         Settings &rarr; Legal &amp; Privacy &rarr; Optional Analytics &amp; Crash
                         Reports
                     </code>
@@ -92,12 +92,14 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="accounts-and-guests" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">03</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        03
+                    </span>
+                    <h2 className="display-3">
                         Accounts, Guest Sessions &amp; Credential Security
                     </h2>
                 </div>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">Registered Accounts:</strong> You may
                         register using a valid email address and password. You are responsible for
@@ -108,8 +110,8 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                         temporary Guest sessions for Free Tier access. Guest sessions are bound to
                         your local device session token; if you clear app storage or uninstall the
                         app before upgrading your Guest session to an email account in{' '}
-                        <code className="font-mono text-xs">Settings</code>, your temporary session
-                        state cannot be recovered.
+                        <code className="font-mono text-[13px]">Settings</code>, your temporary
+                        session state cannot be recovered.
                     </li>
                     <li>
                         <strong className="text-text-primary">Age Requirement:</strong> You must be
@@ -121,16 +123,16 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="free-tier-terms" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">04</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Free Tier &amp; 2 GB Monthly Allowance
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        04
+                    </span>
+                    <h2 className="display-3">Free Tier &amp; 2 GB Monthly Allowance</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     To keep our Free Tier sustainable, fast, and completely ad-free without selling
                     user data, Free Tier usage is governed by a transparent monthly data cap:
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">
                             2 GB Monthly Allowance (Zero Ads):
@@ -162,19 +164,21 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="subscriptions-billing" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">05</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        05
+                    </span>
+                    <h2 className="display-3">
                         Pro Subscriptions, Auto-Renewal, Cancellation &amp; Refunds
                     </h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     Upgrading to <strong className="text-text-primary">{appName} Pro</strong>{' '}
                     (available on a flexible <strong className="text-text-primary">Monthly</strong>{' '}
                     plan or a discounted <strong className="text-text-primary">Yearly</strong> plan)
-                    removes the 2 GB monthly data cap on the same exit nodes, covers up to 5 devices, and issues
-                    24-hour auto-rotating blind tokens:
+                    removes the 2 GB monthly data cap on the same exit nodes, covers up to 5
+                    devices, and issues 24-hour auto-rotating blind tokens:
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">
                             Google Play, Apple App Store &amp; Stripe Billing:
@@ -189,7 +193,7 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     <li>
                         <strong className="text-text-primary">Cancel Anytime:</strong> You can
                         manage or cancel your subscription anytime in Google Play (
-                        <code className="font-mono text-xs">
+                        <code className="font-mono text-[13px]">
                             Profile &rarr; Payments &amp; subscriptions &rarr; Subscriptions
                         </code>
                         ), Apple App Store account settings, or your Stripe billing portal. Deleting
@@ -201,7 +205,7 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                         <strong className="text-text-primary">Refunds:</strong> Google Play
                         subscription refunds are governed by Google Play&apos;s refund policies. If
                         a store notifies our API of a refund or revocation, your account entitlement
-                        reverts to <code className="font-mono text-xs">free</code> and any
+                        reverts to <code className="font-mono text-[13px]">free</code> and any
                         previously minted paid blind token expires within at most 24 hours.
                     </li>
                 </ul>
@@ -209,16 +213,16 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="acceptable-use" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">06</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Acceptable Use Policy (AUP)
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        06
+                    </span>
+                    <h2 className="display-3">Acceptable Use Policy (AUP)</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     You agree not to misuse the Service or our multi-protocol VPN exit
                     infrastructure. You are strictly prohibited from using {appName} to:
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         Transmit child sexual abuse material (CSAM) or content that exploits minors.
                     </li>
@@ -237,16 +241,16 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     </li>
                 </ul>
                 <div className="p-4 sm:p-5 rounded-card bg-crimson-container/40 border border-crimson/35 flex flex-col gap-2">
-                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-crimson-text">
+                    <div className="inline-flex items-center gap-2 text-base font-semibold text-crimson-text">
                         <ShieldAlert size={14} aria-hidden="true" />
                         <span>Zero-Log Network Protection</span>
                     </div>
-                    <p className="text-xs sm:text-sm leading-relaxed text-text-primary m-0">
+                    <p className="max-w-[74ch] text-[15px] leading-relaxed text-text-primary m-0">
                         Because exit nodes maintain zero user activity logs, we protect
                         infrastructure integrity using automated stateless firewall rules (
-                        <code className="font-mono text-xs">nftables</code>), egress abuse filters,
-                        and per-peer bandwidth shaping rather than inspecting individual user
-                        traffic. Network abuse reports may be directed to{' '}
+                        <code className="font-mono text-[13px]">nftables</code>), egress abuse
+                        filters, and per-peer bandwidth shaping rather than inspecting individual
+                        user traffic. Network abuse reports may be directed to{' '}
                         <a
                             href={`mailto:${abuseEmail}`}
                             className="text-crimson-text underline hover:text-crimson-bright"
@@ -260,12 +264,12 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="intellectual-property" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">07</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Intellectual Property &amp; Trademarks
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        07
+                    </span>
+                    <h2 className="display-3">Intellectual Property &amp; Trademarks</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     The {appName} name, emblem, Sumi-e &amp; Washi interface design, and original
                     software components are owned by {operatorName} and its contributors.
                     &ldquo;WireGuard&rdquo; and the &ldquo;WireGuard&rdquo; logo are registered
@@ -276,12 +280,14 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="disclaimers-liability" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">08</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        08
+                    </span>
+                    <h2 className="display-3">
                         Disclaimer of Warranties &amp; Limitation of Liability
                     </h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     THE SERVICE IS PROVIDED ON AN &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo;
                     BASIS WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT
                     NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
@@ -295,12 +301,12 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
 
             <section id="termination-governing-law" className="pt-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">09</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Account Termination &amp; Governing Law
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        09
+                    </span>
+                    <h2 className="display-3">Account Termination &amp; Governing Law</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     You may terminate these Terms at any time by permanently deleting your account
                     via the Android application or via{' '}
                     <a
@@ -315,25 +321,19 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                 </p>
                 <dl className="m-0 py-4 border-y border-border-subtle grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Legal Entity / Operator
-                        </dt>
+                        <dt className="label">Legal Entity / Operator</dt>
                         <dd className="m-0 text-sm font-semibold text-text-primary">
                             {operatorName}
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Governing Law
-                        </dt>
+                        <dt className="label">Governing Law</dt>
                         <dd className="m-0 text-sm font-semibold text-text-primary">
                             {jurisdiction}
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Legal &amp; Support
-                        </dt>
+                        <dt className="label">Legal &amp; Support</dt>
                         <dd className="m-0 text-sm font-semibold">
                             <a
                                 href={`mailto:${supportEmail}`}
@@ -344,9 +344,7 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Last Updated
-                        </dt>
+                        <dt className="label">Last Updated</dt>
                         <dd className="m-0 text-sm font-semibold text-text-primary">
                             {effectiveDate}
                         </dd>

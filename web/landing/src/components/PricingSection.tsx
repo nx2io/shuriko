@@ -1,23 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import {
-    FREE_PLAN_FEATURES,
-    type LandingPricingData,
-    PRO_PLAN_FEATURES,
-} from '../data/landingData.ts';
+import type { LandingPricingData } from '../data/landingData.ts';
 import {
     formatDataAllowance,
     parseLandingPricing,
     planForInterval,
     welcomeOfferLine,
-    welcomeWindowLabel,
 } from '../pricingCatalog.ts';
 
 interface PricingSectionProps {
     pricing?: LandingPricingData;
     allowanceLabel?: string;
+}
+
+const PRO_POINTS = [
+    'Unlimited data',
+    'Up to 5 devices at once',
+    '30-day money-back guarantee, cancel anytime',
+];
+
+const SHARED_POINTS = [
+    'All 14 RAM-only locations',
+    'WireGuard®, Hysteria 2, and VLESS/REALITY',
+    'Blind passes',
+    'Kill Switch',
+    'No ads or trackers',
+];
+
+function PlanPoints({ points }: { points: string[] }) {
+    return (
+        <ul className="m-0 p-0 list-none flex flex-col gap-3 text-base text-text-primary">
+            {points.map((point) => (
+                <li key={point} className="flex items-start gap-3">
+                    <Check
+                        size={18}
+                        className="shrink-0 mt-[3px] text-emerald"
+                        aria-hidden="true"
+                    />
+                    {point}
+                </li>
+            ))}
+        </ul>
+    );
 }
 
 export function PricingSection({ pricing: initialPricing, allowanceLabel }: PricingSectionProps) {
@@ -52,234 +78,139 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
         quotaBytes && quotaBytes > 0
             ? formatDataAllowance(quotaBytes)
             : (allowanceLabel ?? '2 GB / month');
-    const freeFeatures = [`${allowance} high-speed encrypted data`, ...FREE_PLAN_FEATURES.slice(1)];
+    const freePoints = [
+        `${allowance.replace(' / month', ' a month')} of data`,
+        'Guest Mode, no email needed',
+        'No credit card',
+    ];
 
     const heroPrice = plan ? (plan.introFormattedPrice ?? plan.formattedPrice) : null;
-    const heroUnit = cadence === 'yearly' ? '/ year' : '/ month';
     const renewalLabel = !plan
-        ? null
+        ? 'We show the current price before you pay.'
         : plan.introFormattedPrice
           ? `Then ${plan.formattedPrice} / ${plan.interval}`
           : cadence === 'yearly'
             ? 'Billed once per year'
             : 'Billed monthly';
 
-    const proSummary = !plan
-        ? 'Unlimited data, all 14 locations, and 5 devices. The welcome price appears here when live billing responds.'
-        : plan.introFormattedPrice
-          ? `Welcome price for the ${welcomeWindowLabel(plan)}. Then ${plan.formattedPrice} per ${plan.interval}. Cancel anytime.`
-          : cadence === 'yearly'
-            ? `Billed ${plan.formattedPrice} once per year${
-                  yearlySavings ? `, ${yearlySavings}% less than paying monthly` : ''
-              }. 30-day money-back guarantee.`
-            : `${plan.formattedPrice} each month for unlimited data on all 14 locations. Cancel anytime.`;
-
-    const proBadge =
-        cadence === 'yearly' && yearlySavings
-            ? `SAVE ${yearlySavings}% YEARLY`
-            : plan?.introFormattedPrice
-              ? 'WELCOME OFFER'
-              : cadence === 'yearly'
-                ? 'YEARLY'
-                : 'MONTHLY';
-
     return (
         <section
             id="pricing"
-            className="bg-band border-b border-border-subtle py-16 sm:py-24 overflow-x-clip"
+            className="py-20 sm:py-28 overflow-x-clip"
             data-pricing={pricing?.available ? 'live' : 'unavailable'}
         >
-            <div className="max-w-[1080px] mx-auto px-4 sm:px-8 flex flex-col gap-10">
-                <div className="flex flex-wrap items-end justify-between gap-6">
-                    <div className="max-w-[52ch] flex flex-col gap-3">
-                        <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
-                            Transparent Pricing
+            <div className="page-shell flex flex-col gap-10">
+                <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-7">
+                    <div className="flex flex-col gap-5">
+                        <h2 className="display-2">Start free. Pay to remove the cap.</h2>
+                        <p className="lead">
+                            Free and Pro use the same servers and the same privacy design. Pro lifts
+                            the data limit and covers more devices.
                         </p>
-                        <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
-                            Start Free Forever. Upgrade for Unlimited.
-                        </h2>
                     </div>
 
-                    <fieldset className="segmented-track flex-wrap rounded-inner bg-canvas border border-border m-0">
+                    <fieldset className="segmented-track self-start lg:self-auto shrink-0 rounded-inner bg-band border border-border m-0">
                         <legend className="sr-only">Pro billing cadence</legend>
-                        <button
-                            type="button"
-                            onClick={() => setCadence('monthly')}
-                            aria-pressed={cadence === 'monthly'}
-                            className={`btn-tab rounded-xs text-xs font-semibold border-0 cursor-pointer ${
-                                cadence === 'monthly'
-                                    ? 'bg-ink-pill-bg text-ink-pill-fg'
-                                    : 'bg-transparent text-text-secondary hover:text-text-primary'
-                            }`}
-                        >
-                            <span>Monthly</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => setCadence('yearly')}
-                            aria-pressed={cadence === 'yearly'}
-                            className={`btn-tab gap-2 rounded-xs text-xs font-semibold border-0 cursor-pointer ${
-                                cadence === 'yearly'
-                                    ? 'bg-ink-pill-bg text-ink-pill-fg'
-                                    : 'bg-transparent text-text-secondary hover:text-text-primary'
-                            }`}
-                        >
-                            <span>Yearly</span>
-                            {yearlySavings ? (
-                                <span
-                                    className={`inline-flex items-center px-1.5 py-0.5 rounded-xs font-mono text-[11px] font-bold leading-none ${
-                                        cadence === 'yearly'
-                                            ? 'bg-crimson text-[#fcfbf7]'
-                                            : 'bg-emerald-container text-emerald'
-                                    }`}
-                                >
-                                    {`-${yearlySavings}%`}
-                                </span>
-                            ) : null}
-                        </button>
+                        {(['monthly', 'yearly'] as const).map((item) => (
+                            <button
+                                key={item}
+                                type="button"
+                                onClick={() => setCadence(item)}
+                                aria-pressed={cadence === item}
+                                className={`btn-tab rounded-xs font-semibold border-0 cursor-pointer ${
+                                    cadence === item
+                                        ? 'bg-ink-pill-bg text-ink-pill-fg'
+                                        : 'bg-transparent text-text-secondary hover:text-text-primary'
+                                }`}
+                            >
+                                {item === 'monthly' ? 'Monthly' : 'Yearly'}
+                                {item === 'yearly' && yearlySavings ? (
+                                    <span>{`-${yearlySavings}%`}</span>
+                                ) : null}
+                            </button>
+                        ))}
                     </fieldset>
                 </div>
 
+                <div className="rounded-section bg-surface border border-border">
+                    <div className="grid grid-cols-1 md:grid-cols-2">
+                        <div className="p-5 sm:p-8 flex flex-col items-start gap-7">
+                            <h3 className="display-3">Free</h3>
+                            <div className="flex flex-col gap-1.5">
+                                <p className="m-0 font-display text-6xl font-bold leading-none tracking-tight text-text-primary tabular-nums">
+                                    $0
+                                </p>
+                                <p className="m-0 text-[15px] text-text-secondary">Free forever</p>
+                            </div>
+                            <PlanPoints points={freePoints} />
+                            <a
+                                href="#download"
+                                className="btn-lg btn-secondary mt-auto rounded-inner font-semibold no-underline"
+                            >
+                                Download Free
+                            </a>
+                        </div>
+
+                        <div className="p-5 sm:p-8 border-t md:border-t-0 md:border-l border-border flex flex-col items-start gap-7">
+                            <div className="w-full flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                                <h3 className="display-3">Pro</h3>
+                                {cadence === 'yearly' && yearlySavings ? (
+                                    <p className="m-0 text-[15px] font-semibold text-emerald">
+                                        {`Save ${yearlySavings}% yearly`}
+                                    </p>
+                                ) : null}
+                            </div>
+                            <div className="flex flex-col gap-1.5" aria-live="polite">
+                                {heroPrice ? (
+                                    <p className="m-0 flex items-baseline gap-2 text-text-primary">
+                                        <span className="font-display text-6xl font-bold leading-none tracking-tight tabular-nums">
+                                            {heroPrice}
+                                        </span>
+                                        <span className="text-base text-text-secondary">
+                                            {cadence === 'yearly' ? '/ year' : '/ month'}
+                                        </span>
+                                    </p>
+                                ) : (
+                                    <p className="m-0 min-h-[60px] flex items-end font-display text-3xl font-bold tracking-tight text-text-primary">
+                                        Welcome price at checkout
+                                    </p>
+                                )}
+                                <p className="m-0 text-[15px] text-text-secondary">
+                                    {renewalLabel}
+                                </p>
+                            </div>
+                            <PlanPoints points={PRO_POINTS} />
+                            <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3">
+                                <a
+                                    href="#download"
+                                    className="btn-lg btn-primary rounded-inner font-semibold no-underline"
+                                >
+                                    Get Shuriko Pro
+                                </a>
+                                <p className="m-0 text-sm text-text-secondary">
+                                    You upgrade inside the app.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="px-5 sm:px-8 py-5 border-t border-border flex flex-col sm:flex-row sm:items-baseline gap-x-8 gap-y-2 text-[15px]">
+                        <p className="m-0 shrink-0 font-semibold text-text-primary">
+                            On both plans
+                        </p>
+                        <ul className="m-0 p-0 list-none flex flex-wrap gap-x-7 gap-y-2 text-text-secondary">
+                            {SHARED_POINTS.map((point) => (
+                                <li key={point}>{point}</li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+
                 {welcomeLine ? (
-                    <p className="m-0 max-w-[68ch] text-sm leading-relaxed text-text-primary">
+                    <p className="m-0 text-[15px] leading-relaxed text-text-secondary">
                         {welcomeLine}
                     </p>
                 ) : null}
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="rounded-section bg-surface border border-border p-6 sm:p-8 flex flex-col justify-between gap-8">
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold uppercase tracking-[0.08em] text-text-secondary">
-                                    Free Tier
-                                </span>
-                                <span className="badge-pill rounded-xs bg-band text-text-secondary font-mono text-xs font-semibold">
-                                    AD-FREE FOREVER
-                                </span>
-                            </div>
-
-                            <div className="flex items-baseline gap-2">
-                                <span className="font-display text-5xl font-bold text-text-primary tabular-nums">
-                                    $0
-                                </span>
-                                <span className="font-mono text-xs text-text-muted">
-                                    / month · {allowance.replace(' / month', '')} included
-                                </span>
-                            </div>
-
-                            <p className="text-sm text-text-secondary leading-relaxed m-0">
-                                Full WireGuard®, Hysteria 2, and VLESS/REALITY encryption with
-                                unlinkable blind-token privacy, zero ads, no credit card, and no
-                                email required.
-                            </p>
-
-                            <ul className="m-0 p-0 list-none flex flex-col gap-3 pt-4 border-t border-border-subtle">
-                                {freeFeatures.map((item) => (
-                                    <li
-                                        key={item}
-                                        className="flex items-start gap-2.5 text-sm text-text-secondary"
-                                    >
-                                        <Check
-                                            size={15}
-                                            className="text-text-muted shrink-0 mt-0.5"
-                                            aria-hidden="true"
-                                        />
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <a
-                            href="#download"
-                            className="btn-lg w-full rounded-inner bg-surface-high hover:bg-surface-highest border border-border text-sm font-semibold text-text-primary no-underline"
-                        >
-                            Download Free
-                        </a>
-                    </div>
-
-                    <div className="rounded-section bg-surface border border-crimson p-6 sm:p-8 flex flex-col justify-between gap-8">
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold uppercase tracking-[0.08em] text-crimson-text">
-                                    Shuriko Pro
-                                </span>
-                                <span className="badge-pill rounded-xs bg-crimson-container text-on-crimson-container font-mono text-xs font-bold">
-                                    {proBadge}
-                                </span>
-                            </div>
-
-                            <div
-                                className="flex flex-wrap items-baseline justify-between gap-2"
-                                aria-live="polite"
-                            >
-                                {heroPrice ? (
-                                    <div className="flex items-baseline gap-2">
-                                        <span className="font-display text-5xl font-bold text-text-primary tabular-nums">
-                                            {heroPrice}
-                                        </span>
-                                        <span className="font-mono text-xs text-text-muted">
-                                            {heroUnit}
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <span className="font-display text-3xl font-bold text-text-primary">
-                                        Welcome price at checkout
-                                    </span>
-                                )}
-                                {renewalLabel ? (
-                                    <span className="font-mono text-xs font-semibold text-text-secondary">
-                                        {renewalLabel}
-                                    </span>
-                                ) : null}
-                            </div>
-
-                            <p className="text-sm text-text-secondary leading-relaxed m-0">
-                                {proSummary}
-                            </p>
-
-                            <ul className="m-0 p-0 list-none flex flex-col gap-3 pt-4 border-t border-border-subtle">
-                                {PRO_PLAN_FEATURES.map((item) => (
-                                    <li
-                                        key={item}
-                                        className="flex items-start gap-2.5 text-sm text-text-primary"
-                                    >
-                                        <Check
-                                            size={15}
-                                            className="text-crimson-text shrink-0 mt-0.5"
-                                            aria-hidden="true"
-                                        />
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <a
-                            href="#download"
-                            className="btn-lg w-full rounded-inner bg-crimson hover:bg-crimson-bright text-sm font-semibold text-[#fcfbf7] no-underline"
-                        >
-                            Get Shuriko Pro
-                        </a>
-                    </div>
-                </div>
-
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs text-text-secondary">
-                    <span className="inline-flex items-center gap-2 font-medium text-text-primary">
-                        <ShieldCheck
-                            size={15}
-                            className="text-emerald shrink-0"
-                            aria-hidden="true"
-                        />
-                        <span>
-                            30-day money-back guarantee · Cancel anytime · No surprise renewal hikes
-                        </span>
-                    </span>
-                    <span className="text-xs text-text-muted">
-                        Prices come from live billing. App Store, Google Play, or direct checkout.
-                    </span>
-                </div>
             </div>
         </section>
     );

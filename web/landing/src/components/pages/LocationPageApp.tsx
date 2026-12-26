@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { LOCATION_PAGE_SPECS, locationPageBySlug } from '../../data/locationPages.ts';
 import CountryFlag from '../CountryFlag.tsx';
+import { FaqList } from '../FaqList.tsx';
 import FinalCtaFooter from '../FinalCtaFooter.tsx';
 import Navbar from '../Navbar.tsx';
+import { LocationStatus } from '../ServiceStatus.tsx';
 
 const THEME_STORAGE_KEY = 'shuriko_landing_theme';
 
@@ -13,10 +14,13 @@ export interface LocationPageInitialState {
     slug: string;
 }
 
+function placeName({ city, country }: { city: string; country: string }): string {
+    return city === country ? city : `${city}, ${country}`;
+}
+
 export function LocationPageApp({ slug }: LocationPageInitialState) {
     const spec = locationPageBySlug(slug) ?? LOCATION_PAGE_SPECS[0];
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-    const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
     useEffect(() => {
         const resolveTheme = (): 'dark' | 'light' => {
@@ -52,7 +56,7 @@ export function LocationPageApp({ slug }: LocationPageInitialState) {
         <div className="min-h-screen flex flex-col bg-canvas text-text-primary font-sans antialiased overflow-x-clip">
             <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-md rounded-inner bg-crimson text-[#fcfbf7] font-semibold no-underline"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-md btn-primary rounded-inner font-semibold no-underline"
             >
                 Skip to main content
             </a>
@@ -60,172 +64,124 @@ export function LocationPageApp({ slug }: LocationPageInitialState) {
             <main
                 id="main-content"
                 tabIndex={-1}
-                className="flex-1 pt-22 pb-16 sm:pt-28 sm:pb-24 focus:outline-none"
+                className="flex-1 pt-26 pb-20 sm:pt-32 sm:pb-28 focus:outline-none"
             >
-                <div className="max-w-[1120px] mx-auto px-4 sm:px-8 flex flex-col gap-12">
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-3 text-sm">
-                        <a href="/" className="text-text-secondary hover:text-text-primary no-underline">
-                            Home
-                        </a>
-                        <span className="text-text-muted" aria-hidden="true">
-                            /
-                        </span>
-                        <a
-                            href="/locations"
-                            className="text-text-secondary hover:text-text-primary no-underline"
+                <div className="page-shell flex flex-col gap-16 sm:gap-20">
+                    <div className="flex flex-col gap-10">
+                        <nav
+                            aria-label="Breadcrumb"
+                            className="flex flex-wrap items-center gap-3 text-[15px]"
                         >
-                            Locations
-                        </a>
-                        <span className="text-text-muted" aria-hidden="true">
-                            /
-                        </span>
-                        <span className="text-text-primary font-semibold">{spec.city}</span>
-                        <a
-                            href="/locations"
-                            className="btn-sm rounded-inner bg-surface border border-border text-text-secondary hover:text-text-primary no-underline ml-auto"
-                        >
-                            <ArrowLeft size={13} aria-hidden="true" />
-                            <span>All locations</span>
-                        </a>
-                    </nav>
-
-                    <header className="flex flex-col gap-5 max-w-[74ch]">
-                        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
-                            <CountryFlag code={spec.code} size={18} />
-                            <span>
-                                {spec.city === spec.country
-                                    ? spec.country
-                                    : `${spec.city}, ${spec.country}`}
+                            <a
+                                href="/"
+                                className="text-text-secondary hover:text-text-primary no-underline"
+                            >
+                                Home
+                            </a>
+                            <span className="text-text-muted" aria-hidden="true">
+                                /
                             </span>
-                        </p>
-                        <h1 className="font-display text-4xl sm:text-5xl font-bold leading-[1.05] tracking-[-0.03em] m-0">
-                            {spec.headline}
-                        </h1>
-                        <p className="text-base sm:text-lg leading-relaxed text-text-secondary m-0">
-                            {spec.summary}
-                        </p>
-                    </header>
+                            <a
+                                href="/locations"
+                                className="text-text-secondary hover:text-text-primary no-underline"
+                            >
+                                Locations
+                            </a>
+                            <span className="text-text-muted" aria-hidden="true">
+                                /
+                            </span>
+                            <span aria-current="page" className="font-semibold">
+                                {spec.city}
+                            </span>
+                        </nav>
 
-                    <div className="overflow-x-auto rounded-card bg-surface border border-border">
-                        <table className="w-full border-collapse text-left text-sm">
-                            <caption className="sr-only">
-                                Free and Pro on the {spec.city} VPN server
-                            </caption>
-                            <thead>
-                                <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                                    <th scope="col" className="py-3 px-4">
-                                        Plan
-                                    </th>
-                                    <th scope="col" className="py-3 px-4">
-                                        {spec.city}
-                                    </th>
-                                    <th scope="col" className="py-3 px-4">
-                                        Data
-                                    </th>
-                                    <th scope="col" className="py-3 px-4">
-                                        Devices
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-text-secondary">
-                                <tr className="border-b border-border-subtle">
-                                    <th scope="row" className="py-3 px-4 font-semibold text-text-primary">
-                                        Free
-                                    </th>
-                                    <td className="py-3 px-4">Included</td>
-                                    <td className="py-3 px-4">2 GB a month</td>
-                                    <td className="py-3 px-4">Guest Mode, no email</td>
-                                </tr>
-                                <tr>
-                                    <th scope="row" className="py-3 px-4 font-semibold text-text-primary">
-                                        Pro
-                                    </th>
-                                    <td className="py-3 px-4">Same server</td>
-                                    <td className="py-3 px-4">No monthly cap</td>
-                                    <td className="py-3 px-4">5 devices</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <header className="flex flex-col gap-5">
+                            <h1 className="display-2">{spec.headline}</h1>
+                            <p className="m-0 flex flex-wrap items-center gap-x-6 gap-y-2 text-base text-text-secondary">
+                                <span className="inline-flex items-center gap-2.5 font-semibold text-text-primary">
+                                    <CountryFlag code={spec.code} size={22} />
+                                    {placeName(spec)}
+                                </span>
+                                <LocationStatus country={spec.country} />
+                            </p>
+                            <p className="lead">{spec.summary}</p>
+                        </header>
+
+                        <div className="overflow-x-auto rounded-section bg-surface border border-border">
+                            <table className="w-full border-collapse text-left text-[15px]">
+                                <caption className="sr-only">
+                                    Free and Pro on the {spec.city} VPN server
+                                </caption>
+                                <thead>
+                                    <tr className="border-b border-border-emphasis">
+                                        <th scope="col" className="py-4 px-5 sm:pl-8 font-semibold">
+                                            Plan
+                                        </th>
+                                        <th scope="col" className="py-4 px-5 font-semibold">
+                                            {spec.city}
+                                        </th>
+                                        <th scope="col" className="py-4 px-5 font-semibold">
+                                            Data
+                                        </th>
+                                        <th scope="col" className="py-4 px-5 sm:pr-8 font-semibold">
+                                            Devices
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border text-text-secondary">
+                                    <tr>
+                                        <th
+                                            scope="row"
+                                            className="py-4 px-5 sm:pl-8 font-semibold text-text-primary"
+                                        >
+                                            Free
+                                        </th>
+                                        <td className="py-4 px-5">Included</td>
+                                        <td className="py-4 px-5">2 GB a month</td>
+                                        <td className="py-4 px-5 sm:pr-8">Guest Mode, no email</td>
+                                    </tr>
+                                    <tr>
+                                        <th
+                                            scope="row"
+                                            className="py-4 px-5 sm:pl-8 font-semibold text-text-primary"
+                                        >
+                                            Pro
+                                        </th>
+                                        <td className="py-4 px-5">Same server</td>
+                                        <td className="py-4 px-5">No monthly cap</td>
+                                        <td className="py-4 px-5 sm:pr-8">5 devices</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <dl className="grid sm:grid-cols-3 gap-4 m-0">
-                        {[
-                            ['Plan', 'Included on Free and Pro'],
-                            ['Free cap', '2 GB a month, no ads'],
-                            ['Protocols', 'WireGuard, Hysteria 2, VLESS/REALITY'],
-                        ].map(([label, value]) => (
-                            <div
-                                key={label}
-                                className="rounded-card bg-surface border border-border p-4 flex flex-col gap-1"
-                            >
-                                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted m-0">
-                                    {label}
-                                </dt>
-                                <dd className="text-sm font-semibold text-text-primary m-0">{value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-
-                    <section className="flex flex-col gap-3 max-w-[74ch]" aria-labelledby="location-faq">
-                        <h2
-                            id="location-faq"
-                            className="font-display text-2xl font-bold text-text-primary m-0"
-                        >
+                    <section
+                        className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-x-14 gap-y-8 items-start"
+                        aria-labelledby="location-faq"
+                    >
+                        <h2 id="location-faq" className="display-3">
                             Questions about {spec.city}
                         </h2>
-                        {spec.faqs.map((faq, index) => {
-                            const open = openFaqIdx === index;
-                            return (
-                                <div key={faq.question} className="border-b border-border-subtle">
-                                    <button
-                                        type="button"
-                                        className="w-full flex items-center justify-between gap-4 py-4 bg-transparent border-0 text-left cursor-pointer"
-                                        aria-expanded={open}
-                                        onClick={() => setOpenFaqIdx(open ? -1 : index)}
-                                    >
-                                        <span className="font-semibold text-text-primary">{faq.question}</span>
-                                        <ChevronDown
-                                            size={16}
-                                            aria-hidden="true"
-                                            className={open ? 'rotate-180' : ''}
-                                        />
-                                    </button>
-                                    <div
-                                        className={`grid ${
-                                            open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                                        }`}
-                                    >
-                                        <div className="overflow-hidden">
-                                            <p className="text-sm leading-relaxed text-text-secondary m-0 pb-4">
-                                                {faq.answer}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })}
+                        <FaqList name="location-faq" items={spec.faqs} firstOpen />
                     </section>
 
-                    <section className="flex flex-col gap-4" aria-labelledby="other-locations">
-                        <h2
-                            id="other-locations"
-                            className="font-display text-2xl font-bold text-text-primary m-0"
-                        >
-                            The other 13 locations
+                    <section
+                        className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-x-14 gap-y-6 items-start"
+                        aria-labelledby="other-locations"
+                    >
+                        <h2 id="other-locations" className="display-3">
+                            The other {others.length} locations
                         </h2>
-                        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 m-0 p-0 list-none">
+                        <ul className="m-0 p-0 list-none grid sm:grid-cols-2 gap-x-8 border-t border-border">
                             {others.map((item) => (
-                                <li key={item.slug}>
+                                <li key={item.slug} className="border-b border-border">
                                     <a
                                         href={item.path}
-                                        className="flex items-center gap-2 rounded-card bg-surface border border-border px-4 py-3 text-sm font-semibold text-text-primary no-underline hover:border-border-emphasis"
+                                        className="min-h-12 flex items-center gap-3 text-base font-semibold text-text-primary no-underline hover:underline underline-offset-4"
                                     >
-                                        <CountryFlag code={item.code} size={18} />
-                                        <span>
-                                            {item.city === item.country
-                                                ? item.city
-                                                : `${item.city}, ${item.country}`}
-                                        </span>
+                                        <CountryFlag code={item.code} size={20} />
+                                        {placeName(item)}
                                     </a>
                                 </li>
                             ))}
@@ -233,7 +189,7 @@ export function LocationPageApp({ slug }: LocationPageInitialState) {
                     </section>
                 </div>
             </main>
-            <FinalCtaFooter />
+            <FinalCtaFooter isSubPage showCta />
         </div>
     );
 }

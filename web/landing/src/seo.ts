@@ -7,6 +7,7 @@ import {
     OS_PAGE_SPECS,
     type OsPageSpec,
 } from './data/seoPagesData.ts';
+import { STATUS_PAGE_URL } from './serviceStatus.ts';
 
 /**
  * Site-wide SEO metadata plus crawler-facing resources (robots.txt, sitemap.xml, llms.txt)
@@ -42,7 +43,7 @@ export const DEFAULT_SITE_URL = 'https://shuriko.cc';
  * Date the public marketing and location pages last changed.
  * Sitemap lastmod uses this fixed date so it does not change on every request.
  */
-export const SEO_CONTENT_UPDATED = '2026-12-22';
+export const SEO_CONTENT_UPDATED = '2026-12-26';
 
 /**
  * Normalizes the configured public origin (e.g. `shuriko.cc`, `https://shuriko.cc/`)
@@ -215,6 +216,9 @@ export function renderLlmsTxt(origin: string): string {
         `- [Google Play Data Safety](${origin}/data-safety): Data Safety mapping and Android manifest permissions audit.`,
         `- [Account & Data Deletion](${origin}/delete-account): Instant in-app deletion guide and web deletion portal.`,
         '',
+        '## Service status',
+        `- [Status page](${STATUS_PAGE_URL}): Live status of the website, the API, and the server locations.`,
+        '',
         '## For AI tools',
         `- [Full brief](${origin}/llms-full.txt): Facts, prices, locations, and limits in one file.`,
         '',
@@ -265,6 +269,9 @@ export function renderLlmsFullTxt(origin: string): string {
         `- Terms: ${origin}/terms`,
         `- Data safety: ${origin}/data-safety`,
         `- Delete account: ${origin}/delete-account`,
+        '',
+        '## Service status',
+        `- ${STATUS_PAGE_URL}`,
         '',
     ].join('\n');
 }

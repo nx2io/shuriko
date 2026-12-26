@@ -14,10 +14,8 @@ import {
     ArrowLeft,
     CheckCircle2,
     Loader2,
-    Lock,
     RefreshCw,
     ShieldCheck,
-    Sparkles,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PRO_PLAN_FEATURES } from '../../data/landingData.ts';
@@ -418,7 +416,7 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
         <div className="min-h-screen flex flex-col bg-canvas text-text-primary font-sans antialiased overflow-x-clip">
             <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-md rounded-inner bg-crimson text-[#fcfbf7] font-semibold no-underline"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] btn-md btn-primary rounded-inner font-semibold no-underline"
             >
                 Skip to main content
             </a>
@@ -428,46 +426,35 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
             <main
                 id="main-content"
                 tabIndex={-1}
-                className="flex-1 pt-24 pb-16 sm:pt-30 sm:pb-24 focus:outline-none"
+                className="flex-1 pt-26 pb-20 sm:pt-32 sm:pb-28 focus:outline-none"
             >
-                <div className="max-w-[1040px] mx-auto px-4 sm:px-8 flex flex-col gap-8">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <a
-                            href="/"
-                            className="inline-flex items-center gap-2 text-xs font-semibold text-text-secondary hover:text-text-primary no-underline"
-                        >
-                            <ArrowLeft size={14} aria-hidden="true" />
-                            <span>Back to Shuriko VPN</span>
-                        </a>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-surface border border-border-subtle font-mono text-[11px] font-semibold text-text-secondary">
-                            <Lock size={12} className="text-emerald" aria-hidden="true" />
-                            <span>Unlinkable Desktop Session Checkout</span>
-                        </span>
-                    </div>
+                <div className="page-shell flex flex-col gap-8">
+                    <a
+                        href="/"
+                        className="self-start inline-flex items-center gap-2 text-[15px] font-semibold text-text-secondary hover:text-text-primary no-underline"
+                    >
+                        <ArrowLeft size={16} aria-hidden="true" />
+                        Back to Shuriko VPN
+                    </a>
 
                     {phase === 'missing_session' && (
                         <section className="rounded-section bg-surface border border-border p-6 sm:p-10 flex flex-col gap-5 max-w-2xl">
-                            <span className="badge-pill self-start rounded-xs bg-crimson-container text-on-crimson-container font-mono text-xs font-bold">
-                                DESKTOP CHECKOUT
-                            </span>
-                            <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary m-0">
-                                Start Checkout from Shuriko VPN Desktop
-                            </h1>
-                            <p className="text-sm text-text-secondary leading-relaxed m-0">
-                                To keep your subscription completely unlinkable from your web
-                                browsing and avoid requiring a separate web login, launch checkout
-                                directly from the Shuriko Pro screen inside the desktop app.
+                            <h1 className="display-3">Start checkout from the desktop app</h1>
+                            <p className="text-base text-text-secondary leading-relaxed m-0">
+                                Open Shuriko on your computer and go to the Pro screen. It opens
+                                this page already connected to your account, so you don’t need a
+                                separate web login.
                             </p>
                             <div className="flex flex-wrap gap-3 pt-2">
                                 <a
                                     href="/#download"
-                                    className="btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline"
+                                    className="btn-lg btn-primary rounded-inner font-semibold no-underline"
                                 >
                                     Download Shuriko VPN
                                 </a>
                                 <a
                                     href="/#pricing"
-                                    className="btn-md rounded-inner bg-surface-high hover:bg-surface-highest border border-border text-sm font-semibold text-text-primary no-underline"
+                                    className="btn-lg btn-secondary rounded-inner font-semibold no-underline"
                                 >
                                     View Plans
                                 </a>
@@ -518,7 +505,7 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                 </button>
                                 <a
                                     href="/"
-                                    className="btn-md rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline"
+                                    className="btn-md btn-primary rounded-inner font-semibold no-underline"
                                 >
                                     Return Home
                                 </a>
@@ -534,14 +521,7 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                     className="text-emerald shrink-0"
                                     aria-hidden="true"
                                 />
-                                <div>
-                                    <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-emerald">
-                                        SHURIKO PRO ACTIVE
-                                    </span>
-                                    <h1 className="font-display text-2xl sm:text-3xl font-bold text-text-primary m-0">
-                                        You are upgraded to Shuriko Pro
-                                    </h1>
-                                </div>
+                                <h1 className="display-3">You are upgraded to Shuriko Pro</h1>
                             </div>
                             <p className="text-sm text-text-secondary leading-relaxed m-0">
                                 {errorMessage ??
@@ -580,19 +560,8 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                             {/* Left: Branded Shuriko Pro Paywall Hero */}
                             <section className="lg:col-span-5 rounded-section bg-surface border border-border p-6 sm:p-8 flex flex-col gap-6">
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-bold uppercase tracking-[0.08em] text-crimson-text">
-                                        Shuriko Pro
-                                    </span>
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
-                                        NO WEB LOGIN NEEDED
-                                    </span>
-                                </div>
-
                                 <div className="flex flex-col gap-2">
-                                    <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-text-primary m-0">
-                                        Unlimited VPN, zero data caps
-                                    </h1>
+                                    <h1 className="display-3">Shuriko Pro, with no data cap</h1>
                                     <p className="text-sm text-text-secondary leading-relaxed m-0">
                                         Connected to your desktop app via an unlinkable session
                                         token. Your payment never connects to what you browse.
@@ -615,22 +584,15 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                     ))}
                                 </ul>
 
-                                <div className="rounded-inner bg-surface-low border border-border-subtle p-3.5 text-xs text-text-muted leading-relaxed">
-                                    30-day money-back guarantee · Cancel anytime · Instant sync to
-                                    your desktop client.
-                                </div>
+                                <p className="m-0 text-sm text-text-secondary leading-relaxed">
+                                    Your desktop app switches to Pro as soon as the payment goes
+                                    through.
+                                </p>
                             </section>
 
                             {/* Right: Live RevenueCat Plans + Embedded Checkout */}
-                            <section className="lg:col-span-7 rounded-section bg-surface border border-crimson p-6 sm:p-8 flex flex-col gap-5">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <h2 className="font-display text-xl font-bold text-text-primary m-0">
-                                        Choose your plan
-                                    </h2>
-                                    <span className="font-mono text-xs text-text-muted">
-                                        Live localized pricing
-                                    </span>
-                                </div>
+                            <section className="lg:col-span-7 rounded-section bg-surface border border-border p-6 sm:p-8 flex flex-col gap-5">
+                                <h2 className="display-3">Choose your plan</h2>
 
                                 {errorMessage && (
                                     <div
@@ -661,11 +623,11 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                         );
 
                                         const badge = introPct
-                                            ? `${introPct}% OFF INTRO`
+                                            ? `${introPct}% off to start`
                                             : trial
-                                              ? `${(formatIsoDurationLabel(trial.periodDuration) ?? 'FREE').toUpperCase()} TRIAL`
+                                              ? `Free for ${formatIsoDurationLabel(trial.periodDuration) ?? 'a trial'}`
                                               : yearly && annualSavingsPercent
-                                                ? `SAVE ${annualSavingsPercent}%`
+                                                ? `Save ${annualSavingsPercent}%`
                                                 : null;
 
                                         const primaryPrice =
@@ -709,16 +671,12 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                                             {yearly ? 'Yearly Pro' : 'Monthly Pro'}
                                                         </span>
                                                         {badge && (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-crimson text-[#fcfbf7] font-mono text-[11px] font-bold">
-                                                                <Sparkles
-                                                                    size={10}
-                                                                    aria-hidden="true"
-                                                                />
+                                                            <span className="text-sm font-semibold text-emerald">
                                                                 {badge}
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <span className="text-xs text-text-secondary">
+                                                    <span className="text-sm text-text-secondary">
                                                         {subtitle}
                                                     </span>
                                                 </div>
@@ -727,7 +685,7 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                                     <div className="font-display text-xl font-bold text-text-primary tabular-nums">
                                                         {primaryPrice}
                                                     </div>
-                                                    <div className="font-mono text-[11px] text-text-muted">
+                                                    <div className="text-sm text-text-muted">
                                                         {intro?.price
                                                             ? 'introductory'
                                                             : `/ ${periodWord}`}
@@ -743,12 +701,12 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                         type="button"
                                         disabled={!selectedPackage || phase === 'purchasing'}
                                         onClick={() => void handleStartPayment()}
-                                        className="btn-lg w-full rounded-inner bg-crimson hover:bg-crimson-bright disabled:opacity-60 text-[#fcfbf7] text-sm font-semibold border-0 cursor-pointer"
+                                        className="btn-lg btn-primary w-full rounded-inner disabled:opacity-60 font-semibold border-0 cursor-pointer"
                                     >
                                         {selectedTrial
                                             ? 'Start Free Trial & Subscribe'
                                             : selectedCtaPrice
-                                              ? `Subscribe to Shuriko Pro · ${selectedCtaPrice}`
+                                              ? `Subscribe for ${selectedCtaPrice}`
                                               : 'Subscribe to Shuriko Pro'}
                                     </button>
                                 )}
@@ -766,7 +724,7 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                     }
                                 />
 
-                                <p className="text-[11px] text-text-muted leading-relaxed m-0">
+                                <p className="text-sm text-text-muted leading-relaxed m-0">
                                     By subscribing, you agree to the{' '}
                                     <a href="/terms" className="text-text-secondary underline">
                                         Terms of Use
@@ -783,7 +741,7 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                 </div>
             </main>
 
-            <FinalCtaFooter />
+            <FinalCtaFooter isSubPage />
         </div>
     );
 }

@@ -46,6 +46,7 @@ import {
     renderSitemapXml,
     resolveSiteOrigin,
 } from './src/seo.ts';
+import { createServiceStatusLoader, STATUS_PAGE_URL } from './src/serviceStatus.ts';
 
 export {
     createDeletionStore,
@@ -79,6 +80,16 @@ function resolveReleaseIndexUrl(
         return trimmed ? trimmed : null;
     }
     return DEFAULT_RELEASE_INDEX_URL;
+}
+
+function resolveStatusPageUrl(
+    env: Record<string, string | undefined>,
+    override: string | null | undefined,
+): string | null {
+    if (override !== undefined) return override;
+    const fromEnv = env.SHURIKO_STATUS_PAGE_URL;
+    if (fromEnv === undefined) return STATUS_PAGE_URL;
+    return sanitizeDownloadUrl(fromEnv)?.replace(/\/+$/, '') ?? null;
 }
 
 function resolveDownloadUrls(
@@ -159,6 +170,8 @@ export interface CreateLandingServerOptions {
     downloadUrls?: Partial<Record<ClientPlatform['id'], string>>;
     releaseIndexUrl?: string | null;
     releaseCatalog?: unknown;
+    /** `null` turns off live status lookups. */
+    statusPageUrl?: string | null;
     operatorConfig?: Partial<LegalOperatorConfig>;
     apiBaseUrl?: string;
     fetch?: typeof globalThis.fetch;
@@ -188,6 +201,11 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
     const rateLimiter = createIpRateLimiter({
         windowMs: options?.rateLimitWindowMs ?? 60_000,
         maxRequests: options?.rateLimitMax ?? 10,
+    });
+
+    const loadServiceStatus = createServiceStatusLoader({
+        pageUrl: resolveStatusPageUrl(env, options?.statusPageUrl),
+        fetch: fetchImpl,
     });
 
     const downloadUrls = resolveDownloadUrls(env, options?.downloadUrls);
@@ -372,8 +390,11 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
             const { pathname } = url;
 
             if (request.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
-                const pricing = await loadLandingPricing();
-                const catalog = await loadReleaseCatalog();
+                const [pricing, catalog, serviceStatus] = await Promise.all([
+                    loadLandingPricing(),
+                    loadReleaseCatalog(),
+                    loadServiceStatus(),
+                ]);
                 const stream = await renderLandingStream({
                     initialState: {
                         ...INITIAL_LANDING_STATE,
@@ -381,6 +402,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         releases: catalog.view,
                         pricing,
                     },
+                    serviceStatus,
                     dev,
                     siteOrigin,
                 });
@@ -406,6 +428,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         interval,
                         packageId,
                     },
+                    serviceStatus: await loadServiceStatus(),
                     dev,
                 });
                 return new Response(stream, {
@@ -510,6 +533,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 const stream = await renderLegalStream({
                     docType: matchedLegalDoc,
                     operatorConfig,
+                    serviceStatus: await loadServiceStatus(),
                     dev,
                     siteOrigin,
                 });
@@ -524,11 +548,15 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
 
             const matchedPlatformId = OS_PAGE_ROUTE_MAP[pathname];
             if (request.method === 'GET' && matchedPlatformId) {
-                const catalog = await loadReleaseCatalog();
+                const [catalog, serviceStatus] = await Promise.all([
+                    loadReleaseCatalog(),
+                    loadServiceStatus(),
+                ]);
                 const stream = await renderPlatformStream({
                     platformId: matchedPlatformId,
                     availableDownloads: availabilityFor(catalog),
                     releases: catalog.view,
+                    serviceStatus,
                     dev,
                     siteOrigin,
                 });
@@ -545,6 +573,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
             if (request.method === 'GET' && matchedGuideSlug) {
                 const stream = await renderGuideStream({
                     slug: matchedGuideSlug,
+                    serviceStatus: await loadServiceStatus(),
                     dev,
                     siteOrigin,
                 });
@@ -561,6 +590,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
             if (request.method === 'GET' && matchedLocationSlug) {
                 const stream = await renderLocationStream({
                     slug: matchedLocationSlug,
+                    serviceStatus: await loadServiceStatus(),
                     dev,
                     siteOrigin,
                 });

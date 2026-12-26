@@ -110,19 +110,19 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
     };
 
     return (
-        <div className="flex flex-col divide-y divide-border-subtle">
+        <div className="flex flex-col divide-y divide-border">
             <div className="pb-10 flex flex-col gap-6">
                 <div className="p-4 sm:p-5 rounded-card bg-emerald-container/40 border border-emerald/35 flex flex-col gap-2">
-                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-emerald">
+                    <div className="inline-flex items-center gap-2 text-base font-semibold text-emerald">
                         <ShieldCheck size={14} aria-hidden="true" />
                         <span>
                             Google Play User Data Policy · Official Account Deletion Resource
                         </span>
                     </div>
-                    <p className="text-xs sm:text-sm leading-relaxed text-text-primary m-0">
+                    <p className="max-w-[74ch] text-[15px] leading-relaxed text-text-primary m-0">
                         This page provides the official web-based account and data deletion
                         mechanism for <strong>{appName}</strong> (Android package{' '}
-                        <code className="font-mono text-xs">{packageName}</code>, operated by{' '}
+                        <code className="font-mono text-[13px]">{packageName}</code>, operated by{' '}
                         <strong>{operatorName}</strong>). You can erase your account immediately
                         from inside the Android app or submit a web deletion request below without
                         reinstalling the application.
@@ -131,63 +131,63 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
 
                 <section id="in-app-deletion" className="flex flex-col gap-4">
                     <div className="flex items-baseline gap-3">
-                        <span className="font-mono text-xs font-bold text-crimson-text">01</span>
-                        <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                        <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                            01
+                        </span>
+                        <h2 className="display-3">
                             Method 1: Instant Self-Service Deletion in the Android App
                         </h2>
                     </div>
-                    <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                    <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                         If you still have the {appName} app installed on your Android device, you
                         can permanently erase your account and all active sessions in seconds:
                     </p>
-                    <ol className="m-0 p-0 list-none flex flex-col gap-3 text-sm leading-relaxed text-text-secondary">
+                    <ol className="m-0 p-0 list-none max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                         <li className="flex items-start gap-3">
-                            <span className="font-mono text-xs font-bold text-crimson-text pt-0.5 shrink-0">
-                                1.
-                            </span>
+                            <span className="font-semibold text-text-primary shrink-0">1.</span>
                             <span>
                                 <strong className="text-text-primary">Open Settings:</strong> Launch{' '}
                                 <strong className="text-text-primary">{appName}</strong> and tap the
                                 gear icon in the top-right header to open{' '}
-                                <code className="font-mono text-xs">Settings</code>.
+                                <code className="font-mono text-[13px]">Settings</code>.
                             </span>
                         </li>
                         <li className="flex items-start gap-3">
-                            <span className="font-mono text-xs font-bold text-crimson-text pt-0.5 shrink-0">
-                                2.
-                            </span>
+                            <span className="font-semibold text-text-primary shrink-0">2.</span>
                             <span>
                                 <strong className="text-text-primary">
                                     Locate Account &amp; Access:
                                 </strong>{' '}
                                 Scroll to the{' '}
-                                <code className="font-mono text-xs">ACCOUNT &amp; ACCESS</code>{' '}
+                                <code className="font-mono text-[13px]">ACCOUNT &amp; ACCESS</code>{' '}
                                 section at the bottom of the Settings screen.
                             </span>
                         </li>
                         <li className="flex items-start gap-3">
-                            <span className="font-mono text-xs font-bold text-crimson-text pt-0.5 shrink-0">
-                                3.
-                            </span>
+                            <span className="font-semibold text-text-primary shrink-0">3.</span>
                             <span>
                                 <strong className="text-text-primary">
                                     Confirm Permanent Deletion:
                                 </strong>{' '}
                                 Tap{' '}
-                                <code className="font-mono text-xs">
+                                <code className="font-mono text-[13px]">
                                     Delete Account Permanently
                                 </code>{' '}
                                 (or{' '}
-                                <code className="font-mono text-xs">
+                                <code className="font-mono text-[13px]">
                                     Delete Guest Data Permanently
                                 </code>{' '}
                                 for Guest sessions), confirm the warning prompt, and enter your
                                 account password. Your Firestore{' '}
-                                <code className="font-mono text-xs">accounts/&#123;id&#125;</code>{' '}
+                                <code className="font-mono text-[13px]">
+                                    accounts/&#123;id&#125;
+                                </code>{' '}
                                 record and active Redis{' '}
-                                <code className="font-mono text-xs">session:&#123;id&#125;</code>{' '}
+                                <code className="font-mono text-[13px]">
+                                    session:&#123;id&#125;
+                                </code>{' '}
                                 keys are erased immediately via{' '}
-                                <code className="font-mono text-xs">DELETE /v1/account</code>.
+                                <code className="font-mono text-[13px]">DELETE /v1/account</code>.
                             </span>
                         </li>
                     </ol>
@@ -196,12 +196,12 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
 
             <section id="web-deletion-request" className="py-10 flex flex-col gap-5">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">02</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Method 2: Web Account &amp; Data Deletion Request
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        02
+                    </span>
+                    <h2 className="display-3">Method 2: Web Account &amp; Data Deletion Request</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     If you have already uninstalled the {appName} app, submit the form below.
                     Providing your account password erases your VPN account immediately when the
                     Control API is connected; passwordless requests are durably recorded in Cloud
@@ -216,36 +216,30 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                         className="enter-disclosure rounded-section bg-surface border border-emerald/45 p-6 flex flex-col gap-5"
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border-subtle">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-emerald">
+                            <span className="inline-flex items-center gap-1.5 text-base font-semibold text-emerald">
                                 <Check size={14} aria-hidden="true" />
                                 <span>Deletion Request Logged</span>
                             </span>
-                            <span className="font-mono text-xs font-bold text-text-primary">
+                            <span className="font-mono text-[13px] font-bold text-text-primary">
                                 TICKET · {receipt.ticketId}
                             </span>
                         </div>
 
-                        <dl className="m-0 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                        <dl className="m-0 grid grid-cols-1 sm:grid-cols-3 gap-4 text-[15px]">
                             <div className="flex flex-col gap-1">
-                                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                                    Target Email
-                                </dt>
+                                <dt className="label">Target Email</dt>
                                 <dd className="m-0 font-semibold text-text-primary break-all">
                                     {receipt.email}
                                 </dd>
                             </div>
                             <div className="flex flex-col gap-1">
-                                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                                    Erasure Scope
-                                </dt>
+                                <dt className="label">Erasure Scope</dt>
                                 <dd className="m-0 font-semibold text-text-primary">
                                     {receipt.scopeLabel}
                                 </dd>
                             </div>
                             <div className="flex flex-col gap-1">
-                                <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                                    Status &amp; SLA
-                                </dt>
+                                <dt className="label">Status &amp; SLA</dt>
                                 <dd className="m-0 font-semibold text-emerald">
                                     {receipt.statusLabel}
                                 </dd>
@@ -253,11 +247,11 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                         </dl>
 
                         <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4">
-                            <span className="text-xs text-text-secondary">{receipt.note}</span>
+                            <span className="text-sm text-text-secondary">{receipt.note}</span>
                             <button
                                 type="button"
                                 onClick={handleReset}
-                                className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary text-xs font-semibold cursor-pointer"
+                                className="btn-md rounded-inner bg-band hover:bg-surface-high border border-border text-text-primary font-semibold cursor-pointer"
                             >
                                 Submit Another Request
                             </button>
@@ -273,10 +267,10 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                         <div className="flex flex-col gap-2">
                             <label
                                 htmlFor="deletion-email"
-                                className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-text-primary"
+                                className="flex items-center justify-between gap-2 text-[15px] font-semibold text-text-primary"
                             >
                                 <span>Account Email Address</span>
-                                <span className="font-mono text-[11px] text-crimson-text">
+                                <span className="text-sm font-medium text-text-secondary">
                                     Required
                                 </span>
                             </label>
@@ -296,10 +290,10 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                         <div className="flex flex-col gap-2">
                             <label
                                 htmlFor="deletion-password"
-                                className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-text-primary"
+                                className="flex flex-wrap items-center justify-between gap-2 text-[15px] font-semibold text-text-primary"
                             >
                                 <span>Account Password (For Instant Erasure)</span>
-                                <span className="font-mono text-[11px] text-text-muted">
+                                <span className="text-sm font-medium text-text-muted">
                                     Optional · Leave blank for 72h ticket
                                 </span>
                             </label>
@@ -318,7 +312,7 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                         </div>
 
                         <fieldset className="border-0 m-0 p-0 flex flex-col gap-2">
-                            <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-text-primary mb-1">
+                            <legend className="text-[15px] font-semibold text-text-primary mb-1">
                                 Data Scope to Erase
                             </legend>
                             <div className="segmented-track flex-wrap self-start rounded-inner bg-band border border-border">
@@ -330,7 +324,7 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                             type="button"
                                             aria-pressed={active}
                                             onClick={() => setScope(opt.id)}
-                                            className={`btn-tab rounded-xs text-xs font-semibold border-0 cursor-pointer ${
+                                            className={`btn-tab rounded-xs font-semibold border-0 cursor-pointer ${
                                                 active
                                                     ? 'bg-ink-pill-bg text-ink-pill-fg'
                                                     : 'bg-transparent text-text-secondary hover:text-text-primary'
@@ -346,10 +340,10 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                         <div className="flex flex-col gap-2">
                             <label
                                 htmlFor="deletion-reason"
-                                className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-text-primary"
+                                className="flex items-center justify-between gap-2 text-[15px] font-semibold text-text-primary"
                             >
                                 <span>Additional Notes</span>
-                                <span className="font-mono text-[11px] text-text-muted">
+                                <span className="text-sm font-medium text-text-muted">
                                     Optional
                                 </span>
                             </label>
@@ -382,7 +376,7 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                         {error && (
                             <div
                                 role="alert"
-                                className="p-3 rounded-inner bg-crimson-container/50 border border-crimson/40 text-xs font-medium text-on-crimson-container"
+                                className="p-3 rounded-inner bg-crimson-container/50 border border-crimson/40 text-sm font-medium text-on-crimson-container"
                             >
                                 {error}
                             </div>
@@ -392,7 +386,7 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                             type="submit"
                             id="submit-deletion-btn"
                             disabled={submitting}
-                            className="btn-lg self-start rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold border-0 cursor-pointer disabled:opacity-50"
+                            className="btn-lg self-start rounded-inner btn-primary text-sm font-semibold border-0 cursor-pointer disabled:opacity-50"
                         >
                             <Trash2 size={15} aria-hidden="true" />
                             <span>
@@ -407,34 +401,37 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
 
             <section id="data-erasure-schedule" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">03</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Data Erasure &amp; Retention Schedule
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        03
+                    </span>
+                    <h2 className="display-3">Data Erasure &amp; Retention Schedule</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     In compliance with Google Play&apos;s Data Safety and Account Deletion
                     requirements, the table below details what happens to each category of data when
                     your account is deleted:
                 </p>
                 <div className="overflow-x-auto rounded-card bg-surface border border-border">
-                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                    <table className="w-full border-collapse text-left text-[15px] leading-normal">
                         <thead>
-                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            <tr className="border-b border-border-emphasis font-semibold text-text-primary">
                                 <th className="py-3 px-4">Data Category</th>
                                 <th className="py-3 px-4">Action Upon Account Deletion</th>
                                 <th className="py-3 px-4">Retention Period After Request</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                        <tbody className="divide-y divide-border text-text-secondary">
                             <tr>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">Account Record</strong> (
-                                    <code className="font-mono text-xs">
+                                    <code className="font-mono text-[13px]">
                                         accounts/&#123;id&#125;
                                     </code>
                                     : email, Argon2id/Firebase Auth credential, plan,{' '}
-                                    <code className="font-mono text-xs">billingAccountToken</code>)
+                                    <code className="font-mono text-[13px]">
+                                        billingAccountToken
+                                    </code>
+                                    )
                                 </td>
                                 <td className="py-3 px-4">
                                     Permanently deleted from Cloud Firestore &amp; Firebase Auth
@@ -452,7 +449,7 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                         Active Login Sessions
                                     </strong>{' '}
                                     (
-                                    <code className="font-mono text-xs">
+                                    <code className="font-mono text-[13px]">
                                         session:&#123;id&#125;
                                     </code>
                                     )
@@ -469,14 +466,14 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                     <strong className="text-text-primary">
                                         Ephemeral Token Nullifiers &amp; Rate Counters
                                     </strong>{' '}
-                                    (<code className="font-mono text-xs">spent:*</code>,{' '}
-                                    <code className="font-mono text-xs">tokbudget:*</code>,{' '}
-                                    <code className="font-mono text-xs">rate:*</code>)
+                                    (<code className="font-mono text-[13px]">spent:*</code>,{' '}
+                                    <code className="font-mono text-[13px]">tokbudget:*</code>,{' '}
+                                    <code className="font-mono text-[13px]">rate:*</code>)
                                 </td>
                                 <td className="py-3 px-4">
                                     Unlinked from browsing activity; automatically evicted by Redis
                                     TTL (6-hour slot for{' '}
-                                    <code className="font-mono text-xs">spent:*</code>)
+                                    <code className="font-mono text-[13px]">spent:*</code>)
                                 </td>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">
@@ -494,7 +491,7 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                 </td>
                                 <td className="py-3 px-4">
                                     Disabled by default unless you explicitly opted in. Toggling{' '}
-                                    <code className="font-mono text-xs">
+                                    <code className="font-mono text-[13px]">
                                         Optional Analytics &amp; Crash Reports
                                     </code>{' '}
                                     off in Settings halts collection immediately and purges unsent
@@ -531,16 +528,18 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
 
             <section id="subscription-warning" className="pt-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">04</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        04
+                    </span>
+                    <h2 className="display-3">
                         Important Note Regarding Active Google Play Subscriptions
                     </h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     Deleting your {appName} account erases your account record on our servers, but
                     because Google Play Billing is managed directly by Google, you should also
                     verify that auto-renewal is cancelled in the Google Play Store app (
-                    <code className="font-mono text-xs">
+                    <code className="font-mono text-[13px]">
                         Payments &amp; subscriptions &rarr; Subscriptions
                     </code>
                     ) to ensure Google Play does not bill you on future renewal dates. Need manual

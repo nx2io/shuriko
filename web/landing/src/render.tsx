@@ -11,6 +11,7 @@ import {
 import PlatformPageApp, {
     type PlatformPageInitialState,
 } from './components/pages/PlatformPageApp.tsx';
+import { ServiceStatusProvider } from './components/ServiceStatus.tsx';
 import {
     CLIENT_PLATFORMS,
     type ClientPlatform,
@@ -38,6 +39,7 @@ import {
     SITE_KEYWORDS,
     SITE_META,
 } from './seo.ts';
+import type { ServiceStatusView } from './serviceStatus.ts';
 
 const DEV_RELOAD_SCRIPT = `<script>
 (() => {
@@ -81,6 +83,17 @@ function serializeJsonScript(value: unknown): string {
     return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
+function hydrationScript(
+    stateKey: string,
+    state: unknown,
+    serviceStatus: ServiceStatusView | undefined,
+): string {
+    const status = serviceStatus
+        ? `window.__SHURIKO_SERVICE_STATUS__=${serializeJsonScript(serviceStatus)};`
+        : '';
+    return `<script>window.${stateKey}=${serializeJsonScript(state)};${status}</script>`;
+}
+
 function escapeHtmlAttr(value: string): string {
     return value
         .replace(/&/g, '&amp;')
@@ -118,12 +131,17 @@ function wrapReactStream(
 
 export async function renderLandingStream(options: {
     initialState: LandingInitialState;
+    serviceStatus?: ServiceStatusView;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
-    const { initialState, dev = false } = options;
+    const { initialState, serviceStatus, dev = false } = options;
     const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
-    const reactStream = await renderToReadableStream(<LandingApp initialState={initialState} />);
+    const reactStream = await renderToReadableStream(
+        <ServiceStatusProvider status={serviceStatus}>
+            <LandingApp initialState={initialState} />
+        </ServiceStatusProvider>,
+    );
 
     const canonicalUrl = `${siteOrigin}/`;
     const jsonLd = serializeJsonScript(buildLandingJsonLd(siteOrigin));
@@ -159,7 +177,7 @@ ${PRE_PAINT_THEME_SCRIPT}
 <div id="root">`;
 
     const tailHtml = `</div>
-<script>window.__SHURIKO_INITIAL_STATE__=${serializeJsonScript(initialState)};</script>
+${hydrationScript('__SHURIKO_INITIAL_STATE__', initialState, serviceStatus)}
 <script type="module" src="/dist/client.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>
@@ -176,14 +194,17 @@ export interface LegalPageInitialState {
 export async function renderLegalStream(options: {
     docType: LegalDocType;
     operatorConfig: LegalOperatorConfig;
+    serviceStatus?: ServiceStatusView;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
-    const { docType, operatorConfig, dev = false } = options;
+    const { docType, operatorConfig, serviceStatus, dev = false } = options;
     const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
     const meta = LEGAL_DOCUMENTS[docType] ?? LEGAL_DOCUMENTS.privacy;
     const reactStream = await renderToReadableStream(
-        <LegalApp docType={meta.docType} operatorConfig={operatorConfig} />,
+        <ServiceStatusProvider status={serviceStatus}>
+            <LegalApp docType={meta.docType} operatorConfig={operatorConfig} />
+        </ServiceStatusProvider>,
     );
 
     const legalState: LegalPageInitialState = {
@@ -209,7 +230,7 @@ ${PRE_PAINT_THEME_SCRIPT}
 <div id="root">`;
 
     const tailHtml = `</div>
-<script>window.__SHURIKO_LEGAL_STATE__=${serializeJsonScript(legalState)};</script>
+${hydrationScript('__SHURIKO_LEGAL_STATE__', legalState, serviceStatus)}
 <script type="module" src="/dist/client.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>
@@ -222,19 +243,22 @@ export async function renderPlatformStream(options: {
     platformId: SeoPlatformId;
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
     releases?: PlatformPageInitialState['releases'];
+    serviceStatus?: ServiceStatusView;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
-    const { platformId, availableDownloads, releases, dev = false } = options;
+    const { platformId, availableDownloads, releases, serviceStatus, dev = false } = options;
     const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
     const spec = OS_PAGE_SPECS[platformId] ?? OS_PAGE_SPECS.android;
     const platform = CLIENT_PLATFORMS.find((p) => p.id === spec.id) ?? CLIENT_PLATFORMS[0];
     const reactStream = await renderToReadableStream(
-        <PlatformPageApp
-            platformId={spec.id}
-            availableDownloads={availableDownloads}
-            releases={releases}
-        />,
+        <ServiceStatusProvider status={serviceStatus}>
+            <PlatformPageApp
+                platformId={spec.id}
+                availableDownloads={availableDownloads}
+                releases={releases}
+            />
+        </ServiceStatusProvider>,
     );
 
     const platformState: PlatformPageInitialState = {
@@ -275,7 +299,7 @@ ${PRE_PAINT_THEME_SCRIPT}
 <div id="root">`;
 
     const tailHtml = `</div>
-<script>window.__SHURIKO_PLATFORM_STATE__=${serializeJsonScript(platformState)};</script>
+${hydrationScript('__SHURIKO_PLATFORM_STATE__', platformState, serviceStatus)}
 <script type="module" src="/dist/client.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>
@@ -286,13 +310,18 @@ ${dev ? DEV_RELOAD_SCRIPT : ''}
 
 export async function renderGuideStream(options: {
     slug: SeoGuideSlug;
+    serviceStatus?: ServiceStatusView;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
-    const { slug, dev = false } = options;
+    const { slug, serviceStatus, dev = false } = options;
     const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
     const spec = GUIDE_PAGE_SPECS[slug] ?? GUIDE_PAGE_SPECS.protocols;
-    const reactStream = await renderToReadableStream(<GuidePageApp slug={spec.slug} />);
+    const reactStream = await renderToReadableStream(
+        <ServiceStatusProvider status={serviceStatus}>
+            <GuidePageApp slug={spec.slug} />
+        </ServiceStatusProvider>,
+    );
 
     const guideState: GuidePageInitialState = { slug: spec.slug };
     const canonicalUrl = `${siteOrigin}${spec.path}`;
@@ -328,7 +357,7 @@ ${PRE_PAINT_THEME_SCRIPT}
 <div id="root">`;
 
     const tailHtml = `</div>
-<script>window.__SHURIKO_GUIDE_STATE__=${serializeJsonScript(guideState)};</script>
+${hydrationScript('__SHURIKO_GUIDE_STATE__', guideState, serviceStatus)}
 <script type="module" src="/dist/client.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>
@@ -339,16 +368,21 @@ ${dev ? DEV_RELOAD_SCRIPT : ''}
 
 export async function renderLocationStream(options: {
     slug: string;
+    serviceStatus?: ServiceStatusView;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
-    const { slug, dev = false } = options;
+    const { slug, serviceStatus, dev = false } = options;
     const spec = locationPageBySlug(slug);
     if (!spec) {
         throw new Error(`Unknown location page: ${slug}`);
     }
     const siteOrigin = options.siteOrigin ?? resolveSiteOrigin();
-    const reactStream = await renderToReadableStream(<LocationPageApp slug={spec.slug} />);
+    const reactStream = await renderToReadableStream(
+        <ServiceStatusProvider status={serviceStatus}>
+            <LocationPageApp slug={spec.slug} />
+        </ServiceStatusProvider>,
+    );
     const locationState: LocationPageInitialState = { slug: spec.slug };
     const canonicalUrl = `${siteOrigin}${spec.path}`;
     const jsonLd = serializeJsonScript(buildLocationJsonLd(siteOrigin, spec));
@@ -383,7 +417,7 @@ ${PRE_PAINT_THEME_SCRIPT}
 <div id="root">`;
 
     const tailHtml = `</div>
-<script>window.__SHURIKO_LOCATION_STATE__=${serializeJsonScript(locationState)};</script>
+${hydrationScript('__SHURIKO_LOCATION_STATE__', locationState, serviceStatus)}
 <script type="module" src="/dist/client.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>
@@ -394,10 +428,15 @@ ${dev ? DEV_RELOAD_SCRIPT : ''}
 
 export async function renderCheckoutStream(options: {
     initialState: CheckoutInitialState;
+    serviceStatus?: ServiceStatusView;
     dev?: boolean;
 }): Promise<ReadableStream<Uint8Array>> {
-    const { initialState, dev = false } = options;
-    const reactStream = await renderToReadableStream(<CheckoutApp initialState={initialState} />);
+    const { initialState, serviceStatus, dev = false } = options;
+    const reactStream = await renderToReadableStream(
+        <ServiceStatusProvider status={serviceStatus}>
+            <CheckoutApp initialState={initialState} />
+        </ServiceStatusProvider>,
+    );
 
     const headHtml = `<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -417,7 +456,7 @@ ${PRE_PAINT_THEME_SCRIPT}
 <div id="root">`;
 
     const tailHtml = `</div>
-<script>window.__SHURIKO_CHECKOUT_STATE__=${serializeJsonScript(initialState)};</script>
+${hydrationScript('__SHURIKO_CHECKOUT_STATE__', initialState, serviceStatus)}
 <script type="module" src="/dist/checkout.js"></script>
 ${dev ? DEV_RELOAD_SCRIPT : ''}
 </body>
@@ -439,11 +478,10 @@ export function renderNotFoundHtml(pathname: string): string {
 ${PRE_PAINT_THEME_SCRIPT}
 </head>
 <body class="min-h-screen flex items-center justify-center bg-canvas text-text-primary font-sans" style="padding: var(--space-lg);">
-<main class="max-w-md w-full bg-surface border border-border rounded-section text-center flex flex-col" style="padding: var(--space-xl); gap: var(--space-md);">
-<div class="font-display text-xs font-bold tracking-[0.12em] uppercase text-crimson-text">404 · NOT FOUND</div>
-<h1 class="font-display text-2xl font-bold m-0">Page not found</h1>
-<p class="text-sm text-text-secondary m-0">No Shuriko VPN page matches <code class="font-mono">${safePath}</code>.</p>
-<a href="/" class="btn-md w-full rounded-inner bg-crimson hover:bg-crimson-bright text-[#fcfbf7] text-sm font-semibold no-underline">Return Home</a>
+<main class="max-w-xl w-full flex flex-col items-start" style="gap: var(--space-lg);">
+<h1 class="display-2">Page not found</h1>
+<p class="lead">There is no page at <span class="font-semibold text-text-primary break-all">${safePath}</span>.</p>
+<a href="/" class="btn-md btn-primary rounded-inner font-semibold no-underline">Return Home</a>
 </main>
 </body>
 </html>`;

@@ -22,7 +22,6 @@ export interface LegalTocItem {
 export interface LegalDocumentMeta {
     docType: LegalDocType;
     path: string;
-    badge: string;
     shortLabel: string;
     title: string;
     subtitle: string;
@@ -108,7 +107,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     privacy: {
         docType: 'privacy',
         path: '/privacy',
-        badge: 'Google Play Store Compliance · Privacy Policy',
         shortLabel: 'Privacy Policy',
         title: 'Privacy Policy — Zero Activity Logs & VpnService Disclosure',
         subtitle:
@@ -121,7 +119,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     terms: {
         docType: 'terms',
         path: '/terms',
-        badge: 'Google Play Store Compliance · Terms of Use',
         shortLabel: 'Terms of Use',
         title: 'Terms of Use & Acceptable Use Policy',
         subtitle:
@@ -134,7 +131,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     'delete-account': {
         docType: 'delete-account',
         path: '/delete-account',
-        badge: 'Google Play User Data Policy · Account Deletion',
         shortLabel: 'Account & Data Deletion',
         title: 'Account & Data Deletion Portal',
         subtitle:
@@ -147,7 +143,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     'data-safety': {
         docType: 'data-safety',
         path: '/data-safety',
-        badge: 'Google Play Store Compliance · Data Safety & Permissions',
         shortLabel: 'Play Data Safety',
         title: 'Google Play Data Safety & Android Permission Audit',
         subtitle:

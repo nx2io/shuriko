@@ -19,36 +19,38 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
     } = config;
 
     return (
-        <div className="flex flex-col divide-y divide-border-subtle">
+        <div className="flex flex-col divide-y divide-border">
             <section id="who-we-are" className="pb-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">01</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Who We Are &amp; Scope
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        01
+                    </span>
+                    <h2 className="display-3">Who We Are &amp; Scope</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     <strong className="text-text-primary">{operatorName}</strong> is operated by a
                     small, independent team with no big investors, no ads, and no selling of user
                     data. We provide the <strong className="text-text-primary">{appName}</strong>{' '}
                     virtual private network application across Android (package identifier:{' '}
-                    <code className="font-mono text-xs text-text-primary">{packageName}</code>),
+                    <code className="font-mono text-[13px] text-text-primary">{packageName}</code>),
                     iOS, desktop, and this web portal. This Privacy Policy describes exactly what
                     data our control plane, ephemeral caches, and multi-protocol exit nodes
                     (WireGuard®, Hysteria 2, and VLESS/REALITY) process, why we process it, and how
                     you can permanently delete your account and associated data.
                 </p>
                 <div className="p-4 sm:p-5 rounded-card bg-emerald-container/40 border border-emerald/35 flex flex-col gap-2">
-                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-emerald">
+                    <div className="inline-flex items-center gap-2 text-base font-semibold text-emerald">
                         <ShieldCheck size={14} aria-hidden="true" />
                         <span>Core Architectural Guarantee: No Activity Logs</span>
                     </div>
-                    <p className="text-xs sm:text-sm leading-relaxed text-text-primary m-0">
+                    <p className="max-w-[74ch] text-[15px] leading-relaxed text-text-primary m-0">
                         We keep <strong>no activity logs</strong>. Because tunnel credentials are
                         authorized using IETF RFC 9474 (
-                        <code className="font-mono text-xs">RSAPBSSA-SHA384-PSS-Randomized</code>)
-                        partially blind RSA signatures (
-                        <code className="font-mono text-xs">v: 2</code>
+                        <code className="font-mono text-[13px]">
+                            RSAPBSSA-SHA384-PSS-Randomized
+                        </code>
+                        ) partially blind RSA signatures (
+                        <code className="font-mono text-[13px]">v: 2</code>
                         ), token metadata deliberately omits your chosen server, protocol, and
                         account ID. Our control plane cannot see the unblinded token you redeem on a
                         VPN node, and our VPN exit nodes never receive your email address, account
@@ -59,28 +61,28 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="vpn-service-disclosure" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">02</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Android VpnService Prominent Disclosure
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        02
+                    </span>
+                    <h2 className="display-3">Android VpnService Prominent Disclosure</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     On Android devices, {appName} uses the system{' '}
-                    <code className="font-mono text-xs text-text-primary">
+                    <code className="font-mono text-[13px] text-text-primary">
                         android.net.VpnService
                     </code>{' '}
                     API (declared via{' '}
-                    <code className="font-mono text-xs text-text-primary">
+                    <code className="font-mono text-[13px] text-text-primary">
                         android.permission.BIND_VPN_SERVICE
                     </code>
                     ) as its core and sole functionality to establish an encrypted device-level
                     network tunnel to our remote multi-protocol VPN servers (WireGuard®, Hysteria 2,
                     and VLESS/REALITY).
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">Why VpnService Is Used:</strong> The
-                        Android <code className="font-mono text-xs">VpnService</code> interface
+                        Android <code className="font-mono text-[13px]">VpnService</code> interface
                         creates a virtual local network adapter (TUN) on your device so network
                         packets from your device (or the specific apps you configure via Split
                         Tunneling) are encrypted via WireGuard® (ChaCha20-Poly1305), Hysteria 2
@@ -93,7 +95,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         <strong className="text-text-primary">
                             No Traffic Manipulation or Ad Injection:
                         </strong>{' '}
-                        We never use <code className="font-mono text-xs">VpnService</code> to
+                        We never use <code className="font-mono text-[13px]">VpnService</code> to
                         inspect, log, modify, redirect, or monetize your network traffic, nor do we
                         bypass ad-blocking controls or collect browsing histories from the tunnel.
                     </li>
@@ -111,31 +113,31 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="what-we-store" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">03</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        What We Store on Your Account
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        03
+                    </span>
+                    <h2 className="display-3">What We Store on Your Account</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     We store an account record in Cloud Firestore (
-                    <code className="font-mono text-xs text-text-primary">
+                    <code className="font-mono text-[13px] text-text-primary">
                         accounts/&#123;randomId&#125;
                     </code>
                     ) so you can sign in across sessions and so our control plane can verify whether
                     you hold an active Pro subscription or a Free Tier access window:
                 </p>
                 <div className="overflow-x-auto rounded-card bg-surface border border-border">
-                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                    <table className="w-full border-collapse text-left text-[15px] leading-normal">
                         <thead>
-                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            <tr className="border-b border-border-emphasis font-semibold text-text-primary">
                                 <th className="py-3 px-4">Account Field</th>
                                 <th className="py-3 px-4">Purpose &amp; Handling</th>
                                 <th className="py-3 px-4">Retention</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                        <tbody className="divide-y divide-border text-text-secondary">
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     email
                                 </td>
                                 <td className="py-3 px-4">
@@ -146,7 +148,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Until you delete your account</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     passwordHash
                                 </td>
                                 <td className="py-3 px-4">
@@ -156,7 +158,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Until you delete your account</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     googleSub
                                 </td>
                                 <td className="py-3 px-4">
@@ -167,18 +169,19 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Until you delete your account</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     plan
                                 </td>
                                 <td className="py-3 px-4">
-                                    <code className="font-mono text-xs">free</code> or{' '}
-                                    <code className="font-mono text-xs">paid</code>, derived from
-                                    whether any store entitlement expiry is still in the future.
+                                    <code className="font-mono text-[13px]">free</code> or{' '}
+                                    <code className="font-mono text-[13px]">paid</code>, derived
+                                    from whether any store entitlement expiry is still in the
+                                    future.
                                 </td>
                                 <td className="py-3 px-4">Until you delete your account</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     accessExpiresAt
                                 </td>
                                 <td className="py-3 px-4">
@@ -188,12 +191,12 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Until you delete your account</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     freeQuotaMonth &amp; freeQuotaUsedBytes
                                 </td>
                                 <td className="py-3 px-4">
                                     Current UTC calendar month (
-                                    <code className="font-mono text-xs">YYYY-MM</code>) and
+                                    <code className="font-mono text-[13px]">YYYY-MM</code>) and
                                     aggregate byte count used toward the 2 GB monthly Free Tier
                                     allowance (no destinations, timestamps, or server IDs are
                                     stored).
@@ -201,7 +204,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Resets monthly (deleted with account)</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     guestDeviceKey &amp; device_quotas
                                 </td>
                                 <td className="py-3 px-4">
@@ -214,7 +217,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Rolls over monthly (UTC)</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     billingAccountToken
                                 </td>
                                 <td className="py-3 px-4">
@@ -226,7 +229,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Until you delete your account</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     providerExpiresAt
                                 </td>
                                 <td className="py-3 px-4">
@@ -236,7 +239,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Until you delete your account</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     createdAt
                                 </td>
                                 <td className="py-3 px-4">
@@ -251,24 +254,24 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="no-activity-logs" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">04</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        No Activity Logs &amp; RAM-Only Nodes
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        04
+                    </span>
+                    <h2 className="display-3">No Activity Logs &amp; RAM-Only Nodes</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     We do <strong className="text-text-primary">not</strong> store a history of when
                     you connected, which VPN server you selected, your source IP address, your
                     assigned tunnel IP address, your DNS queries, the websites or IP addresses you
                     visit, or the unblinded connection tokens that authorize a tunnel.
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">Volatile RAM-Only Exit Nodes:</strong>{' '}
                         VPN nodes hold active WireGuard® peers, VLESS UUIDs, and Hysteria 2 session
                         credentials in volatile process and kernel memory only, with Xray access
                         logging disabled (
-                        <code className="font-mono text-xs">access: &quot;none&quot;</code>) and
+                        <code className="font-mono text-[13px]">access: &quot;none&quot;</code>) and
                         Hysteria access logging disabled. They hold no database, Redis, or cloud
                         credentials and write no connection records to disk. To avoid burning tokens
                         on brief mobile sleep or Wi-Fi handoffs, an idle session credential may
@@ -278,8 +281,8 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     <li>
                         <strong className="text-text-primary">Local Unbound DNS Resolver:</strong>{' '}
                         Each VPN exit node operates an on-box Unbound recursive resolver configured
-                        with <code className="font-mono text-xs">logfile: &quot;&quot;</code>,{' '}
-                        <code className="font-mono text-xs">use-syslog: no</code>, and QNAME
+                        with <code className="font-mono text-[13px]">logfile: &quot;&quot;</code>,{' '}
+                        <code className="font-mono text-[13px]">use-syslog: no</code>, and QNAME
                         minimization (RFC 9156). DNS queries are never logged or forwarded to
                         third-party DNS providers.
                     </li>
@@ -290,13 +293,13 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         Clients pre-mint spare blind tokens in encrypted batches and replenish them
                         through the active VPN tunnel so signing time is decoupled from connection
                         time. Per-request stdout logs are suppressed on{' '}
-                        <code className="font-mono text-xs">/v1/tokens/sign</code>,{' '}
-                        <code className="font-mono text-xs">/v1/internal/tokens/redeem</code>, and{' '}
-                        <code className="font-mono text-xs">/v1/session</code>; standard HTTP logs
-                        record only <code className="font-mono text-xs">msg</code>,{' '}
-                        <code className="font-mono text-xs">route</code>,{' '}
-                        <code className="font-mono text-xs">status</code>,{' '}
-                        <code className="font-mono text-xs">durationMs</code>, and error codes,
+                        <code className="font-mono text-[13px]">/v1/tokens/sign</code>,{' '}
+                        <code className="font-mono text-[13px]">/v1/internal/tokens/redeem</code>,
+                        and <code className="font-mono text-[13px]">/v1/session</code>; standard
+                        HTTP logs record only <code className="font-mono text-[13px]">msg</code>,{' '}
+                        <code className="font-mono text-[13px]">route</code>,{' '}
+                        <code className="font-mono text-[13px]">status</code>,{' '}
+                        <code className="font-mono text-[13px]">durationMs</code>, and error codes,
                         never your email address, IP address, or bearer token.
                     </li>
                 </ul>
@@ -304,33 +307,34 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="ephemeral-operational-data" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">05</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Short-Lived Operational Keys
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        05
+                    </span>
+                    <h2 className="display-3">Short-Lived Operational Keys</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     Short-lived operational state lives in Redis with strict automatic Time-To-Live
                     (TTL) expiration. To enforce cross-node, cross-protocol, restart-safe single-use
-                    replay protection for <code className="font-mono text-xs">v: 2</code> blind
-                    tokens, spent token hashes (<code className="font-mono text-xs">spent:*</code>)
-                    use <code className="font-mono text-xs">noeviction</code> AOF durability and
+                    replay protection for <code className="font-mono text-[13px]">v: 2</code> blind
+                    tokens, spent token hashes (
+                    <code className="font-mono text-[13px]">spent:*</code>) use{' '}
+                    <code className="font-mono text-[13px]">noeviction</code> AOF durability and
                     store only the unlinked SHA-256 token hash until the quantized 6-hour{' '}
-                    <code className="font-mono text-xs">exp</code> slot expires (never an account
-                    ID, email, or client IP):
+                    <code className="font-mono text-[13px]">exp</code> slot expires (never an
+                    account ID, email, or client IP):
                 </p>
                 <div className="overflow-x-auto rounded-card bg-surface border border-border">
-                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                    <table className="w-full border-collapse text-left text-[15px] leading-normal">
                         <thead>
-                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            <tr className="border-b border-border-emphasis font-semibold text-text-primary">
                                 <th className="py-3 px-4">Ephemeral Key</th>
                                 <th className="py-3 px-4">Stored Value</th>
                                 <th className="py-3 px-4">Automatic Expiry (TTL)</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                        <tbody className="divide-y divide-border text-text-secondary">
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     session:&#123;id&#125;
                                 </td>
                                 <td className="py-3 px-4">
@@ -341,7 +345,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     grant:&#123;id&#125;
                                 </td>
                                 <td className="py-3 px-4">
@@ -352,19 +356,20 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     nonce:&#123;value&#125; / admob-tx:&#123;id&#125;
                                 </td>
                                 <td className="py-3 px-4">
                                     Dormant server-side hook keys (unused while{' '}
-                                    <code className="font-mono text-xs">ADS_ENABLED=false</code>)
+                                    <code className="font-mono text-[13px]">ADS_ENABLED=false</code>
+                                    )
                                 </td>
                                 <td className="py-3 px-4">
                                     Inactive by default (15m / 48h if enabled)
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     rate:&#123;bucket&#125;
                                 </td>
                                 <td className="py-3 px-4">
@@ -374,7 +379,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">1 minute to 24 hours</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     spent:&#123;tokenHash&#125;
                                 </td>
                                 <td className="py-3 px-4">
@@ -387,7 +392,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     tokbudget:&#123;month&#125;:*
                                 </td>
                                 <td className="py-3 px-4">
@@ -397,7 +402,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">Auto-expires after the UTC month</td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     node:&#123;id&#125;
                                 </td>
                                 <td className="py-3 px-4">
@@ -413,18 +418,18 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="free-tier-and-ads" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">06</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Free Tier &amp; 2 GB Monthly Allowance (Zero Ads)
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        06
+                    </span>
+                    <h2 className="display-3">Free Tier &amp; 2 GB Monthly Allowance (Zero Ads)</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     The Free Tier is completely{' '}
                     <strong className="text-text-primary">ad-free</strong> and ships with{' '}
                     <strong className="text-text-primary">zero third-party advertising SDKs</strong>
                     :
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">2 GB Monthly Allowance:</strong> Free
                         accounts receive <strong>2 GB (2,147,483,648 bytes)</strong> of full-speed
@@ -454,54 +459,55 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="paid-tier-and-billing" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">07</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Paid Tier &amp; Store Billing
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        07
+                    </span>
+                    <h2 className="display-3">Paid Tier &amp; Store Billing</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     <strong className="text-text-primary">{appName} Pro</strong> is offered as a
                     flexible <strong className="text-text-primary">Monthly</strong> plan or a
                     discounted <strong className="text-text-primary">Yearly</strong> plan. Android
                     in-app subscriptions are processed exclusively through{' '}
                     <strong className="text-text-primary">Google Play Billing</strong> and managed
                     via <strong className="text-text-primary">RevenueCat</strong> (using only your
-                    opaque <code className="font-mono text-xs">billingAccountToken</code> UUID,
+                    opaque <code className="font-mono text-[13px]">billingAccountToken</code> UUID,
                     never your email address), iOS subscriptions through the{' '}
                     <strong className="text-text-primary">Apple App Store</strong>, and desktop/web
                     subscriptions through <strong className="text-text-primary">Stripe</strong>.
                     Live localized pricing is always fetched directly from your store or payment
                     provider before purchase.
                 </p>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     The payment store necessarily knows that you purchased a subscription. When a
                     purchase or renewal occurs, RevenueCat or the store notifies our Control API
-                    using your opaque <code className="font-mono text-xs">billingAccountToken</code>
-                    , we update your <code className="font-mono text-xs">plan</code> and{' '}
-                    <code className="font-mono text-xs">accessExpiresAt</code>, and we never store
-                    raw payment tokens or signed receipts. Paid connection tokens last at most 24
-                    hours and are automatically rotated using blind signatures while your
+                    using your opaque{' '}
+                    <code className="font-mono text-[13px]">billingAccountToken</code>, we update
+                    your <code className="font-mono text-[13px]">plan</code> and{' '}
+                    <code className="font-mono text-[13px]">accessExpiresAt</code>, and we never
+                    store raw payment tokens or signed receipts. Paid connection tokens last at most
+                    24 hours and are automatically rotated using blind signatures while your
                     subscription remains active.
                 </p>
             </section>
 
             <section id="what-we-do-not-claim" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">08</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        What We Do Not Claim
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        08
+                    </span>
+                    <h2 className="display-3">What We Do Not Claim</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     We believe in verifiable engineering claims rather than marketing hyperbole:
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         Registered accounts have an email address (or{' '}
-                        <code className="font-mono text-xs">googleSub</code>) stored in our account
-                        database, Guest accounts bind monthly quotas to a salted HMAC-SHA256{' '}
-                        <code className="font-mono text-xs">guestDeviceKey</code>, and Google Play,
-                        Apple, or Stripe know when a subscription purchase occurs.
+                        <code className="font-mono text-[13px]">googleSub</code>) stored in our
+                        account database, Guest accounts bind monthly quotas to a salted HMAC-SHA256{' '}
+                        <code className="font-mono text-[13px]">guestDeviceKey</code>, and Google
+                        Play, Apple, or Stripe know when a subscription purchase occurs.
                     </li>
                     <li>
                         <strong className="text-text-primary">
@@ -513,7 +519,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                             disabled by default in the app manifest and settings
                         </strong>{' '}
                         and are never initialized unless you explicitly opt in via{' '}
-                        <code className="font-mono text-xs">
+                        <code className="font-mono text-[13px]">
                             Settings &rarr; Legal &amp; Privacy &rarr; Optional Analytics &amp;
                             Crash Reports
                         </code>
@@ -527,10 +533,10 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         </strong>{' '}
                         A global network observer watching traffic entering and exiting a VPN node
                         may attempt timing or volume correlation, small{' '}
-                        <code className="font-mono text-xs">(tier, kid, slot)</code> cohorts reduce
-                        hiding-set size during quiet hours, and the 30-minute idle resume window
-                        means an exit node can observe the same ephemeral session credential if your
-                        device roams between Wi-Fi and cellular before disconnecting.
+                        <code className="font-mono text-[13px]">(tier, kid, slot)</code> cohorts
+                        reduce hiding-set size during quiet hours, and the 30-minute idle resume
+                        window means an exit node can observe the same ephemeral session credential
+                        if your device roams between Wi-Fi and cellular before disconnecting.
                     </li>
                     <li>
                         <strong className="text-text-primary">Verification Status:</strong>{' '}
@@ -553,29 +559,29 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="third-party-sharing" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">09</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Third-Party Sharing &amp; Subprocessors
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        09
+                    </span>
+                    <h2 className="display-3">Third-Party Sharing &amp; Subprocessors</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     We <strong className="text-text-primary">do not sell</strong> your personal
                     information, and we do <strong className="text-text-primary">not</strong> embed
                     any third-party advertising SDKs or collect Android Advertising IDs. Data is
                     processed only by the infrastructure, billing, and optional stability
                     diagnostics providers listed below:
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">
                             RevenueCat &amp; Google Play Billing:
                         </strong>{' '}
                         To present in-app subscription paywalls, self-service Customer Center
                         management, optional onboarding goal preferences, and verify Android{' '}
-                        <code className="font-mono text-xs">shuriko_pro</code> entitlements using
-                        only an anonymous RevenueCat ID or your opaque{' '}
-                        <code className="font-mono text-xs">billingAccountToken</code> UUID (never
-                        your email address).
+                        <code className="font-mono text-[13px]">shuriko_pro</code> entitlements
+                        using only an anonymous RevenueCat ID or your opaque{' '}
+                        <code className="font-mono text-[13px]">billingAccountToken</code> UUID
+                        (never your email address).
                     </li>
                     <li>
                         <strong className="text-text-primary">Apple App Store:</strong> To verify
@@ -599,12 +605,13 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         <strong className="text-text-primary">
                             Firebase Crashlytics (Opt-In Only, Disabled by Default):
                         </strong>{' '}
-                        Disabled in <code className="font-mono text-xs">AndroidManifest.xml</code> (
-                        <code className="font-mono text-xs">
+                        Disabled in{' '}
+                        <code className="font-mono text-[13px]">AndroidManifest.xml</code> (
+                        <code className="font-mono text-[13px]">
                             firebase_crashlytics_collection_enabled=false
                         </code>
                         ) and app preferences. Initialized only if you explicitly enable{' '}
-                        <code className="font-mono text-xs">
+                        <code className="font-mono text-[13px]">
                             Optional Analytics &amp; Crash Reports
                         </code>{' '}
                         in Settings, sending release-build stack traces, device model, OS version,
@@ -615,13 +622,14 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         <strong className="text-text-primary">
                             Firebase Analytics (Opt-In Only, Disabled by Default):
                         </strong>{' '}
-                        Disabled in <code className="font-mono text-xs">AndroidManifest.xml</code> (
-                        <code className="font-mono text-xs">
+                        Disabled in{' '}
+                        <code className="font-mono text-[13px]">AndroidManifest.xml</code> (
+                        <code className="font-mono text-[13px]">
                             firebase_analytics_collection_enabled=false
                         </code>
                         ) and app preferences. Initialized only if you explicitly opt in, logging
                         pseudonymous onboarding and paywall funnel events with Android Advertising
-                        ID (<code className="font-mono text-xs">AD_ID</code>), SSAID, and ad
+                        ID (<code className="font-mono text-[13px]">AD_ID</code>), SSAID, and ad
                         personalization explicitly disabled. VPN browsing or connection activity is
                         never sent.
                     </li>
@@ -630,26 +638,26 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="retention-and-deletion" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">10</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Retention, Deletion &amp; Your Privacy Rights
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        10
+                    </span>
+                    <h2 className="display-3">Retention, Deletion &amp; Your Privacy Rights</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     You have the right to access, export, or permanently delete your account data at
                     any time:
                 </p>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">Instant In-App Deletion:</strong> Open
                         the {appName} Android app and navigate to{' '}
-                        <code className="font-mono text-xs">
+                        <code className="font-mono text-[13px]">
                             Settings &rarr; Account &amp; Access &rarr; Delete Account Permanently
                         </code>
                         . Confirming with your password (or re-confirming via Google Sign-In for
                         Google-only accounts) immediately erases your Firestore{' '}
-                        <code className="font-mono text-xs">accounts/&#123;id&#125;</code> document
-                        and revokes all active Redis session keys.
+                        <code className="font-mono text-[13px]">accounts/&#123;id&#125;</code>{' '}
+                        document and revokes all active Redis session keys.
                     </li>
                     <li>
                         <strong className="text-text-primary">Web-Based Account Deletion:</strong>{' '}
@@ -661,10 +669,10 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         >
                             Account &amp; Data Deletion Portal
                         </a>{' '}
-                        at <code className="font-mono text-xs">/delete-account</code>. Requests with
-                        your password execute immediately; passwordless tickets are durably stored
-                        in Cloud Firestore (
-                        <code className="font-mono text-xs">deletion_requests</code>) until
+                        at <code className="font-mono text-[13px]">/delete-account</code>. Requests
+                        with your password execute immediately; passwordless tickets are durably
+                        stored in Cloud Firestore (
+                        <code className="font-mono text-[13px]">deletion_requests</code>) until
                         fulfilled within 72 hours.
                     </li>
                     <li>
@@ -672,7 +680,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                             Optional Diagnostics Control (Off by Default):
                         </strong>{' '}
                         If you previously opted in, open{' '}
-                        <code className="font-mono text-xs">
+                        <code className="font-mono text-[13px]">
                             Settings &rarr; Legal &amp; Privacy &rarr; Optional Analytics &amp;
                             Crash Reports
                         </code>{' '}
@@ -691,28 +699,24 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
 
             <section id="contact-operator" className="pt-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">11</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Contact &amp; Data Controller
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        11
+                    </span>
+                    <h2 className="display-3">Contact &amp; Data Controller</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     For privacy inquiries, data protection requests (GDPR / UK GDPR / CCPA), or
                     questions regarding this Privacy Policy, contact the service operator:
                 </p>
                 <dl className="m-0 py-4 border-y border-border-subtle grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Operator / Controller
-                        </dt>
+                        <dt className="label">Operator / Controller</dt>
                         <dd className="m-0 text-sm font-semibold text-text-primary">
                             {operatorName}
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Privacy Contact
-                        </dt>
+                        <dt className="label">Privacy Contact</dt>
                         <dd className="m-0 text-sm font-semibold">
                             <a
                                 href={`mailto:${contactEmail}`}
@@ -723,9 +727,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Support Contact
-                        </dt>
+                        <dt className="label">Support Contact</dt>
                         <dd className="m-0 text-sm font-semibold">
                             <a
                                 href={`mailto:${supportEmail}`}
@@ -736,9 +738,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
-                        <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
-                            Jurisdiction &amp; Effective Date
-                        </dt>
+                        <dt className="label">Jurisdiction &amp; Effective Date</dt>
                         <dd className="m-0 text-sm font-semibold text-text-primary">
                             {jurisdiction} · Effective {effectiveDate}
                         </dd>

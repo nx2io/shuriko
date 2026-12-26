@@ -20,25 +20,25 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
     const { operatorName, contactEmail, appName, packageName, effectiveDate } = config;
 
     return (
-        <div className="flex flex-col divide-y divide-border-subtle">
+        <div className="flex flex-col divide-y divide-border">
             <section id="play-data-safety-matrix" className="pb-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">01</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Google Play Data Safety Form · Verifiable Mapping
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        01
+                    </span>
+                    <h2 className="display-3">Google Play Data Safety Form · Verifiable Mapping</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     This disclosure maps <strong className="text-text-primary">{appName}</strong> (
-                    <code className="font-mono text-xs text-text-primary">{packageName}</code>)
+                    <code className="font-mono text-[13px] text-text-primary">{packageName}</code>)
                     directly to the categories in the Google Play Store{' '}
                     <strong className="text-text-primary">Data Safety</strong> section. Every row
                     reflects the actual runtime behavior of our open codebase.
                 </p>
                 <div className="overflow-x-auto rounded-card bg-surface border border-border">
-                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                    <table className="w-full border-collapse text-left text-[15px] leading-normal">
                         <thead>
-                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            <tr className="border-b border-border-emphasis font-semibold text-text-primary">
                                 <th className="py-3 px-4">Play Data Category</th>
                                 <th className="py-3 px-4">Data Type</th>
                                 <th className="py-3 px-4">Collected?</th>
@@ -46,7 +46,7 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 <th className="py-3 px-4">Purpose &amp; Handling</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                        <tbody className="divide-y divide-border text-text-secondary">
                             <tr>
                                 <td className="py-3 px-4 font-semibold text-text-primary">
                                     Personal Info
@@ -56,12 +56,12 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     Google)
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber text-[13px] font-semibold">
                                         Yes (Optional in Guest Mode)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         No
                                     </span>
                                 </td>
@@ -78,20 +78,23 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 </td>
                                 <td className="py-3 px-4">Purchase history (Plan &amp; Expiry)</td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber text-[13px] font-semibold">
                                         Yes
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary text-[13px] font-semibold">
                                         Verified via RevenueCat / Play
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    We store only <code className="font-mono text-xs">plan</code>,{' '}
-                                    <code className="font-mono text-xs">accessExpiresAt</code>, and
-                                    an opaque{' '}
-                                    <code className="font-mono text-xs">billingAccountToken</code>{' '}
+                                    We store only{' '}
+                                    <code className="font-mono text-[13px]">plan</code>,{' '}
+                                    <code className="font-mono text-[13px]">accessExpiresAt</code>,
+                                    and an opaque{' '}
+                                    <code className="font-mono text-[13px]">
+                                        billingAccountToken
+                                    </code>{' '}
                                     UUID passed to RevenueCat (never your email). Raw Play purchase
                                     tokens are not stored in our database.
                                 </td>
@@ -102,12 +105,12 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 </td>
                                 <td className="py-3 px-4">Advertising ID</td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         No · Zero Ad SDKs
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         No
                                     </span>
                                 </td>
@@ -125,19 +128,21 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     Browsing history, DNS queries, traffic
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         No · Never Collected
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         No
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
                                     Multi-protocol exit nodes (WireGuard®, Hysteria 2, and
                                     VLESS/REALITY) run in volatile RAM with local Unbound DNS (
-                                    <code className="font-mono text-xs">logfile: &quot;&quot;</code>
+                                    <code className="font-mono text-[13px]">
+                                        logfile: &quot;&quot;
+                                    </code>
                                     ), Xray/Hysteria access logs disabled, and RFC 9474 blind
                                     tokens.
                                 </td>
@@ -148,12 +153,12 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 </td>
                                 <td className="py-3 px-4">Precise or approximate location</td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         No · Never Collected
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         No
                                     </span>
                                 </td>
@@ -171,21 +176,23 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     version)
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         Off by Default (Opt-In Only)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary text-[13px] font-semibold">
                                         Firebase Crashlytics (if opted in)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
                                     Disabled by default in{' '}
-                                    <code className="font-mono text-xs">AndroidManifest.xml</code>{' '}
+                                    <code className="font-mono text-[13px]">
+                                        AndroidManifest.xml
+                                    </code>{' '}
                                     and app preferences. Initialized only if you explicitly opt in
                                     under{' '}
-                                    <code className="font-mono text-xs">
+                                    <code className="font-mono text-[13px]">
                                         Settings &rarr; Legal &amp; Privacy &rarr; Optional
                                         Analytics &amp; Crash Reports
                                     </code>
@@ -201,21 +208,23 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     In-app onboarding &amp; paywall funnel interactions
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-emerald-container text-emerald text-[13px] font-semibold">
                                         Off by Default (Opt-In Only)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary text-[13px] font-semibold">
                                         Firebase Analytics (if opted in)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
                                     Disabled by default in{' '}
-                                    <code className="font-mono text-xs">AndroidManifest.xml</code>{' '}
+                                    <code className="font-mono text-[13px]">
+                                        AndroidManifest.xml
+                                    </code>{' '}
                                     and app preferences. Advertising ID (
-                                    <code className="font-mono text-xs">AD_ID</code>), SSAID, and ad
-                                    personalization are permanently disabled. Toggling it off
+                                    <code className="font-mono text-[13px]">AD_ID</code>), SSAID,
+                                    and ad personalization are permanently disabled. Toggling it off
                                     immediately stops collection.
                                 </td>
                             </tr>
@@ -227,19 +236,21 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     Device attestation &amp; subscription telemetry
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-amber-container text-amber font-mono text-[11px] font-bold">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber text-[13px] font-semibold">
                                         Yes (Fraud &amp; Billing)
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
-                                    <span className="badge-pill rounded-xs bg-band text-text-primary font-mono text-[11px] font-semibold">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary text-[13px] font-semibold">
                                         App Check &amp; RevenueCat
                                     </span>
                                 </td>
                                 <td className="py-3 px-4">
                                     Firebase App Check (Google Play Integrity) verifies genuine app
                                     installs to prevent API abuse, and RevenueCat processes opaque{' '}
-                                    <code className="font-mono text-xs">billingAccountToken</code>{' '}
+                                    <code className="font-mono text-[13px]">
+                                        billingAccountToken
+                                    </code>{' '}
                                     subscription status for Google Play Billing.
                                 </td>
                             </tr>
@@ -250,14 +261,14 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
 
             <section id="never-collected" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">02</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Fields Explicitly Excluded from Storage
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        02
+                    </span>
+                    <h2 className="display-3">Fields Explicitly Excluded from Storage</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     Unlike conventional VPN providers that log connection metadata, the{' '}
-                    <code className="font-mono text-xs text-text-primary">
+                    <code className="font-mono text-[13px] text-text-primary">
                         accounts/&#123;randomId&#125;
                     </code>{' '}
                     document and VPN exit nodes{' '}
@@ -267,7 +278,7 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                     {EXCLUDED_FIELDS.map((field) => (
                         <div
                             key={field}
-                            className="px-4 py-3 rounded-inner bg-surface border border-border flex items-center gap-2.5 text-xs sm:text-sm font-medium text-text-primary"
+                            className="px-4 py-3 rounded-inner bg-surface border border-border flex items-center gap-2.5 text-[15px] font-medium text-text-primary"
                         >
                             <ShieldCheck
                                 size={15}
@@ -282,28 +293,28 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
 
             <section id="android-permissions" className="py-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">03</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Android Manifest Permissions Audit
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        03
+                    </span>
+                    <h2 className="display-3">Android Manifest Permissions Audit</h2>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-text-secondary m-0">
+                <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     {appName} follows Google Play&apos;s least-privilege permission policy. Every
                     permission declared in{' '}
-                    <code className="font-mono text-xs">AndroidManifest.xml</code> serves a
+                    <code className="font-mono text-[13px]">AndroidManifest.xml</code> serves a
                     user-facing tunnel or reliability function:
                 </p>
                 <div className="overflow-x-auto rounded-card bg-surface border border-border">
-                    <table className="w-full border-collapse text-left text-xs sm:text-sm">
+                    <table className="w-full border-collapse text-left text-[15px] leading-normal">
                         <thead>
-                            <tr className="border-b border-border bg-band text-[11px] font-semibold uppercase tracking-[0.06em] text-text-muted">
+                            <tr className="border-b border-border-emphasis font-semibold text-text-primary">
                                 <th className="py-3 px-4">Android Permission / Service</th>
                                 <th className="py-3 px-4">Why It Is Required</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-border-subtle text-text-secondary">
+                        <tbody className="divide-y divide-border text-text-secondary">
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     android.permission.BIND_VPN_SERVICE
                                 </td>
                                 <td className="py-3 px-4">
@@ -311,11 +322,11 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                     multi-protocol TUN interface (WireGuard®, Hysteria 2,
                                     VLESS/REALITY) with zero-gap replacement and blackhole Kill
                                     Switch via Android&apos;s{' '}
-                                    <code className="font-mono text-xs">VpnService</code>.
+                                    <code className="font-mono text-[13px]">VpnService</code>.
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     android.permission.INTERNET &amp; ACCESS_NETWORK_STATE
                                 </td>
                                 <td className="py-3 px-4">
@@ -325,21 +336,21 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     android.permission.FOREGROUND_SERVICE,
                                     FOREGROUND_SERVICE_SYSTEM_EXEMPTED &amp;
                                     FOREGROUND_SERVICE_SPECIAL_USE
                                 </td>
                                 <td className="py-3 px-4">
                                     Maintains the active VPN tunnel status monitor notification (
-                                    <code className="font-mono text-xs">
+                                    <code className="font-mono text-[13px]">
                                         ShurikoVpnMonitorService
                                     </code>
                                     ) while the WireGuard® tunnel is running in the background.
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     android.permission.POST_NOTIFICATIONS
                                 </td>
                                 <td className="py-3 px-4">
@@ -348,28 +359,28 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     android.permission.QUERY_ALL_PACKAGES
                                 </td>
                                 <td className="py-3 px-4">
                                     Used exclusively on-device to populate the{' '}
                                     <strong className="text-text-primary">Split Tunneling</strong>{' '}
                                     app picker in{' '}
-                                    <code className="font-mono text-xs">Settings</code> so you can
-                                    choose which installed apps route through or bypass the VPN.
+                                    <code className="font-mono text-[13px]">Settings</code> so you
+                                    can choose which installed apps route through or bypass the VPN.
                                     Your installed app list is{' '}
                                     <strong className="text-text-primary">never</strong> transmitted
                                     off your device.
                                 </td>
                             </tr>
                             <tr>
-                                <td className="py-3 px-4 font-mono text-xs text-text-primary">
+                                <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
                                     android.permission.VIBRATE
                                 </td>
                                 <td className="py-3 px-4">
                                     Provides subtle tactile feedback when connecting or
                                     disconnecting the tunnel (can be toggled off in{' '}
-                                    <code className="font-mono text-xs">Settings</code>).
+                                    <code className="font-mono text-[13px]">Settings</code>).
                                 </td>
                             </tr>
                         </tbody>
@@ -379,12 +390,12 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
 
             <section id="security-practices" className="pt-10 flex flex-col gap-4">
                 <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-crimson-text">04</span>
-                    <h2 className="font-display text-xl sm:text-2xl font-bold text-text-primary m-0">
-                        Google Play Security Declarations
-                    </h2>
+                    <span className="font-display text-xl font-bold text-text-muted tabular-nums">
+                        04
+                    </span>
+                    <h2 className="display-3">Google Play Security Declarations</h2>
                 </div>
-                <ul className="m-0 pl-5 flex flex-col gap-2.5 text-sm leading-relaxed text-text-secondary">
+                <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">
                             Data Encrypted in Transit &amp; At Rest:
@@ -398,7 +409,7 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                     <li>
                         <strong className="text-text-primary">Account Deletion Available:</strong>{' '}
                         Users can delete their account and associated data both in-app (
-                        <code className="font-mono text-xs">
+                        <code className="font-mono text-[13px]">
                             Settings &rarr; Delete Account Permanently
                         </code>
                         ) and via our public web portal at{' '}

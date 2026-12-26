@@ -4,7 +4,7 @@ Customer-facing SSR commercial landing page and Google Play / store legal compli
 
 ## Routes
 
-- `GET /` & `GET /index.html`: Commercial landing page with interactive Blind-Token Tear-Strip, precomputed Natural Earth 110m vector map, per-app split-tunnel preview, OS-aware downloads, pricing, threat model, and FAQ.
+- `GET /` & `GET /index.html`: Commercial landing page with a working blind-signature pass, network and Kill Switch demos, a precomputed Natural Earth 110m vector map with live location status, OS-aware downloads, pricing, threat model, and FAQ.
 - `GET /privacy` (`/privacy.html`, `/privacy-policy`): Privacy Policy & Android `VpnService` disclosure.
 - `GET /terms` (`/terms.html`, `/terms-of-use`): Terms of Use & Acceptable Use Policy.
 - `GET /delete-account` (`/delete-account.html`, `/account-deletion`): Account & Data Deletion portal.
@@ -22,6 +22,7 @@ Copy [`web/landing/.env.example`](.env.example) to `web/landing/.env` (never com
 - `API_BASE_URL` (or `CONTROL_API_BASE_URL`): Control Plane API URL for password-verified `/api/account-deletion` proxying.
 - `GOOGLE_SERVICE_ACCOUNT` (or `FIREBASE_SERVICE_ACCOUNT_JSON` / `GOOGLE_APPLICATION_CREDENTIALS`) & `FIREBASE_PROJECT_ID`: Firebase Admin SDK credentials for persisting passwordless deletion tickets in Firestore (`deletion_requests`).
 - `SHURIKO_RELEASE_INDEX_URL`: Release index JSON. Defaults to `https://dl.shuriko.cc/releases.json`. Empty disables it.
+- `SHURIKO_STATUS_PAGE_URL`: Instatus page read by the server (`/summary.json` and `/v2/components.json`) and linked from every page. Defaults to `https://status.shuriko.cc`. Empty turns off live lookups and keeps the link. Components must be named `<Country> Nodes` to show up on the map.
 - `SHURIKO_DOWNLOAD_ANDROID_URL`, `SHURIKO_DOWNLOAD_IOS_URL`, `SHURIKO_DOWNLOAD_MACOS_URL`, `SHURIKO_DOWNLOAD_WINDOWS_URL`, `SHURIKO_DOWNLOAD_LINUX_URL`: Optional overrides for `GET /download/:platform`.
 
 ## Commands
