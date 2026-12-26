@@ -10,7 +10,7 @@ const FEATURES: { icon: React.ReactNode; title: string; body: string }[] = [
   { icon: <TokenIcon />, title: "Blind tokens", body: "Billing and sessions kept apart" },
   { icon: <ChipIcon />, title: "RAM-only peers", body: "Exit nodes forget on restart" },
   { icon: <EyeOffIcon />, title: "No DNS logs", body: "Local resolver, logging off" },
-  { icon: <GiftIcon />, title: "2 GB free", body: "Every month, ad-free" },
+  { icon: <GiftIcon />, title: "5 GB free", body: "Every month, ad-free" },
   { icon: <CodeIcon />, title: "Open source", body: "AGPL-3.0 — read every line" },
 ];
 

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_free_tier_hint">Нажмите для подключения · 2 ГБ/мес бесплатно, без рекламы</string>
+    <string name="connect_free_tier_hint">Нажмите для подключения · 5 ГБ/мес бесплатно, без рекламы</string>
     <string name="connect_reconnect_remaining_hint">Нажмите для переподключения · сессия активна</string>
     <string name="cd_open_settings">Открыть настройки</string>
     <string name="cd_navigate_back">Назад</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">Политика Конфиденциальности</string>
     <string name="legal_privacy_policy_desc">Архитектура без логов активности, описание Android VpnService и хранение данных</string>
     <string name="legal_terms_of_use">Условия Использования</string>
-    <string name="legal_terms_of_use_desc">Бесплатные 2 ГБ/мес, подписки Pro и правила использования</string>
+    <string name="legal_terms_of_use_desc">Бесплатные 5 ГБ/мес, подписки Pro и правила использования</string>
     <string name="legal_data_safety">Безопасность Данных и Разрешения</string>
     <string name="legal_data_safety_desc">Декларация Google Play Data Safety и аудит разрешений Android</string>
     <string name="legal_web_deletion">Веб-портал Удаления Аккаунта</string>
@@ -367,7 +367,7 @@
     <string name="settings_battery_warning_title">Оптимизация батареи активна</string>
     <string name="settings_battery_warning_desc">Фоновые ограничения могут разорвать VPN-соединение</string>
     <string name="settings_battery_warning_action">Исправить</string>
-    <string name="settings_plan_free_title">Бесплатный тариф · 2 ГБ/мес</string>
+    <string name="settings_plan_free_title">Бесплатный тариф · 5 ГБ/мес</string>
     <string name="settings_plan_free_subtitle">Обновитесь для безлимитной скорости и всех локаций</string>
     <string name="settings_plan_upgrade_cta">Улучшить</string>
     <string name="settings_plan_pro_title">Shuriko Pro</string>
@@ -396,13 +396,13 @@
     <string name="auth_error_google_account_taken">Этот аккаунт Google уже привязан к другому аккаунту Shuriko.</string>
     <string name="auth_error_google_timeout">Время ожидания входа через Google в браузере истекло. Пожалуйста, попробуйте ещё раз.</string>
     <string name="auth_error_guest_attestation_failed">Для гостевого режима требуется проверка устройства. Установите Shuriko VPN из Google Play или войдите в аккаунт.</string>
-    <string name="connect_hint_quota_exceeded">достигнут лимит 2 ГБ · перейдите на Pro</string>
+    <string name="connect_hint_quota_exceeded">достигнут лимит 5 ГБ · перейдите на Pro</string>
     <string name="connect_hint_tunnel_stale">соединение прервано · нажмите для переподключения</string>
-    <string name="home_troubleshoot_quota_exceeded">Вы израсходовали ежемесячный бесплатный лимит 2 ГБ. Перейдите на Shuriko Pro для безлимитного трафика без рекламы на всех мировых узлах.</string>
+    <string name="home_troubleshoot_quota_exceeded">Вы израсходовали ежемесячный бесплатный лимит 5 ГБ. Перейдите на Shuriko Pro для безлимитного трафика без рекламы на всех мировых узлах.</string>
     <string name="home_msg_issuing_free_token">Выпуск анонимного токена сессии…</string>
     <string name="home_msg_renewing_session_token">Продление токена сессии…</string>
     <string name="home_msg_reconnecting">Переподключение VPN…</string>
-    <string name="home_msg_quota_exceeded_error">Достигнут ежемесячный бесплатный лимит 2 ГБ. Перейдите на Shuriko Pro для безлимитного трафика.</string>
+    <string name="home_msg_quota_exceeded_error">Достигнут ежемесячный бесплатный лимит 5 ГБ. Перейдите на Shuriko Pro для безлимитного трафика.</string>
     <string name="home_msg_tunnel_stale_error">VPN отключился, пока телефон находился в спящем режиме. Нажмите для переподключения.</string>
     <string name="home_quota_usage_label">Бесплатные данные · %1$s / %2$s</string>
     <string name="home_quota_upgrade_tag">Улучшить</string>
@@ -424,9 +424,9 @@
     <string name="settings_upgrade_or_email_divider">ИЛИ ЧЕРЕЗ EMAIL</string>
     <string name="settings_upgrade_google_success">Аккаунт Google привязан — ваша гостевая сессия теперь сохранена навсегда.</string>
     <string name="settings_plan_title">Тарифный план</string>
-    <string name="settings_plan_free_value">Бесплатно · 2 ГБ/мес</string>
+    <string name="settings_plan_free_value">Бесплатно · 5 ГБ/мес</string>
     <string name="settings_plan_pro_value">Pro · Безлимит</string>
-    <string name="settings_plan_free_desc">2 ГБ в месяц без рекламы · нажмите, чтобы перейти на безлимитный Pro</string>
+    <string name="settings_plan_free_desc">5 ГБ в месяц без рекламы · нажмите, чтобы перейти на безлимитный Pro</string>
     <string name="settings_plan_pro_desc">Безлимитный зашифрованный трафик на всех мировых узлах WireGuard</string>
     <string name="settings_manage_subscription_title">Управление подпиской</string>
     <string name="settings_manage_subscription_value">Центр покупателя</string>
@@ -454,8 +454,8 @@
     <string name="pro_msg_rc_not_configured">Оплата Google Play временно недоступна в этой сборке.</string>
     <string name="pro_msg_subscription_verified">Подписка подтверждена — Shuriko Pro активен.</string>
     <string name="pro_msg_subscription_not_found">Активная подписка Shuriko Pro пока не найдена.</string>
-    <string name="notif_quota_exceeded_title">Достигнут ежемесячный бесплатный лимит 2 ГБ</string>
-    <string name="notif_quota_exceeded_message">Ваш бесплатный VPN-туннель приостановлен из-за месячного лимита 2 ГБ. Нажмите, чтобы перейти на Shuriko Pro с безлимитным трафиком.</string>
+    <string name="notif_quota_exceeded_title">Достигнут ежемесячный бесплатный лимит 5 ГБ</string>
+    <string name="notif_quota_exceeded_message">Ваш бесплатный VPN-туннель приостановлен из-за месячного лимита 5 ГБ. Нажмите, чтобы перейти на Shuriko Pro с безлимитным трафиком.</string>
     <string name="settings_sync_account_title">Создать аккаунт / синхронизация между устройствами</string>
     <string name="settings_sync_account_value">Необязательно</string>
     <string name="settings_sync_account_desc">Привяжите email или Google для синхронизации между устройствами</string>
@@ -556,7 +556,7 @@
     <string name="onboarding_paywall_terms_direct_monthly">%1$s/мес оплачивается сегодня. Автопродление ежемесячно; отмена в любое время в Google Play.</string>
     <string name="onboarding_paywall_restore">Восстановить покупки</string>
     <string name="onboarding_paywall_restore_short">Восстановить</string>
-    <string name="onboarding_paywall_dismiss_free">Продолжить с бесплатным тарифом (2 ГБ/мес)</string>
+    <string name="onboarding_paywall_dismiss_free">Продолжить с бесплатным тарифом (5 ГБ/мес)</string>
     <string name="onboarding_paywall_loading">Загрузка тарифов из Google Play…</string>
     <string name="onboarding_paywall_error_title">Не удалось загрузить тарифные планы</string>
     <string name="onboarding_paywall_error_body">Проверьте подключение к интернету или аккаунт Google Play и нажмите «Повторить». Вы также можете восстановить существующую покупку.</string>

@@ -12,7 +12,7 @@ import {
   utcMonthKey,
 } from './quota'
 
-const TWO_GIB = 2 * 1024 * 1024 * 1024
+const FIVE_GIB = 5 * 1024 * 1024 * 1024
 
 function makeAccount(overrides: Partial<Account> = {}): Account {
   return {
@@ -51,36 +51,36 @@ describe('shared/quota', () => {
     expect(effectiveQuotaUsedBytes(account, nov)).toBe(0)
   })
 
-  test('buildQuotaSnapshot enforces 2 GiB free cap and paid unlimited bypass', () => {
+  test('buildQuotaSnapshot enforces 5 GiB free cap and paid unlimited bypass', () => {
     const now = Date.parse('2026-10-16T00:00:00Z')
     const under = buildQuotaSnapshot(
       makeAccount({ freeQuotaMonth: '2026-10', freeQuotaUsedBytes: 512 }),
-      TWO_GIB,
+      FIVE_GIB,
       now,
     )
     expect(under).toEqual({
       month: '2026-10',
       usedBytes: 512,
-      limitBytes: TWO_GIB,
-      remainingBytes: TWO_GIB - 512,
+      limitBytes: FIVE_GIB,
+      remainingBytes: FIVE_GIB - 512,
       resetsAt: Date.UTC(2026, 10, 1, 0, 0, 0, 0),
       exceeded: false,
       unlimited: false,
     })
 
-    const capped = buildQuotaSnapshotFromUsed(makeAccount(), TWO_GIB + 100, TWO_GIB, now)
+    const capped = buildQuotaSnapshotFromUsed(makeAccount(), FIVE_GIB + 100, FIVE_GIB, now)
     expect(capped.exceeded).toBe(true)
     expect(capped.remainingBytes).toBe(0)
 
     const paid = buildQuotaSnapshotFromUsed(
       makeAccount({ plan: 'paid', accessExpiresAt: now + 60_000 }),
-      TWO_GIB + 100,
-      TWO_GIB,
+      FIVE_GIB + 100,
+      FIVE_GIB,
       now,
     )
     expect(paid.exceeded).toBe(false)
     expect(paid.unlimited).toBe(true)
-    expect(paid.remainingBytes).toBe(TWO_GIB)
+    expect(paid.remainingBytes).toBe(FIVE_GIB)
   })
 
   test('resolveEffectiveQuotaSnapshot merges guest device quota ledger but ignores non-guest', async () => {
@@ -104,7 +104,7 @@ describe('shared/quota', () => {
         config: api.config,
         accounts: api.accounts,
         clock: api.clock,
-        limits: { get: async () => ({ rewardSeconds: 21_600, paidTokenCapSeconds: 86_400, freeMonthlyQuotaBytes: TWO_GIB }) },
+        limits: { get: async () => ({ rewardSeconds: 21_600, paidTokenCapSeconds: 86_400, freeMonthlyQuotaBytes: FIVE_GIB }) },
       } as never,
       guest,
       now,
@@ -123,7 +123,7 @@ describe('shared/quota', () => {
         config: api.config,
         accounts: api.accounts,
         clock: api.clock,
-        limits: { get: async () => ({ rewardSeconds: 21_600, paidTokenCapSeconds: 86_400, freeMonthlyQuotaBytes: TWO_GIB }) },
+        limits: { get: async () => ({ rewardSeconds: 21_600, paidTokenCapSeconds: 86_400, freeMonthlyQuotaBytes: FIVE_GIB }) },
       } as never,
       registered,
       now,

@@ -154,9 +154,9 @@ class TunnelSessionUseCase(
                 ConnectStep.QUOTA_EXCEEDED -> {
                     onQuotaExceeded(null)
                     throw ConnectionFailure(
-                        message = "Monthly 2 GB free data limit reached. Upgrade to Shuriko Pro for unlimited encrypted traffic.",
+                        message = "Monthly 5 GB free data limit reached. Upgrade to Shuriko Pro for unlimited encrypted traffic.",
                         reason = ConnectionFailureReason.QUOTA_EXCEEDED,
-                        shortHint = "2 GB free limit reached · upgrade to Pro",
+                        shortHint = "5 GB free limit reached · upgrade to Pro",
                     )
                 }
 

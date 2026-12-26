@@ -49,7 +49,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
         };
         expect(body.nodes).toHaveLength(14);
         expect(body.platforms).toHaveLength(5);
-        expect(body.freeAllowance).toBe('2 GB / month');
+        expect(body.freeAllowance).toBe('5 GB / month');
     });
 
     test('GET /download/:platform handles cookieless 302 redirects, pending releases, unsafe URLs, and unknown platforms', async () => {
@@ -298,7 +298,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
         const catalog = {
             available: true,
             discountPercent: 40,
-            freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+            freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
             plans: [
                 {
                     id: 'price_monthly_live',

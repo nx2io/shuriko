@@ -267,7 +267,7 @@ class VpnConnectionController(
     }
 
     /**
-     * Cleanly tears down an active free-tier tunnel the moment the monthly 2 GB hard cap is hit.
+     * Cleanly tears down an active free-tier tunnel the moment the monthly 5 GB hard cap is hit.
      */
     fun quotaExceeded() {
         val current = state.value

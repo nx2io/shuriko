@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_free_tier_hint">Tap to connect · 2 GB/month free, zero ads</string>
+    <string name="connect_free_tier_hint">Tap to connect · 5 GB/month free, zero ads</string>
     <string name="connect_reconnect_remaining_hint">Tap to reconnect · session active</string>
     <string name="cd_open_settings">Open settings</string>
     <string name="cd_navigate_back">Navigate back</string>
@@ -34,7 +34,7 @@
     <string name="settings_battery_warning_title">Battery optimization active</string>
     <string name="settings_battery_warning_desc">Background limits may drop your VPN</string>
     <string name="settings_battery_warning_action">Fix</string>
-    <string name="settings_plan_free_title">Free Plan · 2 GB/mo</string>
+    <string name="settings_plan_free_title">Free Plan · 5 GB/mo</string>
     <string name="settings_plan_free_subtitle">Upgrade for unlimited speed &amp; locations</string>
     <string name="settings_plan_upgrade_cta">Upgrade</string>
     <string name="settings_plan_pro_title">Shuriko Pro</string>
@@ -156,7 +156,7 @@
     <string name="connect_hint_tap_to_cancel">tap to cancel</string>
     <string name="connect_hint_session_ready">session ready · tap to connect</string>
     <string name="connect_hint_failed_retry">connection failed · tap to retry</string>
-    <string name="connect_hint_quota_exceeded">2 GB free limit reached · upgrade to Pro</string>
+    <string name="connect_hint_quota_exceeded">5 GB free limit reached · upgrade to Pro</string>
     <string name="connect_hint_server_unreachable">server unreachable · tap to retry</string>
     <string name="connect_hint_token_expired">session token expired · tap to retry</string>
     <string name="connect_hint_tunnel_failed">tunnel start failed · tap to retry</string>
@@ -208,7 +208,7 @@
     <string name="layout_onboarding_simple_title">Simple Dial</string>
     <string name="layout_onboarding_simple_desc">Clean centered Connect dial with no map and a pull-up server list from the bottom.</string>
     <string name="layout_onboarding_continue">Continue</string>
-    <string name="home_troubleshoot_quota_exceeded">You have used your monthly 2 GB free allowance. Upgrade to Shuriko Pro for unlimited ad-free data across all global nodes.</string>
+    <string name="home_troubleshoot_quota_exceeded">You have used your monthly 5 GB free allowance. Upgrade to Shuriko Pro for unlimited ad-free data across all global nodes.</string>
     <string name="home_msg_waiting_permission">Waiting for VPN permission…</string>
     <string name="home_msg_preparing_connection">Preparing VPN connection…</string>
     <string name="home_msg_issuing_free_token">Issuing anonymous session token…</string>
@@ -217,7 +217,7 @@
     <string name="home_msg_starting_tunnel">Starting VPN tunnel…</string>
     <string name="home_msg_reconnecting">Reconnecting VPN…</string>
     <string name="home_msg_disconnecting">Disconnecting VPN…</string>
-    <string name="home_msg_quota_exceeded_error">Monthly 2 GB free data limit reached. Upgrade to Shuriko Pro for unlimited traffic.</string>
+    <string name="home_msg_quota_exceeded_error">Monthly 5 GB free data limit reached. Upgrade to Shuriko Pro for unlimited traffic.</string>
     <string name="home_msg_server_unreachable_error">Could not reach the VPN server. Try again or select another location.</string>
     <string name="home_msg_control_unreachable_error">Cannot reach the control server. Check your internet connection or firewall.</string>
     <string name="home_msg_token_expired_error">Connection token expired. Tap to request a fresh session.</string>
@@ -383,9 +383,9 @@
 
     <!-- Settings Plan Row & Pro Screen & Notifications -->
     <string name="settings_plan_title">Subscription Plan</string>
-    <string name="settings_plan_free_value">Free · 2 GB/mo</string>
+    <string name="settings_plan_free_value">Free · 5 GB/mo</string>
     <string name="settings_plan_pro_value">Pro · Unlimited</string>
-    <string name="settings_plan_free_desc">Ad-free 2 GB monthly allowance · tap to upgrade to unlimited Pro</string>
+    <string name="settings_plan_free_desc">Ad-free 5 GB monthly allowance · tap to upgrade to unlimited Pro</string>
     <string name="settings_plan_pro_desc">Unlimited encrypted traffic across all global WireGuard nodes</string>
     <string name="settings_manage_subscription_title">Manage Subscription</string>
     <string name="settings_manage_subscription_value">Customer Center</string>
@@ -452,8 +452,8 @@
     <string name="notif_disconnect_action">Disconnect</string>
     <string name="notif_expired_title">VPN Session Expired · %1$s</string>
     <string name="notif_expired_message">Your session token expired. Tap to reconnect seamlessly.</string>
-    <string name="notif_quota_exceeded_title">Monthly 2 GB Free Limit Reached</string>
-    <string name="notif_quota_exceeded_message">Your free VPN tunnel paused at the 2 GB monthly cap. Tap to upgrade to Shuriko Pro for unlimited traffic.</string>
+    <string name="notif_quota_exceeded_title">Monthly 5 GB Free Limit Reached</string>
+    <string name="notif_quota_exceeded_message">Your free VPN tunnel paused at the 5 GB monthly cap. Tap to upgrade to Shuriko Pro for unlimited traffic.</string>
 
     <!-- Settings Optional Account Sync -->
     <string name="settings_sync_account_title">Create account / sync across devices</string>
@@ -570,7 +570,7 @@
     <string name="onboarding_paywall_terms_direct_monthly">%1$s/mo billed today. Auto-renews monthly; cancel anytime in Google Play.</string>
     <string name="onboarding_paywall_restore">Restore Purchases</string>
     <string name="onboarding_paywall_restore_short">Restore</string>
-    <string name="onboarding_paywall_dismiss_free">Continue with Free Plan (2 GB/mo)</string>
+    <string name="onboarding_paywall_dismiss_free">Continue with Free Plan (5 GB/mo)</string>
     <string name="onboarding_paywall_loading">Loading plans from Google Play…</string>
     <string name="onboarding_paywall_error_title">Could not load subscription plans</string>
     <string name="onboarding_paywall_error_body">Check your internet connection or Google Play account and tap Try Again. You can also restore an existing purchase.</string>

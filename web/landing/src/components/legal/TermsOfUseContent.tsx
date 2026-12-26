@@ -131,7 +131,7 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     <span className="font-display text-xl font-bold text-text-muted tabular-nums">
                         04
                     </span>
-                    <h2 className="display-3">Free Tier &amp; 2 GB Monthly Allowance</h2>
+                    <h2 className="display-3">Free Tier &amp; 5 GB Monthly Allowance</h2>
                 </div>
                 <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     To keep our Free Tier sustainable, fast, and completely ad-free without selling
@@ -140,9 +140,9 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                 <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
                         <strong className="text-text-primary">
-                            2 GB Monthly Allowance (Zero Ads):
+                            5 GB Monthly Allowance (Zero Ads):
                         </strong>{' '}
-                        Free accounts receive <strong>2 GB (2,147,483,648 bytes)</strong> of
+                        Free accounts receive <strong>5 GB (5,368,709,120 bytes)</strong> of
                         full-speed encrypted VPN transfer per UTC calendar month on designated Free
                         Tier servers with no advertising SDKs and no speed throttling while
                         allowance remains.
@@ -151,9 +151,9 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                         <strong className="text-text-primary">
                             Hard Cap &amp; Instant Upgrade:
                         </strong>{' '}
-                        Upon reaching the 2 GB monthly limit, your active Free Tier tunnel
+                        Upon reaching the 5 GB monthly limit, your active Free Tier tunnel
                         disconnects immediately and you are prompted to upgrade to {appName} Pro for
-                        unlimited data. Unused free data does not roll over; the 2 GB allowance
+                        unlimited data. Unused free data does not roll over; the 5 GB allowance
                         resets automatically on the 1st of each UTC month.
                     </li>
                     <li>
@@ -180,7 +180,7 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     Upgrading to <strong className="text-text-primary">{appName} Pro</strong>{' '}
                     (available on a flexible <strong className="text-text-primary">Monthly</strong>{' '}
                     plan or a discounted <strong className="text-text-primary">Yearly</strong> plan)
-                    removes the 2 GB monthly data cap on the same exit nodes, covers up to 5
+                    removes the 5 GB monthly data cap on the same exit nodes, covers up to 5
                     devices, and issues 24-hour auto-rotating blind tokens:
                 </p>
                 <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">

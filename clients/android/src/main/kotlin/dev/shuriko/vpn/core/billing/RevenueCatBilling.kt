@@ -87,7 +87,7 @@ sealed interface RevenueCatOfferingOutcome {
  * - Packages / products: `yearly` (`$rc_annual`) and `monthly` (`$rc_monthly`)
  * - Identity: bound exclusively to Shuriko's opaque `billingAccountToken` UUID (never email)
  * - Sync: calls `POST /v1/billing/revenuecat/sync` so Shuriko's Control Plane immediately
- *   updates `plan = "paid"` and unlocks paid blind tokens + removes the 2 GB/month cap.
+ *   updates `plan = "paid"` and unlocks paid blind tokens + removes the 5 GB/month cap.
  */
 class RevenueCatBilling(
     private val api: ControlApi,

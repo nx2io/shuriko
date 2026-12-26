@@ -260,7 +260,7 @@ struct ShurikoIosVpnManagerTestRunner {
         // Test 4: Logout delta flush (pre-disconnect /v1/quota/report + fallback DELETE /v1/sessions)
         MockURLProtocol.install { req in
             if req.url.hasSuffix("/v1/quota/report") {
-                return (200, ["usedBytes": 1_500_000, "limitBytes": 2_147_483_648, "exceeded": false])
+                return (200, ["usedBytes": 1_500_000, "limitBytes": 5_368_709_120, "exceeded": false])
             }
             if req.method == "DELETE" && req.url.hasSuffix("/v1/sessions") {
                 return (200, ["ok": true])

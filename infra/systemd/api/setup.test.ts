@@ -23,7 +23,7 @@ describe('infra/systemd/api/setup.sh & .env.example', () => {
     expect(parsed.APP_ENV).toBe('production')
     expect(parsed.PORT).toBe('3000')
     expect(parsed.ADS_ENABLED).toBe('false')
-    expect(parsed.FREE_MONTHLY_QUOTA_BYTES).toBe('2147483648')
+    expect(parsed.FREE_MONTHLY_QUOTA_BYTES).toBe('5368709120')
     expect(parsed.NODE_SECRET).toContain('REPLACE_WITH')
     expect(parsed.REDIS_URL).toContain('REPLACE_WITH')
   })

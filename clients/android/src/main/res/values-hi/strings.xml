@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_free_tier_hint">कनेक्ट करने के लिए टैप करें · 2 GB/माह मुफ़्त, शून्य विज्ञापन</string>
+    <string name="connect_free_tier_hint">कनेक्ट करने के लिए टैप करें · 5 GB/माह मुफ़्त, शून्य विज्ञापन</string>
     <string name="connect_reconnect_remaining_hint">फिर से कनेक्ट करने के लिए टैप करें · सत्र समय सक्रिय है</string>
     <string name="cd_open_settings">सेटिंग्स खोलें</string>
     <string name="cd_navigate_back">वापस जाएं</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">गोपनीयता नीति</string>
     <string name="legal_privacy_policy_desc">ज़ीरो-एक्टिविटी-लॉग आर्किटेक्चर, Android VpnService प्रकटीकरण और डेटा प्रतिधारण</string>
     <string name="legal_terms_of_use">उपयोग की शर्तें</string>
-    <string name="legal_terms_of_use_desc">मुफ़्त 2 GB/माह सीमा, Pro सदस्यताएँ और स्वीकार्य उपयोग</string>
+    <string name="legal_terms_of_use_desc">मुफ़्त 5 GB/माह सीमा, Pro सदस्यताएँ और स्वीकार्य उपयोग</string>
     <string name="legal_data_safety">डेटा सुरक्षा और अनुमतियां</string>
     <string name="legal_data_safety_desc">Google Play डेटा सुरक्षा प्रकटीकरण और Android मैनिफ़ेस्ट अनुमति ऑडिट</string>
     <string name="legal_web_deletion">वेब खाता विलोपन पोर्टल</string>
@@ -367,7 +367,7 @@
     <string name="settings_battery_warning_title">बैटरी ऑप्टिमाइज़ेशन सक्रिय है</string>
     <string name="settings_battery_warning_desc">बैकग्राउंड सीमाएं आपका VPN डिस्कनेक्ट कर सकती हैं</string>
     <string name="settings_battery_warning_action">ठीक करें</string>
-    <string name="settings_plan_free_title">मुफ़्त प्लान · 2 GB/माह</string>
+    <string name="settings_plan_free_title">मुफ़्त प्लान · 5 GB/माह</string>
     <string name="settings_plan_free_subtitle">असीमित गति और स्थानों के लिए अपग्रेड करें</string>
     <string name="settings_plan_upgrade_cta">अपग्रेड करें</string>
     <string name="settings_plan_pro_title">Shuriko Pro</string>
@@ -396,13 +396,13 @@
     <string name="auth_error_google_account_taken">यह Google खाता पहले से ही किसी अन्य Shuriko खाते से लिंक है।</string>
     <string name="auth_error_google_timeout">ब्राउज़र में पूरा होने से पहले ही Google साइन-इन का समय समाप्त हो गया। कृपया पुनः प्रयास करें।</string>
     <string name="auth_error_guest_attestation_failed">अतिथि मोड के लिए डिवाइस सत्यापन आवश्यक है। कृपया Google Play से Shuriko VPN इंस्टॉल करें या किसी खाते से साइन इन करें।</string>
-    <string name="connect_hint_quota_exceeded">2 GB मुफ़्त सीमा पूरी · Pro में अपग्रेड करें</string>
+    <string name="connect_hint_quota_exceeded">5 GB मुफ़्त सीमा पूरी · Pro में अपग्रेड करें</string>
     <string name="connect_hint_tunnel_stale">कनेक्शन टूट गया · फिर से कनेक्ट करने के लिए टैप करें</string>
-    <string name="home_troubleshoot_quota_exceeded">आपने अपना मासिक 2 GB मुफ़्त कोटा उपयोग कर लिया है। सभी वैश्विक नोड्स पर असीमित विज्ञापन-मुक्त डेटा के लिए Shuriko Pro में अपग्रेड करें।</string>
+    <string name="home_troubleshoot_quota_exceeded">आपने अपना मासिक 5 GB मुफ़्त कोटा उपयोग कर लिया है। सभी वैश्विक नोड्स पर असीमित विज्ञापन-मुक्त डेटा के लिए Shuriko Pro में अपग्रेड करें।</string>
     <string name="home_msg_issuing_free_token">अनाम सत्र टोकन जारी किया जा रहा है…</string>
     <string name="home_msg_renewing_session_token">सत्र टोकन नवीनीकृत किया जा रहा है…</string>
     <string name="home_msg_reconnecting">VPN फिर से कनेक्ट हो रहा है…</string>
-    <string name="home_msg_quota_exceeded_error">मासिक 2 GB मुफ़्त डेटा सीमा पूरी हो गई। असीमित ट्रैफ़िक के लिए Shuriko Pro में अपग्रेड करें।</string>
+    <string name="home_msg_quota_exceeded_error">मासिक 5 GB मुफ़्त डेटा सीमा पूरी हो गई। असीमित ट्रैफ़िक के लिए Shuriko Pro में अपग्रेड करें।</string>
     <string name="home_msg_tunnel_stale_error">फ़ोन के स्लीप मोड में रहते हुए VPN डिस्कनेक्ट हो गया। फिर से कनेक्ट करने के लिए टैप करें।</string>
     <string name="home_quota_usage_label">मुफ़्त डेटा · %1$s / %2$s</string>
     <string name="home_quota_upgrade_tag">अपग्रेड करें</string>
@@ -424,9 +424,9 @@
     <string name="settings_upgrade_or_email_divider">या ईमेल का उपयोग करें</string>
     <string name="settings_upgrade_google_success">Google खाता लिंक हो गया — आपका अतिथि सत्र अब स्थायी रूप से सहेजा गया है।</string>
     <string name="settings_plan_title">सदस्यता प्लान</string>
-    <string name="settings_plan_free_value">मुफ़्त · 2 GB/माह</string>
+    <string name="settings_plan_free_value">मुफ़्त · 5 GB/माह</string>
     <string name="settings_plan_pro_value">Pro · असीमित</string>
-    <string name="settings_plan_free_desc">विज्ञापन-मुक्त 2 GB मासिक कोटा · असीमित Pro में अपग्रेड करने के लिए टैप करें</string>
+    <string name="settings_plan_free_desc">विज्ञापन-मुक्त 5 GB मासिक कोटा · असीमित Pro में अपग्रेड करने के लिए टैप करें</string>
     <string name="settings_plan_pro_desc">सभी वैश्विक WireGuard नोड्स पर असीमित एन्क्रिप्टेड ट्रैफ़िक</string>
     <string name="settings_manage_subscription_title">सदस्यता प्रबंधित करें</string>
     <string name="settings_manage_subscription_value">ग्राहक केंद्र</string>
@@ -454,8 +454,8 @@
     <string name="pro_msg_rc_not_configured">इस बिल्ड पर Google Play बिलिंग अस्थायी रूप से अनुपलब्ध है।</string>
     <string name="pro_msg_subscription_verified">सदस्यता सत्यापित — Shuriko Pro सक्रिय है।</string>
     <string name="pro_msg_subscription_not_found">अभी तक कोई सक्रिय Shuriko Pro सदस्यता नहीं मिली।</string>
-    <string name="notif_quota_exceeded_title">मासिक 2 GB मुफ़्त सीमा पूरी</string>
-    <string name="notif_quota_exceeded_message">आपकी मुफ़्त VPN टनल 2 GB मासिक सीमा पर रुक गई है। असीमित ट्रैफ़िक के लिए Shuriko Pro में अपग्रेड करने हेतु टैप करें।</string>
+    <string name="notif_quota_exceeded_title">मासिक 5 GB मुफ़्त सीमा पूरी</string>
+    <string name="notif_quota_exceeded_message">आपकी मुफ़्त VPN टनल 5 GB मासिक सीमा पर रुक गई है। असीमित ट्रैफ़िक के लिए Shuriko Pro में अपग्रेड करने हेतु टैप करें।</string>
     <string name="settings_sync_account_title">खाता बनाएं / डिवाइसों के बीच सिंक करें</string>
     <string name="settings_sync_account_value">वैकल्पिक</string>
     <string name="settings_sync_account_desc">डिवाइसों के बीच सिंक करने के लिए ईमेल या Google लिंक करें</string>
@@ -556,7 +556,7 @@
     <string name="onboarding_paywall_terms_direct_monthly">आज %1$s/माह बिल किया जाएगा। प्रति माह स्वतः नवीनीकृत होता है; Google Play में कभी भी रद्द करें।</string>
     <string name="onboarding_paywall_restore">खरीदारी पुनर्स्थापित करें</string>
     <string name="onboarding_paywall_restore_short">पुनर्स्थापित करें</string>
-    <string name="onboarding_paywall_dismiss_free">मुफ़्त प्लान के साथ जारी रखें (2 GB/माह)</string>
+    <string name="onboarding_paywall_dismiss_free">मुफ़्त प्लान के साथ जारी रखें (5 GB/माह)</string>
     <string name="onboarding_paywall_loading">Google Play से प्लान लोड हो रहे हैं…</string>
     <string name="onboarding_paywall_error_title">सदस्यता प्लान लोड नहीं हो सके</string>
     <string name="onboarding_paywall_error_body">अपना इंटरनेट कनेक्शन या Google Play खाता जांचें और पुनः प्रयास करें पर टैप करें। आप मौजूदा खरीदारी भी पुनर्स्थापित कर सकते हैं।</string>

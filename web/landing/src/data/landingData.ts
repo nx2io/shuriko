@@ -412,7 +412,7 @@ export const PLAN_MODE_SPECS: PlanModeSpec[] = [
             { label: 'Privacy Architecture', value: 'Blind Tokens (RFC 9474)' },
             { label: 'VPN Encryption', value: 'Modern WireGuard®' },
             { label: 'Server Locations', value: '14 Core Free Regions' },
-            { label: 'Monthly Data', value: '2 GB/month, ad-free' },
+            { label: 'Monthly Data', value: '5 GB/month, ad-free' },
         ],
         bestFor:
             'Protecting public Wi-Fi logins, banking on the go, and trying Shuriko privately without creating an account.',
@@ -512,7 +512,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     },
     {
         feature: 'Free plan',
-        shuriko: '2 GB a month, no ads, no trackers, and Guest Mode',
+        shuriko: '5 GB a month, no ads, no trackers, and Guest Mode',
         freeAdVpn: 'Intrusive pop-up ads, speed throttling, or data harvesting',
         legacyPaidVpn: 'No free plan, or requires credit card for a short trial',
     },
@@ -542,7 +542,7 @@ export const USE_CASES: UseCaseItem[] = [
         number: '02',
         persona: 'Everyday Privacy',
         title: 'Ad-Free Daily Browsing',
-        summary: '2 GB/month free with zero trackers and no credit card.',
+        summary: '5 GB/month free with zero trackers and no credit card.',
         detail: 'Start immediately in Guest Mode without giving away an email address. Browse without ISP profiling, banner ads, or hidden analytics.',
         metric: '0 Ads',
         metricLabel: 'Zero Trackers',
@@ -717,8 +717,8 @@ export const FAQ_ITEMS: FaqItem[] = [
     {
         id: 'faq-free',
         category: 'plans',
-        question: 'Is the 2 GB/month Free plan really free with no ads?',
-        answer: 'Yes. Shuriko Free gives you 2 GB of encrypted traffic every month across 14 global locations with zero ads, zero tracking SDKs, and no credit card required. You can even start in Guest Mode without entering an email address.',
+        question: 'Is the 5 GB/month Free plan really free with no ads?',
+        answer: 'Yes. Shuriko Free gives you 5 GB of encrypted traffic every month across 14 global locations with zero ads, zero tracking SDKs, and no credit card required. You can even start in Guest Mode without entering an email address.',
     },
     {
         id: 'faq-pro',
@@ -749,6 +749,6 @@ export const FAQ_ITEMS: FaqItem[] = [
 export const INITIAL_LANDING_STATE: LandingInitialState = {
     defaultNodeId: 'switzerland-zurich-node-01',
     protocol: 'WireGuard®, Hysteria 2 & VLESS + Blind-Token Privacy',
-    freeAllowance: '2 GB / month',
+    freeAllowance: '5 GB / month',
     nodeCount: EXIT_NODES.length,
 };

@@ -56,7 +56,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for Android',
         metaTitle: 'Free VPN for Android, no ads | Shuriko',
         metaDescription:
-            'Free VPN for Android with no ads and no email. Guest Mode, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch.',
+            'Free VPN for Android with no ads and no email. Guest Mode, all 14 RAM-only locations, 5 GB a month, WireGuard, and a kill switch.',
         keywords: [
             'free vpn for android',
             'vpn for android no ads',
@@ -66,12 +66,12 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'Free VPN for Android, with no ads.',
         summary:
-            'Shuriko is a free VPN for Android. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch. There are no ad SDKs.',
+            'Shuriko is a free VPN for Android. Guest Mode needs no email. You get all 14 RAM-only locations, 5 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch. There are no ad SDKs.',
         operatingSystemSchema: 'Android 9.0 or newer',
         quickFacts: [
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
             { label: 'Leak Defense', value: 'Zero-gap atomic TUN swap & blackhole Kill Switch' },
-            { label: 'Free Tier', value: '2 GB/month, all 14 locations, Guest Mode, no email' },
+            { label: 'Free Tier', value: '5 GB/month, all 14 locations, Guest Mode, no email' },
             { label: 'Diagnostics', value: 'Zero ad SDKs; optional crash reports off by default' },
         ],
         capabilities: [
@@ -96,7 +96,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             {
                 question:
                     'Can I use Shuriko VPN on Android without creating an account or seeing ads?',
-                answer: 'Yes. Open the Android app, tap Continue in Guest Mode, and connect immediately with 2 GB/month of encrypted data. Shuriko ships zero advertising SDKs and never shows pop-ups or rewarded-ad gates.',
+                answer: 'Yes. Open the Android app, tap Continue in Guest Mode, and connect immediately with 5 GB/month of encrypted data. Shuriko ships zero advertising SDKs and never shows pop-ups or rewarded-ad gates.',
             },
             {
                 question: 'Which VPN protocols does the Shuriko Android app support?',
@@ -115,7 +115,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for iPhone & iPad (iOS)',
         metaTitle: 'VPN for iPhone and iPad, no ads | Shuriko',
         metaDescription:
-            'Free VPN for iPhone and iPad with no ads and no email. All 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch on iOS 16+.',
+            'Free VPN for iPhone and iPad with no ads and no email. All 14 RAM-only locations, 5 GB a month, WireGuard, and a kill switch on iOS 16+.',
         keywords: [
             'vpn for iphone',
             'vpn for ipad',
@@ -125,12 +125,12 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'Free VPN for iPhone and iPad.',
         summary:
-            'Shuriko is a free VPN for iPhone and iPad. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, and automatic fallback across WireGuard, Hysteria 2, and VLESS/REALITY.',
+            'Shuriko is a free VPN for iPhone and iPad. Guest Mode needs no email. You get all 14 RAM-only locations, 5 GB a month, and automatic fallback across WireGuard, Hysteria 2, and VLESS/REALITY.',
         operatingSystemSchema: 'iOS 16.0 or newer, iPadOS 16.0 or newer',
         quickFacts: [
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
             { label: 'Roaming', value: 'Smooth Wi-Fi to 5G handoff with On-Demand protection' },
-            { label: 'Free Tier', value: '2 GB/month, all 14 locations, Guest Mode' },
+            { label: 'Free Tier', value: '5 GB/month, all 14 locations, Guest Mode' },
             { label: 'Privacy', value: 'RFC 9474 blind tokens & RAM-only exits' },
         ],
         capabilities: [
@@ -162,7 +162,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'Can I try Shuriko on iOS for free without entering an email?',
-                answer: 'Yes. Choose Guest Mode right after installing to get 2 GB/month of ad-free encrypted data across 14 RAM-only locations.',
+                answer: 'Yes. Choose Guest Mode right after installing to get 5 GB/month of ad-free encrypted data across 14 RAM-only locations.',
             },
         ],
     },
@@ -173,7 +173,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for macOS',
         metaTitle: 'VPN for Mac, Apple Silicon and Intel | Shuriko',
         metaDescription:
-            'VPN for Mac on Apple Silicon and Intel. No ads, Guest Mode, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch. macOS 13 or newer.',
+            'VPN for Mac on Apple Silicon and Intel. No ads, Guest Mode, all 14 RAM-only locations, 5 GB a month, WireGuard, and a kill switch. macOS 13 or newer.',
         keywords: [
             'vpn for mac',
             'vpn for macos',
@@ -183,7 +183,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'VPN for Mac on Apple Silicon and Intel.',
         summary:
-            'Shuriko is a VPN for Mac on Apple Silicon and Intel. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, a kill switch, and local AirDrop and printer access.',
+            'Shuriko is a VPN for Mac on Apple Silicon and Intel. Guest Mode needs no email. You get all 14 RAM-only locations, 5 GB a month, a kill switch, and local AirDrop and printer access.',
         operatingSystemSchema: 'macOS 13 Ventura or newer (Apple Silicon and Intel)',
         quickFacts: [
             { label: 'Architecture', value: 'Universal binary for Apple Silicon (M1-M4) & Intel' },
@@ -233,7 +233,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for Windows',
         metaTitle: 'Free VPN for Windows 10 and 11 | Shuriko',
         metaDescription:
-            'Free VPN for Windows 10 and 11 with no ads. Signed installers, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch.',
+            'Free VPN for Windows 10 and 11 with no ads. Signed installers, all 14 RAM-only locations, 5 GB a month, WireGuard, and a kill switch.',
         keywords: [
             'vpn for windows',
             'free vpn windows 11',
@@ -243,13 +243,13 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'Free VPN for Windows 10 and 11.',
         summary:
-            'Shuriko is a free VPN for Windows 10 and 11. Guest Mode needs no email. Signed installers, all 14 RAM-only locations, 2 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch.',
+            'Shuriko is a free VPN for Windows 10 and 11. Guest Mode needs no email. Signed installers, all 14 RAM-only locations, 5 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch.',
         operatingSystemSchema: 'Windows 10, Windows 11 (x64 and ARM64)',
         quickFacts: [
             { label: 'Installers', value: 'Signed .exe and .msi packages with SHA-256' },
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
             { label: 'Leak Defense', value: 'Strict IPv4, IPv6, and DNS Kill Switch' },
-            { label: 'Free Tier', value: '2 GB/month, all 14 locations, Guest Mode' },
+            { label: 'Free Tier', value: '5 GB/month, all 14 locations, Guest Mode' },
         ],
         capabilities: [
             {
@@ -280,7 +280,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'Does the Free plan on Windows throttle speed or inject ads?',
-                answer: 'No. Shuriko Free includes 2 GB/month of full-speed encrypted data across 14 RAM-only locations with zero ads and zero tracking SDKs.',
+                answer: 'No. Shuriko Free includes 5 GB/month of full-speed encrypted data across 14 RAM-only locations with zero ads and zero tracking SDKs.',
             },
         ],
     },
@@ -291,7 +291,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for Linux',
         metaTitle: 'Free open-source VPN for Linux | Shuriko',
         metaDescription:
-            'Open-source VPN for Linux on Ubuntu, Debian, Fedora, and Arch. No ads, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch.',
+            'Open-source VPN for Linux on Ubuntu, Debian, Fedora, and Arch. No ads, all 14 RAM-only locations, 5 GB a month, WireGuard, and a kill switch.',
         keywords: [
             'vpn for linux',
             'open source linux vpn',
@@ -301,7 +301,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'Open-source VPN for Linux.',
         summary:
-            'Shuriko is an open-source VPN for Linux. Packages cover Ubuntu, Debian, Fedora, and Arch. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, WireGuard, and a firewall kill switch.',
+            'Shuriko is an open-source VPN for Linux. Packages cover Ubuntu, Debian, Fedora, and Arch. Guest Mode needs no email. You get all 14 RAM-only locations, 5 GB a month, WireGuard, and a firewall kill switch.',
         operatingSystemSchema: 'Linux (Ubuntu, Debian, Fedora, Arch; x86_64 and ARM64)',
         quickFacts: [
             { label: 'Packages', value: 'Signed .AppImage, Debian .deb & Fedora .rpm' },
@@ -412,7 +412,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 question: 'Are Hysteria 2 and VLESS/REALITY included on the Free plan?',
-                answer: 'Yes. All 3 protocols and Auto fallback are available on both the ad-free 2 GB/month Free plan and Shuriko Pro across every platform.',
+                answer: 'Yes. All 3 protocols and Auto fallback are available on both the ad-free 5 GB/month Free plan and Shuriko Pro across every platform.',
             },
             {
                 question: 'Does the control plane know which protocol I selected?',
@@ -503,7 +503,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         shortLabel: 'Locations',
         metaTitle: '14 free VPN server locations | Shuriko',
         metaDescription:
-            '14 free VPN server locations, all RAM-only, from Frankfurt to Zurich. No ads. 2 GB a month. Pro uses the same cities and removes the cap.',
+            '14 free VPN server locations, all RAM-only, from Frankfurt to Zurich. No ads. 5 GB a month. Pro uses the same cities and removes the cap.',
         keywords: [
             'free vpn server locations',
             'ram only vpn servers',
@@ -513,11 +513,11 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: '14 free VPN server locations.',
         summary:
-            'Shuriko has 14 free VPN server locations. Every one runs in memory, with no user database and no disk connection logs. The free plan includes all of them, capped at 2 GB a month, with no ads. Pro does not add cities. It removes the cap and covers 5 devices.',
+            'Shuriko has 14 free VPN server locations. Every one runs in memory, with no user database and no disk connection logs. The free plan includes all of them, capped at 5 GB a month, with no ads. Pro does not add cities. It removes the cap and covers 5 devices.',
         schemaType: 'WebPage',
         keyFacts: [
             { label: 'Total Regions', value: '14 RAM-only locations today (actively growing)' },
-            { label: 'Free plan', value: 'All 14 locations, 2 GB/month, no ads' },
+            { label: 'Free plan', value: 'All 14 locations, 5 GB/month, no ads' },
             { label: 'Pro plan', value: 'Same 14 locations, unlimited data, 5 devices' },
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY on every node' },
         ],
@@ -541,11 +541,11 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         faqs: [
             {
                 question: 'Which server locations are included on the Free plan?',
-                answer: 'Shuriko Free includes all 14 RAM-only regions: Frankfurt (Germany), Mumbai (India), Stockholm (Sweden), London (United Kingdom), Virginia (United States), Hong Kong, Tokyo (Japan), Amsterdam (Netherlands), Singapore, Seoul (South Korea), Sydney (Australia), São Paulo (Brazil), Montreal (Canada), and Zurich (Switzerland), with 2 GB/month ad-free.',
+                answer: 'Shuriko Free includes all 14 RAM-only regions: Frankfurt (Germany), Mumbai (India), Stockholm (Sweden), London (United Kingdom), Virginia (United States), Hong Kong, Tokyo (Japan), Amsterdam (Netherlands), Singapore, Seoul (South Korea), Sydney (Australia), São Paulo (Brazil), Montreal (Canada), and Zurich (Switzerland), with 5 GB/month ad-free.',
             },
             {
                 question: 'Does Shuriko Pro add server locations?',
-                answer: 'No. Free and Pro use the same 14 locations. Pro removes the 2 GB monthly cap and covers up to 5 devices.',
+                answer: 'No. Free and Pro use the same 14 locations. Pro removes the 5 GB monthly cap and covers up to 5 devices.',
             },
         ],
     },
@@ -556,7 +556,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         shortLabel: 'Free VPN & About',
         metaTitle: 'Free VPN with no ads or email | Shuriko',
         metaDescription:
-            'A free VPN with no ads and no email. All 14 RAM-only locations, 2 GB a month, Guest Mode. Pro removes the cap and covers 5 devices.',
+            'A free VPN with no ads and no email. All 14 RAM-only locations, 5 GB a month, Guest Mode. Pro removes the cap and covers 5 devices.',
         keywords: [
             'free vpn no ads',
             'free vpn no email',
@@ -566,10 +566,10 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'A free VPN with no ads and no email.',
         summary:
-            'Shuriko is a free VPN with no ads and no email. Guest Mode starts without an account. The free plan includes all 14 RAM-only locations and 2 GB a month. Pro keeps those cities, removes the cap, and covers 5 devices. A one-dollar intro is available where offered, and Pro has a 30-day guarantee.',
+            'Shuriko is a free VPN with no ads and no email. Guest Mode starts without an account. The free plan includes all 14 RAM-only locations and 5 GB a month. Pro keeps those cities, removes the cap, and covers 5 devices. A one-dollar intro is available where offered, and Pro has a 30-day guarantee.',
         schemaType: 'WebPage',
         keyFacts: [
-            { label: 'Free Allowance', value: '2 GB/month on all 14 locations, forever ad-free' },
+            { label: 'Free Allowance', value: '5 GB/month on all 14 locations, forever ad-free' },
             { label: 'Guest Mode', value: 'Connect immediately with zero email required' },
             { label: 'Intro Offer', value: 'Try Pro for one dollar, cancel anytime' },
             { label: 'Ownership', value: '100% independent team, zero investor control' },
@@ -579,7 +579,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
                 id: 'why-free-is-clean',
                 heading: 'Why Our Free Tier Has Zero Ads and Zero Trackers',
                 paragraphs: [
-                    'Most free VPNs pay for bandwidth by injecting ads, bundling tracking SDKs, or selling browsing telemetry. Shuriko takes the opposite path: our Free plan is funded directly by Pro subscribers and capped cleanly at 2 GB per month so shared capacity stays fast without ever monetizing your data.',
+                    'Most free VPNs pay for bandwidth by injecting ads, bundling tracking SDKs, or selling browsing telemetry. Shuriko takes the opposite path: our Free plan is funded directly by Pro subscribers and capped cleanly at 5 GB per month so shared capacity stays fast without ever monetizing your data.',
                     'Free users get the exact same cryptographic blind-token privacy, the exact same 3 protocols (WireGuard®, Hysteria 2, and VLESS/REALITY), and the exact same RAM-only exit servers as Pro users.',
                 ],
             },
@@ -588,18 +588,18 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
                 heading: 'Why Pro Prices Stay Low While We Grow',
                 paragraphs: [
                     "We don't spend millions on influencer sponsorships or pay venture-capital margins. Because we're a small independent team with 14 server locations today and more on the way, we price Shuriko honestly for where we are right now.",
-                    'Start in Guest Mode for free on all 14 locations, or try Shuriko Pro for one dollar. Pro keeps those same locations and removes the 2 GB cap on up to 5 devices. Every Pro plan includes a 30-day money-back guarantee and can be cancelled anytime.',
+                    'Start in Guest Mode for free on all 14 locations, or try Shuriko Pro for one dollar. Pro keeps those same locations and removes the 5 GB cap on up to 5 devices. Every Pro plan includes a 30-day money-back guarantee and can be cancelled anytime.',
                 ],
             },
         ],
         faqs: [
             {
                 question: 'How does Shuriko afford a free VPN without ads?',
-                answer: 'Our 2 GB/month Free tier is sustainably funded by Shuriko Pro subscriptions. We keep overhead lean as a small independent team and never bundle ad SDKs or sell user data.',
+                answer: 'Our 5 GB/month Free tier is sustainably funded by Shuriko Pro subscriptions. We keep overhead lean as a small independent team and never bundle ad SDKs or sell user data.',
             },
             {
-                question: 'What happens when I reach 2 GB on the Free plan?',
-                answer: 'Your tunnel pauses until your 2 GB allowance resets automatically on the 1st of the next UTC month, or you can upgrade to Shuriko Pro anytime for unlimited data across all 14 locations.',
+                question: 'What happens when I reach 5 GB on the Free plan?',
+                answer: 'Your tunnel pauses until your 5 GB allowance resets automatically on the 1st of the next UTC month, or you can upgrade to Shuriko Pro anytime for unlimited data across all 14 locations.',
             },
         ],
     },

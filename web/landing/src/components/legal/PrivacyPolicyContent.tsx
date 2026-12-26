@@ -198,7 +198,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                 <td className="py-3 px-4">
                                     Current UTC calendar month (
                                     <code className="font-mono text-[13px]">YYYY-MM</code>) and
-                                    aggregate byte count used toward the 2 GB monthly Free Tier
+                                    aggregate byte count used toward the 5 GB monthly Free Tier
                                     allowance (no destinations, timestamps, or server IDs are
                                     stored).
                                 </td>
@@ -212,7 +212,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                     Server-salted HMAC-SHA256 digest of a client-hashed app-scoped
                                     device identifier (present on Guest accounts only; cleared on
                                     upgrade). Raw Android ID never leaves the device. Used solely to
-                                    enforce the 2 GB monthly Free Tier allowance across Guest
+                                    enforce the 5 GB monthly Free Tier allowance across Guest
                                     reinstalls without logging any traffic.
                                 </td>
                                 <td className="py-3 px-4">
@@ -399,7 +399,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                     tokbudget:&#123;month&#125;:*
                                 </td>
                                 <td className="py-3 px-4">
-                                    Monthly Free Tier blind-token issuance counter enforcing the 2
+                                    Monthly Free Tier blind-token issuance counter enforcing the 5
                                     GB cap without session logs
                                 </td>
                                 <td className="py-3 px-4">Auto-expires after the UTC month</td>
@@ -424,7 +424,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     <span className="font-display text-xl font-bold text-text-muted tabular-nums">
                         06
                     </span>
-                    <h2 className="display-3">Free Tier &amp; 2 GB Monthly Allowance (Zero Ads)</h2>
+                    <h2 className="display-3">Free Tier &amp; 5 GB Monthly Allowance (Zero Ads)</h2>
                 </div>
                 <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     The Free Tier is completely{' '}
@@ -434,14 +434,14 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                 </p>
                 <ul className="m-0 pl-5 max-w-[74ch] flex flex-col gap-3 text-base leading-relaxed text-text-secondary">
                     <li>
-                        <strong className="text-text-primary">2 GB Monthly Allowance:</strong> Free
-                        accounts receive <strong>2 GB (2,147,483,648 bytes)</strong> of full-speed
+                        <strong className="text-text-primary">5 GB Monthly Allowance:</strong> Free
+                        accounts receive <strong>5 GB (5,368,709,120 bytes)</strong> of full-speed
                         encrypted VPN data per UTC calendar month on designated Free Tier exit
                         nodes. No speed throttling is applied while allowance remains.
                     </li>
                     <li>
                         <strong className="text-text-primary">Hard Cap &amp; Monthly Reset:</strong>{' '}
-                        When the 2 GB monthly allowance is reached, the tunnel disconnects
+                        When the 5 GB monthly allowance is reached, the tunnel disconnects
                         immediately and offers an in-app option to upgrade to {appName} Pro for
                         unlimited data, or you may wait until the allowance automatically resets on
                         the 1st of the next UTC month.
@@ -670,7 +670,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         If you used Guest Mode, deleting your account does not delete the device
                         usage record (<code className="font-mono text-[13px]">device_quotas</code>).
                         It holds a salted hash of your device identifier, the month, and the total
-                        free data used in that month, and it keeps the 2 GB monthly allowance from
+                        free data used in that month, and it keeps the 5 GB monthly allowance from
                         restarting after a deletion. It has no email address. It is no longer used
                         when the UTC month ends, and we remove past months in periodic cleanups.
                     </li>

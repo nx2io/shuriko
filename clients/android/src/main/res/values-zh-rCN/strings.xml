@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_free_tier_hint">轻触连接 · 每月免费 2 GB，零广告</string>
+    <string name="connect_free_tier_hint">轻触连接 · 每月免费 5 GB，零广告</string>
     <string name="connect_reconnect_remaining_hint">轻触重新连接 · 会话时间有效</string>
     <string name="cd_open_settings">打开设置</string>
     <string name="cd_navigate_back">返回</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">隐私政策</string>
     <string name="legal_privacy_policy_desc">零活动日志架构、Android VpnService 披露及数据保留说明</string>
     <string name="legal_terms_of_use">使用条款</string>
-    <string name="legal_terms_of_use_desc">每月 2 GB 免费流量、Pro 订阅条款及可接受使用规范</string>
+    <string name="legal_terms_of_use_desc">每月 5 GB 免费流量、Pro 订阅条款及可接受使用规范</string>
     <string name="legal_data_safety">数据安全与权限</string>
     <string name="legal_data_safety_desc">Google Play 数据安全披露与 Android 清单权限审计</string>
     <string name="legal_web_deletion">网页端账户删除门户</string>
@@ -367,7 +367,7 @@
     <string name="settings_battery_warning_title">电池优化已开启</string>
     <string name="settings_battery_warning_desc">后台限制可能导致 VPN 断开</string>
     <string name="settings_battery_warning_action">修复</string>
-    <string name="settings_plan_free_title">免费版 · 每月 2 GB</string>
+    <string name="settings_plan_free_title">免费版 · 每月 5 GB</string>
     <string name="settings_plan_free_subtitle">升级即可享受无限速度与全部节点</string>
     <string name="settings_plan_upgrade_cta">升级</string>
     <string name="settings_plan_pro_title">Shuriko Pro</string>
@@ -396,13 +396,13 @@
     <string name="auth_error_google_account_taken">该 Google 账户已关联到另一个 Shuriko 账户。</string>
     <string name="auth_error_google_timeout">Google 登录在浏览器中完成前已超时，请重试。</string>
     <string name="auth_error_guest_attestation_failed">访客模式需要进行设备验证。请从 Google Play 安装 Shuriko VPN，或使用账户登录。</string>
-    <string name="connect_hint_quota_exceeded">已达 2 GB 免费额度 · 升级 Pro</string>
+    <string name="connect_hint_quota_exceeded">已达 5 GB 免费额度 · 升级 Pro</string>
     <string name="connect_hint_tunnel_stale">连接已中断 · 轻触重新连接</string>
-    <string name="home_troubleshoot_quota_exceeded">您已用完本月 2 GB 免费额度。升级至 Shuriko Pro，即可在所有全球节点享受无限、无广告流量。</string>
+    <string name="home_troubleshoot_quota_exceeded">您已用完本月 5 GB 免费额度。升级至 Shuriko Pro，即可在所有全球节点享受无限、无广告流量。</string>
     <string name="home_msg_issuing_free_token">正在签发匿名会话令牌…</string>
     <string name="home_msg_renewing_session_token">正在续期会话令牌…</string>
     <string name="home_msg_reconnecting">正在重新连接 VPN…</string>
-    <string name="home_msg_quota_exceeded_error">已达每月 2 GB 免费流量上限。升级至 Shuriko Pro 即可享受无限流量。</string>
+    <string name="home_msg_quota_exceeded_error">已达每月 5 GB 免费流量上限。升级至 Shuriko Pro 即可享受无限流量。</string>
     <string name="home_msg_tunnel_stale_error">手机休眠期间 VPN 已断开，轻触即可重新连接。</string>
     <string name="home_quota_usage_label">免费流量 · %1$s / %2$s</string>
     <string name="home_quota_upgrade_tag">升级</string>
@@ -424,9 +424,9 @@
     <string name="settings_upgrade_or_email_divider">或使用邮箱</string>
     <string name="settings_upgrade_google_success">Google 账户已关联 — 您的访客会话现已永久保存。</string>
     <string name="settings_plan_title">订阅方案</string>
-    <string name="settings_plan_free_value">免费 · 每月 2 GB</string>
+    <string name="settings_plan_free_value">免费 · 每月 5 GB</string>
     <string name="settings_plan_pro_value">Pro · 无限</string>
-    <string name="settings_plan_free_desc">无广告的每月 2 GB 额度 · 轻触升级至无限 Pro</string>
+    <string name="settings_plan_free_desc">无广告的每月 5 GB 额度 · 轻触升级至无限 Pro</string>
     <string name="settings_plan_pro_desc">在所有全球 WireGuard 节点享受无限加密流量</string>
     <string name="settings_manage_subscription_title">管理订阅</string>
     <string name="settings_manage_subscription_value">客户中心</string>
@@ -454,8 +454,8 @@
     <string name="pro_msg_rc_not_configured">此版本的 Google Play 结算服务暂时不可用。</string>
     <string name="pro_msg_subscription_verified">订阅已验证 — Shuriko Pro 已生效。</string>
     <string name="pro_msg_subscription_not_found">尚未找到有效的 Shuriko Pro 订阅。</string>
-    <string name="notif_quota_exceeded_title">已达每月 2 GB 免费额度</string>
-    <string name="notif_quota_exceeded_message">您的免费 VPN 隧道已在每月 2 GB 上限处暂停。轻触升级至 Shuriko Pro，享受无限流量。</string>
+    <string name="notif_quota_exceeded_title">已达每月 5 GB 免费额度</string>
+    <string name="notif_quota_exceeded_message">您的免费 VPN 隧道已在每月 5 GB 上限处暂停。轻触升级至 Shuriko Pro，享受无限流量。</string>
     <string name="settings_sync_account_title">创建账户 / 跨设备同步</string>
     <string name="settings_sync_account_value">可选</string>
     <string name="settings_sync_account_desc">关联邮箱或 Google 账户以跨设备同步</string>
@@ -556,7 +556,7 @@
     <string name="onboarding_paywall_terms_direct_monthly">今日按每月 %1$s 计费。每月自动续订；可随时在 Google Play 中取消。</string>
     <string name="onboarding_paywall_restore">恢复购买</string>
     <string name="onboarding_paywall_restore_short">恢复</string>
-    <string name="onboarding_paywall_dismiss_free">继续使用免费版（每月 2 GB）</string>
+    <string name="onboarding_paywall_dismiss_free">继续使用免费版（每月 5 GB）</string>
     <string name="onboarding_paywall_loading">正在从 Google Play 加载方案…</string>
     <string name="onboarding_paywall_error_title">无法加载订阅方案</string>
     <string name="onboarding_paywall_error_body">请检查网络连接或 Google Play 账户，然后轻触“重试”。您也可以恢复已有购买。</string>

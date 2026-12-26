@@ -13,8 +13,8 @@ import { createTestNode, jsonRequest, tokenBody } from '../../backend/node-agent
 
 const RUN_E2E = process.env.SHURIKO_RUN_E2E === '1';
 
-describe.skipIf(!RUN_E2E)('e2e: free-tier limits, 2 GiB cap, and Pro upgrade', () => {
-    test('enforces 16 MiB node session cap, blocks grant at 2 GiB cap, and unlocks unlimited paid access after upgrade', async () => {
+describe.skipIf(!RUN_E2E)('e2e: free-tier limits, 5 GiB cap, and Pro upgrade', () => {
+    test('enforces 16 MiB node session cap, blocks grant at 5 GiB cap, and unlocks unlimited paid access after upgrade', async () => {
         const api = await createTestApi({
             env: {
                 ADS_ENABLED: 'true',
@@ -104,11 +104,11 @@ describe.skipIf(!RUN_E2E)('e2e: free-tier limits, 2 GiB cap, and Pro upgrade', (
         await node.sweep();
         expect(driver.installed.has(clientWg.publicKey)).toBe(false);
 
-        // 4. Report 2 GiB monthly usage -> next grant is blocked with 403 quota_exceeded
-        const twoGiB = 2 * 1024 * 1024 * 1024;
+        // 4. Report 5 GiB monthly usage -> next grant is blocked with 403 quota_exceeded
+        const fiveGiB = 5 * 1024 * 1024 * 1024;
         const quotaRes = await call(api.app, 'POST', '/v1/quota/report', {
             token,
-            body: { deltaBytes: twoGiB },
+            body: { deltaBytes: fiveGiB },
         });
         expect(quotaRes.status).toBe(200);
         expect(((await quotaRes.json()) as { exceeded: boolean }).exceeded).toBe(true);

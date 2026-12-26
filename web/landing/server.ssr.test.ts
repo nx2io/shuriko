@@ -91,7 +91,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         );
         expect(html).toContain('<title>Free VPN with no ads or account | Shuriko</title>');
         expect(html).toContain(
-            '<meta name="description" content="Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices." />',
+            '<meta name="description" content="Free VPN with no ads and no account. All 14 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices." />',
         );
         expect(html).toContain('name="keywords"');
         expect(html).toContain('free vpn no ads');
@@ -382,7 +382,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(termsRes.status).toBe(200);
                 const termsHtml = await termsRes.text();
                 expect(termsHtml).toContain('Terms of Use &amp; Acceptable Use Policy');
-                expect(termsHtml).toContain('2 GB Monthly Allowance');
+                expect(termsHtml).toContain('5 GB Monthly Allowance');
                 expect(termsHtml).toContain('netsec@shuriko.cc');
 
                 const delRes = await fetch(`${baseUrl}/delete-account`);
@@ -414,7 +414,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         const catalog = {
             available: true,
             discountPercent: 40,
-            freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+            freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
             plans: [
                 {
                     id: 'price_monthly_live',

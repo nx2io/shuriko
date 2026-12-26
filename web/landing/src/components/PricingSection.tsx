@@ -77,7 +77,7 @@ export function PricingSection({ pricing: initialPricing, allowanceLabel }: Pric
     const allowance =
         quotaBytes && quotaBytes > 0
             ? formatDataAllowance(quotaBytes)
-            : (allowanceLabel ?? '2 GB / month');
+            : (allowanceLabel ?? '5 GB / month');
     const freePoints = [
         `${allowance.replace(' / month', ' a month')} of data`,
         'Guest Mode, no email needed',

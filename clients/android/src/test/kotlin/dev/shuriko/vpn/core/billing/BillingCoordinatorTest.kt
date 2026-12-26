@@ -48,7 +48,7 @@ class BillingCoordinatorTest {
                     }
                 """.trimIndent()
                 "/v1/quota/report" -> 200 to """
-                    {"month": "2026-04", "usedBytes": 1042, "limitBytes": 2147483648, "exceeded": false, "resetsAtMs": 1777593600000}
+                    {"month": "2026-04", "usedBytes": 1042, "limitBytes": 5368709120, "exceeded": false, "resetsAtMs": 1777593600000}
                 """.trimIndent()
                 "/v1/billing/dev" -> 200 to """{"plan": "paid"}"""
                 else -> 404 to "{}"

@@ -286,7 +286,7 @@ describe('billing.controller', () => {
       available: false,
       plans: [],
       discountPercent: null,
-      freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+      freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
     })
 
     const withPlans = await createTestApi({

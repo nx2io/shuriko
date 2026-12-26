@@ -323,7 +323,7 @@ ${baseStyles(W, H)}
         <h1 class="headline">Turn on real<br />privacy in<br /><span class="crimson">one tap</span></h1>
         <p class="kicker">WireGuard&#xAE; &middot; RFC 9474 Blind Tokens &middot; Zero Logs</p>
         <div class="pill-row">
-            <span class="tag-pill"><span class="tag-dot"></span>2 GB/mo Free</span>
+            <span class="tag-pill"><span class="tag-dot"></span>5 GB/mo Free</span>
             <span class="tag-pill"><span class="tag-dot red"></span>Zero Ads</span>
             <span class="tag-pill"><span class="tag-dot red"></span>Open Source</span>
         </div>

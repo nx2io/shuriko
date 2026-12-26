@@ -121,7 +121,7 @@ class DesktopAuthApiTest {
             srv.handle("/v1/quota/report") { exchange ->
                 val reqBody = exchange.requestBody.bufferedReader().readText()
                 recordedCalls += "POST /v1/quota/report:$reqBody"
-                200 to """{"month":"2026-10","usedBytes":500000,"limitBytes":2147483648,"remainingBytes":2146983648,"resetsAt":1800000000000,"exceeded":false,"unlimited":false}"""
+                200 to """{"month":"2026-10","usedBytes":500000,"limitBytes":5368709120,"remainingBytes":5368209120,"resetsAt":1800000000000,"exceeded":false,"unlimited":false}"""
             }
             srv.handle("/v1/sessions") { exchange ->
                 val reqBody = exchange.requestBody.bufferedReader().readText()

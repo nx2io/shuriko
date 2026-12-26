@@ -19,7 +19,7 @@ class StripeBillingTest {
                     {
                       "available": true,
                       "discountPercent": 50,
-                      "freeMonthlyQuotaBytes": 2147483648,
+                      "freeMonthlyQuotaBytes": 5368709120,
                       "plans": [
                         {"id": "m1", "interval": "month", "unitAmount": 999, "currency": "usd", "formattedPrice": "$9.99"},
                         {"id": "y1", "interval": "year", "unitAmount": 5999, "currency": "usd", "formattedPrice": "$59.99"}
@@ -66,8 +66,8 @@ class StripeBillingTest {
     fun fetchesAndReportsQuotaDeltas() {
         FakeControlApiServer { req ->
             when (req.path) {
-                "/v1/quota" -> 200 to """{"month":"2026-04","usedBytes":500,"limitBytes":2147483648,"exceeded":false,"resetsAtMs":1777593600000}"""
-                "/v1/quota/report" -> 200 to """{"month":"2026-04","usedBytes":1500,"limitBytes":2147483648,"exceeded":false,"resetsAtMs":1777593600000}"""
+                "/v1/quota" -> 200 to """{"month":"2026-04","usedBytes":500,"limitBytes":5368709120,"exceeded":false,"resetsAtMs":1777593600000}"""
+                "/v1/quota/report" -> 200 to """{"month":"2026-04","usedBytes":1500,"limitBytes":5368709120,"exceeded":false,"resetsAtMs":1777593600000}"""
                 else -> 404 to "{}"
             }
         }.use { server ->

@@ -550,7 +550,7 @@ export function renderNodeEnv(config: GeneratedNodeConfig): string {
       '# --- Optional Advanced Defaults ---',
       '# INTERNAL_AGENT_PORT=3002',
       '# NODE_BIND_HOST=127.0.0.1',
-      '# FREE_PEER_MAX_BYTES=2147483648',
+      '# FREE_PEER_MAX_BYTES=5368709120',
       '# PEER_IDLE_MS=180000',
       '# WG_INTERFACE=wg0',
       '# WG_ADDRESS=10.8.0.1/16',

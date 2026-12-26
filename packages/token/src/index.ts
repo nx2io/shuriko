@@ -15,6 +15,7 @@ export {
   encodeInfo,
   FREE_16M_MAX_BYTES,
   FREE_256M_MAX_BYTES,
+  FREE_TOKEN_BUDGET_BASE_QUOTA_BYTES,
   type FreeTierV2,
   isFreeTier,
   isLegacyV1Allowed,

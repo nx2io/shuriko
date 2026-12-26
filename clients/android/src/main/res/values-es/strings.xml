@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_free_tier_hint">Toca para conectar · 2 GB/mes gratis, cero anuncios</string>
+    <string name="connect_free_tier_hint">Toca para conectar · 5 GB/mes gratis, cero anuncios</string>
     <string name="connect_reconnect_remaining_hint">Toca para reconectar · tiempo de sesión activo</string>
     <string name="cd_open_settings">Abrir ajustes</string>
     <string name="cd_navigate_back">Volver atrás</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">Política de Privacidad</string>
     <string name="legal_privacy_policy_desc">Arquitectura sin registros de actividad, declaración de Android VpnService y retención de datos</string>
     <string name="legal_terms_of_use">Términos de Uso</string>
-    <string name="legal_terms_of_use_desc">Cuota gratuita de 2 GB/mes, suscripciones Pro y Uso Aceptable</string>
+    <string name="legal_terms_of_use_desc">Cuota gratuita de 5 GB/mes, suscripciones Pro y Uso Aceptable</string>
     <string name="legal_data_safety">Seguridad de Datos y Permisos</string>
     <string name="legal_data_safety_desc">Declaraciones de Seguridad de Datos de Google Play y auditoría de permisos de Android</string>
     <string name="legal_web_deletion">Portal Web de Eliminación de Cuenta</string>
@@ -367,7 +367,7 @@
     <string name="settings_battery_warning_title">Optimización de batería activa</string>
     <string name="settings_battery_warning_desc">Los límites en segundo plano pueden cortar tu VPN</string>
     <string name="settings_battery_warning_action">Corregir</string>
-    <string name="settings_plan_free_title">Plan Gratuito · 2 GB/mes</string>
+    <string name="settings_plan_free_title">Plan Gratuito · 5 GB/mes</string>
     <string name="settings_plan_free_subtitle">Mejora tu plan para velocidad y ubicaciones ilimitadas</string>
     <string name="settings_plan_upgrade_cta">Mejorar plan</string>
     <string name="settings_plan_pro_title">Shuriko Pro</string>
@@ -396,13 +396,13 @@
     <string name="auth_error_google_account_taken">Esta cuenta de Google ya está vinculada a otra cuenta de Shuriko.</string>
     <string name="auth_error_google_timeout">El inicio de sesión con Google agotó el tiempo de espera antes de completarse en tu navegador. Inténtalo de nuevo.</string>
     <string name="auth_error_guest_attestation_failed">Se requiere la verificación del dispositivo para el Modo Invitado. Instala Shuriko VPN desde Google Play o inicia sesión con una cuenta.</string>
-    <string name="connect_hint_quota_exceeded">límite gratuito de 2 GB alcanzado · mejora a Pro</string>
+    <string name="connect_hint_quota_exceeded">límite gratuito de 5 GB alcanzado · mejora a Pro</string>
     <string name="connect_hint_tunnel_stale">conexión interrumpida · toca para reconectar</string>
-    <string name="home_troubleshoot_quota_exceeded">Has agotado tu asignación gratuita mensual de 2 GB. Mejora a Shuriko Pro para datos ilimitados sin anuncios en todos los nodos globales.</string>
+    <string name="home_troubleshoot_quota_exceeded">Has agotado tu asignación gratuita mensual de 5 GB. Mejora a Shuriko Pro para datos ilimitados sin anuncios en todos los nodos globales.</string>
     <string name="home_msg_issuing_free_token">Emitiendo token de sesión anónimo…</string>
     <string name="home_msg_renewing_session_token">Renovando token de sesión…</string>
     <string name="home_msg_reconnecting">Reconectando VPN…</string>
-    <string name="home_msg_quota_exceeded_error">Límite mensual de 2 GB gratuitos alcanzado. Mejora a Shuriko Pro para tráfico ilimitado.</string>
+    <string name="home_msg_quota_exceeded_error">Límite mensual de 5 GB gratuitos alcanzado. Mejora a Shuriko Pro para tráfico ilimitado.</string>
     <string name="home_msg_tunnel_stale_error">La VPN se desconectó mientras el teléfono estaba en reposo. Toca para reconectar.</string>
     <string name="home_quota_usage_label">Datos gratis · %1$s / %2$s</string>
     <string name="home_quota_upgrade_tag">Mejorar</string>
@@ -424,9 +424,9 @@
     <string name="settings_upgrade_or_email_divider">O USA CORREO</string>
     <string name="settings_upgrade_google_success">Cuenta de Google vinculada — tu sesión de invitado ahora está guardada permanentemente.</string>
     <string name="settings_plan_title">Plan de Suscripción</string>
-    <string name="settings_plan_free_value">Gratis · 2 GB/mes</string>
+    <string name="settings_plan_free_value">Gratis · 5 GB/mes</string>
     <string name="settings_plan_pro_value">Pro · Ilimitado</string>
-    <string name="settings_plan_free_desc">Asignación mensual de 2 GB sin anuncios · toca para mejorar a Pro ilimitado</string>
+    <string name="settings_plan_free_desc">Asignación mensual de 5 GB sin anuncios · toca para mejorar a Pro ilimitado</string>
     <string name="settings_plan_pro_desc">Tráfico cifrado ilimitado en todos los nodos globales de WireGuard</string>
     <string name="settings_manage_subscription_title">Gestionar Suscripción</string>
     <string name="settings_manage_subscription_value">Centro de Clientes</string>
@@ -454,8 +454,8 @@
     <string name="pro_msg_rc_not_configured">La facturación de Google Play no está disponible temporalmente en esta compilación.</string>
     <string name="pro_msg_subscription_verified">Suscripción verificada — Shuriko Pro está activo.</string>
     <string name="pro_msg_subscription_not_found">Aún no se encontró ninguna suscripción activa a Shuriko Pro.</string>
-    <string name="notif_quota_exceeded_title">Límite Gratuito Mensual de 2 GB Alcanzado</string>
-    <string name="notif_quota_exceeded_message">Tu túnel VPN gratuito se ha pausado al alcanzar el tope mensual de 2 GB. Toca para mejorar a Shuriko Pro y obtener tráfico ilimitado.</string>
+    <string name="notif_quota_exceeded_title">Límite Gratuito Mensual de 5 GB Alcanzado</string>
+    <string name="notif_quota_exceeded_message">Tu túnel VPN gratuito se ha pausado al alcanzar el tope mensual de 5 GB. Toca para mejorar a Shuriko Pro y obtener tráfico ilimitado.</string>
     <string name="settings_sync_account_title">Crear cuenta / sincronizar entre dispositivos</string>
     <string name="settings_sync_account_value">Opcional</string>
     <string name="settings_sync_account_desc">Vincula correo o Google para sincronizar entre dispositivos</string>
@@ -556,7 +556,7 @@
     <string name="onboarding_paywall_terms_direct_monthly">%1$s/mes facturado hoy. Se renueva automáticamente cada mes; cancela cuando quieras en Google Play.</string>
     <string name="onboarding_paywall_restore">Restaurar Compras</string>
     <string name="onboarding_paywall_restore_short">Restaurar</string>
-    <string name="onboarding_paywall_dismiss_free">Continuar con Plan Gratuito (2 GB/mes)</string>
+    <string name="onboarding_paywall_dismiss_free">Continuar con Plan Gratuito (5 GB/mes)</string>
     <string name="onboarding_paywall_loading">Cargando planes desde Google Play…</string>
     <string name="onboarding_paywall_error_title">No se pudieron cargar los planes de suscripción</string>
     <string name="onboarding_paywall_error_body">Comprueba tu conexión a internet o tu cuenta de Google Play y toca Reintentar. También puedes restaurar una compra existente.</string>

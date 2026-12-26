@@ -17,7 +17,7 @@ class StripeCheckoutClientTest {
         assertEquals("https://checkout.stripe.com/c/pay/cs_test_123", session?.checkoutUrl)
 
         val status = StripeBillingParser.parseEntitlementStatus(
-            """{"plan":"free","accessExpiresAt":null,"quota":{"month":"2026-10","usedBytes":1073741824,"limitBytes":2147483648,"remainingBytes":1073741824,"resetsAt":1793491200000,"exceeded":false}}""",
+            """{"plan":"free","accessExpiresAt":null,"quota":{"month":"2026-10","usedBytes":1073741824,"limitBytes":5368709120,"remainingBytes":4294967296,"resetsAt":1793491200000,"exceeded":false}}""",
         )
         assertEquals(false, status?.isPaid)
         assertEquals("2026-10", status?.quota?.month)
@@ -25,7 +25,7 @@ class StripeCheckoutClientTest {
         assertEquals(false, status?.quota?.exceeded)
 
         val catalog = StripeBillingParser.parseBillingPlans(
-            """{"available":true,"discountPercent":40,"freeMonthlyQuotaBytes":2147483648,"plans":[{"id":"price_m","interval":"month","unitAmount":500,"currency":"usd","formattedPrice":"$5.00"},{"id":"price_y","interval":"year","unitAmount":3600,"currency":"usd","formattedPrice":"$36.00","equivalentMonthlyFormatted":"$3.00"}]}""",
+            """{"available":true,"discountPercent":40,"freeMonthlyQuotaBytes":5368709120,"plans":[{"id":"price_m","interval":"month","unitAmount":500,"currency":"usd","formattedPrice":"$5.00"},{"id":"price_y","interval":"year","unitAmount":3600,"currency":"usd","formattedPrice":"$36.00","equivalentMonthlyFormatted":"$3.00"}]}""",
         )
         assertTrue(catalog.available)
         assertEquals(40, catalog.discountPercent)

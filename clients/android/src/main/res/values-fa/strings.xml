@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_free_tier_hint">برای اتصال ضربه بزنید · ۲ گیگابایت رایگان ماهانه، بدون تبلیغات</string>
+    <string name="connect_free_tier_hint">برای اتصال ضربه بزنید · ۵ گیگابایت رایگان ماهانه، بدون تبلیغات</string>
     <string name="connect_reconnect_remaining_hint">برای اتصال مجدد ضربه بزنید · زمان نشست فعال است</string>
     <string name="cd_open_settings">باز کردن تنظیمات</string>
     <string name="cd_navigate_back">بازگشت</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">سیاست حریم خصوصی</string>
     <string name="legal_privacy_policy_desc">معماری بدون ثبت فعالیت، شفاف‌سازی Android VpnService و نگهداری داده‌ها</string>
     <string name="legal_terms_of_use">شرایط استفاده</string>
-    <string name="legal_terms_of_use_desc">سهمیه رایگان ۲ گیگابایت ماهانه، اشتراک‌های Pro و استفاده مجاز</string>
+    <string name="legal_terms_of_use_desc">سهمیه رایگان ۵ گیگابایت ماهانه، اشتراک‌های Pro و استفاده مجاز</string>
     <string name="legal_data_safety">ایمنی داده‌ها و مجوزها</string>
     <string name="legal_data_safety_desc">شفاف‌سازی ایمنی داده‌های Google Play و بررسی مجوزهای مانیفست اندروید</string>
     <string name="legal_web_deletion">پورتال وب حذف حساب</string>
@@ -367,7 +367,7 @@
     <string name="settings_battery_warning_title">بهینه‌سازی باتری فعال است</string>
     <string name="settings_battery_warning_desc">محدودیت‌های پس‌زمینه ممکن است اتصال VPN شما را قطع کند</string>
     <string name="settings_battery_warning_action">اصلاح</string>
-    <string name="settings_plan_free_title">طرح رایگان · ۲ گیگابایت در ماه</string>
+    <string name="settings_plan_free_title">طرح رایگان · ۵ گیگابایت در ماه</string>
     <string name="settings_plan_free_subtitle">برای سرعت و مکان‌های نامحدود ارتقا دهید</string>
     <string name="settings_plan_upgrade_cta">ارتقا</string>
     <string name="settings_plan_pro_title">Shuriko Pro</string>
@@ -396,13 +396,13 @@
     <string name="auth_error_google_account_taken">این حساب Google قبلاً به حساب Shuriko دیگری پیوند داده شده است.</string>
     <string name="auth_error_google_timeout">زمان ورود با Google پیش از تکمیل در مرورگر شما به پایان رسید. لطفاً دوباره تلاش کنید.</string>
     <string name="auth_error_guest_attestation_failed">برای حالت مهمان، تأیید دستگاه الزامی است. لطفاً Shuriko VPN را از Google Play نصب کنید یا با یک حساب وارد شوید.</string>
-    <string name="connect_hint_quota_exceeded">سقف ۲ گیگابایت رایگان پر شد · به Pro ارتقا دهید</string>
+    <string name="connect_hint_quota_exceeded">سقف ۵ گیگابایت رایگان پر شد · به Pro ارتقا دهید</string>
     <string name="connect_hint_tunnel_stale">اتصال قطع شد · برای اتصال مجدد ضربه بزنید</string>
-    <string name="home_troubleshoot_quota_exceeded">سهمیه رایگان ۲ گیگابایتی ماهانه شما به پایان رسیده است. برای داده نامحدود و بدون تبلیغ در همه گره‌های جهانی به Shuriko Pro ارتقا دهید.</string>
+    <string name="home_troubleshoot_quota_exceeded">سهمیه رایگان ۵ گیگابایتی ماهانه شما به پایان رسیده است. برای داده نامحدود و بدون تبلیغ در همه گره‌های جهانی به Shuriko Pro ارتقا دهید.</string>
     <string name="home_msg_issuing_free_token">در حال صدور توکن نشست ناشناس…</string>
     <string name="home_msg_renewing_session_token">در حال تمدید توکن نشست…</string>
     <string name="home_msg_reconnecting">در حال اتصال مجدد VPN…</string>
-    <string name="home_msg_quota_exceeded_error">سقف داده رایگان ۲ گیگابایتی ماهانه پر شد. برای ترافیک نامحدود به Shuriko Pro ارتقا دهید.</string>
+    <string name="home_msg_quota_exceeded_error">سقف داده رایگان ۵ گیگابایتی ماهانه پر شد. برای ترافیک نامحدود به Shuriko Pro ارتقا دهید.</string>
     <string name="home_msg_tunnel_stale_error">اتصال VPN هنگام خواب بودن گوشی قطع شد. برای اتصال مجدد ضربه بزنید.</string>
     <string name="home_quota_usage_label">داده رایگان · %1$s / %2$s</string>
     <string name="home_quota_upgrade_tag">ارتقا</string>
@@ -424,9 +424,9 @@
     <string name="settings_upgrade_or_email_divider">یا از ایمیل استفاده کنید</string>
     <string name="settings_upgrade_google_success">حساب Google پیوند شد — نشست مهمان شما اکنون به‌طور دائمی ذخیره شد.</string>
     <string name="settings_plan_title">طرح اشتراک</string>
-    <string name="settings_plan_free_value">رایگان · ۲ گیگابایت در ماه</string>
+    <string name="settings_plan_free_value">رایگان · ۵ گیگابایت در ماه</string>
     <string name="settings_plan_pro_value">Pro · نامحدود</string>
-    <string name="settings_plan_free_desc">سهمیه ماهانه ۲ گیگابایت بدون تبلیغ · برای ارتقا به Pro نامحدود ضربه بزنید</string>
+    <string name="settings_plan_free_desc">سهمیه ماهانه ۵ گیگابایت بدون تبلیغ · برای ارتقا به Pro نامحدود ضربه بزنید</string>
     <string name="settings_plan_pro_desc">ترافیک رمزنگاری‌شده نامحدود در همه گره‌های WireGuard جهانی</string>
     <string name="settings_manage_subscription_title">مدیریت اشتراک</string>
     <string name="settings_manage_subscription_value">مرکز مشتری</string>
@@ -454,8 +454,8 @@
     <string name="pro_msg_rc_not_configured">صورت‌حساب Google Play موقتاً در این نسخه در دسترس نیست.</string>
     <string name="pro_msg_subscription_verified">اشتراک تأیید شد — Shuriko Pro فعال است.</string>
     <string name="pro_msg_subscription_not_found">هنوز هیچ اشتراک فعال Shuriko Pro یافت نشده است.</string>
-    <string name="notif_quota_exceeded_title">سقف رایگان ۲ گیگابایت ماهانه پر شد</string>
-    <string name="notif_quota_exceeded_message">تونل VPN رایگان شما در سقف ماهانه ۲ گیگابایت متوقف شد. برای ترافیک نامحدود به Shuriko Pro ارتقا دهید.</string>
+    <string name="notif_quota_exceeded_title">سقف رایگان ۵ گیگابایت ماهانه پر شد</string>
+    <string name="notif_quota_exceeded_message">تونل VPN رایگان شما در سقف ماهانه ۵ گیگابایت متوقف شد. برای ترافیک نامحدود به Shuriko Pro ارتقا دهید.</string>
     <string name="settings_sync_account_title">ساخت حساب / همگام‌سازی بین دستگاه‌ها</string>
     <string name="settings_sync_account_value">اختیاری</string>
     <string name="settings_sync_account_desc">ایمیل یا Google را برای همگام‌سازی بین دستگاه‌ها پیوند دهید</string>
@@ -556,7 +556,7 @@
     <string name="onboarding_paywall_terms_direct_monthly">%1$s/ماه، امروز صورت‌حساب می‌شود. تمدید خودکار ماهانه؛ هر زمان در Google Play لغو کنید.</string>
     <string name="onboarding_paywall_restore">بازیابی خریدها</string>
     <string name="onboarding_paywall_restore_short">بازیابی</string>
-    <string name="onboarding_paywall_dismiss_free">ادامه با طرح رایگان (۲ گیگابایت در ماه)</string>
+    <string name="onboarding_paywall_dismiss_free">ادامه با طرح رایگان (۵ گیگابایت در ماه)</string>
     <string name="onboarding_paywall_loading">در حال بارگذاری طرح‌ها از Google Play…</string>
     <string name="onboarding_paywall_error_title">بارگذاری طرح‌های اشتراک ممکن نشد</string>
     <string name="onboarding_paywall_error_body">اتصال اینترنت یا حساب Google Play خود را بررسی کرده و روی «تلاش مجدد» ضربه بزنید. همچنین می‌توانید خرید موجود را بازیابی کنید.</string>

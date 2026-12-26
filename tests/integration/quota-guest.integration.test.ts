@@ -76,7 +76,7 @@ describe.skipIf(!RUN_INTEGRATION)('integration: guest quota persistence & Play I
         expect(guestAfterDelete.account.id).not.toBe(guestResumed.account.id);
         expect(guestAfterDelete.quota?.usedBytes).toBe(oneGiB + halfGiB);
 
-        // 5. Upgrade guest -> email account and push over 2 GiB cap
+        // 5. Upgrade guest -> email account and push over 5 GiB cap
         const upgradedRes = await call(api.app, 'POST', '/v1/accounts/upgrade', {
             token: guestAfterDelete.token,
             headers: { 'x-forwarded-for': '198.51.100.88' },
@@ -94,11 +94,11 @@ describe.skipIf(!RUN_INTEGRATION)('integration: guest quota persistence & Play I
 
         const capReport = await call(api.app, 'POST', '/v1/quota/report', {
             token: upgraded.token,
-            body: { deltaBytes: halfGiB },
+            body: { deltaBytes: 3 * oneGiB + halfGiB },
         });
         expect(capReport.status).toBe(200);
         const capped = (await capReport.json()) as { usedBytes: number; exceeded: boolean };
-        expect(capped.usedBytes).toBe(2 * oneGiB);
+        expect(capped.usedBytes).toBe(5 * oneGiB);
         expect(capped.exceeded).toBe(true);
 
         const blockedGrant = await call(api.app, 'POST', '/v1/tokens/grant', {

@@ -66,11 +66,11 @@ class DesktopBillingApiTest {
             }
             srv.handle("/v1/billing/status") {
                 paths += "/v1/billing/status"
-                200 to """{"plan":"free","accessExpiresAt":null,"billingAccountToken":"bat_1","quota":{"month":"2026-10","usedBytes":1024,"limitBytes":2147483648,"remainingBytes":2147482624,"resetsAt":1800000000000,"exceeded":false}}"""
+                200 to """{"plan":"free","accessExpiresAt":null,"billingAccountToken":"bat_1","quota":{"month":"2026-10","usedBytes":1024,"limitBytes":5368709120,"remainingBytes":5368708096,"resetsAt":1800000000000,"exceeded":false}}"""
             }
             srv.handle("/v1/quota") { ex ->
                 paths += "${ex.requestMethod} ${ex.requestURI.path}"
-                200 to """{"month":"2026-10","usedBytes":4096,"limitBytes":2147483648,"remainingBytes":2147479552,"resetsAt":1800000000000,"exceeded":false}"""
+                200 to """{"month":"2026-10","usedBytes":4096,"limitBytes":5368709120,"remainingBytes":5368705024,"resetsAt":1800000000000,"exceeded":false}"""
             }
             srv.start()
 

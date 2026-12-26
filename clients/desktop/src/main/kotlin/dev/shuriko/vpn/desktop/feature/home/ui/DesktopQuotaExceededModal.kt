@@ -28,7 +28,7 @@ import dev.shuriko.vpn.format.formatQuotaLimitGb
 import dev.shuriko.vpn.format.formatUtcResetDate
 
 /**
- * Quota Exceeded modal shown when the free 2 GB monthly cap is exhausted.
+ * Quota Exceeded modal shown when the free 5 GB monthly cap is exhausted.
  */
 @Composable
 fun DesktopQuotaExceededModal(

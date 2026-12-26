@@ -110,7 +110,7 @@ describe('sessions.controller', () => {
     const deviceHexA = 'a'.repeat(64)
     const deviceHexB = 'b'.repeat(64)
     const oneGiB = 1024 * 1024 * 1024
-    const twoGiB = 2 * oneGiB
+    const fiveGiB = 5 * oneGiB
 
     const guest1 = await createSignedInAccount(local.app, {
       guest: true,
@@ -145,25 +145,25 @@ describe('sessions.controller', () => {
     expect(resumed.quota.usedBytes).toBe(Math.floor(1.5 * oneGiB))
     expect(resumed.quota.exceeded).toBe(false)
 
-    // Hit 2 GiB cap then delete guest account
+    // Hit 5 GiB cap then delete guest account
     const capReport = await call(local.app, 'POST', '/v1/quota/report', {
       token: resumed.token,
       headers: { 'x-client-platform': 'android' },
-      body: { deltaBytes: twoGiB - Math.floor(1.5 * oneGiB) },
+      body: { deltaBytes: fiveGiB - Math.floor(1.5 * oneGiB) },
     })
     expect(((await capReport.json()) as { exceeded: boolean }).exceeded).toBe(true)
     expect(
       (await call(local.app, 'DELETE', '/v1/account', { token: resumed.token, body: {} })).status,
     ).toBe(200)
 
-    // Fresh guest on same device inherits 2 GiB used
+    // Fresh guest on same device inherits 5 GiB used
     const fresh = await createSignedInAccount(local.app, {
       guest: true,
       deviceId: deviceHexA,
       headers: { 'x-client-platform': 'android' },
     })
     expect(fresh.account.id).not.toBe(guest1.account.id)
-    expect(fresh.quota?.usedBytes).toBe(twoGiB)
+    expect(fresh.quota?.usedBytes).toBe(fiveGiB)
     expect(fresh.quota?.exceeded).toBe(true)
 
     // Separate registered account on same device keeps its own 0-byte quota

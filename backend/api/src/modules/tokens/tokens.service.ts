@@ -1,13 +1,13 @@
 import {
   encodeInfo,
   FREE_256M_MAX_BYTES,
+  FREE_TOKEN_BUDGET_BASE_QUOTA_BYTES,
   type FreeTierV2,
   signBlinded,
   type Tier,
   type TokenVersion,
 } from '@vpn/token'
 
-import { DEFAULT_FREE_MONTHLY_QUOTA_BYTES } from '../../config'
 import type { ApiDeps, Signer } from '../../deps'
 import type { Account } from '../../infra/store'
 import { isGuestAccount } from '../../shared/access'
@@ -33,7 +33,7 @@ export function resolveFreeTokenLimits(
   monthlyQuotaBytes: number,
 ): Record<FreeTierV2, number> {
   const free16m = deps.config.free16mMonthlyTokens
-  const extraQuotaBytes = Math.max(0, monthlyQuotaBytes - DEFAULT_FREE_MONTHLY_QUOTA_BYTES)
+  const extraQuotaBytes = Math.max(0, monthlyQuotaBytes - FREE_TOKEN_BUDGET_BASE_QUOTA_BYTES)
   const extraLargeTokens = Math.ceil(extraQuotaBytes / FREE_256M_MAX_BYTES)
   const free256m = deps.config.free256mMonthlyTokens + extraLargeTokens
   return {

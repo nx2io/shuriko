@@ -453,7 +453,7 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                 </td>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">Not deleted</strong> with
-                                    a Guest account. It keeps the 2 GB monthly allowance from
+                                    a Guest account. It keeps the 5 GB monthly allowance from
                                     restarting and has no email address.
                                 </td>
                                 <td className="py-3 px-4">

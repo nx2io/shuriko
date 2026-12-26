@@ -37,11 +37,11 @@ Short-lived operational state (login sessions, single-use blind-signing grants, 
 
 VPN exit nodes keep active WireGuard® peer sessions and spent-token hash tombstones in volatile process RAM only; restarting a node clears them. Each node runs a local Unbound recursive DNS resolver with query logging disabled (`logfile: ""`, `use-syslog: no`). The application suppresses per-request stdout logs on `/v1/tokens/sign` and `/v1/session`, and `backend/node-agent` refuses to start if Firestore, Firebase, Redis, or signing-key credentials are present in its environment.
 
-## Free tier & 2 GB monthly allowance
+## Free tier & 5 GB monthly allowance
 
-- Free accounts receive **2 GB (2,147,483,648 bytes)** of encrypted VPN data per UTC calendar month on designated Free Tier exit nodes, with zero advertising SDKs bundled in the Android client (`ADS_ENABLED=false` by default).
+- Free accounts receive **5 GB (5,368,709,120 bytes)** of encrypted VPN data per UTC calendar month on designated Free Tier exit nodes, with zero advertising SDKs bundled in the Android client (`ADS_ENABLED=false` by default).
 - Clients periodically report aggregate encrypted byte deltas to `POST /v1/quota/report` and flush pending bytes on disconnect/logout.
-- When the 2 GB monthly allowance is reached, the tunnel disconnects until you upgrade to Shuriko Pro or the UTC month rolls over.
+- When the 5 GB monthly allowance is reached, the tunnel disconnects until you upgrade to Shuriko Pro or the UTC month rolls over.
 
 ## Paid tier
 

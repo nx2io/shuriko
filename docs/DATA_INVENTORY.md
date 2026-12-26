@@ -13,7 +13,7 @@ Firestore document `accounts/{randomId}`:
 | `isGuest`             | Whether the account was created via one-tap Guest Mode.                                                                                             |
 | `plan`                | `free` or `paid`. Derived from the latest store expiry that is still in the future.                                                                 |
 | `accessExpiresAt`     | Subscription end, or the current free window.                                                                                                       |
-| `freeQuotaMonth`      | Active UTC calendar month (`YYYY-MM`) for the 2 GB monthly Free Tier allowance.                                                                     |
+| `freeQuotaMonth`      | Active UTC calendar month (`YYYY-MM`) for the 5 GB monthly Free Tier allowance.                                                                     |
 | `freeQuotaUsedBytes`  | Aggregate bytes transferred on the Free Tier during `freeQuotaMonth` (no destination IPs, domains, or server IDs).                                  |
 | `guestDeviceKey`      | Server-salted HMAC-SHA256 digest of a client-hashed app-scoped device identifier (present on Guest accounts only; cleared on upgrade).              |
 | `billingAccountToken` | Opaque UUID passed to RevenueCat, Google Play, and the App Store so renewals match this account without sharing your email. Not a receipt.          |

@@ -153,7 +153,7 @@ without them.
 
 - A **Firebase project** on firebase.google.com with Authentication (email/password),
   Cloud Firestore, App Check, and Remote Config enabled. (Optional Remote Config key
-  `free_monthly_quota_bytes` overrides the default `2147483648` 2 GiB monthly free cap.)
+  `free_monthly_quota_bytes` overrides the default `5368709120` 5 GiB monthly free cap.)
 - A **RevenueCat** project linked to Google Play Console with entitlement `shuriko_pro`
   and default Offering containing `yearly` (`$rc_annual`) and `monthly` (`$rc_monthly`)
   packages, a published Paywall template, and Customer Center enabled. Configure the
@@ -208,7 +208,7 @@ STRIPE_SECRET_KEY=sk_live_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 STRIPE_PRICE_ID_MONTHLY=price_...
 STRIPE_PRICE_ID_YEARLY=price_...
-FREE_MONTHLY_QUOTA_BYTES=2147483648                           # 2 GiB/month hard cap
+FREE_MONTHLY_QUOTA_BYTES=5368709120                           # 5 GiB/month hard cap
 ADS_ENABLED=false                                             # ad-free default
 ADS_MODE=disabled
 GOOGLE_SERVICE_ACCOUNT=/etc/vpn/service-account.json          # service-account key, not the web config
@@ -314,7 +314,7 @@ NODE_HOSTNAME=…              # the address clients use for the WireGuard UDP t
 NODE_PORT=51820              # WireGuard UDP port
 NODE_AGENT_URL=https://fra-1.nodes.example.com   # must be https in production
 NODE_FREE_TIER=true          # false makes it paid-only
-FREE_PEER_MAX_BYTES=2147483648  # 2 GiB hard-cap eviction for free peers (paid peers uncapped)
+FREE_PEER_MAX_BYTES=5368709120  # 5 GiB hard-cap eviction for free peers (paid peers uncapped)
 
 WG_DRIVER=cli
 WG_INTERFACE=wg0

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Shuriko VPN</string>
-    <string name="connect_free_tier_hint">タップして接続 · 毎月2GB無料、広告ゼロ</string>
+    <string name="connect_free_tier_hint">タップして接続 · 毎月5GB無料、広告ゼロ</string>
     <string name="connect_reconnect_remaining_hint">タップして再接続 · セッション有効期間内</string>
     <string name="cd_open_settings">設定を開く</string>
     <string name="cd_navigate_back">戻る</string>
@@ -43,7 +43,7 @@
     <string name="legal_privacy_policy">プライバシーポリシー</string>
     <string name="legal_privacy_policy_desc">アクティビティログなしの設計、Android VpnServiceの開示、データ保持</string>
     <string name="legal_terms_of_use">利用規約</string>
-    <string name="legal_terms_of_use_desc">月2GBの無料枠、Proサブスクリプション、利用規定</string>
+    <string name="legal_terms_of_use_desc">月5GBの無料枠、Proサブスクリプション、利用規定</string>
     <string name="legal_data_safety">データセーフティと権限</string>
     <string name="legal_data_safety_desc">Google Playデータセーフティの開示およびAndroidマニフェスト権限の監査</string>
     <string name="legal_web_deletion">Webアカウント削除ポータル</string>
@@ -367,7 +367,7 @@
     <string name="settings_battery_warning_title">バッテリー最適化が有効です</string>
     <string name="settings_battery_warning_desc">バックグラウンド制限によりVPNが切断される可能性があります</string>
     <string name="settings_battery_warning_action">修正</string>
-    <string name="settings_plan_free_title">無料プラン · 月2 GB</string>
+    <string name="settings_plan_free_title">無料プラン · 月5 GB</string>
     <string name="settings_plan_free_subtitle">アップグレードして速度とロケーションを無制限に</string>
     <string name="settings_plan_upgrade_cta">アップグレード</string>
     <string name="settings_plan_pro_title">Shuriko Pro</string>
@@ -396,13 +396,13 @@
     <string name="auth_error_google_account_taken">このGoogleアカウントは既に別のShurikoアカウントにリンクされています。</string>
     <string name="auth_error_google_timeout">ブラウザでのGoogleサインインがタイムアウトしました。もう一度お試しください。</string>
     <string name="auth_error_guest_attestation_failed">ゲストモードにはデバイス認証が必要です。Google PlayからShuriko VPNをインストールするか、アカウントでサインインしてください。</string>
-    <string name="connect_hint_quota_exceeded">2 GBの無料枠に達しました · Proにアップグレード</string>
+    <string name="connect_hint_quota_exceeded">5 GBの無料枠に達しました · Proにアップグレード</string>
     <string name="connect_hint_tunnel_stale">接続が切断されました · タップして再接続</string>
-    <string name="home_troubleshoot_quota_exceeded">月間2 GBの無料枠を使い切りました。Shuriko Proにアップグレードすると、すべてのグローバルノードで広告なしのデータ通信を無制限に利用できます。</string>
+    <string name="home_troubleshoot_quota_exceeded">月間5 GBの無料枠を使い切りました。Shuriko Proにアップグレードすると、すべてのグローバルノードで広告なしのデータ通信を無制限に利用できます。</string>
     <string name="home_msg_issuing_free_token">匿名セッショントークンを発行中…</string>
     <string name="home_msg_renewing_session_token">セッショントークンを更新中…</string>
     <string name="home_msg_reconnecting">VPNに再接続中…</string>
-    <string name="home_msg_quota_exceeded_error">月間2 GBの無料データ枠に達しました。Shuriko Proにアップグレードすると通信量が無制限になります。</string>
+    <string name="home_msg_quota_exceeded_error">月間5 GBの無料データ枠に達しました。Shuriko Proにアップグレードすると通信量が無制限になります。</string>
     <string name="home_msg_tunnel_stale_error">スリープ中にVPNが切断されました。タップして再接続してください。</string>
     <string name="home_quota_usage_label">無料データ · %1$s / %2$s</string>
     <string name="home_quota_upgrade_tag">アップグレード</string>
@@ -424,9 +424,9 @@
     <string name="settings_upgrade_or_email_divider">またはメールを使用</string>
     <string name="settings_upgrade_google_success">Googleアカウントをリンクしました — ゲストセッションが永久に保存されました。</string>
     <string name="settings_plan_title">サブスクリプションプラン</string>
-    <string name="settings_plan_free_value">無料 · 月2 GB</string>
+    <string name="settings_plan_free_value">無料 · 月5 GB</string>
     <string name="settings_plan_pro_value">Pro · 無制限</string>
-    <string name="settings_plan_free_desc">広告なしの月2 GB枠 · タップして無制限のProにアップグレード</string>
+    <string name="settings_plan_free_desc">広告なしの月5 GB枠 · タップして無制限のProにアップグレード</string>
     <string name="settings_plan_pro_desc">すべてのグローバルWireGuardノードで暗号化通信が無制限</string>
     <string name="settings_manage_subscription_title">サブスクリプションの管理</string>
     <string name="settings_manage_subscription_value">カスタマーセンター</string>
@@ -454,8 +454,8 @@
     <string name="pro_msg_rc_not_configured">このビルドではGoogle Playの課金が一時的に利用できません。</string>
     <string name="pro_msg_subscription_verified">サブスクリプションを確認しました — Shuriko Proが有効です。</string>
     <string name="pro_msg_subscription_not_found">有効なShuriko Proサブスクリプションがまだ見つかりません。</string>
-    <string name="notif_quota_exceeded_title">月間2 GBの無料枠に達しました</string>
-    <string name="notif_quota_exceeded_message">無料VPNトンネルが月間2 GBの上限で停止しました。タップしてShuriko Proにアップグレードすると通信量が無制限になります。</string>
+    <string name="notif_quota_exceeded_title">月間5 GBの無料枠に達しました</string>
+    <string name="notif_quota_exceeded_message">無料VPNトンネルが月間5 GBの上限で停止しました。タップしてShuriko Proにアップグレードすると通信量が無制限になります。</string>
     <string name="settings_sync_account_title">アカウント作成 / デバイス間で同期</string>
     <string name="settings_sync_account_value">任意</string>
     <string name="settings_sync_account_desc">メールまたはGoogleをリンクしてデバイス間で同期</string>
@@ -556,7 +556,7 @@
     <string name="onboarding_paywall_terms_direct_monthly">本日より月額%1$sを請求します。毎月自動更新されます。Google Playでいつでもキャンセルできます。</string>
     <string name="onboarding_paywall_restore">購入を復元</string>
     <string name="onboarding_paywall_restore_short">復元</string>
-    <string name="onboarding_paywall_dismiss_free">無料プランで続行（月2 GB）</string>
+    <string name="onboarding_paywall_dismiss_free">無料プランで続行（月5 GB）</string>
     <string name="onboarding_paywall_loading">Google Playからプランを読み込み中…</string>
     <string name="onboarding_paywall_error_title">サブスクリプションプランを読み込めませんでした</string>
     <string name="onboarding_paywall_error_body">インターネット接続またはGoogle Playアカウントを確認して「再試行」をタップしてください。既存の購入を復元することもできます。</string>

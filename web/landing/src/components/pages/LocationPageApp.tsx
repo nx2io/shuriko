@@ -137,7 +137,7 @@ export function LocationPageApp({ slug }: LocationPageInitialState) {
                                             Free
                                         </th>
                                         <td className="py-4 px-5">Included</td>
-                                        <td className="py-4 px-5">2 GB a month</td>
+                                        <td className="py-4 px-5">5 GB a month</td>
                                         <td className="py-4 px-5 sm:pr-8">Guest Mode, no email</td>
                                     </tr>
                                     <tr>
