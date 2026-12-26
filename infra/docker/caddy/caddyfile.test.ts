@@ -7,6 +7,7 @@ describe('Caddyfile configurations', () => {
     const dev = readInfraFile('docker/caddy/Caddyfile')
     expect(dev).toContain('admin off')
     expect(dev).toContain('auto_https off')
+    expect(dev).toContain('exclude http.log.error http.handlers.reverse_proxy')
     expect(dev).toMatch(/:80\s*\{[\s\S]*reverse_proxy\s+api:3000[\s\S]*\}/)
     expect(dev).not.toMatch(/output\s+file/i)
   })
@@ -16,6 +17,7 @@ describe('Caddyfile configurations', () => {
 
     expect(prod).toContain('admin off')
     expect(prod).toContain('default_sni {$PUBLIC_HOST}')
+    expect(prod).toContain('exclude http.log.error http.handlers.reverse_proxy')
     expect(prod).not.toMatch(/^\s*(http:\/\/|:80\b)/m)
     expect(prod).not.toMatch(/output\s+file/i)
 

@@ -652,6 +652,10 @@ if is_ip_literal "${NODE_HOSTNAME}"; then
 {
 	admin off
 	default_sni ${NODE_HOSTNAME}
+	# These loggers attach the full request, including the client address.
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
 }
 
 https://${NODE_HOSTNAME}:${NODE_AGENT_PORT} {
@@ -677,6 +681,10 @@ else
 # Managed by infra/systemd/node/node.sh — Domain TLS configuration
 {
 	admin off
+	# These loggers attach the full request, including the client address.
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
 }
 
 https://${NODE_HOSTNAME}:${NODE_AGENT_PORT} {

@@ -182,6 +182,7 @@ describe('infra/systemd/node/node.sh', () => {
       expect(caddy).toContain('admin off')
       expect(caddy).toContain('default_sni 203.0.113.10')
       expect(caddy).toContain('profile shortlived')
+      expect(caddy).toContain('exclude http.log.error http.handlers.reverse_proxy')
       expect(caddy).toContain('disable_tlsalpn_challenge')
       expect(caddy).toContain('reverse_proxy 127.0.0.1:3002')
     })
@@ -235,6 +236,7 @@ exit 0
       const caddy = readFileSync(join(root, 'etc', 'caddy', 'Caddyfile'), 'utf8')
       expect(caddy).toContain('https://us-dal-01.vpn.example.com:3001')
       expect(caddy).not.toContain('profile shortlived')
+      expect(caddy).toContain('exclude http.log.error http.handlers.reverse_proxy')
       expect(caddy).not.toContain('default_sni')
 
       // Xray zero-log config + port 25 block

@@ -188,6 +188,10 @@ cat > /etc/caddy/Caddyfile <<EOF
 # Managed by infra/systemd/api/setup.sh
 {
 	admin off
+	# These loggers attach the full request, including the client address.
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
 }
 
 ${PUBLIC_HOST} {

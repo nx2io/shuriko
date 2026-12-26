@@ -205,6 +205,7 @@ sudo ENV_FILE=/root/node.env ./infra/systemd/node/node.sh
    - For IP literals, configures Let's Encrypt's `shortlived` ACME profile with `default_sni` and HTTP-01 challenge.
    - For domain names, configures standard automatic HTTPS.
    - Proxies `https://${NODE_HOSTNAME}:${NODE_AGENT_PORT}` to `127.0.0.1:3002`.
+   - Excludes per-request error logs. Startup, configuration, and certificate errors are still logged.
 8. **`[8/8]` Post-Boot Health Verification**: Confirms all 5 systemd services are `active` and verifies `http://127.0.0.1:3002/healthz` returns `{"ok":true}`.
 
 ---

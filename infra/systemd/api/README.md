@@ -5,7 +5,7 @@ Provisions an **Ubuntu 24.04 LTS** host to run `backend/api` natively under `sys
 ## Architecture
 
 - **`shuriko-api.service`** — Runs `backend/api` via Bun under an unprivileged `shuriko-api` user (`ProtectSystem=strict`, `NoNewPrivileges=true`, `PrivateTmp=true`), bound to `127.0.0.1:3000`.
-- **`caddy.service`** — Terminates public HTTPS on `:443` (and ACME HTTP-01 on `:80`) for `PUBLIC_HOST` with access logs discarded (`output discard`).
+- **`caddy.service`** — Terminates public HTTPS on `:443` (and ACME HTTP-01 on `:80`) for `PUBLIC_HOST` with access logs discarded (`output discard`) and per-request error logs excluded. Startup, configuration, and certificate errors are still logged.
 - **Secrets** — Stored in `/etc/shuriko/` (`0750 root:shuriko-api`):
   - `/etc/shuriko/api.env` (`0640`)
   - `/etc/shuriko/signing-key.pem` (`0640`)

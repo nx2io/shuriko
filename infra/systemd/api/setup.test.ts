@@ -119,6 +119,7 @@ describe('infra/systemd/api/setup.sh & .env.example', () => {
       const caddy = readFileSync(join(root, 'etc', 'caddy', 'Caddyfile'), 'utf8')
       expect(caddy).toContain('admin off')
       expect(caddy).toContain('output discard')
+      expect(caddy).toContain('exclude http.log.error http.handlers.reverse_proxy')
       expect(caddy).toContain('reverse_proxy 127.0.0.1:3000')
     })
   })
