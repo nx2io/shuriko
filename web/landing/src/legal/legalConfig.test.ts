@@ -16,12 +16,12 @@ describe('@vpn/landing legalConfig', () => {
 
     test('resolveLegalOperatorConfig applies defaults, env vars, and explicit overrides in order', () => {
         expect(resolveLegalOperatorConfig({})).toEqual({
-            operatorName: 'Shuriko VPN',
+            operatorName: 'KYRAZO LLC',
             contactEmail: 'privacy@shuriko.cc',
             supportEmail: 'support@shuriko.cc',
             abuseEmail: 'abuse@shuriko.cc',
-            jurisdiction: 'Switzerland',
-            effectiveDate: '2026-12-15',
+            jurisdiction: 'Montana, United States',
+            effectiveDate: '2026-12-26',
             appName: 'Shuriko VPN',
             packageName: 'dev.shuriko.vpn',
         });

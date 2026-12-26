@@ -305,9 +305,9 @@ export const EXIT_NODES: ExitNode[] = [
 
 export const TRUST_PILLS: TrustPill[] = [
     {
-        label: 'Unlinkable Blind Privacy',
+        label: 'Blind-Token Privacy',
         href: '#privacy',
-        detail: 'Account never tied to traffic',
+        detail: 'VPN servers never get your account',
     },
     { label: 'RAM-Only Servers', href: '#features', detail: 'Zero disk logs' },
     { label: 'Zero Ads or Trackers', href: '#features', detail: 'Clean Free plan' },
@@ -377,13 +377,13 @@ export const PRIVACY_STAGES: PrivacyStage[] = [
         id: 'unlink',
         step: '02',
         shortLabel: 'Unlink Locally',
-        title: 'Your Device Unseals the Pass Offline to Sever the Link',
+        title: 'Your Device Unseals the Pass Offline',
         actor: 'On Your Device, Zero Network Requests',
         summary:
-            'Right inside your app memory, Shuriko removes the temporary seal and deletes it forever. You now hold a valid, verified pass that mathematically cannot be traced back to your account check in Step 01.',
+            'Right inside your app memory, Shuriko removes the temporary seal and deletes it forever. You now hold a valid pass that the account server never saw and cannot recognize.',
         visibleToServer: 'Nothing. Everything happens offline on your phone or computer.',
-        hiddenFromServer: 'All account history; the link between your identity and pass is broken',
-        statusBadge: 'STEP 02: IDENTITY UNLINKED',
+        hiddenFromServer: 'The unsealed pass, which the account server never sees',
+        statusBadge: 'STEP 02: PASS UNSEALED',
     },
     {
         id: 'connect',
@@ -407,9 +407,9 @@ export const PLAN_MODE_SPECS: PlanModeSpec[] = [
         badge: 'NO EMAIL REQUIRED',
         headline: 'Full blind-token privacy and WireGuard® speed at zero cost',
         summary:
-            'Our Free plan uses the exact same encryption, private DNS, and unlinkable privacy architecture as Shuriko Pro, with zero ads, zero tracking SDKs, and no credit card required.',
+            'Our Free plan uses the exact same encryption, private DNS, and blind-token design as Shuriko Pro, with zero ads, zero tracking SDKs, and no credit card required.',
         specs: [
-            { label: 'Privacy Architecture', value: 'Unlinkable Blind Tokens' },
+            { label: 'Privacy Architecture', value: 'Blind Tokens (RFC 9474)' },
             { label: 'VPN Encryption', value: 'Modern WireGuard®' },
             { label: 'Server Locations', value: '14 Core Free Regions' },
             { label: 'Monthly Data', value: '2 GB/month, ad-free' },
@@ -426,7 +426,7 @@ export const PLAN_MODE_SPECS: PlanModeSpec[] = [
         summary:
             'Shuriko Pro removes the monthly data cap and covers up to 5 devices. The locations stay the same as Free: Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, and Zurich.',
         specs: [
-            { label: 'Privacy Architecture', value: 'Unlinkable Blind Tokens' },
+            { label: 'Privacy Architecture', value: 'Blind Tokens (RFC 9474)' },
             { label: 'Connected Devices', value: 'Up to 5 Devices' },
             { label: 'Server Locations', value: 'All 14 Global Regions' },
             { label: 'Monthly Data', value: 'Unlimited, Priority Speed' },
@@ -464,7 +464,7 @@ export const PROTOCOL_SPECS: ProtocolSpec[] = [
         name: 'WireGuard®',
         transport: 'UDP 51820, ChaCha20-Poly1305',
         bestFor: 'Unrestricted home broadband, mobile data, and low-latency daily browsing',
-        detail: 'Mints a fresh ephemeral keypair per connection pass so sessions cannot be linked across reconnects.',
+        detail: 'Mints a fresh ephemeral keypair per connection pass so no fixed device key is reused across reconnects.',
     },
     {
         id: 'hysteria2',
@@ -653,8 +653,8 @@ export const PRO_PLAN_FEATURES: string[] = [
 
 export const THREAT_MODEL_PROTECTED: ThreatModelEntry[] = [
     {
-        title: 'Your account isn’t tied to your browsing',
-        detail: 'Unlinkable blind-token passes omit your server choice, protocol, and account ID. Batch spare pre-minting and in-tunnel replenishment further decouple when you sign in from when you connect.',
+        title: 'VPN servers don’t get your account',
+        detail: 'Blind-token passes omit your server choice, protocol, and account ID. Batch spare pre-minting and in-tunnel replenishment further decouple when you sign in from when you connect.',
     },
     {
         title: 'No browsing history or activity logs',
@@ -673,7 +673,7 @@ export const THREAT_MODEL_PROTECTED: ThreatModelEntry[] = [
 export const THREAT_MODEL_LIMITS: ThreatModelEntry[] = [
     {
         title: 'Timing',
-        detail: 'A global observer watching both ends of a connection can still attempt timing correlation. To prevent burning tokens on brief mobile sleep, idle sessions stay resumable in RAM for up to 30 minutes (wiped immediately when you tap Disconnect).',
+        detail: 'A global observer watching both ends of a connection can still attempt timing correlation, and records of when a pass was signed and used could be matched by time. To prevent burning tokens on brief mobile sleep, idle sessions stay resumable in RAM for up to 30 minutes (wiped immediately when you tap Disconnect).',
     },
     {
         title: 'Quiet hours in small regions',
@@ -681,7 +681,7 @@ export const THREAT_MODEL_LIMITS: ThreatModelEntry[] = [
     },
     {
         title: 'Payment records',
-        detail: 'When you upgrade to Pro via card or app stores, the payment processor retains standard billing records, separate from and blind to your VPN sessions.',
+        detail: 'When you upgrade to Pro via card or app stores, the payment processor retains standard billing records, separate from your VPN sessions.',
     },
     {
         title: 'No independent audit yet',

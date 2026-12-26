@@ -28,10 +28,11 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                     <h2 className="display-3">Who We Are &amp; Scope</h2>
                 </div>
                 <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
-                    <strong className="text-text-primary">{operatorName}</strong> is operated by a
-                    small, independent team with no big investors, no ads, and no selling of user
-                    data. We provide the <strong className="text-text-primary">{appName}</strong>{' '}
-                    virtual private network application across Android (package identifier:{' '}
+                    <strong className="text-text-primary">{operatorName}</strong> operates this
+                    service. We are a small, independent team with no big investors, no ads, and no
+                    selling of user data. We provide the{' '}
+                    <strong className="text-text-primary">{appName}</strong> virtual private network
+                    application across Android (package identifier:{' '}
                     <code className="font-mono text-[13px] text-text-primary">{packageName}</code>),
                     iOS, desktop, and this web portal. This Privacy Policy describes exactly what
                     data our control plane, ephemeral caches, and multi-protocol exit nodes
@@ -214,7 +215,10 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                                     enforce the 2 GB monthly Free Tier allowance across Guest
                                     reinstalls without logging any traffic.
                                 </td>
-                                <td className="py-3 px-4">Rolls over monthly (UTC)</td>
+                                <td className="py-3 px-4">
+                                    Rolls over monthly (UTC). The device record stays after a Guest
+                                    account is deleted; see section 10.
+                                </td>
                             </tr>
                             <tr>
                                 <td className="py-3 px-4 font-mono text-[13px] text-text-primary">
@@ -547,11 +551,12 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         </strong>{' '}
                         and{' '}
                         <strong className="text-text-primary">
-                            &ldquo;cryptographic unlinkability between account identity and exit
-                            traffic&rdquo;
+                            &ldquo;our account server never sees the pass you use&rdquo;
                         </strong>
-                        , and deliberately never claims that any internet service makes you
-                        &ldquo;100% anonymous&rdquo; or &ldquo;untraceable.&rdquo;
+                        . Records of when a pass was signed and when it was used could still be
+                        matched by time, so we do not claim that an account can never be linked to
+                        VPN use, and we never claim that any internet service makes you &ldquo;100%
+                        anonymous&rdquo; or &ldquo;untraceable.&rdquo;
                     </li>
                 </ul>
             </section>
@@ -659,6 +664,23 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         document and revokes all active Redis session keys.
                     </li>
                     <li>
+                        <strong className="text-text-primary">
+                            Device Record Kept After Guest Deletion:
+                        </strong>{' '}
+                        If you used Guest Mode, deleting your account does not delete the device
+                        usage record (<code className="font-mono text-[13px]">device_quotas</code>).
+                        It holds a salted hash of your device identifier, the month, and the total
+                        free data used in that month, and it keeps the 2 GB monthly allowance from
+                        restarting after a deletion. It has no email address. It is no longer used
+                        when the UTC month ends, and we remove past months in periodic cleanups.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Unused Guest Accounts:</strong> We
+                        delete free Guest accounts that have not been used for 3 months in periodic
+                        cleanups. Accounts with an email address or Google Sign-In, and accounts
+                        that have ever had a paid plan, are not part of this cleanup.
+                    </li>
+                    <li>
                         <strong className="text-text-primary">Web-Based Account Deletion:</strong>{' '}
                         If you have uninstalled the app or wish to delete your data from a browser,
                         use our dedicated{' '}
@@ -690,8 +712,7 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         <strong className="text-text-primary">Zero Node Data to Delete:</strong>{' '}
                         Because multi-protocol exit nodes (WireGuard®, Hysteria 2, and
                         VLESS/REALITY) never receive your account ID or email and store no
-                        connection logs on disk, there is no historical tunnel activity tied to your
-                        identity.
+                        connection logs on disk, they hold no tunnel history for us to delete.
                     </li>
                 </ul>
             </section>

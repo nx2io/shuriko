@@ -89,9 +89,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).toContain(
             '<meta name="google-site-verification" content="xGP-4hok6spRyH_gv472wpgJ4CpvBgNJYINNeeDAXZY" />',
         );
-        expect(html).toContain(
-            '<title>Free VPN with no ads or account | Shuriko</title>',
-        );
+        expect(html).toContain('<title>Free VPN with no ads or account | Shuriko</title>');
         expect(html).toContain(
             '<meta name="description" content="Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices." />',
         );
@@ -373,6 +371,8 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(privacyHtml).toContain('Hysteria 2');
                 expect(privacyHtml).toContain('VLESS/REALITY');
                 expect(privacyHtml).toContain('disabled by default');
+                expect(privacyHtml).toContain('Device Record Kept After Guest Deletion');
+                expect(privacyHtml).toContain('Unused Guest Accounts');
                 expect(privacyHtml).toContain('window.__SHURIKO_LEGAL_STATE__=');
 
                 const privacyAliasRes = await fetch(`${baseUrl}/privacy.html`);
@@ -393,6 +393,8 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(delHtml).toContain('id="deletion-email"');
                 expect(delHtml).toContain('id="deletion-password"');
                 expect(delHtml).toContain('Delete Account Permanently');
+                expect(delHtml).toContain('Guest Device Usage Record');
+                expect(delHtml).toContain('After 3 months without use');
 
                 const safetyRes = await fetch(`${baseUrl}/data-safety`);
                 expect(safetyRes.status).toBe(200);
@@ -482,7 +484,14 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
     });
 
     test('links the status page from every page and shows live health from the server', async () => {
-        const paths = ['/', '/locations', '/locations/zurich', '/vpn-for-linux', '/privacy', '/checkout'];
+        const paths = [
+            '/',
+            '/locations',
+            '/locations/zurich',
+            '/vpn-for-linux',
+            '/privacy',
+            '/checkout',
+        ];
         for (const path of paths) {
             const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
             expect(html).toContain('href="https://status.shuriko.cc"');

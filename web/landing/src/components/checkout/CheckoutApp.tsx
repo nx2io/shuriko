@@ -563,8 +563,8 @@ export function CheckoutApp({ initialState }: { initialState: CheckoutInitialSta
                                 <div className="flex flex-col gap-2">
                                     <h1 className="display-3">Shuriko Pro, with no data cap</h1>
                                     <p className="text-sm text-text-secondary leading-relaxed m-0">
-                                        Connected to your desktop app via an unlinkable session
-                                        token. Your payment never connects to what you browse.
+                                        Connected to your desktop app. Your payment details are
+                                        never sent to the VPN servers.
                                     </p>
                                 </div>
 

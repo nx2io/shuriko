@@ -50,14 +50,15 @@ export function resolveLegalOperatorConfig(
 ): LegalOperatorConfig {
     const safeEnv = env || {};
     return {
-        operatorName: overrides.operatorName || safeEnv.OPERATOR_LEGAL_NAME || 'Shuriko VPN',
+        operatorName: overrides.operatorName || safeEnv.OPERATOR_LEGAL_NAME || 'KYRAZO LLC',
         contactEmail:
             overrides.contactEmail || safeEnv.OPERATOR_CONTACT_EMAIL || 'privacy@shuriko.cc',
         supportEmail:
             overrides.supportEmail || safeEnv.OPERATOR_SUPPORT_EMAIL || 'support@shuriko.cc',
         abuseEmail: overrides.abuseEmail || safeEnv.OPERATOR_ABUSE_EMAIL || 'abuse@shuriko.cc',
-        jurisdiction: overrides.jurisdiction || safeEnv.OPERATOR_JURISDICTION || 'Switzerland',
-        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-12-15',
+        jurisdiction:
+            overrides.jurisdiction || safeEnv.OPERATOR_JURISDICTION || 'Montana, United States',
+        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-12-26',
         appName: overrides.appName || safeEnv.APP_NAME || 'Shuriko VPN',
         packageName: overrides.packageName || safeEnv.ANDROID_PACKAGE_NAME || 'dev.shuriko.vpn',
     };
@@ -110,7 +111,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
         shortLabel: 'Privacy Policy',
         title: 'Privacy Policy — Zero Activity Logs & VpnService Disclosure',
         subtitle:
-            'Complete disclosure of account storage, RFC 9474 v2 blind-token unlinkability, multi-protocol RAM-only exit nodes (WireGuard®, Hysteria 2, VLESS/REALITY), Android VpnService usage, opt-in diagnostics (off by default), and data deletion rights.',
+            'Complete disclosure of account storage, RFC 9474 v2 blind tokens and their limits, multi-protocol RAM-only exit nodes (WireGuard®, Hysteria 2, VLESS/REALITY), Android VpnService usage, opt-in diagnostics (off by default), and data deletion rights.',
         metaTitle: 'Privacy Policy — Shuriko VPN (No Activity Logs & VpnService Disclosure)',
         metaDescription:
             'Official Shuriko VPN Privacy Policy for Google Play and App Stores. Zero activity logs, multi-protocol RAM-only nodes (WireGuard, Hysteria 2, VLESS), RFC 9474 blind tokens, and opt-in diagnostics disabled by default.',

@@ -446,6 +446,38 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                             <tr>
                                 <td className="py-3 px-4">
                                     <strong className="text-text-primary">
+                                        Guest Device Usage Record
+                                    </strong>{' '}
+                                    (<code className="font-mono text-[13px]">device_quotas</code>:
+                                    salted device hash, month, total free data used)
+                                </td>
+                                <td className="py-3 px-4">
+                                    <strong className="text-text-primary">Not deleted</strong> with
+                                    a Guest account. It keeps the 2 GB monthly allowance from
+                                    restarting and has no email address.
+                                </td>
+                                <td className="py-3 px-4">
+                                    Used until the UTC month ends, then removed in a periodic
+                                    cleanup
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4">
+                                    <strong className="text-text-primary">
+                                        Unused Free Guest Accounts
+                                    </strong>
+                                </td>
+                                <td className="py-3 px-4">
+                                    Deleted without a request. Accounts with an email address,
+                                    Google Sign-In, or a past or current paid plan are not included.
+                                </td>
+                                <td className="py-3 px-4">
+                                    After 3 months without use, in a periodic cleanup
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4">
+                                    <strong className="text-text-primary">
                                         Active Login Sessions
                                     </strong>{' '}
                                     (
@@ -471,8 +503,8 @@ export function AccountDeletionContent({ config }: AccountDeletionContentProps) 
                                     <code className="font-mono text-[13px]">rate:*</code>)
                                 </td>
                                 <td className="py-3 px-4">
-                                    Unlinked from browsing activity; automatically evicted by Redis
-                                    TTL (6-hour slot for{' '}
+                                    Hold no browsing activity; automatically evicted by Redis TTL
+                                    (6-hour slot for{' '}
                                     <code className="font-mono text-[13px]">spent:*</code>)
                                 </td>
                                 <td className="py-3 px-4">

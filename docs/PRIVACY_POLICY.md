@@ -4,11 +4,11 @@ This policy describes what the Shuriko VPN application (`dev.shuriko.vpn`), cont
 
 ## Who we are
 
-**Shuriko VPN** (`OPERATOR_LEGAL_NAME`, default `Shuriko VPN`) operates the Shuriko VPN service.
+**KYRAZO LLC** (`OPERATOR_LEGAL_NAME`, default `KYRAZO LLC`), a company registered in Montana, United States, operates the Shuriko VPN service.
 
 - Privacy contact: `privacy@shuriko.cc` (`OPERATOR_CONTACT_EMAIL`)
 - Support contact: `support@shuriko.cc` (`OPERATOR_SUPPORT_EMAIL`)
-- Governing jurisdiction: `Switzerland` (`OPERATOR_JURISDICTION`)
+- Governing law: `Montana, United States` (`OPERATOR_JURISDICTION`)
 
 ## Android VpnService disclosure
 
@@ -74,6 +74,8 @@ We do not sell personal information.
 ## Retention and deletion
 
 - **In-App Deletion:** Delete your account anytime in Android (`Settings → Account & Access → Delete Account Permanently`), which erases your `accounts/{id}` document and revokes active Redis sessions.
+- **Kept after Guest deletion:** The `device_quotas/{month}:{key}` record (salted device hash, month, aggregate bytes, no email) stays after a Guest account is deleted, so the monthly allowance does not restart. It is no longer used when the UTC month ends, and past months are removed in periodic cleanups.
+- **Unused Guest accounts:** Free Guest accounts with no use for 3 months are deleted in periodic cleanups. Accounts with an email, Google Sign-In, or a past or current paid plan are not included.
 - **Web Deletion Portal:** Request account and/or waitlist deletion at `/delete-account` (writes to the `deletion_requests` collection or proxies to `/v1/accounts/deletion-request`).
 - **VPN Nodes:** Active peer state and spent-token tombstones exist only in volatile RAM and expire automatically.
 

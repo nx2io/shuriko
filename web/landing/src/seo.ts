@@ -134,9 +134,7 @@ export interface SitemapEntry {
  * intentionally excluded, and legal aliases (`/privacy.html`, `/account-deletion`, ...)
  * are collapsed into their primary paths.
  */
-export function buildSitemapEntries(options: {
-    legalEffectiveDate?: string;
-}): SitemapEntry[] {
+export function buildSitemapEntries(options: { legalEffectiveDate?: string }): SitemapEntry[] {
     const contentLastmod = SEO_CONTENT_UPDATED;
     const legalLastmod = options.legalEffectiveDate?.trim() || contentLastmod;
     const osEntries: SitemapEntry[] = Object.values(OS_PAGE_SPECS).map((spec) => ({
@@ -191,7 +189,7 @@ export function renderLlmsTxt(origin: string): string {
         `Updated ${SEO_CONTENT_UPDATED}. Small team. Independent. Built to be honest and affordable. No finished third-party audit yet. Full quotable brief: ${origin}/llms-full.txt`,
         '',
         '## Key Facts',
-        '- Architecture: Multi-protocol VPN (WireGuard, Hysteria 2, VLESS/REALITY with automatic 3-second fallback) authorized with IETF RFC 9474 partially blind RSA signatures so the control plane cannot link account identity to exit-node tunnels.',
+        '- Architecture: Multi-protocol VPN (WireGuard, Hysteria 2, VLESS/REALITY with automatic 3-second fallback) authorized with IETF RFC 9474 partially blind RSA signatures so the account server never sees the pass an exit node receives.',
         '- Exit Servers: 14 RAM-only locations today (Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, Zurich), zero user databases, zero disk logs, local no-log Unbound DNS.',
         '- Leak Defense: Zero-gap atomic tunnel replacement and blackhole Kill Switch across Android, iOS, macOS, Windows, and Linux.',
         '- Free Tier: 2 GB/month forever free on all 14 locations, zero advertising SDKs, Guest Mode with no email required.',
@@ -250,13 +248,13 @@ export function renderLlmsFullTxt(origin: string): string {
         `Site: ${origin}/`,
         '',
         '## Quotable facts',
-        '- Shuriko checks that a plan is active. The tunnel cannot be tied back to that check. The account server signs a sealed pass (IETF RFC 9474) and never sees the pass the exit receives.',
+        '- Shuriko checks that a plan is active. The account server signs a sealed pass (IETF RFC 9474) and never sees the pass the exit receives.',
         '- Exit servers hold no user database. They keep the live session in memory and drop it when you disconnect. They do not write connection logs to disk.',
         '- Protocols, in order: WireGuard, then Hysteria 2, then VLESS/REALITY. Auto moves on in about 3 seconds. That choice stays on the device.',
         '- Free plan: 2 GB a month, all 14 locations, Guest Mode, no ads, no email, no credit card.',
         '- Pro: the same 14 locations, no monthly data cap, up to 5 devices, 30-day guarantee.',
         '- Apps: Android, iOS, macOS, Windows, and Linux. Client source is AGPL-3.0.',
-        '- Not claimed: no finished independent audit, not an anonymous network, 14 locations only.',
+        '- Not claimed: no finished independent audit, not an anonymous network, matching by time is still possible, 14 locations only.',
         '',
         '## Pages',
         ...pages,
@@ -287,7 +285,7 @@ export function buildLandingJsonLd(origin: string): Record<string, unknown> {
                 url: `${origin}/`,
                 logo: `${origin}/icons/symbol-red.svg`,
                 description:
-                    'Small, independent VPN team with no big investors, no ads, and no data selling. Multi-protocol RAM-only VPN with WireGuard, Hysteria 2, VLESS/REALITY, and unlinkable blind-token privacy.',
+                    'Small, independent VPN team with no big investors, no ads, and no data selling. Multi-protocol RAM-only VPN with WireGuard, Hysteria 2, VLESS/REALITY, and blind-token privacy.',
             },
             {
                 '@type': 'SoftwareApplication',

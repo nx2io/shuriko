@@ -131,7 +131,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
             { label: 'Roaming', value: 'Smooth Wi-Fi to 5G handoff with On-Demand protection' },
             { label: 'Free Tier', value: '2 GB/month, all 14 locations, Guest Mode' },
-            { label: 'Privacy', value: 'Unlinkable RFC 9474 blind tokens & RAM-only exits' },
+            { label: 'Privacy', value: 'RFC 9474 blind tokens & RAM-only exits' },
         ],
         capabilities: [
             {
@@ -427,7 +427,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         shortLabel: 'Blind Tokens',
         metaTitle: 'How a blind-token VPN works | Shuriko',
         metaDescription:
-            'A blind-token VPN checks your plan, then the exit cannot tie the tunnel to that check. RFC 9474 signatures, RAM-only servers, and no finished audit yet.',
+            'A blind-token VPN checks your plan without seeing the pass your tunnel uses. RFC 9474 signatures, RAM-only servers, and no finished audit yet.',
         keywords: [
             'blind token vpn',
             'rfc 9474 vpn',
@@ -437,7 +437,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'How a blind-token VPN keeps the tunnel separate.',
         summary:
-            'A blind-token VPN checks that your plan is active, then the tunnel cannot be tied back to that check. Shuriko uses RFC 9474 partially blind signatures. The exit holds no user database and runs in memory. This is not an anonymity claim, and an independent audit is not finished.',
+            'A blind-token VPN checks that your plan is active without seeing the pass your tunnel uses. Shuriko uses RFC 9474 partially blind signatures. The exit holds no user database and runs in memory. Matching by time is still possible, so this is not an anonymity claim, and an independent audit is not finished.',
         schemaType: 'TechArticle',
         keyFacts: [
             { label: 'Standard', value: 'IETF RFC 9474 partially blind RSA signatures' },
@@ -454,10 +454,10 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         sections: [
             {
                 id: 'unlinkable-handshake',
-                heading: 'The 3-Step Unlinkable Handshake',
+                heading: 'The 3-Step Blind Handshake',
                 paragraphs: [
                     'Step 1 (Verify Plan): Your device generates a random connection pass locally, scrambles (blinds) it, and sends only the sealed pass to the account server. The account server confirms your Free or Pro plan and stamps the sealed pass without seeing what is inside.',
-                    'Step 2 (Unseal Offline): On your device, with zero network calls, Shuriko removes the temporary blinding factor. You now hold a cryptographically valid pass that mathematically cannot be matched back to Step 1.',
+                    'Step 2 (Unseal Offline): On your device, with zero network calls, Shuriko removes the temporary blinding factor. You now hold a cryptographically valid pass that the account server never saw and cannot recognize by its contents.',
                     'Step 3 (Connect in RAM): Your app presents the unsealed pass and a fresh ephemeral key directly to the RAM-only exit server you chose. The exit server verifies the stamp using only a public key, opens your WireGuard®, Hysteria 2, or VLESS tunnel in memory, and never learns your email or account ID.',
                 ],
             },
@@ -480,7 +480,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
                 id: 'honest-limits',
                 heading: 'Honest Limits We Publish Openly',
                 paragraphs: [
-                    'No VPN makes you 100% untraceable. A global observer watching traffic enter and exit a node can still attempt timing correlation; small cohorts during quiet hours narrow hiding sets; idle mobile sessions stay resumable in exit RAM for up to 30 minutes (wiped immediately when you tap Disconnect); and publishing open-source code does not cryptographically prove what a remote server runs.',
+                    'No VPN makes you 100% untraceable. A global observer watching traffic enter and exit a node can still attempt timing correlation; records of when a pass was signed and used could be matched by time; small cohorts during quiet hours narrow hiding sets; idle mobile sessions stay resumable in exit RAM for up to 30 minutes (wiped immediately when you tap Disconnect); and publishing open-source code does not cryptographically prove what a remote server runs.',
                     'We state these limits plainly because honest engineering beats marketing hyperbole.',
                 ],
             },
@@ -488,7 +488,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         faqs: [
             {
                 question: 'Can Shuriko match my billing email to the websites I visit?',
-                answer: 'No. Exit nodes hold no user database, no billing records, and no disk logs, and the blind signature prevents the account server from recognizing the unsealed pass redeemed on an exit node.',
+                answer: 'Not from our records of what you visit, because we keep none. Exit nodes hold no user database, no billing records, and no disk logs, and the blind signature prevents the account server from recognizing the unsealed pass redeemed on an exit node.',
             },
             {
                 question: 'Has Shuriko completed an independent third-party security audit?',

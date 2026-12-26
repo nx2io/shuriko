@@ -52,7 +52,7 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     <span className="font-display text-xl font-bold text-text-muted tabular-nums">
                         02
                     </span>
-                    <h2 className="display-3">Service Description &amp; Unlinkable Blind Tokens</h2>
+                    <h2 className="display-3">Service Description &amp; Blind Tokens</h2>
                 </div>
                 <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     {appName} provides encrypted network routing across{' '}
@@ -63,10 +63,11 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                     Kill Switch. Tunnel sessions are authorized using IETF RFC 9474 (
                     <code className="font-mono text-[13px]">RSAPBSSA-SHA384-PSS-Randomized</code>)
                     partially blind RSA signatures whose metadata omits your server and protocol
-                    selection. While our architecture prevents linking your account identity to your
-                    VPN exit traffic, you acknowledge that no network security tool can guarantee
-                    immunity from endpoint compromise, user-side malware, or global traffic-timing
-                    correlation.
+                    selection. This design keeps your account details away from VPN exit nodes and
+                    makes it harder to link your account to your VPN use. It does not make that
+                    impossible. You acknowledge that no network security tool can guarantee immunity
+                    from endpoint compromise, user-side malware, or matching by time or traffic
+                    volume.
                 </p>
                 <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     The Android client bundles optional{' '}
@@ -112,6 +113,10 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                         app before upgrading your Guest session to an email account in{' '}
                         <code className="font-mono text-[13px]">Settings</code>, your temporary
                         session state cannot be recovered.
+                    </li>
+                    <li>
+                        <strong className="text-text-primary">Unused Guest Accounts:</strong> We may
+                        delete a free Guest account that has not been used for 3 months.
                     </li>
                     <li>
                         <strong className="text-text-primary">Age Requirement:</strong> You must be
