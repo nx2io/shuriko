@@ -69,7 +69,7 @@ describe('clients/ios/run-tests CLI & runner', () => {
         expect(logs.some((line) => line.includes('--apple'))).toBe(true);
     });
 
-    test('--portable compiles both suites with swiftc -O + IosTestHelpers.swift and cleans up temp dir', () => {
+    test('--portable compiles every suite with swiftc -O + IosTestHelpers.swift and cleans up temp dir', () => {
         const { deps, commands, createdDirs, removedDirs } = makeMockDeps({ platform: 'linux' });
         const code = runIosTests(['--portable'], deps);
         expect(code).toBe(0);
@@ -82,10 +82,11 @@ describe('clients/ios/run-tests CLI & runner', () => {
         expect(expectedTargets.map((t) => t.name)).toEqual([
             'BlindTokenIosTests',
             'IosKillSwitchAndRecoveryTests',
+            'IosCrashReportsTests',
         ]);
 
-        // Compile BlindTokenIosTests, run it with vector.json, compile IosKillSwitchAndRecoveryTests, run it
-        expect(commands.length).toBe(4);
+        // Compile BlindTokenIosTests, run it with vector.json, then compile and run the other two suites
+        expect(commands.length).toBe(6);
 
         const [compileBt, runBt, compileKs, runKs] = commands;
         expect(compileBt?.cmd).toEqual([
@@ -196,7 +197,7 @@ describe('clients/ios/run-tests CLI & runner', () => {
         const { deps, commands, removedDirs, createdDirs } = makeMockDeps({ platform: 'darwin' });
         const code = runIosTests(['--portable', '--apple'], deps);
         expect(code).toBe(0);
-        expect(commands.length).toBe(8);
+        expect(commands.length).toBe(10);
         expect(removedDirs).toEqual(createdDirs);
     });
 

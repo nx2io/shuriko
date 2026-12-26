@@ -53,16 +53,18 @@ struct IosPalette {
 @main
 struct ShurikoVpnIosApp: App {
     @StateObject private var vpn = ShurikoIosVpnManager()
+    @StateObject private var crashReports = IosCrashReports()
 
     var body: some Scene {
         WindowGroup {
-            ShurikoRootView(vpn: vpn)
+            ShurikoRootView(vpn: vpn, crashReports: crashReports)
         }
     }
 }
 
 struct ShurikoRootView: View {
     @ObservedObject var vpn: ShurikoIosVpnManager
+    @ObservedObject var crashReports: IosCrashReports
     @Environment(\.colorScheme) private var systemScheme
     @State private var activeTab: Int = 0
 
@@ -100,7 +102,7 @@ struct ShurikoRootView: View {
                         }
                         .tag(1)
 
-                    IosSettingsView(vpn: vpn, palette: palette)
+                    IosSettingsView(vpn: vpn, crashReports: crashReports, palette: palette)
                         .tabItem {
                             Label("Settings", systemImage: "slider.horizontal.3")
                         }
@@ -639,6 +641,7 @@ struct IosServerPickerView: View {
 
 struct IosSettingsView: View {
     @ObservedObject var vpn: ShurikoIosVpnManager
+    @ObservedObject var crashReports: IosCrashReports
     let palette: IosPalette
 
     var body: some View {
@@ -669,6 +672,23 @@ struct IosSettingsView: View {
                 }
             }
             .listRowBackground(palette.surface)
+
+            if crashReports.isAvailable {
+                Section {
+                    Toggle(
+                        "Send Crash Reports",
+                        isOn: Binding(
+                            get: { crashReports.isEnabled },
+                            set: { crashReports.setEnabled($0) }
+                        )
+                    )
+                } header: {
+                    Text("Privacy")
+                } footer: {
+                    Text("Off by default. Sends crash details, app version, iOS version, and device model to Instatus, our error tracking provider. Instatus also sees the IP address the report comes from. Never sends your account, browsing, or VPN server.")
+                }
+                .listRowBackground(palette.surface)
+            }
 
             Section("Account") {
                 Text(vpn.userEmail)
