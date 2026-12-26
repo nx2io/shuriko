@@ -7,8 +7,8 @@
 #   - Opens TCP 6379 to that address in ufw (or firewalld) and in nftables
 #     input chains whose policy is drop or reject
 #   - Requires a password (generated once, reused on later runs)
-#   - AOF enabled (everysec) + RDB fallback so spent blind-token hashes survive
-#     restarts until their TTL expires; no user data is persisted in spent:* keys
+#   - Memory only: AOF and RDB snapshots are off and the working directory is
+#     /run/redis (tmpfs), so a restart starts with an empty store
 #   - maxmemory with noeviction so spent-token tombstones are never silently evicted
 #     before expiry (central token redemption fails closed on OOM)
 #   - Dangerous admin commands disabled (CONFIG, FLUSHALL, FLUSHDB, DEBUG, ...)
@@ -236,20 +236,12 @@ logfile /var/log/redis/redis-server.log
 always-show-logo no
 
 databases 16
-dir /var/lib/redis
-dbfilename dump.rdb
 
-# Persist spent blind-token tombstones ('spent:<sha256>', TTL = token exp) and
-# monthly free-tier token budget counters across restarts. All keys carry explicit
-# TTLs so expired spent-token hashes are automatically deleted by Redis.
-save 300 100
-stop-writes-on-bgsave-error yes
-appendonly yes
-appendfilename "appendonly.aof"
-appendfsync everysec
-aof-use-rdb-preamble yes
-auto-aof-rewrite-percentage 100
-auto-aof-rewrite-min-size 64mb
+# Memory only. No snapshots and no append-only file. The working directory is
+# tmpfs, so Redis neither writes to disk nor loads files from an older setup.
+dir /run/redis
+save ""
+appendonly no
 
 requirepass ${REDIS_PASSWORD}
 maxclients 10000
@@ -450,9 +442,9 @@ persist_reply="$(printf 'AUTH %s\nINFO persistence\n' "${REDIS_PASSWORD}" | time
 config_reply="$(printf 'AUTH %s\nCONFIG GET maxmemory\n' "${REDIS_PASSWORD}" | timeout 5 redis-cli -h "${SERVER_IP}" -p "${REDIS_PORT}" --no-auth-warning)" || true
 
 printf '%s\n' "${ping_reply}" | grep -q PONG || die "Authenticated PING did not return PONG."
-printf '%s\n' "${persist_reply}" | grep -q 'aof_enabled:1' || die "AOF is not enabled."
+printf '%s\n' "${persist_reply}" | grep -q 'aof_enabled:0' || die "AOF is still enabled."
 printf '%s\n' "${config_reply}" | grep -q 'unknown command' || die "CONFIG is still available."
-log_info "Authenticated PING succeeded on ${SERVER_IP}, AOF is enabled, CONFIG is disabled"
+log_info "Authenticated PING succeeded on ${SERVER_IP}, AOF is off, CONFIG is disabled"
 
 local_addrs="$(ss -lntH "sport = :${REDIS_PORT}" | awk '{print $4}' || true)"
 if [[ -z "${local_addrs}" ]]; then
@@ -480,6 +472,12 @@ if [[ "${found_server}" -ne 1 || "${found_loopback}" -ne 1 ]]; then
     die "Redis must listen on ${SERVER_IP}:${REDIS_PORT} and 127.0.0.1:${REDIS_PORT}."
 fi
 log_info "Listening on ${SERVER_IP}:${REDIS_PORT} and 127.0.0.1:${REDIS_PORT}"
+
+for old_file in /var/lib/redis/dump.rdb /var/lib/redis/appendonlydir /var/lib/redis/appendonly.aof; do
+    if [[ -e "${old_file}" ]]; then
+        log_warn "${old_file} is left over from an earlier setup. Redis no longer uses it. This script does not delete it."
+    fi
+done
 
 cat <<EOF
 

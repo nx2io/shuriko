@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 
 import {
   checkShellSyntax,
@@ -11,7 +11,7 @@ import {
   writeExecutable,
 } from '../../test-helpers'
 
-function setupRedisStubs(root: string, opts: { serverIp?: string } = {}) {
+function setupRedisStubs(root: string, opts: { serverIp?: string; aofEnabled?: boolean } = {}) {
   const sb = createHostSandbox(root)
   const serverIp = opts.serverIp ?? '127.0.0.1'
 
@@ -48,7 +48,7 @@ if [[ "$input" == *"CONFIG GET"* ]]; then
   echo "ERR unknown command 'CONFIG'"
   exit 1
 elif [[ "$input" == *"INFO persistence"* ]]; then
-  echo "aof_enabled:1"
+  echo "aof_enabled:${opts.aofEnabled ? 1 : 0}"
 elif [[ "$input" == *"PING"* ]]; then
   echo "PONG"
 fi
@@ -113,7 +113,7 @@ describe('infra/systemd/redis/setup.sh', () => {
     })
   })
 
-  test('provisions locked-down AOF+noeviction Redis config in loopback-only mode with clean heredoc expansion', async () => {
+  test('provisions locked-down memory-only noeviction Redis config in loopback-only mode with clean heredoc expansion', async () => {
     await withTempDir('shuriko-redis-loopback-', (root) => {
       const sb = setupRedisStubs(root)
       const script = sb.rewriteAndInstallScript('systemd/redis/setup.sh')
@@ -130,13 +130,51 @@ describe('infra/systemd/redis/setup.sh', () => {
       const redisConf = readFileSync(join(root, 'etc', 'redis', 'shuriko.conf'), 'utf8')
       expect(redisConf).toContain('bind 127.0.0.1 -::1')
       expect(redisConf).toContain('protected-mode yes')
-      expect(redisConf).toContain('appendonly yes')
+      expect(redisConf).toMatch(/^save ""$/m)
+      expect(redisConf).toMatch(/^appendonly no$/m)
+      expect(redisConf).toMatch(/^dir \/run\/redis$/m)
+      expect(redisConf).not.toContain('appendonly yes')
+      expect(redisConf).not.toMatch(/^save \d/m)
       expect(redisConf).toContain('maxmemory-policy noeviction')
       expect(redisConf).toContain('requirepass SecretAlphaNumeric123')
       expect(redisConf).toContain('rename-command FLUSHDB ""')
       expect(redisConf).toContain('rename-command FLUSHALL ""')
       expect(redisConf).toContain('rename-command CONFIG ""')
       expect(redisConf).toContain('rename-command DEBUG ""')
+    })
+  })
+
+  test('fails when the running Redis still has AOF enabled', async () => {
+    await withTempDir('shuriko-redis-aof-', (root) => {
+      const sb = setupRedisStubs(root, { aofEnabled: true })
+      const script = sb.rewriteAndInstallScript('systemd/redis/setup.sh')
+
+      const res = Bun.spawnSync(['bash', script], {
+        env: { ...sb.env },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      expect(res.exitCode).toBe(1)
+      expect(res.stderr.toString()).toContain('AOF is still enabled')
+    })
+  })
+
+  test('reports files left by an earlier setup without deleting them', async () => {
+    await withTempDir('shuriko-redis-old-', (root) => {
+      const sb = setupRedisStubs(root)
+      const script = sb.rewriteAndInstallScript('systemd/redis/setup.sh')
+      const oldDump = join(root, 'var', 'lib', 'redis', 'dump.rdb')
+      mkdirSync(dirname(oldDump), { recursive: true })
+      writeFileSync(oldDump, 'old')
+
+      const res = Bun.spawnSync(['bash', script], {
+        env: { ...sb.env },
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      expect(res.exitCode, res.stderr.toString()).toBe(0)
+      expect(res.stderr.toString()).toContain('dump.rdb is left over')
+      expect(readFileSync(oldDump, 'utf8')).toBe('old')
     })
   })
 

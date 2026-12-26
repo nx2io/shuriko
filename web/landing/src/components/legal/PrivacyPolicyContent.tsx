@@ -314,12 +314,11 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                 </div>
                 <p className="max-w-[74ch] text-base leading-relaxed text-text-secondary m-0">
                     Short-lived operational state lives in Redis with strict automatic Time-To-Live
-                    (TTL) expiration. To enforce cross-node, cross-protocol, restart-safe single-use
-                    replay protection for <code className="font-mono text-[13px]">v: 2</code> blind
-                    tokens, spent token hashes (
-                    <code className="font-mono text-[13px]">spent:*</code>) use{' '}
-                    <code className="font-mono text-[13px]">noeviction</code> AOF durability and
-                    store only the unlinked SHA-256 token hash until the quantized 6-hour{' '}
+                    (TTL) expiration. Redis runs in memory only, with no snapshots or append-only
+                    file. To enforce cross-node, cross-protocol single-use replay protection for{' '}
+                    <code className="font-mono text-[13px]">v: 2</code> blind tokens, spent token
+                    hashes (<code className="font-mono text-[13px]">spent:*</code>) store only the
+                    unlinked SHA-256 token hash until the quantized 6-hour{' '}
                     <code className="font-mono text-[13px]">exp</code> slot expires (never an
                     account ID, email, or client IP):
                 </p>
