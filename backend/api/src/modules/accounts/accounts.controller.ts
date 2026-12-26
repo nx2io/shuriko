@@ -253,7 +253,7 @@ export function accountsController(deps: ApiDeps) {
           const month = utcMonthKey(now)
           const accountUsed = effectiveQuotaUsedBytes(session.account, now)
           if (accountUsed > 0) {
-            await deps.accounts.setDeviceQuotaAtLeast(deviceKey, month, accountUsed, now)
+            await deps.accounts.setDeviceQuotaAtLeast(deviceKey, month, accountUsed)
           }
         }
       }

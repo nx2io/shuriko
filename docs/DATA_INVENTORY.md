@@ -22,7 +22,7 @@ Firestore document `accounts/{randomId}`:
 
 Firestore document `device_quotas/{YYYY-MM}:{deviceKey}`:
 
-- Stores only `month`, `deviceKey` (keyed HMAC-SHA256 digest; raw Android ID never leaves the device), aggregate `usedBytes`, and `updatedAt` to enforce the monthly Free Tier cap across Guest Mode logouts, guest account deletions, and app reinstalls without storing any traffic or browsing logs. Automatically rolls over to a fresh monthly key each UTC month.
+- Stores only `month`, `deviceKey` (keyed HMAC-SHA256 digest; raw Android ID never leaves the device), and aggregate `usedBytes` to enforce the monthly Free Tier cap across Guest Mode logouts, guest account deletions, and app reinstalls without storing any traffic or browsing logs. Automatically rolls over to a fresh monthly key each UTC month.
 
 Firestore document `deletion_requests/{ticketId}`:
 

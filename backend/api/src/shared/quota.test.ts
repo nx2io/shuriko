@@ -89,7 +89,7 @@ describe('shared/quota', () => {
     const month = utcMonthKey(now)
     const deviceKey = 'f'.repeat(64)
 
-    await api.accounts.setDeviceQuotaAtLeast(deviceKey, month, 1_200_000_000, now)
+    await api.accounts.setDeviceQuotaAtLeast(deviceKey, month, 1_200_000_000)
 
     const guest = makeAccount({
       id: 'guest-q',

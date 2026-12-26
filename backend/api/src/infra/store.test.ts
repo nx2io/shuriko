@@ -80,8 +80,8 @@ describe('infra/store', () => {
       90,
     )
 
-    await accounts.incrementDeviceQuota('DEV-1', '2026-10', 500, 1000)
-    await accounts.setDeviceQuotaAtLeast('DEV-1', '2026-10', 300, 1001)
+    await accounts.incrementDeviceQuota('DEV-1', '2026-10', 500)
+    await accounts.setDeviceQuotaAtLeast('DEV-1', '2026-10', 300)
     expect((await accounts.getDeviceQuota('dev-1', '2026-10'))?.usedBytes).toBe(500)
 
     await accounts.recordDeletionRequest({

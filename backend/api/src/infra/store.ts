@@ -65,7 +65,6 @@ export type DeviceQuotaRecord = {
   deviceKey: string
   month: string
   usedBytes: number
-  updatedAt: number
 }
 
 export type DeletionRequestRecord = {
@@ -92,13 +91,11 @@ export interface AccountStore {
     deviceKey: string,
     month: string,
     deltaBytes: number,
-    nowMs: number,
   ): Promise<DeviceQuotaRecord>
   setDeviceQuotaAtLeast?(
     deviceKey: string,
     month: string,
     minUsedBytes: number,
-    nowMs: number,
   ): Promise<DeviceQuotaRecord>
   recordDeletionRequest?(request: DeletionRequestRecord): Promise<void>
   delete(id: string): Promise<void>
@@ -412,7 +409,6 @@ export class MemoryAccounts implements AccountStore {
     deviceKey: string,
     month: string,
     deltaBytes: number,
-    nowMs: number,
   ): Promise<DeviceQuotaRecord> {
     const normalized = deviceKey.trim().toLowerCase()
     const key = `${month}:${normalized}`
@@ -422,7 +418,6 @@ export class MemoryAccounts implements AccountStore {
       deviceKey: normalized,
       month,
       usedBytes: (existing?.usedBytes ?? 0) + safeDelta,
-      updatedAt: nowMs,
     }
     this.deviceQuotas.set(key, next)
     return { ...next }
@@ -432,7 +427,6 @@ export class MemoryAccounts implements AccountStore {
     deviceKey: string,
     month: string,
     minUsedBytes: number,
-    nowMs: number,
   ): Promise<DeviceQuotaRecord> {
     const normalized = deviceKey.trim().toLowerCase()
     const key = `${month}:${normalized}`
@@ -442,7 +436,6 @@ export class MemoryAccounts implements AccountStore {
       deviceKey: normalized,
       month,
       usedBytes: Math.max(existing?.usedBytes ?? 0, safeMin),
-      updatedAt: nowMs,
     }
     this.deviceQuotas.set(key, next)
     return { ...next }

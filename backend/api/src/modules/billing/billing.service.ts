@@ -290,7 +290,6 @@ export async function reportAccountQuota(
       effectiveDeviceKey,
       currentMonth,
       safeDelta,
-      now,
     )
     effectiveUsed = Math.max(effectiveUsed, deviceRecord.usedBytes)
     if (deviceRecord.usedBytes < effectiveUsed && deps.accounts.setDeviceQuotaAtLeast) {
@@ -298,7 +297,6 @@ export async function reportAccountQuota(
         effectiveDeviceKey,
         currentMonth,
         effectiveUsed,
-        now,
       )
     }
     if (effectiveQuotaUsedBytes(updatedAccount, now) < effectiveUsed) {
