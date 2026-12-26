@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 KYRAZO LLC and contributors
+// Additional terms under AGPL section 7 apply. See ADDITIONAL_TERMS.md.
 export { base64ToBytes, bytesToBase64, bytesToBase64Url, bytesToHex, hexToBytes } from './bytes'
 export {
   DEFAULT_EXP_SLOT_SECONDS,

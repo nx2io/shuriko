@@ -4,9 +4,10 @@ Thank you for your interest in contributing to Shuriko VPN.
 
 ## License & SPDX Header Policy
 
-This repository is licensed under the **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`). See [LICENSE](LICENSE) for the full text.
+This repository is licensed under the **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`). See [LICENSE](LICENSE) for the full text and [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md) for the additional terms under section 7.
 
-- By submitting a pull request, you agree that your contributions are licensed under `AGPL-3.0-only`.
+- By submitting a pull request, you agree that your contributions are licensed under `AGPL-3.0-only`, and you authorize KYRAZO LLC to apply the terms in [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md) to them.
+- **Additional-terms notice:** below the SPDX line in each new source file, add the two lines shown in [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md#notice-for-source-files).
 - **SPDX headers for new and substantially modified source files:** Include a standard SPDX license identifier header at the top of every **new** source file (and any file you substantially rewrite):
   - Kotlin / Swift / TypeScript / JavaScript / CSS:
     ```text

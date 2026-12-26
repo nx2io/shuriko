@@ -16,6 +16,7 @@ This repository is the application and a local stack. It does not provision serv
 | **Threat model & privacy limits**              | **`docs/THREAT_MODEL.md`**       |
 | **Security policy**                            | **`SECURITY.md`**                |
 | **Contributing & SPDX policy**                 | **`CONTRIBUTING.md`**            |
+| **Additional terms & trademarks**              | **`ADDITIONAL_TERMS.md`**        |
 | **Third-party licenses**                       | **`THIRD_PARTY_LICENSES.md`**    |
 | API                                            | `backend/api/README.md`          |
 | Node edge                                      | `backend/node-agent/README.md`   |
@@ -99,3 +100,5 @@ See [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md), [docs/DATA_INVENTORY.md](d
 ## License
 
 Shuriko VPN is licensed under the **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`). See [LICENSE](LICENSE) for the full text and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for third-party dependency notices.
+
+Copyright (C) 2026 KYRAZO LLC and contributors. Additional terms under section 7 of the license cover notices, origin, and the Shuriko name and logo. See [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md).

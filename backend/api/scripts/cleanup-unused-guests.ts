@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 KYRAZO LLC and contributors
+// Additional terms under AGPL section 7 apply. See ADDITIONAL_TERMS.md.
 /**
  * Counts unused guest accounts and old device usage records. Deletes them only with --delete.
  * Needs GOOGLE_SERVICE_ACCOUNT and FIREBASE_PROJECT_ID, the same values the API uses.

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 KYRAZO LLC and contributors
+// Additional terms under AGPL section 7 apply. See ADDITIONAL_TERMS.md.
 import { extname, join, resolve, sep } from 'node:path';
 import {
     CLIENT_PLATFORMS,
