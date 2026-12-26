@@ -91,7 +91,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         );
         expect(html).toContain('<title>Free VPN with no ads or account | Shuriko</title>');
         expect(html).toContain(
-            '<meta name="description" content="Free VPN with no ads and no account. All 14 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices." />',
+            '<meta name="description" content="Free VPN with no ads and no account. All 13 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices." />',
         );
         expect(html).toContain('name="keywords"');
         expect(html).toContain('free vpn no ads');
@@ -105,7 +105,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).toContain('How Blind Privacy Works');
         expect(html).toMatch(/how blind privacy works/i);
         expect(html).toContain('Small team. Independent. Built to be honest and affordable.');
-        expect(html).toContain('We have 14 server locations today');
+        expect(html).toContain('We have 13 server locations today');
         expect(html).toContain('Hysteria 2');
         expect(html).toContain('VLESS');
 
@@ -120,7 +120,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).not.toContain('hero-spotlight');
         expect(html).not.toContain('hero-cursor-glow');
         expect(html).not.toContain('bg-dot-grid');
-        expect(html).toContain('World map showing 14 Shuriko VPN RAM-only server locations');
+        expect(html).toContain('World map showing 13 Shuriko VPN RAM-only server locations');
         expect(html).toContain('fill-map-land');
 
         expect(html).toContain('href="#main-content"');
@@ -181,7 +181,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(networkHtml).toContain('aria-label="Server locations"');
 
         const mapSvgMatch = networkHtml.match(
-            /<svg\b[^>]*aria-label="World map showing 14 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
+            /<svg\b[^>]*aria-label="World map showing 13 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
         );
         expect(mapSvgMatch).not.toBeNull();
         const mapSvgInner = mapSvgMatch?.[1] ?? '';
@@ -487,7 +487,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         const paths = [
             '/',
             '/locations',
-            '/locations/zurich',
+            '/locations/stockholm',
             '/vpn-for-linux',
             '/privacy',
             '/checkout',
@@ -518,15 +518,21 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
 
                 const tokyoHtml = await (await fetch(`${baseUrl}/locations/tokyo`)).text();
                 expect(tokyoHtml).toContain('data-health="down"');
-                const zurichHtml = await (await fetch(`${baseUrl}/locations/zurich`)).text();
-                expect(zurichHtml).toContain('Status not reported');
+                const stockholmHtml = await (await fetch(`${baseUrl}/locations/stockholm`)).text();
+                expect(stockholmHtml).toContain('Status not reported');
                 expect(statusMock.calls).toHaveLength(2);
             },
         );
     });
 
+    test('sends the retired Zurich page to the locations list', async () => {
+        const res = await fetch(`${ctx.baseUrl}/locations/zurich`, { redirect: 'manual' });
+        expect(res.status).toBe(302);
+        expect(res.headers.get('location')).toBe('/locations');
+    });
+
     test('footer links on sub-pages lead back to the home page sections', async () => {
-        for (const path of ['/locations/zurich', '/checkout', '/protocols', '/privacy']) {
+        for (const path of ['/locations/stockholm', '/checkout', '/protocols', '/privacy']) {
             const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
             expect(html).toContain('href="/#pricing"');
             expect(html).not.toContain('href="#pricing"');
@@ -616,7 +622,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 for (const locationPath of [
                     '/locations/frankfurt',
                     '/locations/sao-paulo',
-                    '/locations/zurich',
+                    '/locations/stockholm',
                 ]) {
                     const res = await fetch(`${baseUrl}${locationPath}`);
                     expect(res.status).toBe(200);

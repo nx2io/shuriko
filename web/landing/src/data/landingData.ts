@@ -290,17 +290,6 @@ export const EXIT_NODES: ExitNode[] = [
         freeTier: true,
         coordinates: [-73.5673, 45.5017],
     },
-    {
-        id: 'switzerland-zurich-node-01',
-        code: 'CH',
-        country: 'Switzerland',
-        city: 'Zurich',
-        region: 'Europe',
-        pingMs: 24,
-        load: 18,
-        freeTier: true,
-        coordinates: [8.5417, 47.3769],
-    },
 ];
 
 export const TRUST_PILLS: TrustPill[] = [
@@ -332,10 +321,10 @@ export const STATS_ITEMS: StatCounterItem[] = [
     },
     {
         id: 'regions',
-        target: 14,
+        target: 13,
         suffix: '',
         label: 'Global Server Regions',
-        subNote: '14 Free',
+        subNote: '13 Free',
     },
     {
         id: 'platforms',
@@ -411,7 +400,7 @@ export const PLAN_MODE_SPECS: PlanModeSpec[] = [
         specs: [
             { label: 'Privacy Architecture', value: 'Blind Tokens (RFC 9474)' },
             { label: 'VPN Encryption', value: 'Modern WireGuard®' },
-            { label: 'Server Locations', value: '14 Core Free Regions' },
+            { label: 'Server Locations', value: '13 Core Free Regions' },
             { label: 'Monthly Data', value: '5 GB/month, ad-free' },
         ],
         bestFor:
@@ -422,13 +411,13 @@ export const PLAN_MODE_SPECS: PlanModeSpec[] = [
         label: 'Pro Plan, Unlimited Bandwidth',
         shortLabel: 'Pro Plan',
         badge: '30-DAY GUARANTEE',
-        headline: 'Unlimited data on the same 14 locations',
+        headline: 'Unlimited data on the same 13 locations',
         summary:
-            'Shuriko Pro removes the monthly data cap and covers up to 5 devices. The locations stay the same as Free: Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, and Zurich.',
+            'Shuriko Pro removes the monthly data cap and covers up to 5 devices. The locations stay the same as Free: Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, and Montreal.',
         specs: [
             { label: 'Privacy Architecture', value: 'Blind Tokens (RFC 9474)' },
             { label: 'Connected Devices', value: 'Up to 5 Devices' },
-            { label: 'Server Locations', value: 'All 14 Global Regions' },
+            { label: 'Server Locations', value: 'All 13 Global Regions' },
             { label: 'Monthly Data', value: 'Unlimited, Priority Speed' },
         ],
         bestFor:
@@ -645,7 +634,7 @@ export const CLIENT_PLATFORMS: ClientPlatform[] = [
 
 export const PRO_PLAN_FEATURES: string[] = [
     'Unlimited high-speed bandwidth every month',
-    'Same 14 RAM-only locations as the Free plan',
+    'Same 13 RAM-only locations as the Free plan',
     'Protect up to 5 devices simultaneously',
     'Full multi-protocol access: WireGuard®, Hysteria 2 & VLESS',
     '30-day money-back guarantee, cancel anytime',
@@ -718,13 +707,13 @@ export const FAQ_ITEMS: FaqItem[] = [
         id: 'faq-free',
         category: 'plans',
         question: 'Is the 5 GB/month Free plan really free with no ads?',
-        answer: 'Yes. Shuriko Free gives you 5 GB of encrypted traffic every month across 14 global locations with zero ads, zero tracking SDKs, and no credit card required. You can even start in Guest Mode without entering an email address.',
+        answer: 'Yes. Shuriko Free gives you 5 GB of encrypted traffic every month across 13 global locations with zero ads, zero tracking SDKs, and no credit card required. You can even start in Guest Mode without entering an email address.',
     },
     {
         id: 'faq-pro',
         category: 'plans',
         question: 'Why are Shuriko Pro prices so low, and can I cancel anytime?',
-        answer: "We're a small, independent team with no big investors, no ads, and no data selling. We keep our prices low because we're growing, and we're honest about having 14 RAM-only locations today while adding more. You can try Pro for one dollar, get unlimited data across all locations on up to 5 devices, and cancel anytime with a 30-day money-back guarantee.",
+        answer: "We're a small, independent team with no big investors, no ads, and no data selling. We keep our prices low because we're growing, and we're honest about having 13 RAM-only locations today while adding more. You can try Pro for one dollar, get unlimited data across all locations on up to 5 devices, and cancel anytime with a 30-day money-back guarantee.",
     },
     {
         id: 'faq-guest',
@@ -747,7 +736,7 @@ export const FAQ_ITEMS: FaqItem[] = [
 ];
 
 export const INITIAL_LANDING_STATE: LandingInitialState = {
-    defaultNodeId: 'switzerland-zurich-node-01',
+    defaultNodeId: 'germany-frankfurt-node-01',
     protocol: 'WireGuard®, Hysteria 2 & VLESS + Blind-Token Privacy',
     freeAllowance: '5 GB / month',
     nodeCount: EXIT_NODES.length,

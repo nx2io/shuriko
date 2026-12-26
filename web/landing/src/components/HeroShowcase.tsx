@@ -129,7 +129,7 @@ export function HeroShowcase() {
                         <p className="lead">
                             Shuriko is a free VPN with no ads that checks your plan without ever
                             learning which server you use. It’s a VPN without an account: start as a
-                            guest with 5&nbsp;GB a month on all 14{' '}
+                            guest with 5&nbsp;GB a month on all 13{' '}
                             <span className="whitespace-nowrap">RAM-only</span> locations.
                         </p>
                         <div className="flex flex-wrap items-center gap-3 shrink-0">

@@ -588,6 +588,10 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 });
             }
 
+            if (request.method === 'GET' && pathname === '/locations/zurich') {
+                return new Response(null, { status: 302, headers: { location: '/locations' } });
+            }
+
             const matchedLocationSlug = LOCATION_PAGE_ROUTE_MAP[pathname];
             if (request.method === 'GET' && matchedLocationSlug) {
                 const stream = await renderLocationStream({

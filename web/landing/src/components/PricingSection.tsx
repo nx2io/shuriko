@@ -22,7 +22,7 @@ const PRO_POINTS = [
 ];
 
 const SHARED_POINTS = [
-    'All 14 RAM-only locations',
+    'All 13 RAM-only locations',
     'WireGuard®, Hysteria 2, and VLESS/REALITY',
     'Blind passes',
     'Kill Switch',

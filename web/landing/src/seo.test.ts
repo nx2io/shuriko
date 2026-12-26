@@ -86,9 +86,9 @@ describe('@vpn/landing SEO helpers', () => {
             '/data-safety',
             '/delete-account',
         ]);
-        expect(locationPaths).toHaveLength(14);
+        expect(locationPaths).toHaveLength(13);
         expect(entries[0]?.lastmod).toBe(SEO_CONTENT_UPDATED);
-        expect(entries.find((e) => e.path === '/locations/zurich')?.lastmod).toBe(
+        expect(entries.find((e) => e.path === '/locations/stockholm')?.lastmod).toBe(
             SEO_CONTENT_UPDATED,
         );
         expect(entries.find((e) => e.path === '/privacy')?.lastmod).toBe('2026-11-28');

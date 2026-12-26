@@ -347,10 +347,10 @@ export function renderSlide04(logos: PlaystoreLogos): string {
             <div class="srv-group">
                 <div class="p-row active">
                     <div class="p-left">
-                        <span class="p-flag">${flagSvg('CH', 76)}</span>
+                        <span class="p-flag">${flagSvg('SE', 76)}</span>
                         <div>
-                            <div class="p-city">Switzerland</div>
-                            <div class="p-sub">Zurich &middot; ch-zrh-01</div>
+                            <div class="p-city">Sweden</div>
+                            <div class="p-sub">Stockholm &middot; se-sto-01</div>
                         </div>
                     </div>
                     <div class="p-right">

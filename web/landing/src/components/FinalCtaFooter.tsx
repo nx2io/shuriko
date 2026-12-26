@@ -15,7 +15,7 @@ const FOOTER_COLUMNS = [
         links: [
             { label: 'Blind-token privacy', href: '/blind-tokens' },
             { label: 'WireGuard, Hysteria 2 & VLESS', href: '/protocols' },
-            { label: '14 RAM-only locations', href: '/locations' },
+            { label: '13 RAM-only locations', href: '/locations' },
             { label: 'Free VPN with no ads', href: '/free-vpn' },
         ],
     },

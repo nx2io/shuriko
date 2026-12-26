@@ -53,11 +53,7 @@ const nodePositions: Record<string, { x: number; y: number }> = {};
 for (const node of EXIT_NODES) {
     const pt = projection(node.coordinates) ?? [0, 0];
     const yOffset =
-        node.id === 'germany-frankfurt-node-01'
-            ? -4
-            : node.id === 'switzerland-zurich-node-01' || node.id === 'singapore-node-01'
-              ? 4
-              : 0;
+        node.id === 'germany-frankfurt-node-01' ? -4 : node.id === 'singapore-node-01' ? 4 : 0;
     nodePositions[node.id] = {
         x: Number(pt[0].toFixed(1)),
         y: Number((pt[1] + yOffset).toFixed(1)),

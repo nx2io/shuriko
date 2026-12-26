@@ -16,7 +16,7 @@ import { STATUS_PAGE_URL } from './serviceStatus.ts';
 export const SITE_META = {
     title: 'Free VPN with no ads or account | Shuriko',
     description:
-        'Free VPN with no ads and no account. All 14 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
+        'Free VPN with no ads and no account. All 13 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
     keywords: [
         'free vpn no ads',
         'vpn without account',
@@ -184,16 +184,16 @@ export function renderLlmsTxt(origin: string): string {
     return [
         '# Shuriko VPN',
         '',
-        '> Free VPN with no ads and no account. All 14 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
+        '> Free VPN with no ads and no account. All 13 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
         '',
         `Updated ${SEO_CONTENT_UPDATED}. Small team. Independent. Built to be honest and affordable. No finished third-party audit yet. Full quotable brief: ${origin}/llms-full.txt`,
         '',
         '## Key Facts',
         '- Architecture: Multi-protocol VPN (WireGuard, Hysteria 2, VLESS/REALITY with automatic 3-second fallback) authorized with IETF RFC 9474 partially blind RSA signatures so the account server never sees the pass an exit node receives.',
-        '- Exit Servers: 14 RAM-only locations today (Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, Zurich), zero user databases, zero disk logs, local no-log Unbound DNS.',
+        '- Exit Servers: 13 RAM-only locations today (Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal), zero user databases, zero disk logs, local no-log Unbound DNS.',
         '- Leak Defense: Zero-gap atomic tunnel replacement and blackhole Kill Switch across Android, iOS, macOS, Windows, and Linux.',
-        '- Free Tier: 5 GB/month forever free on all 14 locations, zero advertising SDKs, Guest Mode with no email required.',
-        '- Paid Tier (Shuriko Pro): Same 14 locations, unlimited data, up to 5 devices, $1 intro welcome offer where available, 30-day money-back guarantee, cancel anytime.',
+        '- Free Tier: 5 GB/month forever free on all 13 locations, zero advertising SDKs, Guest Mode with no email required.',
+        '- Paid Tier (Shuriko Pro): Same 13 locations, unlimited data, up to 5 devices, $1 intro welcome offer where available, 30-day money-back guarantee, cancel anytime.',
         '- Diagnostics: Optional Android crash/analytics diagnostics are disabled by default (opt-in only).',
         '- Open Source: Licensed under GNU AGPL-3.0-only. Independent third-party security audit is planned as the network grows.',
         '',
@@ -242,7 +242,7 @@ export function renderLlmsFullTxt(origin: string): string {
     return [
         '# Shuriko VPN',
         '',
-        '> Free VPN with no ads and no account. All 14 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
+        '> Free VPN with no ads and no account. All 13 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
         '',
         `Updated: ${SEO_CONTENT_UPDATED}`,
         `Site: ${origin}/`,
@@ -251,10 +251,10 @@ export function renderLlmsFullTxt(origin: string): string {
         '- Shuriko checks that a plan is active. The account server signs a sealed pass (IETF RFC 9474) and never sees the pass the exit receives.',
         '- Exit servers hold no user database. They keep the live session in memory and drop it when you disconnect. They do not write connection logs to disk.',
         '- Protocols, in order: WireGuard, then Hysteria 2, then VLESS/REALITY. Auto moves on in about 3 seconds. That choice stays on the device.',
-        '- Free plan: 5 GB a month, all 14 locations, Guest Mode, no ads, no email, no credit card.',
-        '- Pro: the same 14 locations, no monthly data cap, up to 5 devices, 30-day guarantee.',
+        '- Free plan: 5 GB a month, all 13 locations, Guest Mode, no ads, no email, no credit card.',
+        '- Pro: the same 13 locations, no monthly data cap, up to 5 devices, 30-day guarantee.',
         '- Apps: Android, iOS, macOS, Windows, and Linux. Client source is AGPL-3.0.',
-        '- Not claimed: no finished independent audit, not an anonymous network, matching by time is still possible, 14 locations only.',
+        '- Not claimed: no finished independent audit, not an anonymous network, matching by time is still possible, 13 locations only.',
         '',
         '## Pages',
         ...pages,
@@ -302,7 +302,7 @@ export function buildLandingJsonLd(origin: string): Record<string, unknown> {
                     price: '0',
                     priceCurrency: 'USD',
                     description:
-                        'Free plan: 5 GB a month on all 14 locations, no ads, Guest Mode, no email.',
+                        'Free plan: 5 GB a month on all 13 locations, no ads, Guest Mode, no email.',
                 },
                 publisher: { '@id': `${origin}/#organization` },
             },
@@ -350,7 +350,7 @@ export function buildPlatformJsonLd(
                     price: '0',
                     priceCurrency: 'USD',
                     description:
-                        'Free plan: 5 GB a month on all 14 locations, no ads, Guest Mode, no email.',
+                        'Free plan: 5 GB a month on all 13 locations, no ads, Guest Mode, no email.',
                 },
             },
             {

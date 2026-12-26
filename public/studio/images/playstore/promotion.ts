@@ -333,10 +333,10 @@ ${baseStyles(W, H)}
         <div class="obsidian-float float-servers">
             <div class="srv-row selected">
                 <div class="srv-left">
-                    ${flagSvg('CH', 28)}
+                    ${flagSvg('SE', 28)}
                     <div>
-                        <div class="srv-city">Switzerland</div>
-                        <div class="srv-sub">Zurich &middot; ch-zrh-01</div>
+                        <div class="srv-city">Sweden</div>
+                        <div class="srv-sub">Stockholm &middot; se-sto-01</div>
                     </div>
                 </div>
                 <div class="srv-right">
@@ -386,8 +386,8 @@ ${baseStyles(W, H)}
                 <div class="home-top">
                     ${hankoProtectedChipHtml('compact')}
                     <div class="home-node">
-                        ${flagSvg('CH', 20)}
-                        <span class="home-country">Zurich</span>
+                        ${flagSvg('SE', 20)}
+                        <span class="home-country">Stockholm</span>
                         ${latencyBadgeHtml(24, 'compact')}
                     </div>
                 </div>

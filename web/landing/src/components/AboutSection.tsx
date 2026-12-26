@@ -20,7 +20,7 @@ export function AboutSection() {
                     <p className="lead">
                         We’re a small, independent team. No big investors, no ads, and no selling
                         your data. We keep our prices low because we’re growing, and we’re honest
-                        about where we are. We have 14 server locations today, and we’re adding
+                        about where we are. We have 13 server locations today, and we’re adding
                         more. Try it for one dollar, and if it’s not for you, cancel anytime.
                     </p>
                 </div>

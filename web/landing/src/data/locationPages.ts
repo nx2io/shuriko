@@ -36,7 +36,7 @@ function locationTitle(city: string): string {
 }
 
 function locationDescription(place: string): string {
-    const full = `${place} is a free Shuriko VPN server. All 14 RAM-only locations are on the 5 GB plan. No ads, no email. WireGuard, Hysteria 2, and VLESS/REALITY.`;
+    const full = `${place} is a free Shuriko VPN server. All 13 RAM-only locations are on the 5 GB plan. No ads, no email. WireGuard, Hysteria 2, and VLESS/REALITY.`;
     if (full.length <= 160) return full;
     return `${place} is a free Shuriko VPN server on the 5 GB plan. No ads. WireGuard, Hysteria 2, and VLESS/REALITY.`;
 }
@@ -62,11 +62,11 @@ function buildLocationPage(node: (typeof EXIT_NODES)[number]): LocationPageSpec 
             'vpn no logs',
         ],
         headline: `Free VPN server in ${node.city}.`,
-        summary: `${place} is a free VPN server on Shuriko, one of 14 RAM-only locations in ${node.region}. The free plan includes this city: 5 GB a month, no ads, and no email to start in Guest Mode. WireGuard, Hysteria 2, and VLESS/REALITY run on this exit. The server keeps the session in memory and does not write connection logs. Pro does not add ${node.city}. It removes the 5 GB cap and covers 5 devices.`,
+        summary: `${place} is a free VPN server on Shuriko, one of 13 RAM-only locations. The free plan includes this city: 5 GB a month, no ads, and no email to start in Guest Mode. WireGuard, Hysteria 2, and VLESS/REALITY run on this exit. The server keeps the session in memory and does not write connection logs. Pro does not add ${node.city}. It removes the 5 GB cap and covers 5 devices.`,
         faqs: [
             {
                 question: `Is the ${node.city} server included on the free plan?`,
-                answer: `Yes. ${place} is one of 14 locations on the free plan. The cap is 5 GB a month, with no ads and no email required to start in Guest Mode.`,
+                answer: `Yes. ${place} is one of 13 locations on the free plan. The cap is 5 GB a month, with no ads and no email required to start in Guest Mode.`,
             },
             {
                 question: `Does the ${node.city} server keep connection logs?`,

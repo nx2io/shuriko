@@ -61,7 +61,7 @@ describe('@vpn/landing generate-map-data invariants', () => {
             const yOffset =
                 node.id === 'germany-frankfurt-node-01'
                     ? -4
-                    : node.id === 'switzerland-zurich-node-01' || node.id === 'singapore-node-01'
+                    : node.id === 'singapore-node-01'
                       ? 4
                       : 0;
             const pos = EXIT_NODE_POSITIONS[node.id];
