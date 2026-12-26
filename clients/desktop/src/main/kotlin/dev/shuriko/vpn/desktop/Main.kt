@@ -20,6 +20,7 @@ import dev.shuriko.vpn.desktop.app.DesktopAppController
 import dev.shuriko.vpn.desktop.app.ShurikoDesktopApp
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.core.i18n.DesktopStringsLoader
+import dev.shuriko.vpn.desktop.core.platform.DesktopCrashReporter
 import dev.shuriko.vpn.desktop.core.platform.DesktopTrayHost
 import dev.shuriko.vpn.desktop.core.platform.ShurikoTrayIconPainter
 import dev.shuriko.vpn.desktop.core.platform.applyDesktopAppWindowIcon
@@ -34,7 +35,11 @@ import dev.shuriko.vpn.desktop.core.platform.loadDesktopAppIconPainter
  * - Closing the window hides it to the system tray while keeping the WireGuard tunnel connected.
  */
 fun main() = application {
-    val controller = remember { DesktopAppController() }
+    val controller = remember {
+        DesktopAppController().also {
+            DesktopCrashReporter.fromBuild { it.client.diagnosticsEnabled }.install()
+        }
+    }
     val uiState by controller.uiState.collectAsState()
     val traySupported = remember { isDesktopSystemTraySupported() }
     var isWindowVisible by remember { mutableStateOf(true) }
