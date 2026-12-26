@@ -325,7 +325,7 @@ export const STATS_ITEMS: StatCounterItem[] = [
     },
     {
         id: 'free',
-        target: 2,
+        target: 5,
         suffix: ' GB/mo',
         label: 'Ad-Free Free Plan',
         subNote: 'No credit card needed',
