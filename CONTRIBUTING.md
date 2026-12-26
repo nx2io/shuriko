@@ -19,6 +19,10 @@ This repository is licensed under the **GNU Affero General Public License v3.0 o
 - **Do not mass-edit existing files** solely to insert SPDX headers; add headers incrementally as files are created or substantially modified.
 - **Third-party dependencies:** Any new dependency must be compatible with `AGPL-3.0-only`. Update [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) when adding, removing, or upgrading dependencies. Do **not** add dependencies under AGPL-incompatible licenses (such as the JSON License or proprietary/non-free licenses) to core modules.
 
+## Branches
+
+Work on `develop` and open pull requests against it. `main` is production: it changes only through a release pull request from `develop`. See [AGENTS.md](AGENTS.md).
+
 ## Development & Testing
 
 Run the relevant test suites before opening a pull request:
