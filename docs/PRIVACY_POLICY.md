@@ -4,11 +4,11 @@ This policy describes what the Shuriko VPN application (`dev.shuriko.vpn`), cont
 
 ## Who we are
 
-**Shuriko VPN** (`OPERATOR_LEGAL_NAME`, default `Shuriko VPN`) operates the Shuriko VPN service.
+**KYRAZO LLC** (`OPERATOR_LEGAL_NAME`, default `KYRAZO LLC`), a company registered in Montana, United States, operates the Shuriko VPN service.
 
 - Privacy contact: `privacy@shuriko.cc` (`OPERATOR_CONTACT_EMAIL`)
 - Support contact: `support@shuriko.cc` (`OPERATOR_SUPPORT_EMAIL`)
-- Governing jurisdiction: `Switzerland` (`OPERATOR_JURISDICTION`)
+- Governing law: `Montana, United States` (`OPERATOR_JURISDICTION`)
 
 ## Android VpnService disclosure
 
@@ -37,11 +37,11 @@ Short-lived operational state (login sessions, single-use blind-signing grants, 
 
 VPN exit nodes keep active WireGuard® peer sessions and spent-token hash tombstones in volatile process RAM only; restarting a node clears them. Each node runs a local Unbound recursive DNS resolver with query logging disabled (`logfile: ""`, `use-syslog: no`). The application suppresses per-request stdout logs on `/v1/tokens/sign` and `/v1/session`, and `backend/node-agent` refuses to start if Firestore, Firebase, Redis, or signing-key credentials are present in its environment.
 
-## Free tier & 2 GB monthly allowance
+## Free tier & 5 GB monthly allowance
 
-- Free accounts receive **2 GB (2,147,483,648 bytes)** of encrypted VPN data per UTC calendar month on designated Free Tier exit nodes, with zero advertising SDKs bundled in the Android client (`ADS_ENABLED=false` by default).
+- Free accounts receive **5 GB (5,368,709,120 bytes)** of encrypted VPN data per UTC calendar month on designated Free Tier exit nodes, with zero advertising SDKs bundled in the Android client (`ADS_ENABLED=false` by default).
 - Clients periodically report aggregate encrypted byte deltas to `POST /v1/quota/report` and flush pending bytes on disconnect/logout.
-- When the 2 GB monthly allowance is reached, the tunnel disconnects until you upgrade to Shuriko Pro or the UTC month rolls over.
+- When the 5 GB monthly allowance is reached, the tunnel disconnects until you upgrade to Shuriko Pro or the UTC month rolls over.
 
 ## Paid tier
 
@@ -53,6 +53,31 @@ The Android app bundles **Firebase Analytics** and **Firebase Crashlytics** (Goo
 
 - **If enabled:** Sends onboarding/paywall funnel events (step viewed/completed/skipped, paywall viewed/dismissed, trial/purchase/restore outcomes) and release-build crash/non-fatal stack traces (with app flavor/version; emails, IP addresses, and bearer tokens redacted; Advertising ID and SSAID disabled) to **Google**.
 - **If disabled:** Collection stops immediately and unsent local Crashlytics reports are deleted. Browsing history, DNS queries, destination IPs, and tunnel traffic are never collected regardless of this setting.
+
+## Error and health reports (Instatus)
+
+We use **Instatus** (Instatus, Inc., United States) to find errors. Where reporting is turned on, it receives:
+
+- **Website errors:** the error type, a filtered error message, the script file and line, and the site version. No page address, clicks, or visitor ID.
+- **API server:** filtered errors, memory use and uptime, request counts, and traces of the health check and VPN server heartbeats. Sign-in, account, quota, token, and server-list requests are only counted together, never logged or traced one by one.
+- **VPN servers:** the error type, code location, and server name when our software fails. No error message, session, or traffic data.
+- **Desktop and iOS apps:** crash type, code location, app version, and system version (plus the device model on iOS). **Off by default.** Sent only after you turn on crash reports in Settings.
+
+We remove IP addresses, emails, account and device IDs, tokens, and web addresses from error text before sending it. DNS queries and VPN traffic are never part of a report.
+
+### Website visits and page speed
+
+Where this is turned on, the home, download, guide, and location pages load a script from Instatus that counts visits and measures how fast pages load, so we can find and fix slow pages.
+
+- **Instatus receives:** the page address without anything after a `?` or `#`, the name of the website that linked to us, load times and which page element or file caused them, the connection speed class, and the browser and device type. It works out the country from the connection.
+- **Visit ID:** a random ID in the browser's session storage, not a cookie. It is replaced after 30 minutes without activity or 4 hours at most, and removed when the tab is closed. We do not link it to an account.
+- **Never loaded on:** the checkout, account deletion, and legal pages. It is not used for ads.
+
+### Your IP address and retention
+
+Your browser and our apps connect straight to Instatus, so Instatus can see the IP address each report or page visit comes from. We do not add it to the data. While the VPN is connected, this is normally the VPN server's address. Reports from our API and VPN servers show only our servers' addresses.
+
+Instatus keeps reports and visit data for up to 30 days. The Android app does not use Instatus.
 
 ## What this architecture does not guarantee
 
@@ -68,12 +93,15 @@ Data is shared only with infrastructure and payment processors required to opera
 - **Apple**, for iOS App Store subscription verification
 - **Stripe**, for desktop and web subscription verification
 - **Google Firebase**, for Authentication, Cloud Firestore (account, quota, and waitlist records), App Check, Remote Config, and—only if you explicitly opt in—Android Analytics and Crashlytics
+- **Instatus**, for error and health reports and website visit measurement, as described above
 
 We do not sell personal information.
 
 ## Retention and deletion
 
 - **In-App Deletion:** Delete your account anytime in Android (`Settings → Account & Access → Delete Account Permanently`), which erases your `accounts/{id}` document and revokes active Redis sessions.
+- **Kept after Guest deletion:** The `device_quotas/{month}:{key}` record (salted device hash, month, aggregate bytes, no email) stays after a Guest account is deleted, so the monthly allowance does not restart. It is no longer used when the UTC month ends, and past months are removed in periodic cleanups.
+- **Unused Guest accounts:** Free Guest accounts with no use for 3 months are deleted in periodic cleanups. Accounts with an email, Google Sign-In, or a past or current paid plan are not included.
 - **Web Deletion Portal:** Request account and/or waitlist deletion at `/delete-account` (writes to the `deletion_requests` collection or proxies to `/v1/accounts/deletion-request`).
 - **VPN Nodes:** Active peer state and spent-token tombstones exist only in volatile RAM and expire automatically.
 

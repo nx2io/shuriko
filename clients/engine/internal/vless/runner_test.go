@@ -117,6 +117,34 @@ func TestVLESSRunnerLifecycleAndErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("server name with a protector is refused", func(t *testing.T) {
+		start := func(addr string, protector api.SocketProtector) error {
+			r := NewRunnerWithDevice(&api.StartConfig{
+				Protocol: api.ProtocolVLESS,
+				MTU:      1280,
+				VLESS: &api.VLESSConfig{
+					ServerAddress:   addr,
+					UUID:            "11111111-2222-3333-4444-555555555555",
+					ServerName:      "www.microsoft.com",
+					PublicKeyBase64: testutil.TempKeys.RandomBase64URL(32),
+				},
+			}, tun.NewMemoryPipeDevice(1280), protector)
+			defer r.Close()
+			return r.Start(context.Background())
+		}
+		if err := start("node.shuriko.invalid:443", &testutil.FakeProtector{}); err == nil {
+			t.Fatal("expected a server name to be refused when sockets are protected")
+		}
+		for _, addr := range []string{"203.0.113.10:443", "[2001:db8::1]:443"} {
+			if err := start(addr, &testutil.FakeProtector{}); err != nil {
+				t.Fatalf("Start(%q): %v", addr, err)
+			}
+		}
+		if err := start("node.shuriko.invalid:443", nil); err != nil {
+			t.Fatalf("server name without a protector: %v", err)
+		}
+	})
+
 	t.Run("invalid tun fd fails open", func(t *testing.T) {
 		r, err := NewRunner(&api.StartConfig{
 			Protocol: api.ProtocolVLESS,
@@ -312,7 +340,10 @@ func TestSTAGING_VLESSRealityVisionAgainstRealXray(t *testing.T) {
 				},
 			},
 			"outbounds": []any{
-				map[string]any{"protocol": "freedom"},
+				// Xray blocks private destinations by default, which includes the local echo servers.
+				map[string]any{"protocol": "freedom", "settings": map[string]any{
+					"finalRules": []any{map[string]any{"action": "allow"}},
+				}},
 			},
 		}
 
@@ -361,7 +392,8 @@ func TestSTAGING_VLESSRealityVisionAgainstRealXray(t *testing.T) {
 				t.Fatalf("DialTCP: %v (xray=%s)", err, xrayOut.String())
 			}
 			defer conn.Close()
-			_ = conn.SetDeadline(time.Now().Add(3 * time.Second))
+			// A freshly started Xray can hold the first login for 5 seconds while it probes dest.
+			_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
 
 			payload := []byte("shuriko-vless-reality-vision-plaintext-echo-1234567890")
 			if _, err := conn.Write(payload); err != nil {

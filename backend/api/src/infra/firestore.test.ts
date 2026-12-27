@@ -163,7 +163,6 @@ describe('infra/firestore', () => {
       'hmac-device-key-1',
       '2026-10',
       500_000_000,
-      guest.createdAt,
     )
     expect(used1.usedBytes).toBe(500_000_000)
 
@@ -171,7 +170,6 @@ describe('infra/firestore', () => {
       'hmac-device-key-1',
       '2026-10',
       800_000_000,
-      guest.createdAt + 1000,
     )
     expect(used2.usedBytes).toBe(800_000_000)
 

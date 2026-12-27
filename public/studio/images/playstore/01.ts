@@ -232,10 +232,10 @@ export function renderSlide01(logos: PlaystoreLogos): string {
         <div class="obsidian-float card-servers">
             <div class="s-row hi">
                 <div class="s-left">
-                    ${flagSvg('CH', 44)}
+                    ${flagSvg('SE', 44)}
                     <div>
-                        <div class="s-name">Switzerland</div>
-                        <div class="s-meta">Zurich &middot; ch-zrh-01</div>
+                        <div class="s-name">Sweden</div>
+                        <div class="s-meta">Stockholm &middot; se-sto-01</div>
                     </div>
                 </div>
                 <div class="s-right">
@@ -284,8 +284,8 @@ export function renderSlide01(logos: PlaystoreLogos): string {
             <div class="c-left">
                 ${hankoProtectedChipHtml('large')}
                 <div class="c-loc">
-                    ${flagSvg('CH', 40)}
-                    <span class="c-country">Switzerland</span>
+                    ${flagSvg('SE', 40)}
+                    <span class="c-country">Sweden</span>
                 </div>
                 <div class="c-proto">WireGuard&#xAE; &middot; ChaCha20-Poly1305</div>
             </div>

@@ -365,7 +365,7 @@ const FreeInner: React.FC = () => {
             opacity: interpolate(frame, [16, 28], [0, 1], fade),
           }}
         >
-          2 GB a month.
+          5 GB a month.
         </Interactive.Div>
         <Interactive.Div
           name="Free detail"

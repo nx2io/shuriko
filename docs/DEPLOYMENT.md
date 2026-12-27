@@ -153,7 +153,7 @@ without them.
 
 - A **Firebase project** on firebase.google.com with Authentication (email/password),
   Cloud Firestore, App Check, and Remote Config enabled. (Optional Remote Config key
-  `free_monthly_quota_bytes` overrides the default `2147483648` 2 GiB monthly free cap.)
+  `free_monthly_quota_bytes` overrides the default `5368709120` 5 GiB monthly free cap.)
 - A **RevenueCat** project linked to Google Play Console with entitlement `shuriko_pro`
   and default Offering containing `yearly` (`$rc_annual`) and `monthly` (`$rc_monthly`)
   packages, a published Paywall template, and Customer Center enabled. Configure the
@@ -208,7 +208,7 @@ STRIPE_SECRET_KEY=sk_live_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 STRIPE_PRICE_ID_MONTHLY=price_...
 STRIPE_PRICE_ID_YEARLY=price_...
-FREE_MONTHLY_QUOTA_BYTES=2147483648                           # 2 GiB/month hard cap
+FREE_MONTHLY_QUOTA_BYTES=5368709120                           # 5 GiB/month hard cap
 ADS_ENABLED=false                                             # ad-free default
 ADS_MODE=disabled
 GOOGLE_SERVICE_ACCOUNT=/etc/vpn/service-account.json          # service-account key, not the web config
@@ -273,6 +273,24 @@ curl -s https://api.example.com/healthz    # through Caddy
 
 ---
 
+## Optional: error reports and page speed to Instatus
+
+Everything here is off until you set a value. Never commit the values.
+
+| Part | Setting | When it is read |
+| ---- | ------- | --------------- |
+| API | `INSTATUS_API_KEY`, `INSTATUS_SITE_ID` in `/etc/shuriko/api.env` | At start |
+| VPN node | `INSTATUS_DSN` in `/etc/shuriko-node/node.env` | At start |
+| Website errors | `INSTATUS_DSN` (Docker: `--build-arg`) | When the site is built |
+| Website visits and speed | `INSTATUS_BROWSER_KEY` (`ib_...`) on the website server | At start |
+| Desktop | `INSTATUS_DSN` in the packaging environment | When the app is packaged |
+| iOS | `InstatusDSN` in the app's Info.plist | In the app |
+
+`INSTATUS_RELEASE` is optional for the API, node, and website. Keep the API key on the API
+server only: a node refuses to start with it. The DSN can only add errors, and it is readable in
+the website and the apps. The browser key can only add page views and errors, and it is readable in
+the website.
+
 ## 6. Deploy a VPN node server
 
 ### 6.1 Host preparation
@@ -298,8 +316,8 @@ Follow `docs/node-boot.md` for the RAM-only image. In short, on the host:
 
 Give the node **only** the token public key and the shared node secret. The agent exits
 immediately if `FIRESTORE`, `FIREBASE`, `REDIS_URL`, `TOKEN_SIGNING_KEY_PEM`,
-`GOOGLE_SERVICE_ACCOUNT`, or `GOOGLE_APPLICATION_CREDENTIALS` appear anywhere in its
-environment (`backend/node-agent/src/shared/env.ts`).
+`GOOGLE_SERVICE_ACCOUNT`, `GOOGLE_APPLICATION_CREDENTIALS`, or `INSTATUS_API_KEY` appear
+anywhere in its environment (`backend/node-agent/src/shared/env.ts`).
 
 ```sh
 # /etc/vpn/node.env
@@ -314,7 +332,7 @@ NODE_HOSTNAME=…              # the address clients use for the WireGuard UDP t
 NODE_PORT=51820              # WireGuard UDP port
 NODE_AGENT_URL=https://fra-1.nodes.example.com   # must be https in production
 NODE_FREE_TIER=true          # false makes it paid-only
-FREE_PEER_MAX_BYTES=2147483648  # 2 GiB hard-cap eviction for free peers (paid peers uncapped)
+FREE_PEER_MAX_BYTES=5368709120  # 5 GiB hard-cap eviction for free peers (paid peers uncapped)
 
 WG_DRIVER=cli
 WG_INTERFACE=wg0

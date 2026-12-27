@@ -5,7 +5,7 @@ import { decodeInfo, finalizeToken, prepareAndBlind, verifyToken } from '@vpn/to
 import { call, createSignedInAccount, createTestApi, mintUnlinkableToken } from '../../testing'
 
 describe('tokens.controller (grant & sign)', () => {
-  test('ad-free default grants free blind token directly, enforces 2 GB hard cap, and resets on UTC month rollover', async () => {
+  test('ad-free default grants free blind token directly, enforces 5 GB hard cap, and resets on UTC month rollover', async () => {
     const local = await createTestApi()
     expect(local.config.adsEnabled).toBe(false)
     const { token } = await createSignedInAccount(local.app, { email: 'adfree-quota@example.com' })
@@ -18,7 +18,7 @@ describe('tokens.controller (grant & sign)', () => {
 
     const reportRes = await call(local.app, 'POST', '/v1/quota/report', {
       token,
-      body: { deltaBytes: 2 * 1024 * 1024 * 1024 },
+      body: { deltaBytes: 5 * 1024 * 1024 * 1024 },
     })
     expect(reportRes.status).toBe(200)
     const quota = (await reportRes.json()) as {
@@ -28,7 +28,7 @@ describe('tokens.controller (grant & sign)', () => {
       exceeded: boolean
     }
     expect(quota.month).toBe('2026-10')
-    expect(quota.usedBytes).toBe(2 * 1024 * 1024 * 1024)
+    expect(quota.usedBytes).toBe(5 * 1024 * 1024 * 1024)
     expect(quota.remainingBytes).toBe(0)
     expect(quota.exceeded).toBe(true)
 

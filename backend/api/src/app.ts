@@ -101,13 +101,19 @@ export function createApi(deps: ApiDeps) {
     .onBeforeHandle(({ request }) => {
       starts.set(request, performance.now())
     })
-    .onAfterHandle(({ request, set }) => {
-      record(deps, request, Number(set.status ?? 200), starts.get(request))
+    .onAfterHandle(({ request, route, set }) => {
+      const status = Number(set.status ?? 200)
+      deps.telemetry?.request(route, status, elapsedMs(starts.get(request)))
+      record(deps, request, status, starts.get(request))
     })
-    .onError(({ code, set, request }) => {
+    .onError(({ code, error, set, request, route }) => {
       const status =
         code === 'VALIDATION' || code === 'PARSE' ? 400 : code === 'NOT_FOUND' ? 404 : 500
       set.status = status
+      deps.telemetry?.request(route, status, elapsedMs(starts.get(request)))
+      if (status === 500) {
+        deps.telemetry?.capture(error)
+      }
       record(deps, request, status, starts.get(request), code as string)
       if (status === 400) {
         return { error: 'invalid_request' }
@@ -124,6 +130,10 @@ export function createApi(deps: ApiDeps) {
     .use(adsRouter(deps))
     .use(tokensRouter(deps))
     .use(serversRouter(deps))
+}
+
+function elapsedMs(started: number | undefined): number {
+  return Math.max(0, Math.round(performance.now() - (started ?? performance.now())))
 }
 
 function record(
@@ -145,7 +155,7 @@ function record(
     msg: err ? 'error' : 'request',
     route,
     status,
-    durationMs: Math.max(0, Math.round(performance.now() - (started ?? performance.now()))),
+    durationMs: elapsedMs(started),
     ...(err ? { err } : {}),
   })
 }

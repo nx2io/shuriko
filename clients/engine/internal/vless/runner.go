@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"strings"
 	"sync"
 
 	"dev.shuriko.vpn/engine/internal/tun"
@@ -138,6 +139,12 @@ func (r *Runner) Start(ctx context.Context) error {
 		return err
 	}
 
+	// The host can protect sockets but not name lookups. A lookup would enter the tunnel
+	// that is waiting for it, so the tunnel would look connected and pass no traffic.
+	if r.protector != nil && !hasNumericHost(r.cfg.VLESS.ServerAddress) {
+		return errors.New("vless server_address must be an IP address when sockets are protected")
+	}
+
 	if r.dev == nil {
 		opened, err := tun.Open(tun.OpenConfig{
 			TunFD:   r.cfg.TunFD,
@@ -160,6 +167,11 @@ func (r *Runner) Start(ctx context.Context) error {
 	}
 	r.stack = ns
 	return nil
+}
+
+func hasNumericHost(addr string) bool {
+	host, _, err := net.SplitHostPort(strings.TrimSpace(addr))
+	return err == nil && net.ParseIP(host) != nil
 }
 
 func (r *Runner) Stats() (rx, tx uint64) {

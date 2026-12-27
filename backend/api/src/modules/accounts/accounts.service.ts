@@ -91,7 +91,7 @@ export async function registerGuestAccount(deps: ApiDeps, guestDeviceKey?: strin
         }
       }
       if (mergedUsed > persistedDeviceUsed && deps.accounts.setDeviceQuotaAtLeast) {
-        await deps.accounts.setDeviceQuotaAtLeast(normalizedDeviceKey, month, mergedUsed, now)
+        await deps.accounts.setDeviceQuotaAtLeast(normalizedDeviceKey, month, mergedUsed)
       }
       const synced: Account = {
         ...existingGuest,
@@ -146,7 +146,6 @@ export async function upgradeGuestAccount(
       guestAccount.guestDeviceKey,
       effectiveQuota.month,
       effectiveQuota.usedBytes,
-      now,
     )
   }
 
@@ -363,7 +362,6 @@ export async function upgradeGuestAccountWithGoogle(
       guestAccount.guestDeviceKey,
       effectiveQuota.month,
       effectiveQuota.usedBytes,
-      now,
     )
   }
 

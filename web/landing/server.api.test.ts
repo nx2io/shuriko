@@ -39,7 +39,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
         expect(body.ssr).toBe('react-19');
     });
 
-    test('GET /api/status returns 14 exit nodes and 5 client platforms', async () => {
+    test('GET /api/status returns 15 exit nodes and 5 client platforms', async () => {
         const response = await fetch(`${ctx.baseUrl}/api/status`);
         expect(response.status).toBe(200);
         const body = (await response.json()) as {
@@ -47,9 +47,9 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
             platforms: unknown[];
             freeAllowance: string;
         };
-        expect(body.nodes).toHaveLength(14);
+        expect(body.nodes).toHaveLength(15);
         expect(body.platforms).toHaveLength(5);
-        expect(body.freeAllowance).toBe('2 GB / month');
+        expect(body.freeAllowance).toBe('5 GB / month');
     });
 
     test('GET /download/:platform handles cookieless 302 redirects, pending releases, unsafe URLs, and unknown platforms', async () => {
@@ -298,7 +298,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
         const catalog = {
             available: true,
             discountPercent: 40,
-            freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+            freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
             plans: [
                 {
                     id: 'price_monthly_live',
@@ -484,6 +484,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 expect(sitemap).toContain('<loc>https://shuriko.cc/locations/frankfurt</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/locations/sao-paulo</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/locations/zurich</loc>');
+                expect(sitemap).toContain('<loc>https://shuriko.cc/locations/bucharest</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/free-vpn</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/privacy</loc>');
                 expect(sitemap).toContain('<loc>https://shuriko.cc/terms</loc>');
@@ -510,6 +511,7 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 const full = await fullRes.text();
                 expect(full).toContain('Free VPN with no ads and no account');
                 expect(full).toContain('https://shuriko.cc/locations/zurich');
+                expect(full).toContain('https://shuriko.cc/locations/bucharest');
                 expect(full).toContain('no finished independent audit');
             },
         );

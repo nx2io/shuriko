@@ -54,6 +54,9 @@ class TunnelSessionUseCase(
         var activeResumeState: SessionResumeState? = null
             internal set
 
+        @Volatile
+        internal var closedSessionToken: String? = null
+
         val networkProtocolCache: NetworkProtocolCache = NetworkProtocolCache()
     }
 
@@ -61,15 +64,19 @@ class TunnelSessionUseCase(
      * Voluntary disconnect teardown (`DELETE /v1/session`) so the exit node immediately purges
      * ephemeral WG keys, VLESS UUIDs, and Hysteria 2 credentials from RAM.
      */
-    fun teardownActiveSessionOnNode() {
-        val state = activeResumeState ?: return
-        activeResumeState = null
-        runCatching {
-            MultiProtocolSessionClient.closeSession(
-                agentUrl = state.agentUrl,
-                sessionSecret = state.sessionSecret,
-                addressCache = api.addressCache,
-            )
+    private fun sessionCloser(agentUrl: String?, sessionSecret: String?, token: String?): (() -> Unit)? {
+        if (agentUrl.isNullOrBlank() || sessionSecret.isNullOrBlank()) return null
+        return {
+            // The node keeps a closed session's token marked as spent, so the next connect needs a new one.
+            closedSessionToken = token
+            if (activeResumeState?.sessionSecret == sessionSecret) activeResumeState = null
+            runCatching {
+                MultiProtocolSessionClient.closeSession(
+                    agentUrl = agentUrl,
+                    sessionSecret = sessionSecret,
+                    addressCache = api.addressCache,
+                )
+            }
         }
     }
 
@@ -119,7 +126,8 @@ class TunnelSessionUseCase(
 
         val buildTunnel: () -> PreparedTunnel = {
             AppCheckTokenProvider.refresh(api)
-            val tokenStep = stepForcingFreshToken(effectiveStep, forceFreshToken, currentPlan)
+            val heldTokenClosed = held.prepared != null && held.prepared == closedSessionToken
+            val tokenStep = stepForcingFreshToken(effectiveStep, forceFreshToken || heldTokenClosed, currentPlan)
             val poppedSpare = if (
                 tokenStep == ConnectStep.REFRESH_PAID ||
                 tokenStep == ConnectStep.REFRESH_FREE ||
@@ -146,9 +154,9 @@ class TunnelSessionUseCase(
                 ConnectStep.QUOTA_EXCEEDED -> {
                     onQuotaExceeded(null)
                     throw ConnectionFailure(
-                        message = "Monthly 2 GB free data limit reached. Upgrade to Shuriko Pro for unlimited encrypted traffic.",
+                        message = "Monthly 5 GB free data limit reached. Upgrade to Shuriko Pro for unlimited encrypted traffic.",
                         reason = ConnectionFailureReason.QUOTA_EXCEEDED,
-                        shortHint = "2 GB free limit reached · upgrade to Pro",
+                        shortHint = "5 GB free limit reached · upgrade to Pro",
                     )
                 }
 
@@ -324,9 +332,12 @@ class TunnelSessionUseCase(
                         localNetwork = snapshot.localNetwork,
                         includedApplications = included,
                         excludedApplications = excluded,
+                    ).copy(
+                        closeSession = sessionCloser(primaryServer.agentUrl, assignment.sessionSecret, held.prepared),
                     )
                 }
 
+                var negotiatedParams: ActiveSessionParams? = null
                 return WireGuardSessionClient.requestTunnelWithRetry(
                     candidateServers = candidateServers,
                     held = held,
@@ -341,7 +352,16 @@ class TunnelSessionUseCase(
                             onServerSelected(chosenServer)
                         }
                     },
-                    onSessionNegotiated = { params -> activeSessionParams = params },
+                    onSessionNegotiated = { params ->
+                        activeSessionParams = params
+                        negotiatedParams = params
+                    },
+                ).copy(
+                    closeSession = sessionCloser(
+                        negotiatedParams?.agentUrl,
+                        negotiatedParams?.sessionSecret,
+                        held.prepared,
+                    ),
                 )
             }
 
@@ -447,6 +467,8 @@ class TunnelSessionUseCase(
                 protocol = VpnProtocol.WIREGUARD,
             )
         }
+        // A settings change must not rebuild the WireGuard tunnel of an earlier session.
+        activeSessionParams = null
         val dnsList = dnsOverride
             ?.split(',')
             ?.map { it.trim() }
@@ -454,7 +476,7 @@ class TunnelSessionUseCase(
             ?.ifEmpty { listOf("1.1.1.1", "1.0.0.1") }
             ?: listOf("1.1.1.1", "1.0.0.1")
         val engineJson = ProtocolConfigBuilder.buildEngineStartConfigJson(
-            assignment = assignment,
+            assignment = withNumericEndpoint(assignment),
             tunFd = -1,
             wgPrivateKey = wgPrivateKey,
             dnsServers = dnsList,
@@ -466,6 +488,28 @@ class TunnelSessionUseCase(
             expiresAtMs = expiresAtMs,
             protocol = assignment.protocol,
         )
+    }
+
+    /**
+     * Replaces the server name with its IP address before the tunnel exists. `protect(fd)` covers
+     * the engine's own sockets but not name lookups, so a lookup made once the tunnel is up is sent
+     * into the tunnel that is waiting for it.
+     */
+    private fun withNumericEndpoint(assignment: SessionAssignment): SessionAssignment {
+        val host = assignment.endpoint.substringBeforeLast(':')
+        val port = assignment.endpoint.substringAfterLast(':')
+        val ip = api.addressCache.getCachedIps(host).ifEmpty { api.addressCache.refresh(host) }.firstOrNull()
+            ?: throw ConnectionFailure(
+                message = "Could not reach the VPN server. Check your connection or try another location.",
+                reason = ConnectionFailureReason.VPN_SERVER_UNREACHABLE,
+                shortHint = "server unreachable · tap to retry",
+            )
+        val endpoint = if (ip.contains(':')) "[$ip]:$port" else "$ip:$port"
+        return when (assignment) {
+            is SessionAssignment.WireGuard -> assignment
+            is SessionAssignment.Vless -> assignment.copy(endpoint = endpoint)
+            is SessionAssignment.Hysteria2 -> assignment.copy(endpoint = endpoint)
+        }
     }
 
     private fun resolveSplitTunnelApps(snapshot: AppUiState): Pair<Set<String>, Set<String>> {

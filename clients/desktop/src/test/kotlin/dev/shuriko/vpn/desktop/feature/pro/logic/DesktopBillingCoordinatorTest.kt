@@ -36,7 +36,7 @@ class DesktopBillingCoordinatorTest {
                     {
                       "available": true,
                       "discountPercent": 40,
-                      "freeMonthlyQuotaBytes": 2147483648,
+                      "freeMonthlyQuotaBytes": 5368709120,
                       "plans": [
                         {"id":"shuriko_web_monthly","packageId":"${'$'}rc_monthly","interval":"month","unitAmount":500,"currency":"usd","formattedPrice":"${'$'}5.00"},
                         {"id":"shuriko_web_yearly","packageId":"${'$'}rc_annual","interval":"year","unitAmount":3600,"currency":"usd","formattedPrice":"${'$'}36.00","equivalentMonthlyFormatted":"${'$'}3.00"}
@@ -67,7 +67,7 @@ class DesktopBillingCoordinatorTest {
                 if (paid) {
                     200 to """{"plan":"paid","accessExpiresAt":1900000000000,"billingAccountToken":"11111111-1111-4111-8111-111111111111","quota":{"month":"2026-10","usedBytes":0,"limitBytes":null,"remainingBytes":null,"resetsAt":1800000000000,"exceeded":false}}"""
                 } else {
-                    200 to """{"plan":"free","accessExpiresAt":null,"billingAccountToken":"11111111-1111-4111-8111-111111111111","quota":{"month":"2026-10","usedBytes":100,"limitBytes":2147483648,"remainingBytes":2147483548,"resetsAt":1800000000000,"exceeded":false}}"""
+                    200 to """{"plan":"free","accessExpiresAt":null,"billingAccountToken":"11111111-1111-4111-8111-111111111111","quota":{"month":"2026-10","usedBytes":100,"limitBytes":5368709120,"remainingBytes":5368709020,"resetsAt":1800000000000,"exceeded":false}}"""
                 }
             }
             srv.start()
@@ -193,7 +193,7 @@ class DesktopBillingCoordinatorTest {
     fun webPurchaseLinkLaunchesEvenWhenInlinePlansAreUnavailable() = runBlocking {
         LocalFakeControlServer().use { srv ->
             srv.handle("/v1/billing/plans") {
-                200 to """{"available":false,"plans":[],"discountPercent":null,"freeMonthlyQuotaBytes":2147483648}"""
+                200 to """{"available":false,"plans":[],"discountPercent":null,"freeMonthlyQuotaBytes":5368709120}"""
             }
             srv.handle("/v1/billing/web/checkout") {
                 200 to """{"sessionId":"rcw_link_only","checkoutUrl":"https://pay.rev.cat/shuriko_token/11111111-1111-4111-8111-111111111111","provider":"revenuecat_web"}"""
@@ -253,7 +253,7 @@ class DesktopBillingCoordinatorTest {
     fun proPlansStateIsUnavailableWhenBothPlansAndWebCheckoutFail() = runBlocking {
         LocalFakeControlServer().use { srv ->
             srv.handle("/v1/billing/plans") {
-                200 to """{"available":false,"plans":[],"discountPercent":null,"freeMonthlyQuotaBytes":2147483648}"""
+                200 to """{"available":false,"plans":[],"discountPercent":null,"freeMonthlyQuotaBytes":5368709120}"""
             }
             srv.handle("/v1/billing/web/checkout") {
                 502 to """{"error":"web_checkout_unavailable"}"""
@@ -296,11 +296,11 @@ class DesktopBillingCoordinatorTest {
                 syncStatus to """{"plan":"free","accessExpiresAt":null}"""
             }
             srv.handle("/v1/billing/status") {
-                200 to """{"plan":"free","accessExpiresAt":null,"quota":{"month":"2026-10","usedBytes":100,"limitBytes":2147483648,"remainingBytes":2147483548,"resetsAt":1800000000000,"exceeded":false}}"""
+                200 to """{"plan":"free","accessExpiresAt":null,"quota":{"month":"2026-10","usedBytes":100,"limitBytes":5368709120,"remainingBytes":5368709020,"resetsAt":1800000000000,"exceeded":false}}"""
             }
             srv.handle("/v1/quota/report") { ex ->
                 reportedDeltas += ex.requestBody.bufferedReader().readText()
-                200 to """{"month":"2026-10","usedBytes":50100,"limitBytes":2147483648,"remainingBytes":2147433548,"resetsAt":1800000000000,"exceeded":false}"""
+                200 to """{"month":"2026-10","usedBytes":50100,"limitBytes":5368709120,"remainingBytes":5368659020,"resetsAt":1800000000000,"exceeded":false}"""
             }
             srv.start()
 

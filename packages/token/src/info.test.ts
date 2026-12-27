@@ -12,6 +12,7 @@ import {
     encodeInfo,
     FREE_16M_MAX_BYTES,
     FREE_256M_MAX_BYTES,
+    FREE_TOKEN_BUDGET_BASE_QUOTA_BYTES,
     isFreeTier,
     isLegacyV1Allowed,
     quantizeExp,
@@ -23,7 +24,8 @@ describe('token info metadata & policy helpers', () => {
         expect(DEFAULT_EXP_SLOT_SECONDS).toBe(21_600);
         expect(FREE_16M_MAX_BYTES).toBe(16 * 1024 * 1024);
         expect(FREE_256M_MAX_BYTES).toBe(256 * 1024 * 1024);
-        expect(DEFAULT_FREE_V1_MAX_BYTES).toBe(2 * 1024 * 1024 * 1024);
+        expect(DEFAULT_FREE_V1_MAX_BYTES).toBe(5 * 1024 * 1024 * 1024);
+        expect(FREE_TOKEN_BUDGET_BASE_QUOTA_BYTES).toBe(2 * 1024 * 1024 * 1024);
         expect(DEFAULT_FREE_16M_MONTHLY_TOKENS).toBe(128);
         expect(DEFAULT_FREE_256M_MONTHLY_TOKENS).toBe(8);
         expect(DEFAULT_SESSION_RESUME_IDLE_SECONDS).toBe(1800);

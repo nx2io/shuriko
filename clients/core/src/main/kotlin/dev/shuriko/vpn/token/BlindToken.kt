@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 KYRAZO LLC and contributors
+// Additional terms under AGPL section 7 apply. See ADDITIONAL_TERMS.md.
 package dev.shuriko.vpn.token
 
 import kotlinx.serialization.json.Json
@@ -116,7 +119,7 @@ object BlindToken {
 }
 
 enum class BlindTokenTier(val wireName: String, val maxSessionBytes: Long?) {
-    FREE_V1("free", 2L * 1024L * 1024L * 1024L),
+    FREE_V1("free", 5L * 1024L * 1024L * 1024L),
     FREE_16M("free_16m", 16L * 1024L * 1024L),
     FREE_256M("free_256m", 256L * 1024L * 1024L),
     PAID("paid", null),

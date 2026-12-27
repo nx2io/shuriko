@@ -102,7 +102,7 @@ install -d -m 0755 "${INSTALL_DIR}"
 cp -a "${REPO_ROOT}/package.json" "${REPO_ROOT}/bun.lock" "${REPO_ROOT}/tsconfig.json" "${INSTALL_DIR}/"
 rm -rf "${INSTALL_DIR}/packages" "${INSTALL_DIR}/backend"
 mkdir -p "${INSTALL_DIR}/packages" "${INSTALL_DIR}/backend"
-cp -a "${REPO_ROOT}/packages/token" "${INSTALL_DIR}/packages/"
+cp -a "${REPO_ROOT}/packages/token" "${REPO_ROOT}/packages/error-report" "${INSTALL_DIR}/packages/"
 cp -a "${REPO_ROOT}/backend/api" "${INSTALL_DIR}/backend/"
 cp -a "${REPO_ROOT}/backend/node-agent" "${INSTALL_DIR}/backend/"
 
@@ -188,6 +188,10 @@ cat > /etc/caddy/Caddyfile <<EOF
 # Managed by infra/systemd/api/setup.sh
 {
 	admin off
+	# These loggers attach the full request, including the client address.
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
 }
 
 ${PUBLIC_HOST} {

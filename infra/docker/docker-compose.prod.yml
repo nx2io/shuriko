@@ -54,6 +54,9 @@ services:
       GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
       GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
       PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:?PUBLIC_API_BASE_URL must be set}
+      INSTATUS_API_KEY: ${INSTATUS_API_KEY:-}
+      INSTATUS_SITE_ID: ${INSTATUS_SITE_ID:-}
+      INSTATUS_RELEASE: ${INSTATUS_RELEASE:-}
     ports:
       - '127.0.0.1:3000:3000'
     volumes:
@@ -88,6 +91,9 @@ services:
       API_BASE_URL: ${API_BASE_URL:?API_BASE_URL must be set}
       NODE_SECRET: ${NODE_SECRET:?NODE_SECRET must be set}
       TOKEN_PUBLIC_KEY_PEM: ${TOKEN_PUBLIC_KEY_PEM:?TOKEN_PUBLIC_KEY_PEM must be set}
+      # Never pass INSTATUS_API_KEY here. The node refuses to start with it.
+      INSTATUS_DSN: ${INSTATUS_DSN:-}
+      INSTATUS_RELEASE: ${INSTATUS_RELEASE:-}
 
   caddy:
     image: caddy:2-alpine

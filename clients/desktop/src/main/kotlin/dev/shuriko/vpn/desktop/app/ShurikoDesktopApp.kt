@@ -175,6 +175,12 @@ fun ShurikoDesktopApp(
                         onOpenTermsOfUse = { controller.openUrl(controller.client.termsOfUseUrl) },
                         onOpenDataSafety = { controller.openUrl(controller.client.dataSafetyUrl) },
                         onOpenDeletionPortal = { controller.openUrl(controller.client.deletionPortalUrl) },
+                        onOpenGitHub = { controller.openUrl(controller.client.githubUrl) },
+                        onOpenX = { controller.openUrl(controller.client.xUrl) },
+                        onOpenSupportEmail = { controller.openUrl(controller.client.supportEmailUrl) },
+                        onOpenPrivacyEmail = { controller.openUrl(controller.client.privacyEmailUrl) },
+                        onOpenBugsEmail = { controller.openUrl(controller.client.bugsEmailUrl) },
+                        onOpenFeedbackEmail = { controller.openUrl(controller.client.feedbackEmailUrl) },
                     )
                 }
 

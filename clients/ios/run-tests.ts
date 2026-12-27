@@ -52,6 +52,16 @@ export function getPortableTargets(iosDir: string, repoRoot: string): SwiftTarge
             sources: [killSwitch, helpers, join(testsDir, 'IosKillSwitchAndRecoveryTests.swift')],
             runArgs: [],
         },
+        {
+            name: 'IosCrashReportsTests',
+            sources: [
+                join(coreDir, 'IosCrashReports.swift'),
+                killSwitch,
+                helpers,
+                join(testsDir, 'IosCrashReportsTests.swift'),
+            ],
+            runArgs: [],
+        },
     ];
 }
 

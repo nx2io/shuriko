@@ -4,7 +4,7 @@
 
 # Shuriko VPN
 
-WireGuard VPN with partially blind RSA connection tokens (`RSAPBSSA-SHA384-PSS-Randomized`, RFC 9474) designed to separate account billing from exit-node session verification. The control plane and node agent are Bun and Elysia. Accounts support email/password, Google Sign-In, or Guest mode. Free access provides a 2 GB/month ad-free allowance by default (`ADS_ENABLED=false`). Paid access supports Google Play (via RevenueCat), Apple App Store, and Stripe subscriptions.
+WireGuard VPN with partially blind RSA connection tokens (`RSAPBSSA-SHA384-PSS-Randomized`, RFC 9474) designed to separate account billing from exit-node session verification. The control plane and node agent are Bun and Elysia. Accounts support email/password, Google Sign-In, or Guest mode. Free access provides a 5 GB/month ad-free allowance by default (`ADS_ENABLED=false`). Paid access supports Google Play (via RevenueCat), Apple App Store, and Stripe subscriptions.
 
 This repository is the application and a local stack. It does not provision servers, create Firebase, Play, or payment accounts, or choose a jurisdiction.
 
@@ -16,6 +16,7 @@ This repository is the application and a local stack. It does not provision serv
 | **Threat model & privacy limits**              | **`docs/THREAT_MODEL.md`**       |
 | **Security policy**                            | **`SECURITY.md`**                |
 | **Contributing & SPDX policy**                 | **`CONTRIBUTING.md`**            |
+| **Additional terms & trademarks**              | **`ADDITIONAL_TERMS.md`**        |
 | **Third-party licenses**                       | **`THIRD_PARTY_LICENSES.md`**    |
 | API                                            | `backend/api/README.md`          |
 | Node edge                                      | `backend/node-agent/README.md`   |
@@ -58,7 +59,7 @@ A real device cannot connect until each of these exists:
 - **AdMob** _(optional — disabled by default with `ADS_ENABLED=false`)_: only required if you enable rewarded-ad extensions, with server-side verification pointed at `GET /v1/ads/ssv`.
 - **A Linux node** with WireGuard, Unbound (`infra/systemd/host/unbound.conf`), and nftables (`infra/systemd/host/nftables.conf`), or automated via `infra/systemd/node/node.sh`. `docs/node-boot.md` is the RAM-only checklist. This repo does not build that image.
 
-`google-services.json` is gitignored. The `dev` flavor calls `/v1/ads/dev-earn` and `/v1/billing/dev`. By default, Android ships with zero advertising SDKs (`ADS_ENABLED=false`) and a 2 GB/month free tier.
+`google-services.json` is gitignored. The `dev` flavor calls `/v1/ads/dev-earn` and `/v1/billing/dev`. By default, Android ships with zero advertising SDKs (`ADS_ENABLED=false`) and a 5 GB/month free tier.
 
 Production boot refuses to start if the signing key, the Firebase service account, App Check, Redis, Cloud Firestore, or the Firebase web API key are missing, or if `ADS_ENABLED=true` while ads are still stubbed, or if Play, RevenueCat, Stripe, and the App Store are all still in stub mode. At least one billing provider must be live. `FIRESTORE_EMULATOR_HOST` is refused. See `backend/api/.env.example` (and each service's own `.env.example`). `FIREBASE_PROJECT_ID` is the `projectId` from the web config; `FIRESTORE_PROJECT_ID` still works as an alias.
 
@@ -99,3 +100,5 @@ See [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md), [docs/DATA_INVENTORY.md](d
 ## License
 
 Shuriko VPN is licensed under the **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`). See [LICENSE](LICENSE) for the full text and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for third-party dependency notices.
+
+Copyright (C) 2026 KYRAZO LLC and contributors. Additional terms under section 7 of the license cover notices, origin, and the Shuriko name and logo. See [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md).

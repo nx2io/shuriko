@@ -89,11 +89,9 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).toContain(
             '<meta name="google-site-verification" content="xGP-4hok6spRyH_gv472wpgJ4CpvBgNJYINNeeDAXZY" />',
         );
+        expect(html).toContain('<title>Free VPN with no ads or account | Shuriko</title>');
         expect(html).toContain(
-            '<title>Free VPN with no ads or account | Shuriko</title>',
-        );
-        expect(html).toContain(
-            '<meta name="description" content="Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices." />',
+            '<meta name="description" content="Free VPN with no ads and no account. All 15 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices." />',
         );
         expect(html).toContain('name="keywords"');
         expect(html).toContain('free vpn no ads');
@@ -107,7 +105,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).toContain('How Blind Privacy Works');
         expect(html).toMatch(/how blind privacy works/i);
         expect(html).toContain('Small team. Independent. Built to be honest and affordable.');
-        expect(html).toContain('We have 14 server locations today');
+        expect(html).toContain('We have 15 server locations today');
         expect(html).toContain('Hysteria 2');
         expect(html).toContain('VLESS');
 
@@ -122,7 +120,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).not.toContain('hero-spotlight');
         expect(html).not.toContain('hero-cursor-glow');
         expect(html).not.toContain('bg-dot-grid');
-        expect(html).toContain('World map showing 14 Shuriko VPN RAM-only server locations');
+        expect(html).toContain('World map showing 15 Shuriko VPN RAM-only server locations');
         expect(html).toContain('fill-map-land');
 
         expect(html).toContain('href="#main-content"');
@@ -180,15 +178,10 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
 
         const networkOpenTag = networkHtml.match(/^<section\b[^>]*>/)?.[0] ?? '';
         expect(networkOpenTag).not.toMatch(/\bborder\b/);
-        const stripTag =
-            networkHtml.match(
-                /<(?:div|nav)\b[^>]*aria-label="Scrollable server locations"[^>]*>/,
-            )?.[0] ?? '';
-        expect(stripTag).not.toBe('');
-        expect(stripTag).not.toMatch(/\bborder\b/);
+        expect(networkHtml).toContain('aria-label="Server locations"');
 
         const mapSvgMatch = networkHtml.match(
-            /<svg\b[^>]*aria-label="World map showing 14 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
+            /<svg\b[^>]*aria-label="World map showing 15 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
         );
         expect(mapSvgMatch).not.toBeNull();
         const mapSvgInner = mapSvgMatch?.[1] ?? '';
@@ -378,6 +371,8 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(privacyHtml).toContain('Hysteria 2');
                 expect(privacyHtml).toContain('VLESS/REALITY');
                 expect(privacyHtml).toContain('disabled by default');
+                expect(privacyHtml).toContain('Device Record Kept After Guest Deletion');
+                expect(privacyHtml).toContain('Unused Guest Accounts');
                 expect(privacyHtml).toContain('window.__SHURIKO_LEGAL_STATE__=');
 
                 const privacyAliasRes = await fetch(`${baseUrl}/privacy.html`);
@@ -387,7 +382,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(termsRes.status).toBe(200);
                 const termsHtml = await termsRes.text();
                 expect(termsHtml).toContain('Terms of Use &amp; Acceptable Use Policy');
-                expect(termsHtml).toContain('2 GB Monthly Allowance');
+                expect(termsHtml).toContain('5 GB Monthly Allowance');
                 expect(termsHtml).toContain('netsec@shuriko.cc');
 
                 const delRes = await fetch(`${baseUrl}/delete-account`);
@@ -398,6 +393,8 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(delHtml).toContain('id="deletion-email"');
                 expect(delHtml).toContain('id="deletion-password"');
                 expect(delHtml).toContain('Delete Account Permanently');
+                expect(delHtml).toContain('Guest Device Usage Record');
+                expect(delHtml).toContain('After 3 months without use');
 
                 const safetyRes = await fetch(`${baseUrl}/data-safety`);
                 expect(safetyRes.status).toBe(200);
@@ -417,7 +414,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         const catalog = {
             available: true,
             discountPercent: 40,
-            freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+            freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
             plans: [
                 {
                     id: 'price_monthly_live',
@@ -466,7 +463,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                 expect(pricingHtml).toContain('$39.99');
                 expect(pricingHtml).toContain('$1.00');
                 expect(pricingHtml).toContain('-40%');
-                expect(pricingHtml).toContain('SAVE 40% YEARLY');
+                expect(pricingHtml).toContain('Save 40% yearly');
                 expect(pricingHtml).toContain('Then $47.99 / year');
                 expect(pricingHtml).toContain('/ year');
                 expect(pricingHtml).toContain(
@@ -484,6 +481,77 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(offlineHtml).toContain('Welcome price at checkout');
         expect(offlineHtml).not.toContain('$5.00');
         expect(offlineHtml).not.toContain('$36.00');
+    });
+
+    test('links the status page from every page and shows live health from the server', async () => {
+        const paths = [
+            '/',
+            '/locations',
+            '/locations/zurich',
+            '/vpn-for-linux',
+            '/privacy',
+            '/checkout',
+        ];
+        for (const path of paths) {
+            const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
+            expect(html).toContain('href="https://status.shuriko.cc"');
+            expect(html).toContain('Service status');
+            expect(html).not.toContain('All systems operational');
+        }
+
+        const statusMock = createMockApiFetch((url) =>
+            url.endsWith('/summary.json')
+                ? Response.json({ page: { status: 'HASISSUES' } })
+                : Response.json({
+                      components: [
+                          { name: 'Germany Nodes', status: 'OPERATIONAL' },
+                          { name: 'Japan Nodes', status: 'MAJOROUTAGE' },
+                      ],
+                  }),
+        );
+        await withTestLandingServer(
+            { statusPageUrl: 'https://status.shuriko.cc', fetch: statusMock.fetch },
+            async ({ baseUrl }) => {
+                const homeHtml = await (await fetch(`${baseUrl}/`)).text();
+                expect(homeHtml).toContain('Some systems have issues');
+                expect(homeHtml).toContain('window.__SHURIKO_SERVICE_STATUS__=');
+
+                const tokyoHtml = await (await fetch(`${baseUrl}/locations/tokyo`)).text();
+                expect(tokyoHtml).toContain('data-health="down"');
+                const zurichHtml = await (await fetch(`${baseUrl}/locations/zurich`)).text();
+                expect(zurichHtml).toContain('Status not reported');
+                expect(statusMock.calls).toHaveLength(2);
+            },
+        );
+    });
+
+    test('footer links on sub-pages lead back to the home page sections', async () => {
+        for (const path of ['/locations/zurich', '/checkout', '/protocols', '/privacy']) {
+            const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
+            expect(html).toContain('href="/#pricing"');
+            expect(html).not.toContain('href="#pricing"');
+            expect(html).not.toContain('href="#download"');
+        }
+    });
+
+    test('says the desktop apps support WireGuard only', async () => {
+        const laterVersion = 'VLESS + REALITY and Hysteria 2 come in a later version.';
+        for (const id of ['macos', 'windows', 'linux']) {
+            const html = await (await fetch(`${ctx.baseUrl}/vpn-for-${id}`)).text();
+            const page = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+            expect(page).toContain(`WireGuard® only for now. ${laterVersion}`);
+            expect(page).not.toContain('VLESS/REALITY (Auto)');
+            expect(page).not.toMatch(/fall(s)? ?back/i);
+        }
+        for (const id of ['android', 'ios']) {
+            const html = await (await fetch(`${ctx.baseUrl}/vpn-for-${id}`)).text();
+            expect(html).toContain('WireGuard®, Hysteria 2, and VLESS/REALITY');
+            expect(html).not.toContain(laterVersion);
+        }
+        for (const path of ['/', '/protocols', '/terms', '/locations/bucharest']) {
+            const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
+            expect(html).toMatch(/WireGuard®? only/);
+        }
     });
 
     test('GET /checkout renders custom Shuriko paywall and embeds sanitized checkout state', async () => {
@@ -569,6 +637,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                     '/locations/frankfurt',
                     '/locations/sao-paulo',
                     '/locations/zurich',
+                    '/locations/bucharest',
                 ]) {
                     const res = await fetch(`${baseUrl}${locationPath}`);
                     expect(res.status).toBe(200);

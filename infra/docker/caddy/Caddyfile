@@ -1,6 +1,10 @@
 {
 	admin off
 	auto_https off
+	# These loggers attach the full request, including the client address.
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
 }
 
 :80 {

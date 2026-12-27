@@ -22,7 +22,6 @@ export interface LegalTocItem {
 export interface LegalDocumentMeta {
     docType: LegalDocType;
     path: string;
-    badge: string;
     shortLabel: string;
     title: string;
     subtitle: string;
@@ -51,14 +50,15 @@ export function resolveLegalOperatorConfig(
 ): LegalOperatorConfig {
     const safeEnv = env || {};
     return {
-        operatorName: overrides.operatorName || safeEnv.OPERATOR_LEGAL_NAME || 'Shuriko VPN',
+        operatorName: overrides.operatorName || safeEnv.OPERATOR_LEGAL_NAME || 'KYRAZO LLC',
         contactEmail:
             overrides.contactEmail || safeEnv.OPERATOR_CONTACT_EMAIL || 'privacy@shuriko.cc',
         supportEmail:
             overrides.supportEmail || safeEnv.OPERATOR_SUPPORT_EMAIL || 'support@shuriko.cc',
         abuseEmail: overrides.abuseEmail || safeEnv.OPERATOR_ABUSE_EMAIL || 'abuse@shuriko.cc',
-        jurisdiction: overrides.jurisdiction || safeEnv.OPERATOR_JURISDICTION || 'Switzerland',
-        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-12-15',
+        jurisdiction:
+            overrides.jurisdiction || safeEnv.OPERATOR_JURISDICTION || 'Montana, United States',
+        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-12-27',
         appName: overrides.appName || safeEnv.APP_NAME || 'Shuriko VPN',
         packageName: overrides.packageName || safeEnv.ANDROID_PACKAGE_NAME || 'dev.shuriko.vpn',
     };
@@ -70,7 +70,7 @@ export const PRIVACY_TOC_ITEMS: LegalTocItem[] = [
     { id: 'what-we-store', number: '03', label: 'What We Store on Your Account' },
     { id: 'no-activity-logs', number: '04', label: 'No Activity Logs & RAM-Only Nodes' },
     { id: 'ephemeral-operational-data', number: '05', label: 'Short-Lived Operational Keys' },
-    { id: 'free-tier-and-ads', number: '06', label: 'Free Tier & 2 GB Monthly Allowance' },
+    { id: 'free-tier-and-ads', number: '06', label: 'Free Tier & 5 GB Monthly Allowance' },
     { id: 'paid-tier-and-billing', number: '07', label: 'Paid Tier & Store Billing' },
     { id: 'what-we-do-not-claim', number: '08', label: 'What We Do Not Claim' },
     { id: 'third-party-sharing', number: '09', label: 'Third-Party Sharing & Subprocessors' },
@@ -82,7 +82,7 @@ export const TERMS_TOC_ITEMS: LegalTocItem[] = [
     { id: 'acceptance', number: '01', label: 'Acceptance of Terms' },
     { id: 'service-architecture', number: '02', label: 'Service Description & Blind Tokens' },
     { id: 'accounts-and-guests', number: '03', label: 'Accounts, Guest Sessions & Security' },
-    { id: 'free-tier-terms', number: '04', label: 'Free Tier & 2 GB Monthly Allowance' },
+    { id: 'free-tier-terms', number: '04', label: 'Free Tier & 5 GB Monthly Allowance' },
     { id: 'subscriptions-billing', number: '05', label: 'Pro Subscriptions, Renewals & Refunds' },
     { id: 'acceptable-use', number: '06', label: 'Acceptable Use Policy (AUP)' },
     { id: 'intellectual-property', number: '07', label: 'Intellectual Property & Trademarks' },
@@ -108,11 +108,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     privacy: {
         docType: 'privacy',
         path: '/privacy',
-        badge: 'Google Play Store Compliance · Privacy Policy',
         shortLabel: 'Privacy Policy',
         title: 'Privacy Policy — Zero Activity Logs & VpnService Disclosure',
         subtitle:
-            'Complete disclosure of account storage, RFC 9474 v2 blind-token unlinkability, multi-protocol RAM-only exit nodes (WireGuard®, Hysteria 2, VLESS/REALITY), Android VpnService usage, opt-in diagnostics (off by default), and data deletion rights.',
+            'Complete disclosure of account storage, RFC 9474 v2 blind tokens and their limits, multi-protocol RAM-only exit nodes (WireGuard®, Hysteria 2, VLESS/REALITY), Android VpnService usage, opt-in diagnostics (off by default), and data deletion rights.',
         metaTitle: 'Privacy Policy — Shuriko VPN (No Activity Logs & VpnService Disclosure)',
         metaDescription:
             'Official Shuriko VPN Privacy Policy for Google Play and App Stores. Zero activity logs, multi-protocol RAM-only nodes (WireGuard, Hysteria 2, VLESS), RFC 9474 blind tokens, and opt-in diagnostics disabled by default.',
@@ -121,11 +120,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     terms: {
         docType: 'terms',
         path: '/terms',
-        badge: 'Google Play Store Compliance · Terms of Use',
         shortLabel: 'Terms of Use',
         title: 'Terms of Use & Acceptable Use Policy',
         subtitle:
-            'Service terms governing Shuriko VPN multi-protocol tunnels, Free Tier (ad-free 2 GB/month allowance), opt-in diagnostics, Pro subscriptions across Google Play, App Store, and Stripe, and network abuse rules.',
+            'Service terms governing Shuriko VPN multi-protocol tunnels, Free Tier (ad-free 5 GB/month allowance), opt-in diagnostics, Pro subscriptions across Google Play, App Store, and Stripe, and network abuse rules.',
         metaTitle: 'Terms of Use — Shuriko VPN',
         metaDescription:
             'Official Shuriko VPN Terms of Use, Acceptable Use Policy, Free Tier bandwidth policy, and Pro subscription terms.',
@@ -134,7 +132,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     'delete-account': {
         docType: 'delete-account',
         path: '/delete-account',
-        badge: 'Google Play User Data Policy · Account Deletion',
         shortLabel: 'Account & Data Deletion',
         title: 'Account & Data Deletion Portal',
         subtitle:
@@ -147,7 +144,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocType, LegalDocumentMeta> = {
     'data-safety': {
         docType: 'data-safety',
         path: '/data-safety',
-        badge: 'Google Play Store Compliance · Data Safety & Permissions',
         shortLabel: 'Play Data Safety',
         title: 'Google Play Data Safety & Android Permission Audit',
         subtitle:

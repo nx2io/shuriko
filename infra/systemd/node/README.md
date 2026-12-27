@@ -162,7 +162,7 @@ Alternatively, export the variables directly in your shell or pass a custom file
 | `NODE_AGENT_URL`      | `https://${NODE_HOSTNAME}:${NODE_AGENT_PORT}` | Public URL advertised to clients via the control API                                                                                                                                                     |
 | `NODE_FREE_TIER`      | `true`                                        | Whether free-tier users can connect to this node (`true` or `false`)                                                                                                                                     |
 | `MAX_PEERS`           | `500`                                         | Maximum concurrent WireGuard peers accepted before returning `503 node_at_capacity` (`1`–`65000`); also determines the `0`–`100%` `load` reported in heartbeats (`round(activePeers / MAX_PEERS * 100)`) |
-| `FREE_PEER_MAX_BYTES` | `2147483648`                                  | Per-peer hard transfer cap (bytes) for free-tier sessions (`2 GiB` default)                                                                                                                              |
+| `FREE_PEER_MAX_BYTES` | `5368709120`                                  | Per-peer hard transfer cap (bytes) for free-tier sessions (`5 GiB` default)                                                                                                                              |
 | `PEER_IDLE_MS`        | `180000`                                      | Inactivity timeout (ms) before idle WireGuard peers are swept                                                                                                                                            |
 | `WG_INTERFACE`        | `wg0`                                         | Kernel WireGuard interface name                                                                                                                                                                          |
 | `WG_ADDRESS`          | `10.8.0.1/16`                                 | Tunnel gateway address & prefix                                                                                                                                                                          |
@@ -205,6 +205,7 @@ sudo ENV_FILE=/root/node.env ./infra/systemd/node/node.sh
    - For IP literals, configures Let's Encrypt's `shortlived` ACME profile with `default_sni` and HTTP-01 challenge.
    - For domain names, configures standard automatic HTTPS.
    - Proxies `https://${NODE_HOSTNAME}:${NODE_AGENT_PORT}` to `127.0.0.1:3002`.
+   - Excludes per-request error logs. Startup, configuration, and certificate errors are still logged.
 8. **`[8/8]` Post-Boot Health Verification**: Confirms all 5 systemd services are `active` and verifies `http://127.0.0.1:3002/healthz` returns `{"ok":true}`.
 
 ---

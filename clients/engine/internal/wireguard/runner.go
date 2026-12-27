@@ -69,16 +69,15 @@ func (r *Runner) Start(ctx context.Context) error {
 	}
 
 	wgTun := tun.WrapAsWGTun(r.dev, r.cfg.TunName)
-	r.bind = conn.NewDefaultBind()
+	if r.bind == nil {
+		r.bind = conn.NewDefaultBind()
+	}
 	// Zero-logging policy: silence wireguard-go completely.
 	logger := device.NewLogger(device.LogLevelSilent, "")
 	r.wgDev = device.NewDevice(wgTun, r.bind, logger)
 
-	if err := r.wgDev.IpcSet(uapiConf); err != nil {
-		r.wgDev.Close()
-		r.wgDev = nil
-		return fmt.Errorf("wireguard IpcSet: %w", err)
-	}
+	// Open and protect the sockets before the peer is known. Adding the peer sends the first
+	// handshake, and from an unprotected socket it would enter this tunnel and be lost.
 	if err := r.wgDev.Up(); err != nil {
 		r.wgDev.Close()
 		r.wgDev = nil
@@ -94,6 +93,11 @@ func (r *Runner) Start(ctx context.Context) error {
 				_ = r.protector.Protect(int32(fd6))
 			}
 		}
+	}
+	if err := r.wgDev.IpcSet(uapiConf); err != nil {
+		r.wgDev.Close()
+		r.wgDev = nil
+		return fmt.Errorf("wireguard IpcSet: %w", err)
 	}
 
 	go func() {

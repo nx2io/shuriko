@@ -29,6 +29,7 @@ import { CachingLimits, parseRemoteConfig, StaticLimits } from './infra/limits'
 import { RedisKv } from './infra/redis'
 import { googleAdKeyLoader, KeyedAdVerifier } from './infra/ssv'
 import { MemoryAccounts, MemoryKv } from './infra/store'
+import type { Telemetry } from './infra/telemetry'
 import { BillingProviderFactory } from './modules/billing/billing.factory'
 import { AccountEntitlementRepository } from './modules/billing/entitlement.repository'
 import { signerFromPrivateKey } from './modules/tokens/tokens.service'
@@ -37,10 +38,14 @@ import { Logger } from './shared/log'
 import { Metrics } from './shared/metrics'
 import { hashPassword } from './shared/password'
 
-export async function buildApi(env: Record<string, string | undefined> = process.env) {
+export async function buildApi(
+  env: Record<string, string | undefined> = process.env,
+  telemetry?: Telemetry,
+) {
   const config = loadConfig(env)
-  const log = new Logger((line) => {
+  const log = new Logger((line, record) => {
     console.log(line)
+    telemetry?.log(record)
   })
   const metrics = new Metrics()
   const kv = config.redisUrl ? new RedisKv(config.redisUrl, { log }) : new MemoryKv(systemClock)
@@ -141,6 +146,7 @@ export async function buildApi(env: Record<string, string | undefined> = process
         : new AllowAppCheck(),
     log,
     metrics,
+    telemetry,
     identity:
       firebase && config.firebaseApiKey
         ? new FirebaseIdentity(getAuth(firebase), config.firebaseApiKey, fetch, log)

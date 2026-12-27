@@ -8,11 +8,13 @@ import android.os.ParcelFileDescriptor
 import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.util.SharedLibraryLoader
 import com.wireguard.config.Config
+import dev.shuriko.vpn.connect.DEFAULT_ALLOWED_IPS
 import dev.shuriko.vpn.connect.SHARED_LAN_BYPASS_ALLOWED_IPS
 import dev.shuriko.vpn.protocol.ProtocolConfigBuilder
 import dev.shuriko.vpn.protocol.SessionAssignment
 import java.io.FileInputStream
 import java.lang.reflect.Method
+import java.net.Inet6Address
 import java.net.Socket
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
@@ -131,6 +133,48 @@ object WireGuardUapiParser {
 }
 
 /**
+ * What Android is told about the engine's TUN. None of it can change while that TUN is up, so a
+ * live TUN is only reused for a connection that needs exactly the same settings.
+ */
+internal data class EngineTunSettings(
+    val localAddress: String = "10.0.0.2",
+    val localPrefix: Int = 32,
+    val dnsServers: List<String> = listOf("1.1.1.1", "1.0.0.1"),
+    val routes: List<String> = SHARED_LAN_BYPASS_ALLOWED_IPS,
+    val includedApplications: Set<String> = emptySet(),
+    val excludedApplications: Set<String> = emptySet(),
+    val mtu: Int = 1280,
+) {
+    fun fitsLiveTun(live: EngineTunSettings?): Boolean = live == this
+
+    companion object {
+        /**
+         * WireGuard needs the address the exit node assigned, because the node drops packets from
+         * any other. The routes are the peer's allowed IPs: with LAN bypass they leave out
+         * 10.0.0.0/8 but keep the node's DNS server (10.8.0.1/32), without which no name resolves.
+         */
+        fun forWireGuard(config: Config): EngineTunSettings {
+            val address = config.`interface`.addresses.firstOrNull()
+            val allowed = config.peers.flatMap { it.allowedIps }
+            val routes = allowed.map { "${it.address.hostAddress}/${it.mask}" }.ifEmpty { DEFAULT_ALLOWED_IPS }
+            // IPv6 must always enter the tunnel, or it would leave the phone outside the VPN.
+            val capturesIpv6 = allowed.isEmpty() || allowed.any { it.address is Inet6Address && it.mask == 0 }
+            val defaults = EngineTunSettings()
+            return EngineTunSettings(
+                localAddress = address?.address?.hostAddress ?: defaults.localAddress,
+                localPrefix = address?.mask ?: defaults.localPrefix,
+                dnsServers = config.`interface`.dnsServers.mapNotNull { it.hostAddress }
+                    .ifEmpty { defaults.dnsServers },
+                routes = if (capturesIpv6) routes else routes + "::/0",
+                includedApplications = config.`interface`.includedApplications,
+                excludedApplications = config.`interface`.excludedApplications,
+                mtu = config.`interface`.mtu.orElse(defaults.mtu),
+            )
+        }
+    }
+}
+
+/**
  * Persistent Android [VpnService] for Shuriko VPN.
  *
  * Eliminates the `DOWN -> UP` leak window in `GoBackend`:
@@ -150,6 +194,7 @@ class ShurikoVpnService : VpnService() {
     private var activeHandle: Int = -1
     private var goEngineActive: Boolean = false
     private var goEngineTun: ParcelFileDescriptor? = null
+    private var goEngineTunSettings: EngineTunSettings? = null
     private var blackholeTun: ParcelFileDescriptor? = null
     private var blackholeDrainThread: Thread? = null
 
@@ -212,22 +257,16 @@ class ShurikoVpnService : VpnService() {
         // in one Android process collide on SIGURG/SIGSEGV signal handlers).
         if (ShurikoEngineBridge.isAvailable()) {
             val peer = config.peers.firstOrNull()
-            val primaryAddr = config.`interface`.addresses.firstOrNull()
             val endpoint = peer?.endpoint?.orElse(null)
             val resolvedEndpoint = endpoint?.resolved?.orElse(null)
             val endpointStr = resolvedEndpoint?.toString() ?: endpoint?.toString()
-            if (peer != null && primaryAddr != null && !endpointStr.isNullOrBlank()) {
-                val localAddrIp = primaryAddr.address.hostAddress ?: "10.0.0.2"
-                val localPrefix = primaryAddr.mask
-                val dnsList = config.`interface`.dnsServers.mapNotNull { it.hostAddress }.ifEmpty {
-                    listOf("1.1.1.1", "1.0.0.1")
-                }
+            if (peer != null && config.`interface`.addresses.isNotEmpty() && !endpointStr.isNullOrBlank()) {
+                val tunSettings = EngineTunSettings.forWireGuard(config)
                 val allowedIps = peer.allowedIps.map { "${it.address.hostAddress}/${it.mask}" }
-                    .ifEmpty { listOf("0.0.0.0/0", "::/0") }
-                val mtu = config.`interface`.mtu.orElse(1280)
+                    .ifEmpty { DEFAULT_ALLOWED_IPS }
                 val assignment = SessionAssignment.WireGuard(
-                    address = "$localAddrIp/$localPrefix",
-                    dns = dnsList.joinToString(","),
+                    address = "${tunSettings.localAddress}/${tunSettings.localPrefix}",
+                    dns = tunSettings.dnsServers.joinToString(","),
                     serverPublicKey = peer.publicKey.toBase64(),
                     endpoint = endpointStr,
                     allowedIps = allowedIps,
@@ -239,20 +278,11 @@ class ShurikoVpnService : VpnService() {
                     assignment = assignment,
                     tunFd = -1,
                     wgPrivateKey = config.`interface`.keyPair.privateKey.toBase64(),
-                    dnsServers = dnsList,
-                    mtu = mtu,
+                    dnsServers = tunSettings.dnsServers,
+                    mtu = tunSettings.mtu,
                     mobileMemoryMode = true,
                 )
-                return@synchronized startOrSwitchGoEngine(
-                    engineConfigJson = engineJson,
-                    dnsServers = dnsList,
-                    lanBypass = allowedIps.none { it == "0.0.0.0/0" },
-                    includedApplications = config.`interface`.includedApplications,
-                    excludedApplications = config.`interface`.excludedApplications,
-                    localAddress = localAddrIp,
-                    localPrefix = localPrefix,
-                    mtu = mtu,
-                )
+                return@synchronized startOrSwitchGoEngine(engineJson, tunSettings)
             }
         }
 
@@ -338,21 +368,15 @@ class ShurikoVpnService : VpnService() {
      * When the Go engine is already active on a live TUN fd, swaps protocols in-place via
      * [ShurikoEngineBridge.switchProtocol] with zero TUN drop or traffic leak.
      */
-    fun startOrSwitchGoEngine(
+    internal fun startOrSwitchGoEngine(
         engineConfigJson: String,
-        dnsServers: List<String> = listOf("1.1.1.1", "1.0.0.1"),
-        lanBypass: Boolean = true,
-        includedApplications: Set<String> = emptySet(),
-        excludedApplications: Set<String> = emptySet(),
-        localAddress: String = "10.0.0.2",
-        localPrefix: Int = 32,
-        mtu: Int = 1280,
+        tunSettings: EngineTunSettings,
     ): Boolean = synchronized(stateLock) {
         if (!ShurikoEngineBridge.isAvailable()) return false
 
         // Fast atomic in-place protocol swap on the already-live TUN fd (zero leak window).
         val existingTun = goEngineTun
-        if (goEngineActive && existingTun != null && !inBlackholeLockdown) {
+        if (goEngineActive && existingTun != null && !inBlackholeLockdown && tunSettings.fitsLiveTun(goEngineTunSettings)) {
             val injected = injectTunFdIntoEngineJson(engineConfigJson, existingTun.fd)
             if (ShurikoEngineBridge.switchProtocol(injected)) {
                 return true
@@ -361,29 +385,24 @@ class ShurikoVpnService : VpnService() {
 
         val builder = Builder()
             .setSession(TUNNEL_SESSION_NAME)
-            .addAddress(localAddress, localPrefix)
-            .setMtu(mtu)
+            .addAddress(tunSettings.localAddress, tunSettings.localPrefix)
+            .setMtu(tunSettings.mtu)
             .setBlocking(true)
 
-        for (app in excludedApplications) {
+        for (app in tunSettings.excludedApplications) {
             runCatching { builder.addDisallowedApplication(app) }
         }
-        for (app in includedApplications) {
+        for (app in tunSettings.includedApplications) {
             runCatching { builder.addAllowedApplication(app) }
         }
-        for (dns in dnsServers) {
+        for (dns in tunSettings.dnsServers) {
             val clean = dns.trim()
             if (clean.isNotEmpty()) runCatching { builder.addDnsServer(clean) }
         }
-        if (lanBypass) {
-            for (cidr in SHARED_LAN_BYPASS_ALLOWED_IPS) {
-                val parts = cidr.split("/")
-                val prefix = parts.getOrNull(1)?.toIntOrNull() ?: continue
-                runCatching { builder.addRoute(parts[0], prefix) }
-            }
-        } else {
-            builder.addRoute("0.0.0.0", 0)
-            builder.addRoute("::", 0)
+        for (cidr in tunSettings.routes) {
+            val parts = cidr.split("/")
+            val prefix = parts.getOrNull(1)?.toIntOrNull() ?: continue
+            runCatching { builder.addRoute(parts[0], prefix) }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             builder.setMetered(false)
@@ -396,6 +415,8 @@ class ShurikoVpnService : VpnService() {
         }
         if (!started) {
             runCatching { newTun.close() }
+            // The new TUN already replaced this one, so a retry must not swap protocols on it.
+            goEngineTunSettings = null
             return false
         }
 
@@ -404,6 +425,7 @@ class ShurikoVpnService : VpnService() {
         activeHandle = -1
         goEngineActive = true
         goEngineTun = newTun
+        goEngineTunSettings = tunSettings
         inBlackholeLockdown = false
 
         stopBlackholeSinkLocked()

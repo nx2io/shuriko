@@ -13,7 +13,7 @@ describe('@vpn/landing pricingCatalog', () => {
         const parsed = parseLandingPricing({
             available: true,
             discountPercent: 40.4,
-            freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+            freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
             plans: [
                 {
                     id: 'price_m1',
@@ -63,7 +63,7 @@ describe('@vpn/landing pricingCatalog', () => {
 
         expect(parsed.available).toBe(true);
         expect(parsed.discountPercent).toBe(40);
-        expect(parsed.freeMonthlyQuotaBytes).toBe(2 * 1024 * 1024 * 1024);
+        expect(parsed.freeMonthlyQuotaBytes).toBe(5 * 1024 * 1024 * 1024);
         expect(parsed.plans).toHaveLength(2);
         expect(parsed.plans[0]).toEqual({
             id: 'price_m1',
@@ -103,7 +103,7 @@ describe('@vpn/landing pricingCatalog', () => {
     });
 
     test('formatDataAllowance formats GB, MB, and bytes cleanly', () => {
-        expect(formatDataAllowance(2 * 1024 * 1024 * 1024)).toBe('2 GB / month');
+        expect(formatDataAllowance(5 * 1024 * 1024 * 1024)).toBe('5 GB / month');
         expect(formatDataAllowance(500 * 1024 * 1024)).toBe('500 MB / month');
         expect(formatDataAllowance(512)).toBe('512 B / month');
         expect(formatDataAllowance(-50)).toBe('0 B / month');

@@ -1,90 +1,88 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** @jsxImportSource react */
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { INITIAL_BLIND_PASS } from '../blindPass.ts';
+import ShurikoMark from './ShurikoMark.tsx';
 
-const CONTRAST_ROWS = [
+const STEPS = [
     {
-        dimension: 'Authentication',
-        typical: 'Your account ID is checked by the same VPN infrastructure that handles traffic.',
-        shuriko:
-            'Account server signs blinded passes in batches without seeing your server or protocol; exits have no user database.',
+        title: 'Your device seals a pass',
+        detail: 'The app makes a random pass and seals it before anything is sent. Only your device can remove the seal.',
+        sealed: true,
+        signed: false,
     },
     {
-        dimension: 'Server storage',
-        typical: 'No-log claims depend on configuration discipline and periodic policy audits.',
-        shuriko:
-            'Diskless RAM-only exits hold ephemeral WireGuard®, Hysteria 2, and VLESS keys in memory only and wipe them on disconnect.',
+        title: 'The account server signs it unopened',
+        detail: 'It checks that your Free or Pro plan is active, then signs the sealed pass. It never learns the pass inside or the location you pick.',
+        sealed: true,
+        signed: true,
     },
     {
-        dimension: 'Subpoena or breach',
-        typical:
-            'A compromised node or coerced operator could correlate accounts to active tunnels.',
-        shuriko:
-            'Even seizing both servers yields nothing linking a billing account to a tunnel, and in-tunnel replenishment hides your ISP IP.',
+        title: 'The exit server checks the signature',
+        detail: 'Your device removes the seal and hands the pass over. The exit has no user database, keeps your session in memory, and wipes it when you disconnect.',
+        sealed: false,
+        signed: true,
     },
-] as const;
+];
+
+function PassState({ sealed, signed }: { sealed: boolean; signed: boolean }) {
+    return (
+        <div
+            aria-hidden="true"
+            className={`h-20 px-5 rounded-card border border-border-emphasis bg-surface text-text-primary flex items-center justify-between gap-3 ${
+                sealed ? 'asanoha [--asanoha-strength:0.3]' : ''
+            }`}
+        >
+            <span
+                className={`font-display text-lg font-semibold tabular-nums tracking-tight ${
+                    sealed ? 'invisible' : ''
+                }`}
+            >
+                {INITIAL_BLIND_PASS.pass}
+            </span>
+            {signed ? <ShurikoMark size={34} className="text-crimson-text shrink-0" /> : null}
+        </div>
+    );
+}
 
 export function WhyBlindSection() {
     return (
-        <section
-            id="privacy"
-            className="bg-band border-b border-border-subtle py-16 sm:py-24 overflow-x-clip"
-        >
-            <div className="max-w-[1120px] mx-auto px-4 sm:px-8 flex flex-col gap-10">
-                <div className="max-w-[54ch] flex flex-col gap-3">
-                    <p className="text-xs font-semibold tracking-[0.08em] uppercase text-text-muted m-0">
-                        Blind Signatures
-                    </p>
-                    <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.08] tracking-[-0.02em] text-text-primary m-0">
+        <section id="privacy" className="bg-band py-20 sm:py-28 overflow-x-clip">
+            <div className="page-shell flex flex-col gap-12 sm:gap-16">
+                <div className="flex flex-col gap-5">
+                    <h2 className="display-2 max-w-[20ch]">
                         A RAM-only VPN with no ads and no account needed.
                     </h2>
-                    <p className="text-base text-text-secondary m-0 leading-relaxed">
+                    <p className="lead">
                         Conventional VPNs ask you to believe they never record who connected.
-                        Shuriko removes the technical ability to link you in the first place,
-                        with RAM-only exit servers that never write to disk and a free VPN without
-                        an account requirement.
+                        Shuriko splits the job between two servers, so neither one holds both your
+                        account and your connection.
                     </p>
                 </div>
 
-                {/* Open Hairline-Ruled Comparison Directly on Canvas (Zero Outer Card Box) */}
-                <div className="border-t border-border divide-y divide-border-subtle">
-                    <div className="hidden md:grid md:grid-cols-[0.7fr_1fr_1fr] gap-8 py-3.5 text-xs font-semibold uppercase tracking-[0.06em]">
-                        <span className="text-text-muted">Layer</span>
-                        <span className="inline-flex items-center gap-1.5 text-amber">
-                            <XCircle size={13} aria-hidden="true" />
-                            <span>Typical No-Log VPNs</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-emerald">
-                            <CheckCircle2 size={13} aria-hidden="true" />
-                            <span>Shuriko Blind Architecture</span>
-                        </span>
-                    </div>
-
-                    {CONTRAST_ROWS.map((row) => (
-                        <div
-                            key={row.dimension}
-                            className="grid grid-cols-1 md:grid-cols-[0.7fr_1fr_1fr] gap-4 md:gap-8 py-6 items-start"
-                        >
-                            <div className="font-display text-base font-bold text-text-primary">
-                                {row.dimension}
+                <ol className="m-0 p-0 list-none grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-10">
+                    {STEPS.map((step, index) => (
+                        <li key={step.title} className="flex flex-col gap-5">
+                            <PassState sealed={step.sealed} signed={step.signed} />
+                            <div className="flex flex-col gap-2">
+                                <h3 className="m-0 font-display text-xl font-bold leading-snug tracking-tight text-text-primary text-balance">
+                                    {index + 1}. {step.title}
+                                </h3>
+                                <p className="m-0 text-[15px] leading-relaxed text-text-secondary text-pretty">
+                                    {step.detail}
+                                </p>
                             </div>
-                            <div className="flex flex-col gap-1 text-sm text-text-secondary leading-relaxed">
-                                <span className="md:hidden inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-amber">
-                                    <XCircle size={12} aria-hidden="true" />
-                                    <span>Typical No-Log VPNs</span>
-                                </span>
-                                <span>{row.typical}</span>
-                            </div>
-                            <div className="flex flex-col gap-1 text-sm text-text-primary leading-relaxed font-medium">
-                                <span className="md:hidden inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-emerald">
-                                    <CheckCircle2 size={12} aria-hidden="true" />
-                                    <span>Shuriko Blind Architecture</span>
-                                </span>
-                                <span>{row.shuriko}</span>
-                            </div>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ol>
+
+                <p className="m-0 flex flex-wrap gap-x-7 gap-y-3 text-[15px]">
+                    <a href="/blind-tokens" className="text-link">
+                        Read the full explanation
+                    </a>
+                    <a href="#security" className="text-link">
+                        See what this doesn’t protect
+                    </a>
+                </p>
             </div>
         </section>
     );

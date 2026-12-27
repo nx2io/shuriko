@@ -24,9 +24,12 @@ export const DEFAULT_EXP_SLOT_SECONDS = 6 * 3600
 
 export const FREE_16M_MAX_BYTES = 16 * 1024 * 1024
 export const FREE_256M_MAX_BYTES = 256 * 1024 * 1024
-export const DEFAULT_FREE_V1_MAX_BYTES = 2 * 1024 * 1024 * 1024
+export const DEFAULT_FREE_V1_MAX_BYTES = 5 * 1024 * 1024 * 1024
 
-/** Option 3A base monthly free-tier token budgets at the 2 GiB cap (4.00 GiB worst-case ceiling). */
+/** Monthly quota covered by the base token budgets below. Larger quotas add free_256m tokens. */
+export const FREE_TOKEN_BUDGET_BASE_QUOTA_BYTES = 2 * 1024 * 1024 * 1024
+
+/** Option 3A base monthly free-tier token budgets at 2 GiB (4.00 GiB worst-case ceiling). */
 export const DEFAULT_FREE_16M_MONTHLY_TOKENS = 128
 export const DEFAULT_FREE_256M_MONTHLY_TOKENS = 8
 

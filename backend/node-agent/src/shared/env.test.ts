@@ -23,6 +23,8 @@ describe('node-agent env', () => {
     expect(() => assertNodeEnv({ firebase_project_id: 'demo' })).toThrow('refuses')
     expect(() => assertNodeEnv({ TOKEN_SIGNING_KEY_PEM: 'secret' })).toThrow('refuses')
     expect(() => assertNodeEnv({ GOOGLE_SERVICE_ACCOUNT: '{}' })).toThrow('refuses')
+    expect(() => assertNodeEnv({ INSTATUS_API_KEY: 'secret' })).toThrow('refuses')
+    expect(() => assertNodeEnv({ INSTATUS_DSN: 'public' })).not.toThrow()
     expect(() => assertNodeEnv({ GOOGLE_APPLICATION_CREDENTIALS: '/tmp/creds.json' })).toThrow(
       'refuses',
     )

@@ -86,7 +86,7 @@ describe('@vpn/landing SEO helpers', () => {
             '/data-safety',
             '/delete-account',
         ]);
-        expect(locationPaths).toHaveLength(14);
+        expect(locationPaths).toHaveLength(15);
         expect(entries[0]?.lastmod).toBe(SEO_CONTENT_UPDATED);
         expect(entries.find((e) => e.path === '/locations/zurich')?.lastmod).toBe(
             SEO_CONTENT_UPDATED,
@@ -99,10 +99,12 @@ describe('@vpn/landing SEO helpers', () => {
         expect(llms).toContain('https://shuriko.cc/protocols');
         expect(llms).toContain('https://shuriko.cc/blind-tokens');
         expect(llms).toContain('https://shuriko.cc/llms-full.txt');
+        expect(llms).toContain('https://status.shuriko.cc');
 
         const full = renderLlmsFullTxt('https://shuriko.cc');
         expect(full).toContain('no finished independent audit');
         expect(full).toContain('https://shuriko.cc/locations/frankfurt');
+        expect(full).toContain('https://status.shuriko.cc');
         expect(full.length).toBeLessThan(25_000);
 
         for (const spec of [...Object.values(OS_PAGE_SPECS), ...Object.values(GUIDE_PAGE_SPECS)]) {

@@ -38,6 +38,14 @@ Below is the license inventory for npm/Bun, Gradle (Kotlin/Android/Desktop), and
 | Workspace                         | Scope             | Package                   | Resolved Version | License             |
 | --------------------------------- | ----------------- | ------------------------- | ---------------- | ------------------- |
 | `backend/api/package.json`        | `dependencies`    | `@elysiajs/swagger`       | `1.3.1`          | `MIT`               |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/api` | `1.10.0` | `Apache-2.0`        |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/exporter-logs-otlp-http` | `0.301.2` | `Apache-2.0`        |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/exporter-metrics-otlp-http` | `0.301.2` | `Apache-2.0`        |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/exporter-trace-otlp-http` | `0.301.2` | `Apache-2.0`        |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/resources` | `3.1.1` | `Apache-2.0`        |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/sdk-logs` | `3.1.1` | `Apache-2.0`        |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/sdk-metrics` | `3.1.1` | `Apache-2.0`        |
+| `backend/api/package.json`        | `dependencies`    | `@opentelemetry/sdk-trace` | `3.1.1` | `Apache-2.0`        |
 | `backend/api/package.json`        | `dependencies`    | `elysia`                  | `1.4.30`         | `MIT`               |
 | `backend/api/package.json`        | `dependencies`    | `firebase-admin`          | `14.5.0`         | `Apache-2.0`        |
 | `backend/api/package.json`        | `dependencies`    | `stripe`                  | `23.1.0`         | `MIT`               |
@@ -78,6 +86,7 @@ Below is the license inventory for npm/Bun, Gradle (Kotlin/Android/Desktop), and
 | `:desktop` | `implementation`     | `org.jetbrains.compose` (Compose Multiplatform 1.7.3)    | Apache-2.0 | Desktop UI                              |
 | `:desktop` | `implementation`     | `org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1`   | Apache-2.0 | Coroutines                              |
 | `:desktop` | `implementation`     | `org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.1`  | Apache-2.0 | Swing dispatcher                        |
+| `:desktop` | `testImplementation` | `org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3` | Apache-2.0 | Test-only |
 | `:desktop` | `testImplementation` | `org.jetbrains.kotlin:kotlin-test`                       | Apache-2.0 | Test-only                               |
 
 ### `clients/android` — Open-Source Dependencies
@@ -123,4 +132,4 @@ The following Android dependencies (direct or transitive) are distributed under 
 
 ## 3. Swift / iOS Dependencies (`clients/ios/`)
 
-`clients/ios` has **no third-party Swift Package Manager or CocoaPods dependencies**. It imports only Apple platform frameworks (`Combine`, `CryptoKit`, `Foundation`, `NetworkExtension`, `Security`, `SwiftUI`), which qualify as System Libraries under AGPL-3.0 Section 1.
+`clients/ios` has **no third-party Swift Package Manager or CocoaPods dependencies**. It imports only Apple platform frameworks (`Combine`, `CryptoKit`, `Foundation`, `MetricKit`, `NetworkExtension`, `Security`, `SwiftUI`), which qualify as System Libraries under AGPL-3.0 Section 1.

@@ -16,9 +16,9 @@ class ConnectPolicyTest {
     private val now = CoreTestFixtures.DEFAULT_NOW_MS
 
     @Test
-    fun defaultSessionWindowIsSixHoursAndFreeMonthlyQuotaIsTwoGigabytes() {
+    fun defaultSessionWindowIsSixHoursAndFreeMonthlyQuotaIsFiveGigabytes() {
         assertEquals(21_600L, DEFAULT_SESSION_SECONDS)
-        assertEquals(2L * 1024L * 1024L * 1024L, FREE_MONTHLY_QUOTA_BYTES)
+        assertEquals(5L * 1024L * 1024L * 1024L, FREE_MONTHLY_QUOTA_BYTES)
     }
 
     @Test

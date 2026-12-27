@@ -476,7 +476,6 @@ export class FirestoreAccounts implements AccountStore {
         deviceKey: normalized,
         month,
         usedBytes,
-        updatedAt: toMillis(data.updatedAt) ?? 0,
       }
     })
   }
@@ -485,7 +484,6 @@ export class FirestoreAccounts implements AccountStore {
     deviceKey: string,
     month: string,
     deltaBytes: number,
-    nowMs: number,
   ): Promise<DeviceQuotaRecord> {
     const normalized = deviceKey.trim().toLowerCase()
     const docId = `${month}:${normalized}`
@@ -508,7 +506,6 @@ export class FirestoreAccounts implements AccountStore {
             deviceKey: normalized,
             month,
             usedBytes: nextUsed,
-            updatedAt: Timestamp.fromMillis(nowMs),
           },
           { merge: true },
         )
@@ -516,7 +513,6 @@ export class FirestoreAccounts implements AccountStore {
           deviceKey: normalized,
           month,
           usedBytes: nextUsed,
-          updatedAt: nowMs,
         }
       })
     })
@@ -526,7 +522,6 @@ export class FirestoreAccounts implements AccountStore {
     deviceKey: string,
     month: string,
     minUsedBytes: number,
-    nowMs: number,
   ): Promise<DeviceQuotaRecord> {
     const normalized = deviceKey.trim().toLowerCase()
     const docId = `${month}:${normalized}`
@@ -549,7 +544,6 @@ export class FirestoreAccounts implements AccountStore {
             deviceKey: normalized,
             month,
             usedBytes: nextUsed,
-            updatedAt: Timestamp.fromMillis(nowMs),
           },
           { merge: true },
         )
@@ -557,7 +551,6 @@ export class FirestoreAccounts implements AccountStore {
           deviceKey: normalized,
           month,
           usedBytes: nextUsed,
-          updatedAt: nowMs,
         }
       })
     })

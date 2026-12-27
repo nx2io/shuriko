@@ -767,4 +767,8 @@ export const EXIT_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
         x: 500,
         y: 134.7,
     },
+    'romania-bucharest-node-01': {
+        x: 542.1,
+        y: 139.5,
+    },
 };

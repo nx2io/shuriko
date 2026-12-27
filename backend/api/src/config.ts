@@ -14,7 +14,7 @@ export type ArgonParams = {
   timeCost: number
 }
 
-export const DEFAULT_FREE_MONTHLY_QUOTA_BYTES = 2 * 1024 * 1024 * 1024 // 2 GiB
+export const DEFAULT_FREE_MONTHLY_QUOTA_BYTES = 5 * 1024 * 1024 * 1024 // 5 GiB
 
 export type AppConfig = {
   appEnv: AppMode
@@ -31,7 +31,7 @@ export type AppConfig = {
   rewardSeconds: number
   paidTokenCapSeconds: number
   freeMonthlyQuotaBytes: number
-  /** Option 3A monthly free-tier token ceilings (base counts at 2 GiB cap). */
+  /** Option 3A monthly free-tier token ceilings (base counts at 2 GiB, scaled up with the quota). */
   free16mMonthlyTokens: number
   free256mMonthlyTokens: number
   /** Optional UTC timestamp (ms) after which legacy v1 WireGuard tokens are rejected. */

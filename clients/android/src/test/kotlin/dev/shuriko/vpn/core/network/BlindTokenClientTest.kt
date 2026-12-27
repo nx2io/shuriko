@@ -121,7 +121,7 @@ class BlindTokenClientTest {
     fun obtainTokenThrowsQuotaExceededOn403AndInvokesCallback() {
         FakeControlApiServer { req ->
             if (req.path == "/v1/tokens/grant") {
-                403 to """{"error":"quota_exceeded","month":"2026-04","usedBytes":2147483648,"limitBytes":2147483648,"exceeded":true,"resetsAtMs":1777593600000}"""
+                403 to """{"error":"quota_exceeded","month":"2026-04","usedBytes":5368709120,"limitBytes":5368709120,"exceeded":true,"resetsAtMs":1777593600000}"""
             } else {
                 500 to "{}"
             }
@@ -137,7 +137,7 @@ class BlindTokenClientTest {
                 )
             }
             assertEquals(ConnectionFailureReason.QUOTA_EXCEEDED, failure.reason)
-            assertEquals(2_147_483_648L, capturedUsed)
+            assertEquals(5_368_709_120L, capturedUsed)
         }
     }
 

@@ -34,6 +34,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.1")
     testImplementation(kotlin("test"))
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 }
 
 tasks.withType<Test>().configureEach {
@@ -44,6 +45,11 @@ compose.desktop {
     application {
         mainClass = "dev.shuriko.vpn.desktop.MainKt"
         jvmArgs("--enable-native-access=ALL-UNNAMED")
+
+        // Optional DSN for opt-in crash reports. The packaged app has none unless this is set.
+        providers.environmentVariable("INSTATUS_DSN").orNull?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            jvmArgs("-Dshuriko.instatus.dsn=$it")
+        }
 
         val configuredJavaHome = providers.gradleProperty("desktopJavaHome").orNull
             ?.takeIf { it.isNotBlank() }

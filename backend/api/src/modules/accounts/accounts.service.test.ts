@@ -25,7 +25,7 @@ describe('accounts.service', () => {
         get: async () => ({
           rewardSeconds: 21_600,
           paidTokenCapSeconds: 86_400,
-          freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+          freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
         }),
       },
       identity: {
@@ -75,19 +75,19 @@ describe('accounts.service', () => {
         get: async () => ({
           rewardSeconds: 21_600,
           paidTokenCapSeconds: 86_400,
-          freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+          freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
         }),
       },
     } as never
 
     const deviceKey = 'a'.repeat(64)
-    await api.accounts.incrementDeviceQuota(deviceKey, '2026-10', 400_000_000, api.clock.now())
+    await api.accounts.incrementDeviceQuota(deviceKey, '2026-10', 400_000_000)
 
     const first = await registerGuestAccount(deps, deviceKey)
     expect(first.resumed).toBe(false)
     expect(first.quota.usedBytes).toBe(400_000_000)
 
-    await api.accounts.incrementDeviceQuota(deviceKey, '2026-10', 250_000_000, api.clock.now())
+    await api.accounts.incrementDeviceQuota(deviceKey, '2026-10', 250_000_000)
     const resumed = await registerGuestAccount(deps, deviceKey)
     expect(resumed.resumed).toBe(true)
     expect(resumed.account.id).toBe(first.account.id)
@@ -105,7 +105,7 @@ describe('accounts.service', () => {
         get: async () => ({
           rewardSeconds: 21_600,
           paidTokenCapSeconds: 86_400,
-          freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+          freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
         }),
       },
       identity: {
@@ -219,7 +219,7 @@ describe('accounts.service', () => {
         get: async () => ({
           rewardSeconds: 21_600,
           paidTokenCapSeconds: 86_400,
-          freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+          freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
         }),
       },
       identity,

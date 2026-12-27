@@ -153,6 +153,23 @@ Passwords for a configured Firebase project are stored by Firebase Authenticatio
 
 `APPLE_BUNDLE_ID`, `APPLE_ISSUER_ID`, `APPLE_KEY_ID`, and `APPLE_PRIVATE_KEY` are required when `APP_STORE_BILLING_MODE=live`. `APPLE_PRODUCT_ID` defaults to `vpn_monthly`. `APPLE_PRIVATE_KEY` is the App Store Connect `.p8` text or a path to that file.
 
+## Unused guest cleanup
+
+`scripts/cleanup-unused-guests.ts` removes old records from Firestore. It only counts unless you add `--delete`.
+
+```sh
+# On a host set up with infra/systemd/api/setup.sh
+cd /opt/shuriko-api/backend/api
+sudo bun --env-file=/etc/shuriko/api.env run scripts/cleanup-unused-guests.ts
+sudo bun --env-file=/etc/shuriko/api.env run scripts/cleanup-unused-guests.ts --delete
+```
+
+- **Guest accounts:** free guests created more than 3 months ago with no quota month, and no change to the record, in the last 3 months. An account with an email, a password, a Google sign-in, or any store entitlement now or in the past is never selected.
+- **Device usage records:** `device_quotas` documents from past UTC months.
+- **Old field:** clears `updatedAt` from current `device_quotas` documents. The API no longer writes it.
+
+A record that changes while the command runs is left alone. Deletion is permanent, so read the counts first.
+
 ## Tests
 
 From the repository root:

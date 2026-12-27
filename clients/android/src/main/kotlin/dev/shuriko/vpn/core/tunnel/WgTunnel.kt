@@ -3,6 +3,7 @@ package dev.shuriko.vpn.core.tunnel
 import android.content.Context
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.config.Config
+import dev.shuriko.vpn.connect.DEFAULT_ALLOWED_IPS
 import dev.shuriko.vpn.connect.SHARED_LAN_BYPASS_ALLOWED_IPS
 import dev.shuriko.vpn.connect.TargetOs
 import dev.shuriko.vpn.connect.buildMultiplatformWireGuardConfig
@@ -40,7 +41,12 @@ private class ShurikoServiceWireGuardEngine(
 
     override fun startOrSwitchGoEngine(engineConfigJson: String, lanBypass: Boolean): Boolean {
         val service = ShurikoVpnService.ensureRunning(context) ?: return false
-        return service.startOrSwitchGoEngine(engineConfigJson = engineConfigJson, lanBypass = lanBypass)
+        return service.startOrSwitchGoEngine(
+            engineConfigJson = engineConfigJson,
+            tunSettings = EngineTunSettings(
+                routes = if (lanBypass) SHARED_LAN_BYPASS_ALLOWED_IPS else DEFAULT_ALLOWED_IPS,
+            ),
+        )
     }
 
     override fun enterBlackholeLockdown(lanBypass: Boolean): Boolean {

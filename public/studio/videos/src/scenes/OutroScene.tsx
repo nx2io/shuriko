@@ -33,7 +33,7 @@ export const OutroScene: React.FC = () => {
         </Rise>
         <Rise delay={40} style={{ marginTop: 40 }}>
           <div style={{ fontFamily: FONT_BODY, fontWeight: 500, fontSize: 34, color: COLORS.textSecondary }}>
-            Start free — 2 GB every month
+            Start free — 5 GB every month
           </div>
         </Rise>
       </AbsoluteFill>

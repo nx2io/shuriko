@@ -83,7 +83,7 @@ public struct IosDnsPreset: Identifiable, Equatable {
 
 @MainActor
 public final class ShurikoIosVpnManager: ObservableObject {
-    public static let defaultFreeQuotaLimitBytes: Int64 = 2_147_483_648 // 2 GiB
+    public static let defaultFreeQuotaLimitBytes: Int64 = 5_368_709_120 // 5 GiB
     private static let quotaFlushIntervalSeconds: TimeInterval = 15.0
     private static let quotaFlushMinBytes: Int64 = 512 * 1024 // 512 KiB
     private static let maxSingleReportBytes: Int64 = 5 * 1024 * 1024 * 1024 // 5 GiB

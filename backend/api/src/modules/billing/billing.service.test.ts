@@ -200,7 +200,7 @@ describe('billing.service', () => {
         get: async () => ({
           rewardSeconds: 21_600,
           paidTokenCapSeconds: 86_400,
-          freeMonthlyQuotaBytes: 2 * 1024 * 1024 * 1024,
+          freeMonthlyQuotaBytes: 5 * 1024 * 1024 * 1024,
         }),
       },
       entitlements: {

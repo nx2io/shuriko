@@ -3,7 +3,9 @@ package wireguard
 import (
 	"context"
 	"encoding/base64"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -148,6 +150,69 @@ func TestRunnerLifecycle(t *testing.T) {
 	// Stats after Close returns 0, 0.
 	if rx, tx := runner.Stats(); rx != 0 || tx != 0 {
 		t.Fatalf("post-close Stats = (%d, %d), want (0, 0)", rx, tx)
+	}
+}
+
+// orderBind records whether a packet left before the host protected the socket.
+type orderBind struct {
+	conn.Bind
+	mu     sync.Mutex
+	events []string
+}
+
+func (b *orderBind) add(event string) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.events = append(b.events, event)
+}
+
+func (b *orderBind) Send(bufs [][]byte, ep conn.Endpoint) error {
+	b.add("send")
+	return b.Bind.Send(bufs, ep)
+}
+
+func (b *orderBind) Protect(int32) bool {
+	b.add("protect")
+	return true
+}
+
+func (b *orderBind) PeekLookAtSocketFd4() (int, error) { return 1, nil }
+func (b *orderBind) PeekLookAtSocketFd6() (int, error) { return 2, nil }
+
+func TestSocketsAreProtectedBeforeTheFirstHandshake(t *testing.T) {
+	bind := &orderBind{Bind: conn.NewDefaultBind()}
+	runner := NewRunnerWithDevice(&api.StartConfig{
+		Protocol: api.ProtocolWireGuard,
+		MTU:      1280,
+		WireGuard: &api.WireGuardConfig{
+			PrivateKeyBase64: testutil.TempKeys.RandomBase64(32),
+			PeerPublicKey:    testutil.TempKeys.RandomBase64(32),
+			Endpoint:         "127.0.0.1:51820",
+			AllowedIPs:       []string{"0.0.0.0/0"},
+			KeepaliveSeconds: 25,
+		},
+	}, tun.NewMemoryPipeDevice(1280), bind)
+	runner.bind = bind
+	defer runner.Close()
+	if err := runner.Start(context.Background()); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		bind.mu.Lock()
+		events := append([]string(nil), bind.events...)
+		bind.mu.Unlock()
+		if slices.Contains(events, "send") {
+			if len(events) < 3 || events[0] != "protect" || events[1] != "protect" {
+				t.Fatalf("handshake left an unprotected socket: %v", events)
+			}
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no handshake was sent: %v", events)
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
 }
 

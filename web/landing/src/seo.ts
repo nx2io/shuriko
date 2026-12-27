@@ -7,6 +7,7 @@ import {
     OS_PAGE_SPECS,
     type OsPageSpec,
 } from './data/seoPagesData.ts';
+import { STATUS_PAGE_URL } from './serviceStatus.ts';
 
 /**
  * Site-wide SEO metadata plus crawler-facing resources (robots.txt, sitemap.xml, llms.txt)
@@ -15,7 +16,7 @@ import {
 export const SITE_META = {
     title: 'Free VPN with no ads or account | Shuriko',
     description:
-        'Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices.',
+        'Free VPN with no ads and no account. All 15 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
     keywords: [
         'free vpn no ads',
         'vpn without account',
@@ -42,7 +43,7 @@ export const DEFAULT_SITE_URL = 'https://shuriko.cc';
  * Date the public marketing and location pages last changed.
  * Sitemap lastmod uses this fixed date so it does not change on every request.
  */
-export const SEO_CONTENT_UPDATED = '2026-12-22';
+export const SEO_CONTENT_UPDATED = '2026-12-27';
 
 /**
  * Normalizes the configured public origin (e.g. `shuriko.cc`, `https://shuriko.cc/`)
@@ -133,9 +134,7 @@ export interface SitemapEntry {
  * intentionally excluded, and legal aliases (`/privacy.html`, `/account-deletion`, ...)
  * are collapsed into their primary paths.
  */
-export function buildSitemapEntries(options: {
-    legalEffectiveDate?: string;
-}): SitemapEntry[] {
+export function buildSitemapEntries(options: { legalEffectiveDate?: string }): SitemapEntry[] {
     const contentLastmod = SEO_CONTENT_UPDATED;
     const legalLastmod = options.legalEffectiveDate?.trim() || contentLastmod;
     const osEntries: SitemapEntry[] = Object.values(OS_PAGE_SPECS).map((spec) => ({
@@ -185,17 +184,18 @@ export function renderLlmsTxt(origin: string): string {
     return [
         '# Shuriko VPN',
         '',
-        '> Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices.',
+        '> Free VPN with no ads and no account. All 15 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
         '',
         `Updated ${SEO_CONTENT_UPDATED}. Small team. Independent. Built to be honest and affordable. No finished third-party audit yet. Full quotable brief: ${origin}/llms-full.txt`,
         '',
         '## Key Facts',
-        '- Architecture: Multi-protocol VPN (WireGuard, Hysteria 2, VLESS/REALITY with automatic 3-second fallback) authorized with IETF RFC 9474 partially blind RSA signatures so the control plane cannot link account identity to exit-node tunnels.',
-        '- Exit Servers: 14 RAM-only locations today (Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, Zurich), zero user databases, zero disk logs, local no-log Unbound DNS.',
+        '- Architecture: Multi-protocol VPN (WireGuard, Hysteria 2, VLESS/REALITY with automatic 3-second fallback on Android and iOS; the desktop apps support WireGuard only for now) authorized with IETF RFC 9474 partially blind RSA signatures so the account server never sees the pass an exit node receives.',
+        '- Exit Servers: 15 RAM-only locations today (Frankfurt, Mumbai, Stockholm, London, Virginia, Hong Kong, Tokyo, Amsterdam, Singapore, Seoul, Sydney, São Paulo, Montreal, Zurich, Bucharest), zero user databases, zero disk logs, local no-log Unbound DNS.',
         '- Leak Defense: Zero-gap atomic tunnel replacement and blackhole Kill Switch across Android, iOS, macOS, Windows, and Linux.',
-        '- Free Tier: 2 GB/month forever free on all 14 locations, zero advertising SDKs, Guest Mode with no email required.',
-        '- Paid Tier (Shuriko Pro): Same 14 locations, unlimited data, up to 5 devices, $1 intro welcome offer where available, 30-day money-back guarantee, cancel anytime.',
+        '- Free Tier: 5 GB/month forever free on all 15 locations, zero advertising SDKs, Guest Mode with no email required.',
+        '- Paid Tier (Shuriko Pro): Same 15 locations, unlimited data, up to 5 devices, $1 intro welcome offer where available, 30-day money-back guarantee, cancel anytime.',
         '- Diagnostics: Optional Android crash/analytics diagnostics are disabled by default (opt-in only).',
+        '- Website: No ad trackers and no analytics cookies. Instatus may measure visits and page speed on public pages, never on checkout, account, or legal pages.',
         '- Open Source: Licensed under GNU AGPL-3.0-only. Independent third-party security audit is planned as the network grows.',
         '',
         '## Download by Operating System',
@@ -214,6 +214,9 @@ export function renderLlmsTxt(origin: string): string {
         `- [Terms of Use](${origin}/terms): Service terms, Acceptable Use Policy, Free & Pro subscription terms.`,
         `- [Google Play Data Safety](${origin}/data-safety): Data Safety mapping and Android manifest permissions audit.`,
         `- [Account & Data Deletion](${origin}/delete-account): Instant in-app deletion guide and web deletion portal.`,
+        '',
+        '## Service status',
+        `- [Status page](${STATUS_PAGE_URL}): Live status of the website, the API, and the server locations.`,
         '',
         '## For AI tools',
         `- [Full brief](${origin}/llms-full.txt): Facts, prices, locations, and limits in one file.`,
@@ -240,19 +243,19 @@ export function renderLlmsFullTxt(origin: string): string {
     return [
         '# Shuriko VPN',
         '',
-        '> Free VPN with no ads and no account. All 14 RAM-only locations, 2 GB a month. Pro removes the cap and covers 5 devices.',
+        '> Free VPN with no ads and no account. All 15 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices.',
         '',
         `Updated: ${SEO_CONTENT_UPDATED}`,
         `Site: ${origin}/`,
         '',
         '## Quotable facts',
-        '- Shuriko checks that a plan is active. The tunnel cannot be tied back to that check. The account server signs a sealed pass (IETF RFC 9474) and never sees the pass the exit receives.',
+        '- Shuriko checks that a plan is active. The account server signs a sealed pass (IETF RFC 9474) and never sees the pass the exit receives.',
         '- Exit servers hold no user database. They keep the live session in memory and drop it when you disconnect. They do not write connection logs to disk.',
-        '- Protocols, in order: WireGuard, then Hysteria 2, then VLESS/REALITY. Auto moves on in about 3 seconds. That choice stays on the device.',
-        '- Free plan: 2 GB a month, all 14 locations, Guest Mode, no ads, no email, no credit card.',
-        '- Pro: the same 14 locations, no monthly data cap, up to 5 devices, 30-day guarantee.',
+        '- Protocols, in order: WireGuard, then Hysteria 2, then VLESS/REALITY. Auto moves on in about 3 seconds. That choice stays on the device. The Windows, macOS, and Linux apps support WireGuard only for now.',
+        '- Free plan: 5 GB a month, all 15 locations, Guest Mode, no ads, no email, no credit card.',
+        '- Pro: the same 15 locations, no monthly data cap, up to 5 devices, 30-day guarantee.',
         '- Apps: Android, iOS, macOS, Windows, and Linux. Client source is AGPL-3.0.',
-        '- Not claimed: no finished independent audit, not an anonymous network, 14 locations only.',
+        '- Not claimed: no finished independent audit, not an anonymous network, matching by time is still possible, 15 locations only.',
         '',
         '## Pages',
         ...pages,
@@ -265,6 +268,9 @@ export function renderLlmsFullTxt(origin: string): string {
         `- Terms: ${origin}/terms`,
         `- Data safety: ${origin}/data-safety`,
         `- Delete account: ${origin}/delete-account`,
+        '',
+        '## Service status',
+        `- ${STATUS_PAGE_URL}`,
         '',
     ].join('\n');
 }
@@ -280,7 +286,7 @@ export function buildLandingJsonLd(origin: string): Record<string, unknown> {
                 url: `${origin}/`,
                 logo: `${origin}/icons/symbol-red.svg`,
                 description:
-                    'Small, independent VPN team with no big investors, no ads, and no data selling. Multi-protocol RAM-only VPN with WireGuard, Hysteria 2, VLESS/REALITY, and unlinkable blind-token privacy.',
+                    'Small, independent VPN team with no big investors, no ads, and no data selling. Multi-protocol RAM-only VPN with WireGuard, Hysteria 2, VLESS/REALITY, and blind-token privacy.',
             },
             {
                 '@type': 'SoftwareApplication',
@@ -297,7 +303,7 @@ export function buildLandingJsonLd(origin: string): Record<string, unknown> {
                     price: '0',
                     priceCurrency: 'USD',
                     description:
-                        'Free plan: 2 GB a month on all 14 locations, no ads, Guest Mode, no email.',
+                        'Free plan: 5 GB a month on all 15 locations, no ads, Guest Mode, no email.',
                 },
                 publisher: { '@id': `${origin}/#organization` },
             },
@@ -345,7 +351,7 @@ export function buildPlatformJsonLd(
                     price: '0',
                     priceCurrency: 'USD',
                     description:
-                        'Free plan: 2 GB a month on all 14 locations, no ads, Guest Mode, no email.',
+                        'Free plan: 5 GB a month on all 15 locations, no ads, Guest Mode, no email.',
                 },
             },
             {

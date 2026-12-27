@@ -323,7 +323,7 @@ ${baseStyles(W, H)}
         <h1 class="headline">Turn on real<br />privacy in<br /><span class="crimson">one tap</span></h1>
         <p class="kicker">WireGuard&#xAE; &middot; RFC 9474 Blind Tokens &middot; Zero Logs</p>
         <div class="pill-row">
-            <span class="tag-pill"><span class="tag-dot"></span>2 GB/mo Free</span>
+            <span class="tag-pill"><span class="tag-dot"></span>5 GB/mo Free</span>
             <span class="tag-pill"><span class="tag-dot red"></span>Zero Ads</span>
             <span class="tag-pill"><span class="tag-dot red"></span>Open Source</span>
         </div>
@@ -333,10 +333,10 @@ ${baseStyles(W, H)}
         <div class="obsidian-float float-servers">
             <div class="srv-row selected">
                 <div class="srv-left">
-                    ${flagSvg('CH', 28)}
+                    ${flagSvg('SE', 28)}
                     <div>
-                        <div class="srv-city">Switzerland</div>
-                        <div class="srv-sub">Zurich &middot; ch-zrh-01</div>
+                        <div class="srv-city">Sweden</div>
+                        <div class="srv-sub">Stockholm &middot; se-sto-01</div>
                     </div>
                 </div>
                 <div class="srv-right">
@@ -386,8 +386,8 @@ ${baseStyles(W, H)}
                 <div class="home-top">
                     ${hankoProtectedChipHtml('compact')}
                     <div class="home-node">
-                        ${flagSvg('CH', 20)}
-                        <span class="home-country">Zurich</span>
+                        ${flagSvg('SE', 20)}
+                        <span class="home-country">Stockholm</span>
                         ${latencyBadgeHtml(24, 'compact')}
                     </div>
                 </div>

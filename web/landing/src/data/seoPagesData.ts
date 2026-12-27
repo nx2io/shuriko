@@ -17,7 +17,6 @@ export interface OsPageSpec {
     metaTitle: string;
     metaDescription: string;
     keywords: string[];
-    eyebrow: string;
     headline: string;
     summary: string;
     operatingSystemSchema: string;
@@ -28,7 +27,6 @@ export interface OsPageSpec {
 
 export interface GuideSection {
     id: string;
-    number: string;
     heading: string;
     paragraphs: string[];
     bullets?: { label: string; detail: string }[];
@@ -39,7 +37,6 @@ export interface GuidePageSpec {
     path: string;
     aliases: string[];
     shortLabel: string;
-    badge: string;
     metaTitle: string;
     metaDescription: string;
     keywords: string[];
@@ -59,7 +56,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for Android',
         metaTitle: 'Free VPN for Android, no ads | Shuriko',
         metaDescription:
-            'Free VPN for Android with no ads and no email. Guest Mode, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch.',
+            'Free VPN for Android with no ads and no email. Guest Mode, all 15 RAM-only locations, 5 GB a month, WireGuard, and a kill switch.',
         keywords: [
             'free vpn for android',
             'vpn for android no ads',
@@ -67,15 +64,14 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             'wireguard vpn android',
             'open source android vpn',
         ],
-        eyebrow: 'Android 9.0+ · ARM64 & x86_64',
         headline: 'Free VPN for Android, with no ads.',
         summary:
-            'Shuriko is a free VPN for Android. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch. There are no ad SDKs.',
+            'Shuriko is a free VPN for Android. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch. There are no ad SDKs.',
         operatingSystemSchema: 'Android 9.0 or newer',
         quickFacts: [
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
             { label: 'Leak Defense', value: 'Zero-gap atomic TUN swap & blackhole Kill Switch' },
-            { label: 'Free Tier', value: '2 GB/month, all 14 locations, Guest Mode, no email' },
+            { label: 'Free Tier', value: '5 GB/month, all 15 locations, Guest Mode, no email' },
             { label: 'Diagnostics', value: 'Zero ad SDKs; optional crash reports off by default' },
         ],
         capabilities: [
@@ -100,7 +96,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             {
                 question:
                     'Can I use Shuriko VPN on Android without creating an account or seeing ads?',
-                answer: 'Yes. Open the Android app, tap Continue in Guest Mode, and connect immediately with 2 GB/month of encrypted data. Shuriko ships zero advertising SDKs and never shows pop-ups or rewarded-ad gates.',
+                answer: 'Yes. Open the Android app, tap Continue in Guest Mode, and connect immediately with 5 GB/month of encrypted data. Shuriko ships zero advertising SDKs and never shows pop-ups or rewarded-ad gates.',
             },
             {
                 question: 'Which VPN protocols does the Shuriko Android app support?',
@@ -119,7 +115,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for iPhone & iPad (iOS)',
         metaTitle: 'VPN for iPhone and iPad, no ads | Shuriko',
         metaDescription:
-            'Free VPN for iPhone and iPad with no ads and no email. All 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch on iOS 16+.',
+            'Free VPN for iPhone and iPad with no ads and no email. All 15 RAM-only locations, 5 GB a month, WireGuard, and a kill switch on iOS 16+.',
         keywords: [
             'vpn for iphone',
             'vpn for ipad',
@@ -127,16 +123,15 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             'wireguard vpn ios',
             'iphone vpn without account',
         ],
-        eyebrow: 'iOS & iPadOS 16.0+ · iPhone & iPad',
         headline: 'Free VPN for iPhone and iPad.',
         summary:
-            'Shuriko is a free VPN for iPhone and iPad. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, and automatic fallback across WireGuard, Hysteria 2, and VLESS/REALITY.',
+            'Shuriko is a free VPN for iPhone and iPad. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, and automatic fallback across WireGuard, Hysteria 2, and VLESS/REALITY.',
         operatingSystemSchema: 'iOS 16.0 or newer, iPadOS 16.0 or newer',
         quickFacts: [
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
             { label: 'Roaming', value: 'Smooth Wi-Fi to 5G handoff with On-Demand protection' },
-            { label: 'Free Tier', value: '2 GB/month, all 14 locations, Guest Mode' },
-            { label: 'Privacy', value: 'Unlinkable RFC 9474 blind tokens & RAM-only exits' },
+            { label: 'Free Tier', value: '5 GB/month, all 15 locations, Guest Mode' },
+            { label: 'Privacy', value: 'RFC 9474 blind tokens & RAM-only exits' },
         ],
         capabilities: [
             {
@@ -152,7 +147,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
                 detail: 'Blocks unencrypted leaks if the tunnel drops and resolves DNS directly inside your encrypted tunnel on each RAM-only exit node.',
             },
             {
-                title: 'Zero Ad Trackers & Open-Source Code',
+                title: 'No Ad Trackers & Open-Source Code',
                 detail: 'No ad networks, no cross-app tracking, and publicly inspectable AGPL-3.0 client code so you never have to rely on blind trust.',
             },
         ],
@@ -167,7 +162,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'Can I try Shuriko on iOS for free without entering an email?',
-                answer: 'Yes. Choose Guest Mode right after installing to get 2 GB/month of ad-free encrypted data across 14 RAM-only locations.',
+                answer: 'Yes. Choose Guest Mode right after installing to get 5 GB/month of ad-free encrypted data across 15 RAM-only locations.',
             },
         ],
     },
@@ -178,7 +173,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for macOS',
         metaTitle: 'VPN for Mac, Apple Silicon and Intel | Shuriko',
         metaDescription:
-            'VPN for Mac on Apple Silicon and Intel. No ads, Guest Mode, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch. macOS 13 or newer.',
+            'VPN for Mac on Apple Silicon and Intel. No ads, Guest Mode, all 15 RAM-only locations, 5 GB a month, WireGuard, and a kill switch. macOS 13 or newer.',
         keywords: [
             'vpn for mac',
             'vpn for macos',
@@ -186,17 +181,19 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             'free vpn mac no ads',
             'open source mac vpn',
         ],
-        eyebrow: 'macOS 13 Ventura+ · Apple Silicon & Intel',
         headline: 'VPN for Mac on Apple Silicon and Intel.',
         summary:
-            'Shuriko is a VPN for Mac on Apple Silicon and Intel. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, a kill switch, and local AirDrop and printer access.',
+            'Shuriko is a VPN for Mac on Apple Silicon and Intel. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, WireGuard, a kill switch, and local AirDrop and printer access. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         operatingSystemSchema: 'macOS 13 Ventura or newer (Apple Silicon and Intel)',
         quickFacts: [
             { label: 'Architecture', value: 'Universal binary for Apple Silicon (M1-M4) & Intel' },
             { label: 'Installer', value: 'Signed & notarized universal .dmg with SHA-256' },
-            { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
+            {
+                label: 'Protocols',
+                value: 'WireGuard®. Hysteria 2 & VLESS/REALITY in a later version',
+            },
             { label: 'Local Devices', value: 'Allow LAN toggle for AirDrop, printers & NAS' },
-            { label: 'Locations', value: 'All 14 RAM-only regions, included on Free' },
+            { label: 'Locations', value: 'All 15 RAM-only regions, included on Free' },
         ],
         capabilities: [
             {
@@ -204,8 +201,8 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
                 detail: 'Distributed as a Gatekeeper-notarized universal .dmg with verifiable SHA-256 checksums and publicly inspectable AGPL-3.0 source code.',
             },
             {
-                title: 'Work From Any Cafe or Hotel Network',
-                detail: 'Auto fallback across WireGuard®, Hysteria 2, and VLESS/REALITY keeps remote work, SSH, and browsing online even when public Wi-Fi blocks UDP.',
+                title: 'WireGuard® on Cafe and Hotel Wi-Fi',
+                detail: 'WireGuard® encrypts remote work, SSH, and browsing on public Wi-Fi. It needs UDP, so networks that block UDP can stop it. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 title: 'Blackhole Kill Switch & Keychain Storage',
@@ -228,7 +225,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'How many devices can I use with one Shuriko Pro subscription?',
-                answer: 'Shuriko Pro covers up to 5 simultaneous devices across macOS, Windows, Linux, iOS, and Android, with unlimited bandwidth across all 14 RAM-only locations.',
+                answer: 'Shuriko Pro covers up to 5 simultaneous devices across macOS, Windows, Linux, iOS, and Android, with unlimited bandwidth across all 15 RAM-only locations.',
             },
         ],
     },
@@ -239,7 +236,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for Windows',
         metaTitle: 'Free VPN for Windows 10 and 11 | Shuriko',
         metaDescription:
-            'Free VPN for Windows 10 and 11 with no ads. Signed installers, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch.',
+            'Free VPN for Windows 10 and 11 with no ads. Signed installers, all 15 RAM-only locations, 5 GB a month, WireGuard, and a kill switch.',
         keywords: [
             'vpn for windows',
             'free vpn windows 11',
@@ -247,16 +244,18 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             'wireguard vpn windows',
             'windows vpn without account',
         ],
-        eyebrow: 'Windows 10 & 11 · 64-bit & ARM64',
         headline: 'Free VPN for Windows 10 and 11.',
         summary:
-            'Shuriko is a free VPN for Windows 10 and 11. Guest Mode needs no email. Signed installers, all 14 RAM-only locations, 2 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch.',
+            'Shuriko is a free VPN for Windows 10 and 11. Guest Mode needs no email. Signed installers, all 15 RAM-only locations, 5 GB a month, WireGuard, and a kill switch. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         operatingSystemSchema: 'Windows 10, Windows 11 (x64 and ARM64)',
         quickFacts: [
             { label: 'Installers', value: 'Signed .exe and .msi packages with SHA-256' },
-            { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
+            {
+                label: 'Protocols',
+                value: 'WireGuard®. Hysteria 2 & VLESS/REALITY in a later version',
+            },
             { label: 'Leak Defense', value: 'Strict IPv4, IPv6, and DNS Kill Switch' },
-            { label: 'Free Tier', value: '2 GB/month, all 14 locations, Guest Mode' },
+            { label: 'Free Tier', value: '5 GB/month, all 15 locations, Guest Mode' },
         ],
         capabilities: [
             {
@@ -264,8 +263,8 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
                 detail: 'A quiet system-tray app with optional auto-connect on boot, zero advertising SDKs, and zero intrusive marketing notifications.',
             },
             {
-                title: 'Multi-Protocol Speed & Firewall Traversal',
-                detail: 'Uses WireGuard® for low-ping everyday speed and automatically falls back to Hysteria 2 or VLESS/REALITY on restricted office or hotel networks.',
+                title: 'Low-Ping WireGuard® Speed',
+                detail: 'Uses WireGuard® for low-ping everyday speed. Office or hotel networks that block UDP can stop it. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 title: 'Strict IPv4, IPv6 & DNS Kill Switch',
@@ -287,7 +286,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'Does the Free plan on Windows throttle speed or inject ads?',
-                answer: 'No. Shuriko Free includes 2 GB/month of full-speed encrypted data across 14 RAM-only locations with zero ads and zero tracking SDKs.',
+                answer: 'No. Shuriko Free includes 5 GB/month of full-speed encrypted data across 15 RAM-only locations with no ads and no ad trackers.',
             },
         ],
     },
@@ -298,7 +297,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         title: 'Shuriko VPN for Linux',
         metaTitle: 'Free open-source VPN for Linux | Shuriko',
         metaDescription:
-            'Open-source VPN for Linux on Ubuntu, Debian, Fedora, and Arch. No ads, all 14 RAM-only locations, 2 GB a month, WireGuard, and a kill switch.',
+            'Open-source VPN for Linux on Ubuntu, Debian, Fedora, and Arch. No ads, all 15 RAM-only locations, 5 GB a month, WireGuard, and a kill switch.',
         keywords: [
             'vpn for linux',
             'open source linux vpn',
@@ -306,22 +305,24 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             'wireguard vpn linux',
             'linux vpn no ads',
         ],
-        eyebrow: 'Ubuntu, Debian, Fedora & Arch · Wayland & X11',
         headline: 'Open-source VPN for Linux.',
         summary:
-            'Shuriko is an open-source VPN for Linux. Packages cover Ubuntu, Debian, Fedora, and Arch. Guest Mode needs no email. You get all 14 RAM-only locations, 2 GB a month, WireGuard, and a firewall kill switch.',
+            'Shuriko is an open-source VPN for Linux. Packages cover Ubuntu, Debian, Fedora, and Arch. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, WireGuard, and a firewall kill switch. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         operatingSystemSchema: 'Linux (Ubuntu, Debian, Fedora, Arch; x86_64 and ARM64)',
         quickFacts: [
             { label: 'Packages', value: 'Signed .AppImage, Debian .deb & Fedora .rpm' },
             { label: 'Desktops', value: 'Wayland and X11 on x86_64 & ARM64' },
-            { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
+            {
+                label: 'Protocols',
+                value: 'WireGuard®. Hysteria 2 & VLESS/REALITY in a later version',
+            },
             { label: 'License', value: '100% open source under AGPL-3.0-only' },
-            { label: 'Locations', value: 'All 14 RAM-only regions, included on Free' },
+            { label: 'Locations', value: 'All 15 RAM-only regions, included on Free' },
         ],
         capabilities: [
             {
-                title: 'Unified Go Multi-Protocol Engine',
-                detail: 'Runs WireGuard®, Hysteria 2, and VLESS/REALITY cleanly on Linux with automatic 3-second fallback when networks block UDP.',
+                title: 'WireGuard® on Every Major Distro',
+                detail: 'Connects with WireGuard®, which needs UDP, so networks that block UDP can stop it. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 title: 'Strict Firewall Kill Switch',
@@ -359,10 +360,9 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         path: '/protocols',
         aliases: ['/wireguard-vpn', '/vless-vpn', '/hysteria2-vpn'],
         shortLabel: 'Protocols',
-        badge: 'Multi-Protocol Architecture',
         metaTitle: 'WireGuard vs Hysteria 2 vs VLESS | Shuriko',
         metaDescription:
-            'WireGuard vs Hysteria 2 vs VLESS in one VPN. Auto tries WireGuard, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds.',
+            'WireGuard vs Hysteria 2 vs VLESS in one VPN. Auto tries them in order on Android and iOS. The desktop apps use WireGuard only for now.',
         keywords: [
             'wireguard vs hysteria 2',
             'vless reality vpn',
@@ -372,10 +372,14 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'WireGuard vs Hysteria 2 vs VLESS.',
         summary:
-            'WireGuard vs Hysteria 2 vs VLESS is a network question, not a brand question. Shuriko tries WireGuard first, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds when the path fails. The choice stays on your device. All of them are on the free plan.',
+            'WireGuard vs Hysteria 2 vs VLESS is a network question, not a brand question. Shuriko tries WireGuard first, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds when the path fails. The choice stays on your device. All of them are on the free plan. The Windows, macOS, and Linux apps use WireGuard only for now. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         schemaType: 'TechArticle',
         keyFacts: [
-            { label: 'Default Order', value: 'WireGuard® -> Hysteria 2 -> VLESS/REALITY' },
+            { label: 'Default Order', value: 'WireGuard®, then Hysteria 2, then VLESS/REALITY' },
+            {
+                label: 'Desktop Apps',
+                value: 'WireGuard® only for now, the others in a later version',
+            },
             { label: 'Stall Timeout', value: '3 seconds automatic fallback in Auto mode' },
             { label: 'Session Keys', value: 'Fresh ephemeral key, UUID, or secret per pass' },
             { label: 'Server Logs', value: 'Volatile RAM only, zero access or DNS logs' },
@@ -383,7 +387,6 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         sections: [
             {
                 id: 'wireguard',
-                number: '01',
                 heading: 'WireGuard® (UDP 51820): Fastest Everyday Speed',
                 paragraphs: [
                     'WireGuard® is Shuriko’s default protocol on unrestricted broadband and mobile networks. Built around ChaCha20-Poly1305 and Curve25519, it establishes tunnels in a single round trip with minimal CPU and battery overhead.',
@@ -392,7 +395,6 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 id: 'hysteria2',
-                number: '02',
                 heading: 'Hysteria 2 (QUIC / UDP 443): Built for Congested & Lossy Links',
                 paragraphs: [
                     'When standard VPN UDP ports are throttled or packet loss climbs on crowded airport Wi-Fi or weak cellular links, Hysteria 2 carries encrypted traffic over QUIC on port 443 with aggressive congestion control.',
@@ -401,7 +403,6 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 id: 'vless-reality',
-                number: '03',
                 heading: 'VLESS / REALITY (TCP 443): Reaching Through Strict Firewalls',
                 paragraphs: [
                     'Many corporate offices, campuses, and hotel captive portals block UDP altogether. VLESS/REALITY operates over standard TCP port 443 with TLS 1.3 transport so your encrypted tunnel stays reachable where UDP-only VPNs fail.',
@@ -410,10 +411,9 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 id: 'auto-fallback',
-                number: '04',
                 heading: 'How Auto Fallback & Zero-Gap Swaps Work Together',
                 paragraphs: [
-                    'In Auto mode, Shuriko probes the fastest healthy protocol on your chosen exit node and advances to the next candidate if no handshake progress occurs within 3 seconds. The fastest working protocol is cached per network in local RAM only (never transmitted or logged) and expires after 6 hours so you automatically recover back to WireGuard® when leaving a restrictive network.',
+                    'In Auto mode on Android and iOS, Shuriko probes the fastest healthy protocol on your chosen exit node and advances to the next candidate if no handshake progress occurs within 3 seconds. The fastest working protocol is cached per network in local RAM only (never transmitted or logged) and expires after 6 hours so you automatically recover back to WireGuard® when leaving a restrictive network.',
                     'When switching servers or protocols, zero-gap tunnel replacement swaps the active interface atomically so packets never leak in the gap between disconnect and reconnect.',
                 ],
             },
@@ -421,11 +421,11 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         faqs: [
             {
                 question: 'Which protocol should I pick in Shuriko VPN?',
-                answer: 'Leave Protocol set to Auto for most users. It uses WireGuard® wherever UDP 51820 works, and automatically falls back to Hysteria 2 or VLESS/REALITY within 3 seconds on restrictive Wi-Fi.',
+                answer: 'Leave Protocol set to Auto for most users. It uses WireGuard® wherever UDP 51820 works, and on Android and iOS it automatically falls back to Hysteria 2 or VLESS/REALITY within 3 seconds on restrictive Wi-Fi. The desktop apps use WireGuard® only for now.',
             },
             {
                 question: 'Are Hysteria 2 and VLESS/REALITY included on the Free plan?',
-                answer: 'Yes. All 3 protocols and Auto fallback are available on both the ad-free 2 GB/month Free plan and Shuriko Pro across every platform.',
+                answer: 'Yes. On Android and iOS, all 3 protocols and Auto fallback are available on both the ad-free 5 GB/month Free plan and Shuriko Pro. The Windows, macOS, and Linux apps use WireGuard® only for now. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 question: 'Does the control plane know which protocol I selected?',
@@ -438,10 +438,9 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         path: '/blind-tokens',
         aliases: ['/how-it-works', '/no-log-vpn'],
         shortLabel: 'Blind Tokens',
-        badge: 'Cryptographic Privacy',
         metaTitle: 'How a blind-token VPN works | Shuriko',
         metaDescription:
-            'A blind-token VPN checks your plan, then the exit cannot tie the tunnel to that check. RFC 9474 signatures, RAM-only servers, and no finished audit yet.',
+            'A blind-token VPN checks your plan without seeing the pass your tunnel uses. RFC 9474 signatures, RAM-only servers, and no finished audit yet.',
         keywords: [
             'blind token vpn',
             'rfc 9474 vpn',
@@ -451,7 +450,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'How a blind-token VPN keeps the tunnel separate.',
         summary:
-            'A blind-token VPN checks that your plan is active, then the tunnel cannot be tied back to that check. Shuriko uses RFC 9474 partially blind signatures. The exit holds no user database and runs in memory. This is not an anonymity claim, and an independent audit is not finished.',
+            'A blind-token VPN checks that your plan is active without seeing the pass your tunnel uses. Shuriko uses RFC 9474 partially blind signatures. The exit holds no user database and runs in memory. Matching by time is still possible, so this is not an anonymity claim, and an independent audit is not finished.',
         schemaType: 'TechArticle',
         keyFacts: [
             { label: 'Standard', value: 'IETF RFC 9474 partially blind RSA signatures' },
@@ -468,17 +467,15 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         sections: [
             {
                 id: 'unlinkable-handshake',
-                number: '01',
-                heading: 'The 3-Step Unlinkable Handshake',
+                heading: 'The 3-Step Blind Handshake',
                 paragraphs: [
                     'Step 1 (Verify Plan): Your device generates a random connection pass locally, scrambles (blinds) it, and sends only the sealed pass to the account server. The account server confirms your Free or Pro plan and stamps the sealed pass without seeing what is inside.',
-                    'Step 2 (Unseal Offline): On your device, with zero network calls, Shuriko removes the temporary blinding factor. You now hold a cryptographically valid pass that mathematically cannot be matched back to Step 1.',
+                    'Step 2 (Unseal Offline): On your device, with zero network calls, Shuriko removes the temporary blinding factor. You now hold a cryptographically valid pass that the account server never saw and cannot recognize by its contents.',
                     'Step 3 (Connect in RAM): Your app presents the unsealed pass and a fresh ephemeral key directly to the RAM-only exit server you chose. The exit server verifies the stamp using only a public key, opens your WireGuard®, Hysteria 2, or VLESS tunnel in memory, and never learns your email or account ID.',
                 ],
             },
             {
                 id: 'timing-mitigations',
-                number: '02',
                 heading: 'Decoupling Timing with Spare Token Pools',
                 paragraphs: [
                     'Blind signatures alone hide token contents, not timing. If an app always signed a pass and connected 100 milliseconds later, an observer watching both endpoints could still correlate timestamps.',
@@ -487,7 +484,6 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 id: 'replay-protection',
-                number: '03',
                 heading: 'Single-Use Protection Without Account Tracking',
                 paragraphs: [
                     'Each unsealed pass works once across all exit servers and protocols. Before admitting a tunnel, the exit node checks only the one-way SHA-256 hash of the unlinked pass against an atomic single-use nullifier that auto-expires when the 6-hour window ends. No client IP, email, or account ID is sent during redemption.',
@@ -495,10 +491,9 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 id: 'honest-limits',
-                number: '04',
                 heading: 'Honest Limits We Publish Openly',
                 paragraphs: [
-                    'No VPN makes you 100% untraceable. A global observer watching traffic enter and exit a node can still attempt timing correlation; small cohorts during quiet hours narrow hiding sets; idle mobile sessions stay resumable in exit RAM for up to 30 minutes (wiped immediately when you tap Disconnect); and publishing open-source code does not cryptographically prove what a remote server runs.',
+                    'No VPN makes you 100% untraceable. A global observer watching traffic enter and exit a node can still attempt timing correlation; records of when a pass was signed and used could be matched by time; small cohorts during quiet hours narrow hiding sets; idle mobile sessions stay resumable in exit RAM for up to 30 minutes (wiped immediately when you tap Disconnect); and publishing open-source code does not cryptographically prove what a remote server runs.',
                     'We state these limits plainly because honest engineering beats marketing hyperbole.',
                 ],
             },
@@ -506,7 +501,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         faqs: [
             {
                 question: 'Can Shuriko match my billing email to the websites I visit?',
-                answer: 'No. Exit nodes hold no user database, no billing records, and no disk logs, and the blind signature prevents the account server from recognizing the unsealed pass redeemed on an exit node.',
+                answer: 'Not from our records of what you visit, because we keep none. Exit nodes hold no user database, no billing records, and no disk logs, and the blind signature prevents the account server from recognizing the unsealed pass redeemed on an exit node.',
             },
             {
                 question: 'Has Shuriko completed an independent third-party security audit?',
@@ -519,10 +514,9 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         path: '/locations',
         aliases: ['/servers', '/vpn-locations'],
         shortLabel: 'Locations',
-        badge: 'RAM-Only Network',
-        metaTitle: '14 free VPN server locations | Shuriko',
+        metaTitle: '15 free VPN server locations | Shuriko',
         metaDescription:
-            '14 free VPN server locations, all RAM-only, from Frankfurt to Zurich. No ads. 2 GB a month. Pro uses the same cities and removes the cap.',
+            '15 free VPN server locations, all RAM-only, from Frankfurt to Bucharest. No ads. 5 GB a month. Pro uses the same cities and removes the cap.',
         keywords: [
             'free vpn server locations',
             'ram only vpn servers',
@@ -530,20 +524,19 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             'switzerland vpn server',
             'germany vpn server',
         ],
-        headline: '14 free VPN server locations.',
+        headline: '15 free VPN server locations.',
         summary:
-            'Shuriko has 14 free VPN server locations. Every one runs in memory, with no user database and no disk connection logs. The free plan includes all of them, capped at 2 GB a month, with no ads. Pro does not add cities. It removes the cap and covers 5 devices.',
+            'Shuriko has 15 free VPN server locations. Every one runs in memory, with no user database and no disk connection logs. The free plan includes all of them, capped at 5 GB a month, with no ads. Pro does not add cities. It removes the cap and covers 5 devices.',
         schemaType: 'WebPage',
         keyFacts: [
-            { label: 'Total Regions', value: '14 RAM-only locations today (actively growing)' },
-            { label: 'Free plan', value: 'All 14 locations, 2 GB/month, no ads' },
-            { label: 'Pro plan', value: 'Same 14 locations, unlimited data, 5 devices' },
+            { label: 'Total Regions', value: '15 RAM-only locations today (actively growing)' },
+            { label: 'Free plan', value: 'All 15 locations, 5 GB/month, no ads' },
+            { label: 'Pro plan', value: 'Same 15 locations, unlimited data, 5 devices' },
             { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY on every node' },
         ],
         sections: [
             {
                 id: 'diskless-design',
-                number: '01',
                 heading: 'Every Location Runs Strictly in Volatile RAM',
                 paragraphs: [
                     'Every Shuriko exit node holds active WireGuard® peers, VLESS UUIDs, and Hysteria 2 credentials strictly in volatile memory. Exit nodes carry no user database, no billing credentials, and no disk-based connection logs.',
@@ -552,21 +545,20 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
             },
             {
                 id: 'honest-growth',
-                number: '02',
                 heading: 'Growing Honestly Without Fake Virtual Locations',
                 paragraphs: [
-                    'Many VPNs advertise hundreds of countries by spoofing IP geolocation on cheap virtual hops. Shuriko lists only real, dedicated RAM-only regions we operate today, starting with 14 high-throughput locations and expanding transparently as subscriptions fund new hardware.',
+                    'Many VPNs advertise hundreds of countries by spoofing IP geolocation on cheap virtual hops. Shuriko lists only real, dedicated RAM-only regions we operate today, starting with 15 high-throughput locations and expanding transparently as subscriptions fund new hardware.',
                 ],
             },
         ],
         faqs: [
             {
                 question: 'Which server locations are included on the Free plan?',
-                answer: 'Shuriko Free includes all 14 RAM-only regions: Frankfurt (Germany), Mumbai (India), Stockholm (Sweden), London (United Kingdom), Virginia (United States), Hong Kong, Tokyo (Japan), Amsterdam (Netherlands), Singapore, Seoul (South Korea), Sydney (Australia), São Paulo (Brazil), Montreal (Canada), and Zurich (Switzerland), with 2 GB/month ad-free.',
+                answer: 'Shuriko Free includes all 15 RAM-only regions: Frankfurt (Germany), Mumbai (India), Stockholm (Sweden), London (United Kingdom), Virginia (United States), Hong Kong, Tokyo (Japan), Amsterdam (Netherlands), Singapore, Seoul (South Korea), Sydney (Australia), São Paulo (Brazil), Montreal (Canada), Zurich (Switzerland), and Bucharest (Romania), with 5 GB/month ad-free.',
             },
             {
                 question: 'Does Shuriko Pro add server locations?',
-                answer: 'No. Free and Pro use the same 14 locations. Pro removes the 2 GB monthly cap and covers up to 5 devices.',
+                answer: 'No. Free and Pro use the same 15 locations. Pro removes the 5 GB monthly cap and covers up to 5 devices.',
             },
         ],
     },
@@ -575,10 +567,9 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         path: '/free-vpn',
         aliases: ['/about', '/independent-vpn'],
         shortLabel: 'Free VPN & About',
-        badge: 'Independent & Ad-Free',
         metaTitle: 'Free VPN with no ads or email | Shuriko',
         metaDescription:
-            'A free VPN with no ads and no email. All 14 RAM-only locations, 2 GB a month, Guest Mode. Pro removes the cap and covers 5 devices.',
+            'A free VPN with no ads and no email. All 15 RAM-only locations, 5 GB a month, Guest Mode. Pro removes the cap and covers 5 devices.',
         keywords: [
             'free vpn no ads',
             'free vpn no email',
@@ -588,10 +579,10 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'A free VPN with no ads and no email.',
         summary:
-            'Shuriko is a free VPN with no ads and no email. Guest Mode starts without an account. The free plan includes all 14 RAM-only locations and 2 GB a month. Pro keeps those cities, removes the cap, and covers 5 devices. A one-dollar intro is available where offered, and Pro has a 30-day guarantee.',
+            'Shuriko is a free VPN with no ads and no email. Guest Mode starts without an account. The free plan includes all 15 RAM-only locations and 5 GB a month. Pro keeps those cities, removes the cap, and covers 5 devices. A one-dollar intro is available where offered, and Pro has a 30-day guarantee.',
         schemaType: 'WebPage',
         keyFacts: [
-            { label: 'Free Allowance', value: '2 GB/month on all 14 locations, forever ad-free' },
+            { label: 'Free Allowance', value: '5 GB/month on all 15 locations, forever ad-free' },
             { label: 'Guest Mode', value: 'Connect immediately with zero email required' },
             { label: 'Intro Offer', value: 'Try Pro for one dollar, cancel anytime' },
             { label: 'Ownership', value: '100% independent team, zero investor control' },
@@ -599,31 +590,29 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         sections: [
             {
                 id: 'why-free-is-clean',
-                number: '01',
-                heading: 'Why Our Free Tier Has Zero Ads and Zero Trackers',
+                heading: 'Why Our Free Tier Has No Ads and No Ad Trackers',
                 paragraphs: [
-                    'Most free VPNs pay for bandwidth by injecting ads, bundling tracking SDKs, or selling browsing telemetry. Shuriko takes the opposite path: our Free plan is funded directly by Pro subscribers and capped cleanly at 2 GB per month so shared capacity stays fast without ever monetizing your data.',
-                    'Free users get the exact same cryptographic blind-token privacy, the exact same 3 protocols (WireGuard®, Hysteria 2, and VLESS/REALITY), and the exact same RAM-only exit servers as Pro users.',
+                    'Most free VPNs pay for bandwidth by injecting ads, bundling ad trackers, or selling browsing telemetry. Shuriko takes the opposite path: our Free plan is funded directly by Pro subscribers and capped cleanly at 5 GB per month so shared capacity stays fast without ever monetizing your data.',
+                    'Free users get the exact same cryptographic blind-token privacy, the exact same protocols (WireGuard® everywhere, plus Hysteria 2 and VLESS/REALITY on Android and iOS), and the exact same RAM-only exit servers as Pro users.',
                 ],
             },
             {
                 id: 'why-prices-are-low',
-                number: '02',
                 heading: 'Why Pro Prices Stay Low While We Grow',
                 paragraphs: [
-                    "We don't spend millions on influencer sponsorships or pay venture-capital margins. Because we're a small independent team with 14 server locations today and more on the way, we price Shuriko honestly for where we are right now.",
-                    'Start in Guest Mode for free on all 14 locations, or try Shuriko Pro for one dollar. Pro keeps those same locations and removes the 2 GB cap on up to 5 devices. Every Pro plan includes a 30-day money-back guarantee and can be cancelled anytime.',
+                    "We don't spend millions on influencer sponsorships or pay venture-capital margins. Because we're a small independent team with 15 server locations today and more on the way, we price Shuriko honestly for where we are right now.",
+                    'Start in Guest Mode for free on all 15 locations, or try Shuriko Pro for one dollar. Pro keeps those same locations and removes the 5 GB cap on up to 5 devices. Every Pro plan includes a 30-day money-back guarantee and can be cancelled anytime.',
                 ],
             },
         ],
         faqs: [
             {
                 question: 'How does Shuriko afford a free VPN without ads?',
-                answer: 'Our 2 GB/month Free tier is sustainably funded by Shuriko Pro subscriptions. We keep overhead lean as a small independent team and never bundle ad SDKs or sell user data.',
+                answer: 'Our 5 GB/month Free tier is sustainably funded by Shuriko Pro subscriptions. We keep overhead lean as a small independent team and never bundle ad SDKs or sell user data.',
             },
             {
-                question: 'What happens when I reach 2 GB on the Free plan?',
-                answer: 'Your tunnel pauses until your 2 GB allowance resets automatically on the 1st of the next UTC month, or you can upgrade to Shuriko Pro anytime for unlimited data across all 14 locations.',
+                question: 'What happens when I reach 5 GB on the Free plan?',
+                answer: 'Your tunnel pauses until your 5 GB allowance resets automatically on the 1st of the next UTC month, or you can upgrade to Shuriko Pro anytime for unlimited data across all 15 locations.',
             },
         ],
     },

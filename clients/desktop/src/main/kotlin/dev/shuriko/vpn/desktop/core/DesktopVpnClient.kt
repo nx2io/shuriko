@@ -84,6 +84,12 @@ class DesktopVpnClient(
     val termsOfUseUrl: String get() = "${webBaseUrl.trimEnd('/')}/terms"
     val dataSafetyUrl: String get() = "${webBaseUrl.trimEnd('/')}/data-safety"
     val deletionPortalUrl: String get() = "${webBaseUrl.trimEnd('/')}/delete-account"
+    val githubUrl: String get() = "https://github.com/nx2io/shuriko"
+    val xUrl: String get() = "https://x.com/ShurikoVPN"
+    val supportEmailUrl: String get() = "mailto:support@shuriko.cc"
+    val privacyEmailUrl: String get() = "mailto:privacy@shuriko.cc"
+    val bugsEmailUrl: String get() = "mailto:bugs@shuriko.cc"
+    val feedbackEmailUrl: String get() = "mailto:feedback@shuriko.cc"
 
     val deviceId: String get() = settingsStore.deviceId
     var onboardingCompleted: Boolean by settingsStore::onboardingCompleted

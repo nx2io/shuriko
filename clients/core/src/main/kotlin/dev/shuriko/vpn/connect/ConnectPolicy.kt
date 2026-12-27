@@ -9,7 +9,7 @@ import dev.shuriko.vpn.token.SpareTokenPool
 import dev.shuriko.vpn.token.UnusedBlindToken
 
 const val DEFAULT_SESSION_SECONDS = 6L * 60L * 60L
-const val FREE_MONTHLY_QUOTA_BYTES = 2L * 1024L * 1024L * 1024L
+const val FREE_MONTHLY_QUOTA_BYTES = 5L * 1024L * 1024L * 1024L
 const val QUOTA_WARNING_RATIO = 0.80
 
 enum class ConnectStep {

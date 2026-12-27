@@ -14,6 +14,11 @@ plugins {
 if (file("src/dev/google-services.json").exists() || file("src/prod/google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
     apply(plugin = "com.google.firebase.crashlytics")
+    // A checkout often has only one of the two files. The other flavor then builds without Firebase.
+    configure<com.google.gms.googleservices.GoogleServicesPlugin.GoogleServicesPluginConfig> {
+        missingGoogleServicesStrategy =
+            com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
+    }
 }
 
 // Point a build at another control API without editing this file:

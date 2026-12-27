@@ -56,7 +56,7 @@ class AuthRepositoryTest {
                     {
                       "token": "tok-new",
                       "account": {"plan": "free", "isGuest": false, "email": "new@example.com", "hasPassword": true, "googleLinked": false},
-                      "quota": {"month": "2026-04", "usedBytes": 0, "limitBytes": 2147483648, "exceeded": false, "resetsAtMs": 1777593600000}
+                      "quota": {"month": "2026-04", "usedBytes": 0, "limitBytes": 5368709120, "exceeded": false, "resetsAtMs": 1777593600000}
                     }
                 """.trimIndent()
                 else -> 404 to "{}"
@@ -123,7 +123,7 @@ class AuthRepositoryTest {
     fun logoutAndDeleteAccountFlushQuotaDisconnectTunnelAndClearLocalState() = runBlocking {
         FakeControlApiServer { req ->
             when (req.path) {
-                "/v1/quota/report" -> 200 to """{"month":"2026-04","usedBytes":500,"limitBytes":2147483648,"exceeded":false}"""
+                "/v1/quota/report" -> 200 to """{"month":"2026-04","usedBytes":500,"limitBytes":5368709120,"exceeded":false}"""
                 "/v1/sessions" -> 200 to "{}"
                 "/v1/account" -> 200 to "{}"
                 else -> 404 to "{}"

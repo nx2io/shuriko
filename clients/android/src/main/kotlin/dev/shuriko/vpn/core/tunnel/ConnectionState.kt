@@ -41,6 +41,8 @@ data class PreparedTunnel(
     val config: String,
     val expiresAtMs: Long,
     val protocol: VpnProtocol = VpnProtocol.WIREGUARD,
+    /** Asks the exit node to remove this session. Blocking and best effort. */
+    val closeSession: (() -> Unit)? = null,
 )
 
 class ConnectionFailure(

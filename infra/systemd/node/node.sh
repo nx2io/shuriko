@@ -86,6 +86,7 @@ DENIED_PATTERNS=(
     "TOKEN_SIGNING_KEY_PEM"
     "GOOGLE_SERVICE_ACCOUNT"
     "GOOGLE_APPLICATION_CREDENTIALS"
+    "INSTATUS_API_KEY"
 )
 
 while IFS='=' read -r env_key _; do
@@ -175,11 +176,13 @@ NODE_BIND_HOST="${NODE_BIND_HOST:-127.0.0.1}"
 NODE_AGENT_URL="${NODE_AGENT_URL:-https://${NODE_HOSTNAME}:${NODE_AGENT_PORT}}"
 NODE_FREE_TIER="${NODE_FREE_TIER:-true}"
 MAX_PEERS="${MAX_PEERS:-500}"
-FREE_PEER_MAX_BYTES="${FREE_PEER_MAX_BYTES:-2147483648}"
+FREE_PEER_MAX_BYTES="${FREE_PEER_MAX_BYTES:-5368709120}"
 PEER_IDLE_MS="${PEER_IDLE_MS:-1800000}"
 FREE_SESSION_MAX_TTL_MS="${FREE_SESSION_MAX_TTL_MS:-21600000}"
 PAID_SESSION_MAX_TTL_MS="${PAID_SESSION_MAX_TTL_MS:-86400000}"
 LEGACY_V1_SUNSET_AT="${LEGACY_V1_SUNSET_AT:-}"
+INSTATUS_DSN="${INSTATUS_DSN:-}"
+INSTATUS_RELEASE="${INSTATUS_RELEASE:-}"
 WG_INTERFACE="${WG_INTERFACE:-wg0}"
 WG_ADDRESS="${WG_ADDRESS:-10.8.0.1/16}"
 WG_SUBNET="${WG_SUBNET:-10.8.0.0/16}"
@@ -522,8 +525,9 @@ umask 022
 chmod 0755 /usr/local/bin/bun
 install -d -m 0755 /opt "${INSTALL_DIR}" "${INSTALL_DIR}/packages" "${INSTALL_DIR}/backend"
 cp -f "${REPO_ROOT}/package.json" "${REPO_ROOT}/bun.lock" "${REPO_ROOT}/tsconfig.json" "${INSTALL_DIR}/"
-rm -rf "${INSTALL_DIR}/packages/token" "${INSTALL_DIR}/backend/node-agent" "${INSTALL_DIR}/node_modules"
+rm -rf "${INSTALL_DIR}/packages/token" "${INSTALL_DIR}/packages/error-report" "${INSTALL_DIR}/backend/node-agent" "${INSTALL_DIR}/node_modules"
 cp -R "${REPO_ROOT}/packages/token" "${INSTALL_DIR}/packages/token"
+cp -R "${REPO_ROOT}/packages/error-report" "${INSTALL_DIR}/packages/error-report"
 cp -R "${REPO_ROOT}/backend/node-agent" "${INSTALL_DIR}/backend/node-agent"
 
 pushd "${INSTALL_DIR}" >/dev/null
@@ -557,6 +561,8 @@ PEER_IDLE_MS=${PEER_IDLE_MS}
 FREE_SESSION_MAX_TTL_MS=${FREE_SESSION_MAX_TTL_MS}
 PAID_SESSION_MAX_TTL_MS=${PAID_SESSION_MAX_TTL_MS}
 LEGACY_V1_SUNSET_AT=${LEGACY_V1_SUNSET_AT}
+INSTATUS_DSN=${INSTATUS_DSN}
+INSTATUS_RELEASE=${INSTATUS_RELEASE}
 API_BASE_URL=${API_BASE_URL}
 NODE_SECRET=${NODE_SECRET}
 WG_DRIVER=cli
@@ -652,6 +658,10 @@ if is_ip_literal "${NODE_HOSTNAME}"; then
 {
 	admin off
 	default_sni ${NODE_HOSTNAME}
+	# These loggers attach the full request, including the client address.
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
 }
 
 https://${NODE_HOSTNAME}:${NODE_AGENT_PORT} {
@@ -677,6 +687,10 @@ else
 # Managed by infra/systemd/node/node.sh — Domain TLS configuration
 {
 	admin off
+	# These loggers attach the full request, including the client address.
+	log {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
 }
 
 https://${NODE_HOSTNAME}:${NODE_AGENT_PORT} {

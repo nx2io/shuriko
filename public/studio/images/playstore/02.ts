@@ -22,7 +22,7 @@ const PERKS: Perk[] = [
     { tone: 'red', icon: ICONS.ban, title: 'Zero Ads', sub: 'No banners or interruptions', width: 484, left: 0, top: 8, rot: -1.3 },
     { tone: 'red', icon: ICONS.zap, title: 'WireGuard&#xAE;', sub: 'Fast, modern, audited', width: 452, left: 500, top: 110, rot: 1.6 },
     { tone: 'green', icon: ICONS.userCheck, title: 'Guest Mode', sub: 'No signup, no email needed', width: 468, left: 10, top: 304, rot: 1.1 },
-    { tone: 'green', icon: ICONS.refresh, title: 'Monthly Reset', sub: '2 GB refilled on the 1st', width: 456, left: 496, top: 400, rot: -1.7 },
+    { tone: 'green', icon: ICONS.refresh, title: 'Monthly Reset', sub: '5 GB refilled on the 1st', width: 456, left: 496, top: 400, rot: -1.7 },
     { tone: 'green', icon: ICONS.globe, title: 'Private DNS', sub: 'Encrypted DNS, no leaks', width: 448, left: 0, top: 590, rot: 1.5 },
     { tone: 'red', icon: ICONS.eyeOff, title: 'Zero Trackers', sub: 'No analytics or ad SDKs', width: 460, left: 492, top: 688, rot: -1.2 },
 ];
@@ -153,7 +153,7 @@ export function renderSlide02(_logos: PlaystoreLogos): string {
     return renderSlideShell({
         logos: _logos,
         showBrand: false,
-        headlineHtml: '<span class="crimson">2 GB free</span><br />every month',
+        headlineHtml: '<span class="crimson">5 GB free</span><br />every month',
         sublineHtml: '<p class="hero-subline">No ads &middot; No credit card &middot; No email needed</p>',
         stageHtml,
         extraCss,

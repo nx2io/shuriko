@@ -103,6 +103,9 @@ describe('docker-compose configurations & .env.example', () => {
     expect(services.node?.environment?.PORT).toBe('3002')
     expect(services.node?.environment?.WG_DRIVER).toBe('cli')
 
+    expect(services.node?.environment?.INSTATUS_API_KEY).toBeUndefined()
+    expect(services.api?.environment?.INSTATUS_API_KEY).toBe('${INSTATUS_API_KEY:-}')
+
     expect(services.caddy?.network_mode).toBe('host')
     expect(services.caddy?.volumes).toContain('./caddy/Caddyfile.server:/etc/caddy/Caddyfile:ro')
   })
