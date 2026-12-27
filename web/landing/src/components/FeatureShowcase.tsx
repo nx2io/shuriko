@@ -264,9 +264,9 @@ export function FeatureShowcase() {
                             Free VPN with no ads, connect without an account.
                         </h3>
                         <p className="m-0 max-w-[56ch] text-[15px] leading-relaxed text-text-secondary text-pretty">
-                            Most free VPNs pay for themselves with ads or trackers. Shuriko has no
-                            ad SDKs and keeps optional diagnostics off by default. Guest Mode needs
-                            no email, and it uses the same encryption and blind passes as Pro.
+                            Most free VPNs pay for themselves with ads or ad trackers. Shuriko has
+                            no ad SDKs and keeps optional app diagnostics off by default. Guest Mode
+                            needs no email, and it uses the same encryption and blind passes as Pro.
                         </p>
                     </div>
                 </div>

@@ -58,7 +58,7 @@ export function resolveLegalOperatorConfig(
         abuseEmail: overrides.abuseEmail || safeEnv.OPERATOR_ABUSE_EMAIL || 'abuse@shuriko.cc',
         jurisdiction:
             overrides.jurisdiction || safeEnv.OPERATOR_JURISDICTION || 'Montana, United States',
-        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-12-26',
+        effectiveDate: overrides.effectiveDate || safeEnv.EFFECTIVE_DATE || '2026-12-27',
         appName: overrides.appName || safeEnv.APP_NAME || 'Shuriko VPN',
         packageName: overrides.packageName || safeEnv.ANDROID_PACKAGE_NAME || 'dev.shuriko.vpn',
     };

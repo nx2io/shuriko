@@ -331,7 +331,7 @@
     <string name="pro_check_status">サブスクリプション状態を確認</string>
     <string name="pro_free_tier_badge">無料プランも含まれます</string>
     <string name="pro_free_tier_title">毎月%1$s無料 · 広告ゼロ</string>
-    <string name="pro_free_tier_desc">無料アカウントには毎月%1$sの暗号化VPNデータが含まれ、広告もトラッカーも一切なく、Proと全く同じプライバシー保護が適用されます。</string>
+    <string name="pro_free_tier_desc">無料アカウントには毎月%1$sの暗号化VPNデータが含まれ、広告も広告トラッカーも一切なく、Proと全く同じプライバシー保護が適用されます。</string>
     <string name="pro_privacy_footnote">お支払い情報とVPN通信は完全に分離されており、課金アカウントと閲覧履歴が紐づけられることはありません。</string>
     <string name="pro_how_private_billing_works">プライベート課金の仕組み</string>
     <string name="pro_private_billing_modal_title">プライベート課金の仕組み</string>

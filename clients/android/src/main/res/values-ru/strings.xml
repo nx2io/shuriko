@@ -331,7 +331,7 @@
     <string name="pro_check_status">Проверить Статус Подписки</string>
     <string name="pro_free_tier_badge">БЕСПЛАТНЫЙ ТАРИФ ВКЛЮЧЕН</string>
     <string name="pro_free_tier_title">%1$s Бесплатно Каждый Месяц · Без Рекламы</string>
-    <string name="pro_free_tier_desc">Бесплатные аккаунты включают %1$s зашифрованного VPN-трафика каждый календарный месяц — без рекламы, без трекеров и с тем же уровнем приватности.</string>
+    <string name="pro_free_tier_desc">Бесплатные аккаунты включают %1$s зашифрованного VPN-трафика каждый календарный месяц — без рекламы, без рекламных трекеров и с тем же уровнем приватности.</string>
     <string name="pro_privacy_footnote">Ваша оплата полностью отделена от VPN-трафика — мы никогда не связываем платёжные данные с вашей активностью в сети.</string>
     <string name="pro_how_private_billing_works">Как работает приватный биллинг</string>
     <string name="pro_private_billing_modal_title">Как работает приватный биллинг</string>

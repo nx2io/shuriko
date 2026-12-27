@@ -26,7 +26,7 @@ const SHARED_POINTS = [
     'WireGuard® on every device, plus Hysteria 2 and VLESS/REALITY on Android and iOS',
     'Blind passes',
     'Kill Switch',
-    'No ads or trackers',
+    'No ads or ad trackers',
 ];
 
 function PlanPoints({ points }: { points: string[] }) {

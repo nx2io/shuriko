@@ -25,6 +25,7 @@ import {
 } from './src/legal/legalConfig.ts';
 import { createIpRateLimiter } from './src/legal/rateLimit.ts';
 import { parseLandingPricing } from './src/pricingCatalog.ts';
+import { resolveRealUsersKey } from './src/realUsers.ts';
 import {
     EMPTY_RELEASE_CATALOG,
     parseReleaseCatalog,
@@ -190,6 +191,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
 
     const operatorConfig = resolveLegalOperatorConfig(env, options?.operatorConfig);
     const siteOrigin = resolveSiteOrigin(env);
+    const realUsersKey = resolveRealUsersKey(env);
     const apiBaseUrl = String(
         options?.apiBaseUrl ?? env.API_BASE_URL ?? env.CONTROL_API_BASE_URL ?? '',
     )
@@ -405,6 +407,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                         pricing,
                     },
                     serviceStatus,
+                    realUsersKey,
                     dev,
                     siteOrigin,
                 });
@@ -559,6 +562,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                     availableDownloads: availabilityFor(catalog),
                     releases: catalog.view,
                     serviceStatus,
+                    realUsersKey,
                     dev,
                     siteOrigin,
                 });
@@ -576,6 +580,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 const stream = await renderGuideStream({
                     slug: matchedGuideSlug,
                     serviceStatus: await loadServiceStatus(),
+                    realUsersKey,
                     dev,
                     siteOrigin,
                 });
@@ -593,6 +598,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 const stream = await renderLocationStream({
                     slug: matchedLocationSlug,
                     serviceStatus: await loadServiceStatus(),
+                    realUsersKey,
                     dev,
                     siteOrigin,
                 });

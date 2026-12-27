@@ -423,7 +423,7 @@
     <string name="pro_manage_subscription">Manage Subscription</string>
     <string name="pro_free_tier_badge">FREE TIER INCLUDED</string>
     <string name="pro_free_tier_title">%1$s Free Every Month · Zero Ads</string>
-    <string name="pro_free_tier_desc">Free accounts include %1$s of encrypted VPN data every calendar month with zero ads, zero trackers, and the exact same privacy protection.</string>
+    <string name="pro_free_tier_desc">Free accounts include %1$s of encrypted VPN data every calendar month with no ads, no ad trackers, and the exact same privacy protection.</string>
     <string name="pro_privacy_footnote">Your payment is completely separated from your VPN traffic — we never connect your billing identity to what you browse.</string>
     <string name="pro_how_private_billing_works">How private billing works</string>
     <string name="pro_private_billing_modal_title">How private billing works</string>

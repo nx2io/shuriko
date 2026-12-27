@@ -21,7 +21,7 @@ describe('@vpn/landing legalConfig', () => {
             supportEmail: 'support@shuriko.cc',
             abuseEmail: 'abuse@shuriko.cc',
             jurisdiction: 'Montana, United States',
-            effectiveDate: '2026-12-26',
+            effectiveDate: '2026-12-27',
             appName: 'Shuriko VPN',
             packageName: 'dev.shuriko.vpn',
         });

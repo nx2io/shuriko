@@ -331,7 +331,7 @@
     <string name="pro_check_status">التحقق من حالة الاشتراك</string>
     <string name="pro_free_tier_badge">الخطة المجانية مشمولة</string>
     <string name="pro_free_tier_title">%1$s مجاناً كل شهر · بدون إعلانات</string>
-    <string name="pro_free_tier_desc">تشمل الحسابات المجانية %1$s من بيانات VPN المشفرة كل شهر بدون إعلانات وبدون متتبعات وبنفس مستوى حماية الخصوصية تماماً.</string>
+    <string name="pro_free_tier_desc">تشمل الحسابات المجانية %1$s من بيانات VPN المشفرة كل شهر بدون إعلانات وبدون متتبعات إعلانية وبنفس مستوى حماية الخصوصية تماماً.</string>
     <string name="pro_privacy_footnote">يتم فصل بيانات الدفع تماماً عن حركة مرور VPN الخاصة بك — لا نربط هوية الفوترة أبداً بما تتصفحه.</string>
     <string name="pro_how_private_billing_works">كيف تعمل الفوترة الخاصة</string>
     <string name="pro_private_billing_modal_title">كيف تعمل الفوترة الخاصة</string>

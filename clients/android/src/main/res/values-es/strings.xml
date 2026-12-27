@@ -331,7 +331,7 @@
     <string name="pro_check_status">Comprobar Estado de Suscripción</string>
     <string name="pro_free_tier_badge">NIVEL GRATUITO INCLUIDO</string>
     <string name="pro_free_tier_title">%1$s Gratis Cada Mes · Cero Anuncios</string>
-    <string name="pro_free_tier_desc">Las cuentas gratuitas incluyen %1$s de datos VPN cifrados cada mes natural, sin anuncios, sin rastreadores y con exactamente la misma protección de privacidad.</string>
+    <string name="pro_free_tier_desc">Las cuentas gratuitas incluyen %1$s de datos VPN cifrados cada mes natural, sin anuncios, sin rastreadores publicitarios y con exactamente la misma protección de privacidad.</string>
     <string name="pro_privacy_footnote">Tu pago está completamente separado de tu tráfico VPN: nunca vinculamos tu identidad de facturación con lo que navegas.</string>
     <string name="pro_how_private_billing_works">Cómo funciona la facturación privada</string>
     <string name="pro_private_billing_modal_title">Cómo funciona la facturación privada</string>

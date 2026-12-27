@@ -331,7 +331,7 @@
     <string name="pro_check_status">सदस्यता की स्थिति जांचें</string>
     <string name="pro_free_tier_badge">फ़्री टियर शामिल है</string>
     <string name="pro_free_tier_title">हर महीने %1$s मुफ़्त · शून्य विज्ञापन</string>
-    <string name="pro_free_tier_desc">मुफ़्त खातों में हर कैलेंडर माह %1$s एन्क्रिप्टेड VPN डेटा मिलता है — बिना किसी विज्ञापन, बिना ट्रैकर और बिल्कुल उसी गोपनीयता सुरक्षा के साथ।</string>
+    <string name="pro_free_tier_desc">मुफ़्त खातों में हर कैलेंडर माह %1$s एन्क्रिप्टेड VPN डेटा मिलता है — बिना किसी विज्ञापन, बिना विज्ञापन ट्रैकर और बिल्कुल उसी गोपनीयता सुरक्षा के साथ।</string>
     <string name="pro_privacy_footnote">आपका भुगतान आपके VPN ट्रैफ़िक से पूरी तरह अलग रहता है — हम कभी भी आपकी बिलिंग पहचान को आपकी ब्राउज़िंग से नहीं जोड़ते।</string>
     <string name="pro_how_private_billing_works">निजी बिलिंग कैसे काम करती है</string>
     <string name="pro_private_billing_modal_title">निजी बिलिंग कैसे काम करती है</string>

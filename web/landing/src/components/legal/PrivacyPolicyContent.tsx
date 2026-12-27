@@ -653,10 +653,28 @@ export function PrivacyPolicyContent({ config }: PrivacyPolicyContentProps) {
                         requests. Instatus keeps them for up to 30 days.
                     </li>
                     <li>
+                        <strong className="text-text-primary">
+                            Instatus (Website Visits &amp; Page Speed):
+                        </strong>{' '}
+                        Where this is turned on, our home, download, guide, and location pages load
+                        a script from Instatus that counts visits and measures how fast pages load,
+                        so we can find and fix slow pages. Instatus receives the page address
+                        without anything after a &ldquo;?&rdquo; or &ldquo;#&rdquo;, the name of the
+                        website that linked to us, load times and which page element or file caused
+                        them, your connection speed class, and your browser and device type. It
+                        works out your country from the connection. The script sets no cookies. It
+                        keeps a random visit ID in your browser&apos;s session storage, which is
+                        replaced after 30 minutes without activity or 4 hours at most, and removed
+                        when you close the tab. We do not link it to a {appName} account. The script
+                        is never loaded on the checkout, account deletion, or legal pages. It is not
+                        used for ads. Instatus keeps this data for up to 30 days.
+                    </li>
+                    <li>
                         <strong className="text-text-primary">Your IP Address and Instatus:</strong>{' '}
-                        The website and the apps send reports straight to Instatus, so Instatus can
-                        see the IP address each report comes from. We do not put it in the report.
-                        While the VPN is connected, this is normally the VPN server&apos;s address.
+                        Your browser and our apps connect straight to Instatus, so Instatus can see
+                        the IP address each report or page visit comes from. We do not add it to the
+                        data. While the VPN is connected, this is normally the VPN server&apos;s
+                        address.
                     </li>
                 </ul>
             </section>

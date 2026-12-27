@@ -115,8 +115,8 @@ export function FinalCtaFooter({ isSubPage = false, showCta = !isSubPage }: Fina
                                 </span>
                             </a>
                             <p className="m-0 max-w-[30ch] leading-relaxed text-text-secondary">
-                                A small, independent VPN. No ads, no trackers, and no account needed
-                                to start.
+                                A small, independent VPN. No ads, no ad trackers, and no account
+                                needed to start.
                             </p>
                             <ServiceStatusLink className="btn-md btn-secondary rounded-inner font-semibold" />
                         </div>

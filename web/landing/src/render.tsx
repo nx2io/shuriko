@@ -30,6 +30,7 @@ import {
     type LegalOperatorConfig,
 } from './legal/legalConfig.ts';
 import { locationPageBySlug } from './data/locationPages.ts';
+import { realUsersTag } from './realUsers.ts';
 import {
     buildGuideJsonLd,
     buildLandingJsonLd,
@@ -132,6 +133,7 @@ function wrapReactStream(
 export async function renderLandingStream(options: {
     initialState: LandingInitialState;
     serviceStatus?: ServiceStatusView;
+    realUsersKey?: string | null;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
@@ -172,6 +174,7 @@ export async function renderLandingStream(options: {
 <link rel="stylesheet" href="/styles.css" />
 <script type="application/ld+json">${jsonLd}</script>
 ${PRE_PAINT_THEME_SCRIPT}
+${realUsersTag(options.realUsersKey)}
 </head>
 <body class="bg-canvas text-text-primary antialiased overflow-x-clip">
 <div id="root">`;
@@ -244,6 +247,7 @@ export async function renderPlatformStream(options: {
     availableDownloads?: Partial<Record<ClientPlatform['id'], boolean>>;
     releases?: PlatformPageInitialState['releases'];
     serviceStatus?: ServiceStatusView;
+    realUsersKey?: string | null;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
@@ -294,6 +298,7 @@ export async function renderPlatformStream(options: {
 <link rel="stylesheet" href="/styles.css" />
 <script type="application/ld+json">${jsonLd}</script>
 ${PRE_PAINT_THEME_SCRIPT}
+${realUsersTag(options.realUsersKey)}
 </head>
 <body class="bg-canvas text-text-primary antialiased overflow-x-clip">
 <div id="root">`;
@@ -311,6 +316,7 @@ ${dev ? DEV_RELOAD_SCRIPT : ''}
 export async function renderGuideStream(options: {
     slug: SeoGuideSlug;
     serviceStatus?: ServiceStatusView;
+    realUsersKey?: string | null;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
@@ -352,6 +358,7 @@ export async function renderGuideStream(options: {
 <link rel="stylesheet" href="/styles.css" />
 <script type="application/ld+json">${jsonLd}</script>
 ${PRE_PAINT_THEME_SCRIPT}
+${realUsersTag(options.realUsersKey)}
 </head>
 <body class="bg-canvas text-text-primary antialiased overflow-x-clip">
 <div id="root">`;
@@ -369,6 +376,7 @@ ${dev ? DEV_RELOAD_SCRIPT : ''}
 export async function renderLocationStream(options: {
     slug: string;
     serviceStatus?: ServiceStatusView;
+    realUsersKey?: string | null;
     dev?: boolean;
     siteOrigin?: string;
 }): Promise<ReadableStream<Uint8Array>> {
@@ -412,6 +420,7 @@ export async function renderLocationStream(options: {
 <link rel="stylesheet" href="/styles.css" />
 <script type="application/ld+json">${jsonLd}</script>
 ${PRE_PAINT_THEME_SCRIPT}
+${realUsersTag(options.realUsersKey)}
 </head>
 <body class="bg-canvas text-text-primary antialiased overflow-x-clip">
 <div id="root">`;

@@ -331,7 +331,7 @@
     <string name="pro_check_status">구독 상태 확인</string>
     <string name="pro_free_tier_badge">무료 등급 포함</string>
     <string name="pro_free_tier_title">매월 %1$s 무료 · 광고 제로</string>
-    <string name="pro_free_tier_desc">무료 계정에는 광고와 추적기 없이 매월 %1$s의 암호화된 VPN 데이터가 제공되며, 동일한 개인정보 보호 수준이 적용됩니다.</string>
+    <string name="pro_free_tier_desc">무료 계정에는 광고와 광고 추적기 없이 매월 %1$s의 암호화된 VPN 데이터가 제공되며, 동일한 개인정보 보호 수준이 적용됩니다.</string>
     <string name="pro_privacy_footnote">결제 정보는 VPN 트래픽과 완전히 분리되어 있어 결제 신원과 브라우징 기록이 절대 연결되지 않습니다.</string>
     <string name="pro_how_private_billing_works">프라이빗 결제 작동 방식</string>
     <string name="pro_private_billing_modal_title">프라이빗 결제 작동 방식</string>

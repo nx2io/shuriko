@@ -24,6 +24,7 @@ Copy [`web/landing/.env.example`](.env.example) to `web/landing/.env` (never com
 - `SHURIKO_RELEASE_INDEX_URL`: Release index JSON. Defaults to `https://dl.shuriko.cc/releases.json`. Empty disables it.
 - `SHURIKO_STATUS_PAGE_URL`: Instatus page read by the server (`/summary.json` and `/v2/components.json`) and linked from every page. Defaults to `https://status.shuriko.cc`. Empty turns off live lookups and keeps the link. Components must be named `<Country> Nodes` to show up on the map.
 - `SHURIKO_DOWNLOAD_ANDROID_URL`, `SHURIKO_DOWNLOAD_IOS_URL`, `SHURIKO_DOWNLOAD_MACOS_URL`, `SHURIKO_DOWNLOAD_WINDOWS_URL`, `SHURIKO_DOWNLOAD_LINUX_URL`: Optional overrides for `GET /download/:platform`.
+- `INSTATUS_BROWSER_KEY`: Public Instatus browser key (`ib_...`), read at start. Turns on Real users (page views and speed scores) on the home, platform, guide, and location pages. Never loaded on checkout, account deletion, or legal pages. Off when empty. The site sends no Content Security Policy; if your proxy adds one, allow `https://api.instatus.com` in `script-src` and `connect-src`.
 
 ## Commands
 

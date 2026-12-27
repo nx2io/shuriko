@@ -195,6 +195,7 @@ export function renderLlmsTxt(origin: string): string {
         '- Free Tier: 5 GB/month forever free on all 15 locations, zero advertising SDKs, Guest Mode with no email required.',
         '- Paid Tier (Shuriko Pro): Same 15 locations, unlimited data, up to 5 devices, $1 intro welcome offer where available, 30-day money-back guarantee, cancel anytime.',
         '- Diagnostics: Optional Android crash/analytics diagnostics are disabled by default (opt-in only).',
+        '- Website: No ad trackers and no analytics cookies. Instatus may measure visits and page speed on public pages, never on checkout, account, or legal pages.',
         '- Open Source: Licensed under GNU AGPL-3.0-only. Independent third-party security audit is planned as the network grows.',
         '',
         '## Download by Operating System',

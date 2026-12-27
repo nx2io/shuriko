@@ -331,7 +331,7 @@
     <string name="pro_check_status">بررسی وضعیت اشتراک</string>
     <string name="pro_free_tier_badge">شامل طرح رایگان</string>
     <string name="pro_free_tier_title">%1$s رایگان در هر ماه · بدون تبلیغات</string>
-    <string name="pro_free_tier_desc">حساب‌های رایگان هر ماه %1$s ترافیک VPN رمزنگاری‌شده، بدون تبلیغات، بدون ردیاب و با دقیقاً همان سطح حفاظت از حریم خصوصی دارند.</string>
+    <string name="pro_free_tier_desc">حساب‌های رایگان هر ماه %1$s ترافیک VPN رمزنگاری‌شده، بدون تبلیغات، بدون ردیاب تبلیغاتی و با دقیقاً همان سطح حفاظت از حریم خصوصی دارند.</string>
     <string name="pro_privacy_footnote">پرداخت شما کاملاً از ترافیک VPN شما جدا است — ما هرگز هویت مالی شما را به آنچه مرور می‌کنید پیوند نمی‌دهیم.</string>
     <string name="pro_how_private_billing_works">پرداخت خصوصی چگونه کار می‌کند</string>
     <string name="pro_private_billing_modal_title">پرداخت خصوصی چگونه کار می‌کند</string>

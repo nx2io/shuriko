@@ -147,7 +147,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
                 detail: 'Blocks unencrypted leaks if the tunnel drops and resolves DNS directly inside your encrypted tunnel on each RAM-only exit node.',
             },
             {
-                title: 'Zero Ad Trackers & Open-Source Code',
+                title: 'No Ad Trackers & Open-Source Code',
                 detail: 'No ad networks, no cross-app tracking, and publicly inspectable AGPL-3.0 client code so you never have to rely on blind trust.',
             },
         ],
@@ -286,7 +286,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'Does the Free plan on Windows throttle speed or inject ads?',
-                answer: 'No. Shuriko Free includes 5 GB/month of full-speed encrypted data across 15 RAM-only locations with zero ads and zero tracking SDKs.',
+                answer: 'No. Shuriko Free includes 5 GB/month of full-speed encrypted data across 15 RAM-only locations with no ads and no ad trackers.',
             },
         ],
     },
@@ -590,9 +590,9 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         sections: [
             {
                 id: 'why-free-is-clean',
-                heading: 'Why Our Free Tier Has Zero Ads and Zero Trackers',
+                heading: 'Why Our Free Tier Has No Ads and No Ad Trackers',
                 paragraphs: [
-                    'Most free VPNs pay for bandwidth by injecting ads, bundling tracking SDKs, or selling browsing telemetry. Shuriko takes the opposite path: our Free plan is funded directly by Pro subscribers and capped cleanly at 5 GB per month so shared capacity stays fast without ever monetizing your data.',
+                    'Most free VPNs pay for bandwidth by injecting ads, bundling ad trackers, or selling browsing telemetry. Shuriko takes the opposite path: our Free plan is funded directly by Pro subscribers and capped cleanly at 5 GB per month so shared capacity stays fast without ever monetizing your data.',
                     'Free users get the exact same cryptographic blind-token privacy, the exact same protocols (WireGuard® everywhere, plus Hysteria 2 and VLESS/REALITY on Android and iOS), and the exact same RAM-only exit servers as Pro users.',
                 ],
             },

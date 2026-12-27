@@ -273,7 +273,7 @@ curl -s https://api.example.com/healthz    # through Caddy
 
 ---
 
-## Optional: error reports to Instatus
+## Optional: error reports and page speed to Instatus
 
 Everything here is off until you set a value. Never commit the values.
 
@@ -281,13 +281,15 @@ Everything here is off until you set a value. Never commit the values.
 | ---- | ------- | --------------- |
 | API | `INSTATUS_API_KEY`, `INSTATUS_SITE_ID` in `/etc/shuriko/api.env` | At start |
 | VPN node | `INSTATUS_DSN` in `/etc/shuriko-node/node.env` | At start |
-| Website | `INSTATUS_DSN` (Docker: `--build-arg`) | When the site is built |
+| Website errors | `INSTATUS_DSN` (Docker: `--build-arg`) | When the site is built |
+| Website visits and speed | `INSTATUS_BROWSER_KEY` (`ib_...`) on the website server | At start |
 | Desktop | `INSTATUS_DSN` in the packaging environment | When the app is packaged |
 | iOS | `InstatusDSN` in the app's Info.plist | In the app |
 
 `INSTATUS_RELEASE` is optional for the API, node, and website. Keep the API key on the API
 server only: a node refuses to start with it. The DSN can only add errors, and it is readable in
-the website and the apps.
+the website and the apps. The browser key can only add page views and errors, and it is readable in
+the website.
 
 ## 6. Deploy a VPN node server
 

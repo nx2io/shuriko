@@ -58,16 +58,26 @@ The Android app bundles **Firebase Analytics** and **Firebase Crashlytics** (Goo
 
 We use **Instatus** (Instatus, Inc., United States) to find errors. Where reporting is turned on, it receives:
 
-- **Website:** the error type, a filtered error message, the script file and line, and the site version. No page address, clicks, visit tracking, or visitor ID.
+- **Website errors:** the error type, a filtered error message, the script file and line, and the site version. No page address, clicks, or visitor ID.
 - **API server:** filtered errors, memory use and uptime, request counts, and traces of the health check and VPN server heartbeats. Sign-in, account, quota, token, and server-list requests are only counted together, never logged or traced one by one.
 - **VPN servers:** the error type, code location, and server name when our software fails. No error message, session, or traffic data.
 - **Desktop and iOS apps:** crash type, code location, app version, and system version (plus the device model on iOS). **Off by default.** Sent only after you turn on crash reports in Settings.
 
 We remove IP addresses, emails, account and device IDs, tokens, and web addresses from error text before sending it. DNS queries and VPN traffic are never part of a report.
 
-**Your IP address:** the website and the apps send reports straight to Instatus, so Instatus can see the IP address each report comes from. We do not put it in the report. While the VPN is connected, this is normally the VPN server's address. Reports from our API and VPN servers show only our servers' addresses.
+### Website visits and page speed
 
-Instatus keeps reports for up to 30 days. The Android app does not use Instatus.
+Where this is turned on, the home, download, guide, and location pages load a script from Instatus that counts visits and measures how fast pages load, so we can find and fix slow pages.
+
+- **Instatus receives:** the page address without anything after a `?` or `#`, the name of the website that linked to us, load times and which page element or file caused them, the connection speed class, and the browser and device type. It works out the country from the connection.
+- **Visit ID:** a random ID in the browser's session storage, not a cookie. It is replaced after 30 minutes without activity or 4 hours at most, and removed when the tab is closed. We do not link it to an account.
+- **Never loaded on:** the checkout, account deletion, and legal pages. It is not used for ads.
+
+### Your IP address and retention
+
+Your browser and our apps connect straight to Instatus, so Instatus can see the IP address each report or page visit comes from. We do not add it to the data. While the VPN is connected, this is normally the VPN server's address. Reports from our API and VPN servers show only our servers' addresses.
+
+Instatus keeps reports and visit data for up to 30 days. The Android app does not use Instatus.
 
 ## What this architecture does not guarantee
 
@@ -83,7 +93,7 @@ Data is shared only with infrastructure and payment processors required to opera
 - **Apple**, for iOS App Store subscription verification
 - **Stripe**, for desktop and web subscription verification
 - **Google Firebase**, for Authentication, Cloud Firestore (account, quota, and waitlist records), App Check, Remote Config, and—only if you explicitly opt in—Android Analytics and Crashlytics
-- **Instatus**, for error and health reports, as described above
+- **Instatus**, for error and health reports and website visit measurement, as described above
 
 We do not sell personal information.
 

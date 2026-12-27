@@ -227,6 +227,31 @@ export function DataSafetyContent({ config }: DataSafetyContentProps) {
                             </tr>
                             <tr>
                                 <td className="py-3 px-4 font-semibold text-text-primary">
+                                    Website Visits &amp; Speed
+                                </td>
+                                <td className="py-3 px-4">
+                                    Page address, linking website, load times, random visit ID,
+                                    country, browser, and device type
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-amber-container text-amber text-[13px] font-semibold">
+                                        Website: Yes · Apps: No
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    <span className="badge-pill rounded-xs bg-band text-text-primary text-[13px] font-semibold">
+                                        Instatus
+                                    </span>
+                                </td>
+                                <td className="py-3 px-4">
+                                    Used to find slow pages, not for ads. No cookies. Never on the
+                                    checkout, account deletion, or legal pages. Your browser
+                                    connects straight to Instatus, which can see your IP address.
+                                    Kept for up to 30 days.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td className="py-3 px-4 font-semibold text-text-primary">
                                     App Activity
                                 </td>
                                 <td className="py-3 px-4">

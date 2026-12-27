@@ -322,7 +322,7 @@ export const TRUST_PILLS: TrustPill[] = [
         detail: 'VPN servers never get your account',
     },
     { label: 'RAM-Only Servers', href: '#features', detail: 'Zero disk logs' },
-    { label: 'Zero Ads or Trackers', href: '#features', detail: 'Clean Free plan' },
+    { label: 'No Ads or Ad Trackers', href: '#features', detail: 'Clean Free plan' },
     { label: 'Honest Protections', href: '#security', detail: 'Clear security limits' },
     { label: 'Open-Source Apps', href: '#faq', detail: 'Publicly inspectable' },
 ];
@@ -419,7 +419,7 @@ export const PLAN_MODE_SPECS: PlanModeSpec[] = [
         badge: 'NO EMAIL REQUIRED',
         headline: 'Full blind-token privacy and WireGuard® speed at zero cost',
         summary:
-            'Our Free plan uses the exact same encryption, private DNS, and blind-token design as Shuriko Pro, with zero ads, zero tracking SDKs, and no credit card required.',
+            'Our Free plan uses the exact same encryption, private DNS, and blind-token design as Shuriko Pro, with no ads, no ad trackers, and no credit card required.',
         specs: [
             { label: 'Privacy Architecture', value: 'Blind Tokens (RFC 9474)' },
             { label: 'VPN Encryption', value: 'Modern WireGuard®' },
@@ -524,7 +524,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     },
     {
         feature: 'Free plan',
-        shuriko: '5 GB a month, no ads, no trackers, and Guest Mode',
+        shuriko: '5 GB a month, no ads, no ad trackers, and Guest Mode',
         freeAdVpn: 'Intrusive pop-up ads, speed throttling, or data harvesting',
         legacyPaidVpn: 'No free plan, or requires credit card for a short trial',
     },
@@ -554,10 +554,10 @@ export const USE_CASES: UseCaseItem[] = [
         number: '02',
         persona: 'Everyday Privacy',
         title: 'Ad-Free Daily Browsing',
-        summary: '5 GB/month free with zero trackers and no credit card.',
-        detail: 'Start immediately in Guest Mode without giving away an email address. Browse without ISP profiling, banner ads, or hidden analytics.',
+        summary: '5 GB/month free with no ad trackers and no credit card.',
+        detail: 'Start immediately in Guest Mode without giving away an email address. Browse without ISP profiling or banner ads.',
         metric: '0 Ads',
-        metricLabel: 'Zero Trackers',
+        metricLabel: 'No Ad Trackers',
         highlightLabel: 'Guest Access',
         highlightValue: 'No Email Required',
     },
@@ -738,7 +738,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         id: 'faq-free',
         category: 'plans',
         question: 'Is the 5 GB/month Free plan really free with no ads?',
-        answer: 'Yes. Shuriko Free gives you 5 GB of encrypted traffic every month across 15 global locations with zero ads, zero tracking SDKs, and no credit card required. You can even start in Guest Mode without entering an email address.',
+        answer: 'Yes. Shuriko Free gives you 5 GB of encrypted traffic every month across 15 global locations with no ads, no ad trackers, and no credit card required. You can even start in Guest Mode without entering an email address.',
     },
     {
         id: 'faq-pro',
