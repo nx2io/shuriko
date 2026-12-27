@@ -91,7 +91,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         );
         expect(html).toContain('<title>Free VPN with no ads or account | Shuriko</title>');
         expect(html).toContain(
-            '<meta name="description" content="Free VPN with no ads and no account. All 14 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices." />',
+            '<meta name="description" content="Free VPN with no ads and no account. All 15 RAM-only locations, 5 GB a month. Pro removes the cap and covers 5 devices." />',
         );
         expect(html).toContain('name="keywords"');
         expect(html).toContain('free vpn no ads');
@@ -105,7 +105,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).toContain('How Blind Privacy Works');
         expect(html).toMatch(/how blind privacy works/i);
         expect(html).toContain('Small team. Independent. Built to be honest and affordable.');
-        expect(html).toContain('We have 14 server locations today');
+        expect(html).toContain('We have 15 server locations today');
         expect(html).toContain('Hysteria 2');
         expect(html).toContain('VLESS');
 
@@ -120,7 +120,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(html).not.toContain('hero-spotlight');
         expect(html).not.toContain('hero-cursor-glow');
         expect(html).not.toContain('bg-dot-grid');
-        expect(html).toContain('World map showing 14 Shuriko VPN RAM-only server locations');
+        expect(html).toContain('World map showing 15 Shuriko VPN RAM-only server locations');
         expect(html).toContain('fill-map-land');
 
         expect(html).toContain('href="#main-content"');
@@ -181,7 +181,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         expect(networkHtml).toContain('aria-label="Server locations"');
 
         const mapSvgMatch = networkHtml.match(
-            /<svg\b[^>]*aria-label="World map showing 14 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
+            /<svg\b[^>]*aria-label="World map showing 15 Shuriko VPN RAM-only server locations"[^>]*>([\s\S]*?)<\/svg>/,
         );
         expect(mapSvgMatch).not.toBeNull();
         const mapSvgInner = mapSvgMatch?.[1] ?? '';
@@ -617,6 +617,7 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
                     '/locations/frankfurt',
                     '/locations/sao-paulo',
                     '/locations/zurich',
+                    '/locations/bucharest',
                 ]) {
                     const res = await fetch(`${baseUrl}${locationPath}`);
                     expect(res.status).toBe(200);
