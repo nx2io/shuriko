@@ -763,4 +763,8 @@ export const EXIT_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
         x: 306.1,
         y: 136.3,
     },
+    'switzerland-zurich-node-01': {
+        x: 500,
+        y: 134.7,
+    },
 };
