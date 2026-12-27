@@ -43,6 +43,8 @@ service-account*.json
 
 .build-outputs
 clients/android/libs/*.aar
+# Copy of the debug APK that clients/android/build.gradle.kts writes
+/app/
 
 .openidea
 /public/studio/LAUNCH_POSTS.md

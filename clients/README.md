@@ -66,9 +66,12 @@ Run from the monorepo root:
 # Shared core unit tests (BlindToken, connect policy, WireGuard config)
 bun run core:test
 
-# Android debug APK / install
-bun run app:assemble:dev
+# Android test app on a phone connected by cable: builds the Go engine, then builds and installs
+# the app. It lists anything missing (Go, Android Studio, NDK, phone) before it starts.
 bun run app:install:dev
+
+# Android debug APK only. It has the Go engine only if one is already in clients/android/libs.
+bun run app:assemble:dev
 
 # Android production release App Bundle (.aab), APK, and device install.
 # app:install:prod installs the release-signed prod APK (same upload key and v1–v4 schemes as the AAB).
@@ -95,6 +98,9 @@ cd clients
 ./gradlew :desktop:run
 ./gradlew :desktop:packageDistributionForCurrentOS
 ```
+
+The `dev` app talks to the live API and does not need `google-services.json`. Sign in with an email
+and password: the live API accepts Android guests only from the Google Play version (App Check).
 
 The Android app has `dev` and `prod` flavors, so `./gradlew :android:assembleDebug` or `:android:bundleRelease`
 builds both; use `:android:bundleProdRelease` (or `bun run app:bundle:prod`) to build the production Google Play bundle at:
