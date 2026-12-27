@@ -362,7 +362,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         shortLabel: 'Protocols',
         metaTitle: 'WireGuard vs Hysteria 2 vs VLESS | Shuriko',
         metaDescription:
-            'WireGuard vs Hysteria 2 vs VLESS in one VPN. Auto tries all three on Android and iOS. The desktop apps use WireGuard only for now.',
+            'WireGuard vs Hysteria 2 vs VLESS in one VPN. Auto tries them in order on Android and iOS. The desktop apps use WireGuard only for now.',
         keywords: [
             'wireguard vs hysteria 2',
             'vless reality vpn',
