@@ -62,7 +62,7 @@ function buildLocationPage(node: (typeof EXIT_NODES)[number]): LocationPageSpec 
             'vpn no logs',
         ],
         headline: `Free VPN server in ${node.city}.`,
-        summary: `${place} is a free VPN server on Shuriko, one of 15 RAM-only locations. The free plan includes this city: 5 GB a month, no ads, and no email to start in Guest Mode. WireGuard, Hysteria 2, and VLESS/REALITY run on this exit. The server keeps the session in memory and does not write connection logs. Pro does not add ${node.city}. It removes the 5 GB cap and covers 5 devices.`,
+        summary: `${place} is a free VPN server on Shuriko, one of 15 RAM-only locations. The free plan includes this city: 5 GB a month, no ads, and no email to start in Guest Mode. WireGuard, Hysteria 2, and VLESS/REALITY run on this exit. The desktop apps connect with WireGuard only for now. The server keeps the session in memory and does not write connection logs. Pro does not add ${node.city}. It removes the 5 GB cap and covers 5 devices.`,
         faqs: [
             {
                 question: `Is the ${node.city} server included on the free plan?`,

@@ -29,6 +29,7 @@ export function ReleaseDetails({ platform, releases, fallbackAvailable }: Releas
             : null,
         primary?.bytes ? { label: 'Size', value: formatReleaseBytes(primary.bytes) } : null,
         { label: 'Works on', value: platform.requirements },
+        { label: 'Protocols', value: platform.protocols },
     ].filter((fact) => fact !== null);
 
     return (

@@ -534,6 +534,26 @@ describe('@vpn/landing SSR, spacing system & asset integrity', () => {
         }
     });
 
+    test('says the desktop apps support WireGuard only', async () => {
+        const laterVersion = 'VLESS + REALITY and Hysteria 2 come in a later version.';
+        for (const id of ['macos', 'windows', 'linux']) {
+            const html = await (await fetch(`${ctx.baseUrl}/vpn-for-${id}`)).text();
+            const page = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+            expect(page).toContain(`WireGuard® only for now. ${laterVersion}`);
+            expect(page).not.toContain('VLESS/REALITY (Auto)');
+            expect(page).not.toMatch(/fall(s)? ?back/i);
+        }
+        for (const id of ['android', 'ios']) {
+            const html = await (await fetch(`${ctx.baseUrl}/vpn-for-${id}`)).text();
+            expect(html).toContain('WireGuard®, Hysteria 2, and VLESS/REALITY');
+            expect(html).not.toContain(laterVersion);
+        }
+        for (const path of ['/', '/protocols', '/terms', '/locations/bucharest']) {
+            const html = await (await fetch(`${ctx.baseUrl}${path}`)).text();
+            expect(html).toMatch(/WireGuard®? only/);
+        }
+    });
+
     test('GET /checkout renders custom Shuriko paywall and embeds sanitized checkout state', async () => {
         const token = 'tok_abcdefghijklmnopqrstuvwxyz_123456';
         await withTestLandingServer({}, async ({ baseUrl }) => {

@@ -139,6 +139,10 @@ export function FeatureShowcase() {
                         >
                             {network.detail}
                         </p>
+                        <p className="m-0 text-sm leading-relaxed text-text-muted text-pretty">
+                            Automatic switching works on Android and iOS. The desktop apps use
+                            WireGuard® only for now.
+                        </p>
                     </div>
 
                     <ol className="m-0 p-0 list-none divide-y divide-border">

@@ -69,7 +69,8 @@ export function GlobalNetworkMap({ reducedMotion }: GlobalNetworkMapProps) {
                         </h2>
                         <p className="lead">
                             Every location is on the Free plan and runs WireGuard®, Hysteria 2, and
-                            VLESS/REALITY. Pro uses the same cities and removes the 5&nbsp;GB cap.
+                            VLESS/REALITY. The desktop apps connect with WireGuard® only for now.
+                            Pro uses the same cities and removes the 5&nbsp;GB cap.
                         </p>
                     </div>
                     <ServiceStatusLink className="btn-md btn-secondary self-start lg:self-auto shrink-0 rounded-inner font-semibold" />

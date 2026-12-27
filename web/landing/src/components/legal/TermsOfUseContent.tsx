@@ -60,7 +60,8 @@ export function TermsOfUseContent({ config }: TermsOfUseContentProps) {
                         WireGuard®, Hysteria 2, and VLESS/REALITY
                     </strong>{' '}
                     with automatic protocol fallback, zero-gap tunnel replacement, and a blackhole
-                    Kill Switch. Tunnel sessions are authorized using IETF RFC 9474 (
+                    Kill Switch. The Windows, macOS, and Linux applications currently support
+                    WireGuard® only. Tunnel sessions are authorized using IETF RFC 9474 (
                     <code className="font-mono text-[13px]">RSAPBSSA-SHA384-PSS-Randomized</code>)
                     partially blind RSA signatures whose metadata omits your server and protocol
                     selection. This design keeps your account details away from VPN exit nodes and

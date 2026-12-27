@@ -61,8 +61,9 @@ export function MultiplatformShowcase({
                 <div className="flex flex-col gap-5">
                     <h2 className="display-2">Get Shuriko on every device</h2>
                     <p className="lead">
-                        Native apps for phones and computers, with automatic protocol fallback and
-                        the Kill Switch built in.
+                        Native apps for phones and computers, with the Kill Switch built in. Android
+                        and iOS switch protocols automatically. Desktop uses WireGuard® only for
+                        now.
                     </p>
                 </div>
 

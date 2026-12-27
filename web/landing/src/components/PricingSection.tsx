@@ -23,7 +23,7 @@ const PRO_POINTS = [
 
 const SHARED_POINTS = [
     'All 15 RAM-only locations',
-    'WireGuard®, Hysteria 2, and VLESS/REALITY',
+    'WireGuard® on every device, plus Hysteria 2 and VLESS/REALITY on Android and iOS',
     'Blind passes',
     'Kill Switch',
     'No ads or trackers',

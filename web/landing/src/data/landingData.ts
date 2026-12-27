@@ -80,6 +80,7 @@ export interface ClientPlatform {
     id: 'android' | 'ios' | 'macos' | 'linux' | 'windows';
     name: string;
     requirements: string;
+    protocols: string;
     version: string;
     fileSize: string;
     primaryCta: string;
@@ -504,7 +505,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     {
         feature: 'Networks that block VPNs',
         shuriko:
-            'WireGuard®, Hysteria 2, and VLESS/REALITY, with automatic fallback after 3 seconds',
+            'WireGuard®, Hysteria 2, and VLESS/REALITY on Android and iOS, with automatic fallback after 3 seconds. Desktop is WireGuard® only for now',
         freeAdVpn: 'One older protocol that hotel or campus Wi-Fi can block',
         legacyPaidVpn: 'Harder-to-block protocols often cost extra or are proprietary',
     },
@@ -586,11 +587,15 @@ export const USE_CASES: UseCaseItem[] = [
     },
 ];
 
+const DESKTOP_PROTOCOLS =
+    'WireGuard® only for now. VLESS + REALITY and Hysteria 2 come in a later version.';
+
 export const CLIENT_PLATFORMS: ClientPlatform[] = [
     {
         id: 'android',
         name: 'Android',
         requirements: 'Android 9.0 or newer, ARM64 and x86_64',
+        protocols: 'WireGuard®, Hysteria 2, and VLESS/REALITY',
         version: 'v2.0.0',
         fileSize: '18.4 MB',
         primaryCta: 'Get Shuriko for Android',
@@ -604,6 +609,7 @@ export const CLIENT_PLATFORMS: ClientPlatform[] = [
         id: 'ios',
         name: 'iOS',
         requirements: 'iOS / iPadOS 16.0 or newer',
+        protocols: 'WireGuard®, Hysteria 2, and VLESS/REALITY',
         version: 'v2.0.0',
         fileSize: '14.2 MB',
         primaryCta: 'Get Shuriko for iOS',
@@ -617,6 +623,7 @@ export const CLIENT_PLATFORMS: ClientPlatform[] = [
         id: 'macos',
         name: 'macOS',
         requirements: 'macOS 13 Ventura or newer, Apple Silicon and Intel',
+        protocols: DESKTOP_PROTOCOLS,
         version: 'v2.0.0',
         fileSize: '29.6 MB',
         primaryCta: 'Get Shuriko for macOS',
@@ -630,19 +637,21 @@ export const CLIENT_PLATFORMS: ClientPlatform[] = [
         id: 'linux',
         name: 'Linux',
         requirements: 'x86_64 and ARM64 on Wayland or X11',
+        protocols: DESKTOP_PROTOCOLS,
         version: 'v2.0.0',
         fileSize: '26.1 MB',
         primaryCta: 'Get Shuriko for Linux',
         setupSteps: [
             'Download the .AppImage, .deb, or .rpm package for your Linux distribution.',
             'Install or launch Shuriko VPN and pick Guest Mode or your Pro account.',
-            'Select a server region and click Connect for encrypted multi-protocol routing.',
+            'Select a server region and click Connect to encrypt your traffic with WireGuard®.',
         ],
     },
     {
         id: 'windows',
         name: 'Windows',
         requirements: 'Windows 10 and 11, 64-bit and ARM64',
+        protocols: DESKTOP_PROTOCOLS,
         version: 'v2.0.0',
         fileSize: '24.8 MB',
         primaryCta: 'Get Shuriko for Windows',
@@ -658,7 +667,7 @@ export const PRO_PLAN_FEATURES: string[] = [
     'Unlimited high-speed bandwidth every month',
     'Same 15 RAM-only locations as the Free plan',
     'Protect up to 5 devices simultaneously',
-    'Full multi-protocol access: WireGuard®, Hysteria 2 & VLESS',
+    'WireGuard® on every device, plus Hysteria 2 & VLESS on Android and iOS',
     '30-day money-back guarantee, cancel anytime',
 ];
 
@@ -711,7 +720,7 @@ export const FAQ_ITEMS: FaqItem[] = [
         id: 'faq-protocols',
         category: 'apps',
         question: 'Which VPN protocols does Shuriko support, and what does Auto mode do?',
-        answer: 'Shuriko supports WireGuard® (UDP 51820), Hysteria 2 (QUIC over UDP 443), and VLESS/REALITY (TCP 443). In Auto mode, the app tries WireGuard® first for maximum speed and automatically falls back to Hysteria 2 or VLESS/REALITY within 3 seconds if a hotel, airport, or restrictive firewall blocks UDP.',
+        answer: 'Shuriko supports WireGuard® (UDP 51820), Hysteria 2 (QUIC over UDP 443), and VLESS/REALITY (TCP 443). On Android and iOS, Auto mode tries WireGuard® first for maximum speed and automatically falls back to Hysteria 2 or VLESS/REALITY within 3 seconds if a hotel, airport, or restrictive firewall blocks UDP. The Windows, macOS, and Linux apps use WireGuard® only for now. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
     },
     {
         id: 'faq-ram',

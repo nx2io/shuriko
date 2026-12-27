@@ -183,12 +183,15 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'VPN for Mac on Apple Silicon and Intel.',
         summary:
-            'Shuriko is a VPN for Mac on Apple Silicon and Intel. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, a kill switch, and local AirDrop and printer access.',
+            'Shuriko is a VPN for Mac on Apple Silicon and Intel. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, WireGuard, a kill switch, and local AirDrop and printer access. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         operatingSystemSchema: 'macOS 13 Ventura or newer (Apple Silicon and Intel)',
         quickFacts: [
             { label: 'Architecture', value: 'Universal binary for Apple Silicon (M1-M4) & Intel' },
             { label: 'Installer', value: 'Signed & notarized universal .dmg with SHA-256' },
-            { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
+            {
+                label: 'Protocols',
+                value: 'WireGuard®. Hysteria 2 & VLESS/REALITY in a later version',
+            },
             { label: 'Local Devices', value: 'Allow LAN toggle for AirDrop, printers & NAS' },
             { label: 'Locations', value: 'All 15 RAM-only regions, included on Free' },
         ],
@@ -198,8 +201,8 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
                 detail: 'Distributed as a Gatekeeper-notarized universal .dmg with verifiable SHA-256 checksums and publicly inspectable AGPL-3.0 source code.',
             },
             {
-                title: 'Work From Any Cafe or Hotel Network',
-                detail: 'Auto fallback across WireGuard®, Hysteria 2, and VLESS/REALITY keeps remote work, SSH, and browsing online even when public Wi-Fi blocks UDP.',
+                title: 'WireGuard® on Cafe and Hotel Wi-Fi',
+                detail: 'WireGuard® encrypts remote work, SSH, and browsing on public Wi-Fi. It needs UDP, so networks that block UDP can stop it. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 title: 'Blackhole Kill Switch & Keychain Storage',
@@ -243,11 +246,14 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'Free VPN for Windows 10 and 11.',
         summary:
-            'Shuriko is a free VPN for Windows 10 and 11. Guest Mode needs no email. Signed installers, all 15 RAM-only locations, 5 GB a month, WireGuard, Hysteria 2, VLESS/REALITY, and a kill switch.',
+            'Shuriko is a free VPN for Windows 10 and 11. Guest Mode needs no email. Signed installers, all 15 RAM-only locations, 5 GB a month, WireGuard, and a kill switch. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         operatingSystemSchema: 'Windows 10, Windows 11 (x64 and ARM64)',
         quickFacts: [
             { label: 'Installers', value: 'Signed .exe and .msi packages with SHA-256' },
-            { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
+            {
+                label: 'Protocols',
+                value: 'WireGuard®. Hysteria 2 & VLESS/REALITY in a later version',
+            },
             { label: 'Leak Defense', value: 'Strict IPv4, IPv6, and DNS Kill Switch' },
             { label: 'Free Tier', value: '5 GB/month, all 15 locations, Guest Mode' },
         ],
@@ -257,8 +263,8 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
                 detail: 'A quiet system-tray app with optional auto-connect on boot, zero advertising SDKs, and zero intrusive marketing notifications.',
             },
             {
-                title: 'Multi-Protocol Speed & Firewall Traversal',
-                detail: 'Uses WireGuard® for low-ping everyday speed and automatically falls back to Hysteria 2 or VLESS/REALITY on restricted office or hotel networks.',
+                title: 'Low-Ping WireGuard® Speed',
+                detail: 'Uses WireGuard® for low-ping everyday speed. Office or hotel networks that block UDP can stop it. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 title: 'Strict IPv4, IPv6 & DNS Kill Switch',
@@ -301,19 +307,22 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
         ],
         headline: 'Open-source VPN for Linux.',
         summary:
-            'Shuriko is an open-source VPN for Linux. Packages cover Ubuntu, Debian, Fedora, and Arch. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, WireGuard, and a firewall kill switch.',
+            'Shuriko is an open-source VPN for Linux. Packages cover Ubuntu, Debian, Fedora, and Arch. Guest Mode needs no email. You get all 15 RAM-only locations, 5 GB a month, WireGuard, and a firewall kill switch. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         operatingSystemSchema: 'Linux (Ubuntu, Debian, Fedora, Arch; x86_64 and ARM64)',
         quickFacts: [
             { label: 'Packages', value: 'Signed .AppImage, Debian .deb & Fedora .rpm' },
             { label: 'Desktops', value: 'Wayland and X11 on x86_64 & ARM64' },
-            { label: 'Protocols', value: 'WireGuard®, Hysteria 2 & VLESS/REALITY (Auto)' },
+            {
+                label: 'Protocols',
+                value: 'WireGuard®. Hysteria 2 & VLESS/REALITY in a later version',
+            },
             { label: 'License', value: '100% open source under AGPL-3.0-only' },
             { label: 'Locations', value: 'All 15 RAM-only regions, included on Free' },
         ],
         capabilities: [
             {
-                title: 'Unified Go Multi-Protocol Engine',
-                detail: 'Runs WireGuard®, Hysteria 2, and VLESS/REALITY cleanly on Linux with automatic 3-second fallback when networks block UDP.',
+                title: 'WireGuard® on Every Major Distro',
+                detail: 'Connects with WireGuard®, which needs UDP, so networks that block UDP can stop it. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 title: 'Strict Firewall Kill Switch',
@@ -353,7 +362,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         shortLabel: 'Protocols',
         metaTitle: 'WireGuard vs Hysteria 2 vs VLESS | Shuriko',
         metaDescription:
-            'WireGuard vs Hysteria 2 vs VLESS in one VPN. Auto tries WireGuard, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds.',
+            'WireGuard vs Hysteria 2 vs VLESS in one VPN. Auto tries all three on Android and iOS. The desktop apps use WireGuard only for now.',
         keywords: [
             'wireguard vs hysteria 2',
             'vless reality vpn',
@@ -363,10 +372,14 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         ],
         headline: 'WireGuard vs Hysteria 2 vs VLESS.',
         summary:
-            'WireGuard vs Hysteria 2 vs VLESS is a network question, not a brand question. Shuriko tries WireGuard first, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds when the path fails. The choice stays on your device. All of them are on the free plan.',
+            'WireGuard vs Hysteria 2 vs VLESS is a network question, not a brand question. Shuriko tries WireGuard first, then Hysteria 2, then VLESS/REALITY, and moves on in about 3 seconds when the path fails. The choice stays on your device. All of them are on the free plan. The Windows, macOS, and Linux apps use WireGuard only for now. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
         schemaType: 'TechArticle',
         keyFacts: [
             { label: 'Default Order', value: 'WireGuard®, then Hysteria 2, then VLESS/REALITY' },
+            {
+                label: 'Desktop Apps',
+                value: 'WireGuard® only for now, the others in a later version',
+            },
             { label: 'Stall Timeout', value: '3 seconds automatic fallback in Auto mode' },
             { label: 'Session Keys', value: 'Fresh ephemeral key, UUID, or secret per pass' },
             { label: 'Server Logs', value: 'Volatile RAM only, zero access or DNS logs' },
@@ -400,7 +413,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
                 id: 'auto-fallback',
                 heading: 'How Auto Fallback & Zero-Gap Swaps Work Together',
                 paragraphs: [
-                    'In Auto mode, Shuriko probes the fastest healthy protocol on your chosen exit node and advances to the next candidate if no handshake progress occurs within 3 seconds. The fastest working protocol is cached per network in local RAM only (never transmitted or logged) and expires after 6 hours so you automatically recover back to WireGuard® when leaving a restrictive network.',
+                    'In Auto mode on Android and iOS, Shuriko probes the fastest healthy protocol on your chosen exit node and advances to the next candidate if no handshake progress occurs within 3 seconds. The fastest working protocol is cached per network in local RAM only (never transmitted or logged) and expires after 6 hours so you automatically recover back to WireGuard® when leaving a restrictive network.',
                     'When switching servers or protocols, zero-gap tunnel replacement swaps the active interface atomically so packets never leak in the gap between disconnect and reconnect.',
                 ],
             },
@@ -408,11 +421,11 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
         faqs: [
             {
                 question: 'Which protocol should I pick in Shuriko VPN?',
-                answer: 'Leave Protocol set to Auto for most users. It uses WireGuard® wherever UDP 51820 works, and automatically falls back to Hysteria 2 or VLESS/REALITY within 3 seconds on restrictive Wi-Fi.',
+                answer: 'Leave Protocol set to Auto for most users. It uses WireGuard® wherever UDP 51820 works, and on Android and iOS it automatically falls back to Hysteria 2 or VLESS/REALITY within 3 seconds on restrictive Wi-Fi. The desktop apps use WireGuard® only for now.',
             },
             {
                 question: 'Are Hysteria 2 and VLESS/REALITY included on the Free plan?',
-                answer: 'Yes. All 3 protocols and Auto fallback are available on both the ad-free 5 GB/month Free plan and Shuriko Pro across every platform.',
+                answer: 'Yes. On Android and iOS, all 3 protocols and Auto fallback are available on both the ad-free 5 GB/month Free plan and Shuriko Pro. The Windows, macOS, and Linux apps use WireGuard® only for now. Hysteria 2 and VLESS/REALITY come to desktop in a later version.',
             },
             {
                 question: 'Does the control plane know which protocol I selected?',
@@ -580,7 +593,7 @@ export const GUIDE_PAGE_SPECS: Record<SeoGuideSlug, GuidePageSpec> = {
                 heading: 'Why Our Free Tier Has Zero Ads and Zero Trackers',
                 paragraphs: [
                     'Most free VPNs pay for bandwidth by injecting ads, bundling tracking SDKs, or selling browsing telemetry. Shuriko takes the opposite path: our Free plan is funded directly by Pro subscribers and capped cleanly at 5 GB per month so shared capacity stays fast without ever monetizing your data.',
-                    'Free users get the exact same cryptographic blind-token privacy, the exact same 3 protocols (WireGuard®, Hysteria 2, and VLESS/REALITY), and the exact same RAM-only exit servers as Pro users.',
+                    'Free users get the exact same cryptographic blind-token privacy, the exact same protocols (WireGuard® everywhere, plus Hysteria 2 and VLESS/REALITY on Android and iOS), and the exact same RAM-only exit servers as Pro users.',
                 ],
             },
             {
