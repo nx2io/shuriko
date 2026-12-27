@@ -110,6 +110,21 @@ class WgTunnelConfigTest {
         assertTrue("0.0.0.0/0" in noBypass)
     }
 
+    @Test
+    fun aLiveTunIsNotReusedWhenTheNextConnectionNeedsOtherSettings() {
+        val vless = EngineTunSettings()
+        val wireGuard = EngineTunSettings.forWireGuard(wireGuardTunConfig())
+
+        assertFalse(wireGuard.fitsLiveTun(vless))
+        assertFalse(vless.fitsLiveTun(wireGuard))
+        assertFalse(EngineTunSettings.forWireGuard(wireGuardTunConfig(address = "10.8.0.9/32")).fitsLiveTun(wireGuard))
+        assertFalse(EngineTunSettings.forWireGuard(wireGuardTunConfig(dns = "1.1.1.1")).fitsLiveTun(wireGuard))
+        assertFalse(EngineTunSettings.forWireGuard(wireGuardTunConfig(lanBypass = false)).fitsLiveTun(wireGuard))
+        assertFalse(wireGuard.fitsLiveTun(null))
+        assertTrue(EngineTunSettings.forWireGuard(wireGuardTunConfig()).fitsLiveTun(wireGuard))
+        assertTrue(EngineTunSettings().fitsLiveTun(vless))
+    }
+
     /** Builds the config the way TunnelSessionUseCase does. */
     private fun wireGuardTunConfig(
         address: String = "10.8.0.7/32",

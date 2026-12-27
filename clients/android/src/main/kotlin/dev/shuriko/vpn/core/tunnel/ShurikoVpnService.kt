@@ -133,7 +133,8 @@ object WireGuardUapiParser {
 }
 
 /**
- * What Android is told about the engine's TUN.
+ * What Android is told about the engine's TUN. None of it can change while that TUN is up, so a
+ * live TUN is only reused for a connection that needs exactly the same settings.
  */
 internal data class EngineTunSettings(
     val localAddress: String = "10.0.0.2",
@@ -144,6 +145,8 @@ internal data class EngineTunSettings(
     val excludedApplications: Set<String> = emptySet(),
     val mtu: Int = 1280,
 ) {
+    fun fitsLiveTun(live: EngineTunSettings?): Boolean = live == this
+
     companion object {
         /**
          * WireGuard needs the address the exit node assigned, because the node drops packets from
@@ -191,6 +194,7 @@ class ShurikoVpnService : VpnService() {
     private var activeHandle: Int = -1
     private var goEngineActive: Boolean = false
     private var goEngineTun: ParcelFileDescriptor? = null
+    private var goEngineTunSettings: EngineTunSettings? = null
     private var blackholeTun: ParcelFileDescriptor? = null
     private var blackholeDrainThread: Thread? = null
 
@@ -372,7 +376,7 @@ class ShurikoVpnService : VpnService() {
 
         // Fast atomic in-place protocol swap on the already-live TUN fd (zero leak window).
         val existingTun = goEngineTun
-        if (goEngineActive && existingTun != null && !inBlackholeLockdown) {
+        if (goEngineActive && existingTun != null && !inBlackholeLockdown && tunSettings.fitsLiveTun(goEngineTunSettings)) {
             val injected = injectTunFdIntoEngineJson(engineConfigJson, existingTun.fd)
             if (ShurikoEngineBridge.switchProtocol(injected)) {
                 return true
@@ -411,6 +415,8 @@ class ShurikoVpnService : VpnService() {
         }
         if (!started) {
             runCatching { newTun.close() }
+            // The new TUN already replaced this one, so a retry must not swap protocols on it.
+            goEngineTunSettings = null
             return false
         }
 
@@ -419,6 +425,7 @@ class ShurikoVpnService : VpnService() {
         activeHandle = -1
         goEngineActive = true
         goEngineTun = newTun
+        goEngineTunSettings = tunSettings
         inBlackholeLockdown = false
 
         stopBlackholeSinkLocked()
