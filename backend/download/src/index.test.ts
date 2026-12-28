@@ -14,6 +14,7 @@ const objects = new Map<string, { body: Buffer; type: string }>([
         { body: Buffer.alloc(1024, 0x41), type: 'application/vnd.android.package-archive' },
     ],
     ['v1/empty.bin', { body: Buffer.alloc(0), type: 'application/octet-stream' }],
+    ['v1/releases.json', { body: Buffer.from('{"version":"1.0.0"}'), type: 'application/json' }],
 ]);
 
 let mock: Server;
@@ -72,7 +73,10 @@ beforeAll(async () => {
                 return;
             }
             res.writeHead(200, {
-                'content-length': String(object.body.length),
+                // R2 omits the length on HEAD for text it may compress.
+                ...(object.type === 'application/json'
+                    ? {}
+                    : { 'content-length': String(object.body.length) }),
                 etag: `"etag-${key}"`,
                 'last-modified': 'Wed, 01 Jan 2025 00:00:00 GMT',
                 'content-type': object.type,
@@ -170,5 +174,15 @@ describe('download proxy', () => {
         expect(response.status).toBe(200);
         expect(response.headers['content-type']).toContain('application/json');
         expect(JSON.parse(response.body.toString())).toEqual({ ok: true });
+    });
+
+    it('serves the whole body when storage reports no length', async () => {
+        const res = await request('/v1/releases.json');
+        expect(res.status).toBe(200);
+        expect(res.body.toString()).toBe('{"version":"1.0.0"}');
+        expect(res.headers['content-length']).toBe('19');
+
+        const head = await request('/v1/releases.json', { method: 'HEAD' });
+        expect(head.headers['content-length']).toBe('19');
     });
 });
