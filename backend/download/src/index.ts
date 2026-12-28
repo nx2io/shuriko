@@ -125,9 +125,12 @@ export function createDownloadHandler(s3Client: S3Client, allowedHost: string = 
                 return;
             }
 
+            // R2 omits the length on HEAD for text it may compress, which reads as 0 here.
+            const small = stat.size === 0 ? await s3file.bytes() : null;
+
             const headers: Record<string, string> = {
                 ...CORS_HEADERS,
-                'content-length': String(stat.size),
+                'content-length': String(small?.byteLength ?? stat.size),
             };
             if (stat.etag) headers.etag = stat.etag;
             if (stat.lastModified) headers['last-modified'] = stat.lastModified.toISOString();
@@ -136,6 +139,12 @@ export function createDownloadHandler(s3Client: S3Client, allowedHost: string = 
             if (req.method === 'HEAD') {
                 res.writeHead(200, headers);
                 res.end();
+                return;
+            }
+
+            if (small) {
+                res.writeHead(200, headers);
+                res.end(small);
                 return;
             }
 

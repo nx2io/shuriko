@@ -210,6 +210,18 @@ sudo ENV_FILE=/root/node.env ./infra/systemd/node/node.sh
 
 ---
 
+## Updating Running Nodes
+
+From your own computer, list the nodes once in `infra/systemd/node/servers.txt` (one `user@host` per line, gitignored), then run:
+
+```sh
+bash infra/systemd/node/update-all.sh
+```
+
+It pulls `main` in `~/shuriko` on each node, removes any `FREE_PEER_MAX_BYTES` override from `.env`, and runs `node.sh`. Nodes are updated one at a time and the run stops at the first failure. Each node's VPN connections drop while its services restart.
+
+---
+
 ## Remote Prometheus Scraping (External Monitoring Server)
 
 Because Grafana, Loki, Alloy, and Prometheus run on a separate monitoring server, no observability containers are installed on the VPN node.
