@@ -18,6 +18,7 @@ permissions:
 jobs:
   release:
     name: Signed APK & AAB
+    if: ${{ !contains(github.ref_name, '-exp') }}
     runs-on: ubuntu-latest
 
     steps:
