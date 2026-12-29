@@ -37,7 +37,7 @@ jobs:
             formats: exe,msi
             artifact_name: desktop-windows
           - label: macOS (.dmg)
-            os: macos-latest
+            os: ${{ contains(github.ref_name, '-exp') && 'macos-15-intel' || 'macos-latest' }}
             formats: dmg
             artifact_name: desktop-macos
 
@@ -227,6 +227,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-exp') }}
+          make_latest: ${{ !contains(github.ref_name, '-exp') }}
           files: release-assets/*
 
       - name: Checkout repository (SHA-256 object format)
@@ -260,7 +262,7 @@ jobs:
         run: bun run scripts/release-version.ts
 
       - name: Publish installers to S3
-        if: steps.version.outputs.version_name != ''
+        if: ${{ steps.version.outputs.version_name != '' && !contains(github.ref_name, '-exp') }}
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version_name }}
           ASSETS_DIR: release-assets

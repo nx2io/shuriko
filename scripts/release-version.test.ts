@@ -35,6 +35,11 @@ describe('release version', () => {
         expect(pre.versionCode).toBeLessThan(stable.versionCode);
         expect(stable.versionCode).toBeLessThan(next.versionCode);
         expect(parseReleaseVersion('v2.0.0-beta').versionCode).toBe(2_000_001);
+        expect(parseReleaseVersion('v2.4.0-exp.1')).toEqual({
+            packageVersion: '2.4.0',
+            versionName: '2.4.0-exp.1',
+            versionCode: 2_040_001,
+        });
     });
 
     test('rejects versions that cannot produce a Play versionCode', () => {
