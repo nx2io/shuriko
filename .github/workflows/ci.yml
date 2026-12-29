@@ -160,7 +160,7 @@ jobs:
           jar tf /tmp/engine-classes.jar | grep -E 'dev/shuriko/vpn/engine' || true
 
       - name: Upload shuriko-engine.aar artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shuriko-engine-aar
           path: clients/engine/build/android/shuriko-engine.aar
