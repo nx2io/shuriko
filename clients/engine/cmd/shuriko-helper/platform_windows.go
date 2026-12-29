@@ -132,7 +132,7 @@ func installWindowsService(opts platformOptions) error {
 	if err := copyExecutable(filepath.Join(filepath.Dir(src), "wintun.dll"), filepath.Join(installDir, "wintun.dll"), 0o644); err != nil {
 		return fmt.Errorf("install wintun.dll: %w", err)
 	}
-	service, err := m.CreateService(dest, windowsServiceName, mgr.Config{
+	service, err := m.CreateService(windowsServiceName, dest, mgr.Config{
 		StartType:   mgr.StartAutomatic,
 		DisplayName: "Shuriko VPN Helper",
 		Description: "Creates and manages Shuriko VPN tunnels without the WireGuard CLI.",

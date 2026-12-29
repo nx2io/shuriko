@@ -224,7 +224,14 @@ func configureDarwinDNS(state *netRouteState, dns []string) error {
 		return fmt.Errorf("set macOS DNS: %w", err)
 	}
 	routeState.dnsConfigured = true
+	flushDarwinDNS()
 	return nil
+}
+
+// flushDarwinDNS makes mDNSResponder drop answers from the previous DNS servers.
+func flushDarwinDNS() {
+	_, _ = runCmd("", "dscacheutil", "-flushcache")
+	_, _ = runCmd("", "killall", "-HUP", "mDNSResponder")
 }
 
 func darwinServiceForDevice(device string) (string, error) {
@@ -258,6 +265,7 @@ func teardownPlatformRoutes(state *netRouteState) {
 			args = append(args, routeState.originalDNS...)
 		}
 		_, _ = runCmd("", "networksetup", args...)
+		flushDarwinDNS()
 	}
 	_, _ = runCmd("", "route", "-n", "delete", "-net", "0.0.0.0/1", "-interface", state.tunName)
 	_, _ = runCmd("", "route", "-n", "delete", "-net", "128.0.0.0/1", "-interface", state.tunName)

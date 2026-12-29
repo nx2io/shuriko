@@ -167,7 +167,6 @@ func testLiveProtocol(t *testing.T, helper io.ReadWriter, config string) {
 	call("start", engineStartParams{ConfigJSON: config})
 	expectOK("HTTP")
 
-	name := fmt.Sprintf("tunnel-%d.example.com", time.Now().UnixNano())
 	resolvers := map[string]*net.Resolver{"tunnel": {PreferGo: true, Dial: func(ctx context.Context, _, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, "udp", "203.0.113.53:53")
 	}}}
@@ -175,9 +174,19 @@ func testLiveProtocol(t *testing.T, helper io.ReadWriter, config string) {
 		resolvers["system"] = &net.Resolver{}
 	}
 	for kind, resolver := range resolvers {
-		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-		addrs, err := resolver.LookupHost(ctx, name)
-		cancel()
+		var addrs []string
+		var err error
+		// The OS can take a moment to adopt new DNS servers. A new name avoids cached failures.
+		for range 5 {
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			addrs, err = resolver.LookupHost(ctx, fmt.Sprintf("tunnel-%d.example.com", time.Now().UnixNano()))
+			cancel()
+			if err == nil {
+				break
+			}
+			t.Logf("%s DNS is not ready: %v", kind, err)
+			time.Sleep(time.Second)
+		}
 		if err != nil || !slices.Contains(addrs, "203.0.113.77") {
 			t.Errorf("%s DNS: %v, %v", kind, addrs, err)
 		}
