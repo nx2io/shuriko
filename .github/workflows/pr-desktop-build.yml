@@ -32,8 +32,8 @@ jobs:
             os: windows-latest
             formats: exe,msi
             artifact_name: desktop-windows
-          - label: macOS (.dmg)
-            os: macos-latest
+          - label: macOS (.dmg, Intel)
+            os: macos-15-intel
             formats: dmg
             artifact_name: desktop-macos
 
