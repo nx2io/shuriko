@@ -130,6 +130,14 @@ The following Android dependencies (direct or transitive) are distributed under 
 
 ---
 
+## 2A. Go Engine Dependencies (`clients/engine`)
+
+The engine uses the modules recorded in `go.mod` and `go.sum`; its license audit rejects copyleft dependencies. Notable direct dependencies are WireGuard's userspace implementation (MIT), Hysteria 2 (MIT), uTLS (BSD-3-Clause), gVisor (Apache-2.0), and go-winio (MIT).
+
+Windows packages also contain the official signed Wintun 0.14.1 DLL. Wintun source is GPL-2.0, but the signed prebuilt DLL is distributed under the separate WireGuard LLC Prebuilt Binaries License included as `wintun-LICENSE.txt` beside the DLL. The packager downloads only the official archive and verifies its published SHA-256 before bundling it.
+
+---
+
 ## 3. Swift / iOS Dependencies (`clients/ios/`)
 
 `clients/ios` has **no third-party Swift Package Manager or CocoaPods dependencies**. It imports only Apple platform frameworks (`Combine`, `CryptoKit`, `Foundation`, `MetricKit`, `NetworkExtension`, `Security`, `SwiftUI`), which qualify as System Libraries under AGPL-3.0 Section 1.

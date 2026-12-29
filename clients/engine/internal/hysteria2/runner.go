@@ -93,6 +93,15 @@ func (r *Runner) Start(ctx context.Context) error {
 	return nil
 }
 
+func (r *Runner) TunName() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if named, ok := r.dev.(interface{ TunName() string }); ok {
+		return named.TunName()
+	}
+	return r.cfg.TunName
+}
+
 func (r *Runner) Stats() (rx, tx uint64) {
 	r.mu.Lock()
 	ns := r.stack

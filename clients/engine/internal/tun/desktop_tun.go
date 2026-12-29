@@ -89,6 +89,14 @@ func (d *desktopTunDevice) WritePacket(pkt []byte) (int, error) {
 
 func (d *desktopTunDevice) MTU() int { return d.mtu }
 
+func (d *desktopTunDevice) TunName() string {
+	name, err := d.dev.Name()
+	if err != nil {
+		return ""
+	}
+	return name
+}
+
 func (d *desktopTunDevice) Close() error {
 	var err error
 	d.closeOnce.Do(func() {

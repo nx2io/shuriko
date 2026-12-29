@@ -4,15 +4,13 @@ import dev.shuriko.vpn.connect.DesktopWgCliDriver
 import dev.shuriko.vpn.connect.DesktopWgInstallResult
 import dev.shuriko.vpn.connect.TargetOs
 
-/**
- * Platform interface abstracting the native desktop WireGuard tunnel driver.
- */
+/** Platform interface for the desktop tunnel managed by the Go engine helper. */
 interface DesktopTunnelDriver {
     val hostOs: TargetOs
     fun isWireGuardInstalled(): Boolean
     fun installWireGuard(): DesktopWgInstallResult = DesktopWgInstallResult(
         installed = isWireGuardInstalled(),
-        message = "Automatic installation is not supported by this tunnel driver.",
+        message = "The Go engine is bundled. No WireGuard installation is needed.",
         messageKey = "desktop_wg_msg_driver_unsupported",
     )
     fun isTunnelActive(): Boolean?
@@ -26,247 +24,105 @@ interface DesktopTunnelDriver {
     fun lastError(): String? = null
 }
 
-/**
- * Default desktop tunnel driver delegating to the shared `:core` [DesktopWgCliDriver].
- */
+/** Legacy CLI adapter retained for shared-code tests; production desktop does not use it. */
 class WgCliDesktopTunnelDriver(
     private val delegate: DesktopWgCliDriver = DesktopWgCliDriver(),
 ) : DesktopTunnelDriver {
-    override val hostOs: TargetOs
-        get() = delegate.os
-
+    override val hostOs: TargetOs get() = delegate.os
     override fun isWireGuardInstalled(): Boolean = delegate.isWireGuardInstalled()
-
     override fun installWireGuard(): DesktopWgInstallResult = delegate.installWireGuard()
-
     override fun isTunnelActive(): Boolean? = delegate.isTunnelActive()
-
     override fun start(configText: String): Boolean = delegate.start(configText)
-
     override fun reconfigure(configText: String): Boolean = delegate.reconfigure(configText)
-
     override fun stop(): Boolean = delegate.stop()
-
     override fun cleanupOrphanedTunnel(): Boolean = delegate.cleanupOrphanedTunnel()
-
     override fun trafficTotals(): Pair<Long, Long>? = delegate.trafficTotals()
-
     override fun latestHandshakeEpochMillis(): Long? = delegate.latestHandshakeEpochMillis()
-
     override fun tunnelInterfaceName(): String = delegate.resolvedTunnelInterfaceName()
 }
 
-/**
- * Multi-protocol desktop tunnel driver backed by the Clean Pure Go `clients/engine`
- * native shared library (`libshuriko_engine.{so,dylib,dll}`) for VLESS + REALITY,
- * Hysteria 2, and userspace WireGuard, with seamless fallback to [WgCliDesktopTunnelDriver]
- * for native WireGuard configs when the shared library is not bundled.
- */
+/** Engine-only driver. Every protocol, including WireGuard, uses the Go helper. */
 class GoEngineTunnelDriver(
-    private val ffi: GoEngineFfi = PanamaGoEngineFfiBridge(),
-    private val wgFallback: DesktopTunnelDriver = WgCliDesktopTunnelDriver(),
-    private val linuxHelper: LinuxHelperClient? = null,
+    private val helper: DesktopEngineHelper,
 ) : DesktopTunnelDriver {
-    @Volatile
-    private var usingGoEngine: Boolean = false
+    @Volatile private var usingGoEngine = false
+    @Volatile private var lastErrorMessage: String? = null
+    @Volatile private var activeTunName: String = defaultTunName(helper.hostOs)
 
-    @Volatile
-    private var usingLinuxHelper: Boolean = false
-
-    @Volatile
-    private var lastErrorMessage: String? = null
-
-    override val hostOs: TargetOs
-        get() = wgFallback.hostOs
-
+    override val hostOs: TargetOs get() = helper.hostOs
     override fun lastError(): String? = lastErrorMessage
-
-    fun isGoEngineAvailable(): Boolean = ffi.isLibraryLoaded() || (linuxHelper?.isAvailable() == true)
-
-    fun isNativeWireGuardInstalled(): Boolean = wgFallback.isWireGuardInstalled()
-
-    override fun isWireGuardInstalled(): Boolean =
-        ffi.isLibraryLoaded() || (linuxHelper?.isAvailable() == true) || wgFallback.isWireGuardInstalled()
-
-    override fun installWireGuard(): DesktopWgInstallResult = wgFallback.installWireGuard()
+    fun isGoEngineAvailable(): Boolean = helper.isAvailable()
+    override fun isWireGuardInstalled(): Boolean = helper.isAvailable()
 
     override fun isTunnelActive(): Boolean? {
-        if (usingGoEngine) {
-            val statsRaw = if (usingLinuxHelper) linuxHelper?.getStatsJson() else ffi.getStatsJson()
-            return GoEngineStatsSnapshot.parse(statsRaw)?.running
-        }
-        return wgFallback.isTunnelActive()
+        if (!usingGoEngine) return false
+        val stats = currentStats() ?: return null
+        return stats.running
     }
 
     override fun start(configText: String): Boolean {
         lastErrorMessage = null
-        if (configText.trimStart().startsWith("{")) {
-            if (linuxHelper?.isAvailable() == true) {
-                val err = linuxHelper.startEngine(configText)
-                usingLinuxHelper = err == null
-                usingGoEngine = err == null
-                lastErrorMessage = err
-                return err == null
-            }
-            if (!ffi.isLibraryLoaded()) {
-                lastErrorMessage = "Native Go engine library is not loaded"
-                return false
-            }
-            val err = ffi.start(configText)
-            usingLinuxHelper = false
-            usingGoEngine = err == null
-            lastErrorMessage = err
-            return err == null
-        }
-        if (usingGoEngine) {
-            if (usingLinuxHelper) linuxHelper?.stopEngine() else ffi.stop()
-            usingGoEngine = false
-            usingLinuxHelper = false
-        }
-        if (linuxHelper?.isAvailable() == true) {
-            val err = linuxHelper.wgUp(wgFallback.tunnelInterfaceName(), configText)
-            if (err == null) {
-                return true
-            }
-            lastErrorMessage = err
+        if (!configText.trimStart().startsWith("{")) {
+            lastErrorMessage = "Desktop tunnel config must be Go engine JSON"
             return false
         }
-        val ok = wgFallback.start(configText)
-        if (!ok) {
-            lastErrorMessage = wgFallback.lastError()
-        }
-        return ok
+        val error = helper.startEngine(configText)
+        usingGoEngine = error == null
+        lastErrorMessage = error
+        if (error == null) currentStats()
+        return error == null
     }
 
     override fun reconfigure(configText: String): Boolean {
         lastErrorMessage = null
-        if (configText.trimStart().startsWith("{")) {
-            if (linuxHelper?.isAvailable() == true) {
-                val err = if (usingGoEngine && usingLinuxHelper) {
-                    linuxHelper.switchEngine(configText)
-                } else {
-                    linuxHelper.startEngine(configText)
-                }
-                usingLinuxHelper = err == null
-                usingGoEngine = err == null
-                lastErrorMessage = err
-                return err == null
-            }
-            if (!ffi.isLibraryLoaded()) {
-                lastErrorMessage = "Native Go engine library is not loaded"
-                return false
-            }
-            val err = if (usingGoEngine) ffi.switchProtocol(configText) else ffi.start(configText)
-            usingLinuxHelper = false
-            usingGoEngine = err == null
-            lastErrorMessage = err
-            return err == null
+        if (!configText.trimStart().startsWith("{")) {
+            lastErrorMessage = "Desktop tunnel config must be Go engine JSON"
+            return false
         }
-        if (usingGoEngine) {
-            if (usingLinuxHelper) linuxHelper?.stopEngine() else ffi.stop()
-            usingGoEngine = false
-            usingLinuxHelper = false
-        }
-        if (linuxHelper?.isAvailable() == true) {
-            linuxHelper.wgDown(wgFallback.tunnelInterfaceName())
-            val err = linuxHelper.wgUp(wgFallback.tunnelInterfaceName(), configText)
-            lastErrorMessage = err
-            return err == null
-        }
-        return wgFallback.reconfigure(configText)
+        val error = if (usingGoEngine) helper.switchEngine(configText) else helper.startEngine(configText)
+        usingGoEngine = error == null
+        lastErrorMessage = error
+        if (error == null) currentStats()
+        return error == null
     }
 
     override fun stop(): Boolean {
-        val goOk = if (usingGoEngine) {
-            val wasHelper = usingLinuxHelper
-            usingGoEngine = false
-            usingLinuxHelper = false
-            if (wasHelper) linuxHelper?.stopEngine() == null else ffi.stop() == null
-        } else {
-            true
-        }
-        val wgOk = if (wgFallback.isTunnelActive() == true) {
-            if (linuxHelper?.isAvailable() == true) {
-                linuxHelper.wgDown(wgFallback.tunnelInterfaceName()) == null || wgFallback.isTunnelActive() == false
-            } else {
-                wgFallback.stop()
-            }
-        } else {
-            true
-        }
-        return goOk && wgOk
+        if (!usingGoEngine) return true
+        val error = helper.stopEngine()
+        usingGoEngine = false
+        activeTunName = defaultTunName(hostOs)
+        lastErrorMessage = error
+        return error == null
     }
 
     override fun cleanupOrphanedTunnel(): Boolean {
-        val helper = linuxHelper
-        if (helper != null && helper.isAvailable()) {
-            runCatching { helper.stopEngine() }
-            runCatching { helper.wgDown(wgFallback.tunnelInterfaceName()) }
-            usingGoEngine = false
-            usingLinuxHelper = false
-        }
-        if (ffi.isLibraryLoaded()) {
-            ffi.stop()
-            usingGoEngine = false
-        }
-        return wgFallback.cleanupOrphanedTunnel()
+        val error = helper.stopEngine()
+        usingGoEngine = false
+        activeTunName = defaultTunName(hostOs)
+        lastErrorMessage = error
+        return error == null
     }
 
     override fun trafficTotals(): Pair<Long, Long>? {
-        if (usingGoEngine) {
-            val statsRaw = if (usingLinuxHelper) linuxHelper?.getStatsJson() else ffi.getStatsJson()
-            val s = GoEngineStatsSnapshot.parse(statsRaw) ?: return null
-            return s.rxBytes to s.txBytes
-        }
-        if (linuxHelper?.isAvailable() == true) {
-            val raw = linuxHelper.wgShowTransfer(wgFallback.tunnelInterfaceName())
-            if (raw != null) {
-                val parsed = parseWgTransferOutput(raw)
-                if (parsed != null) return parsed
-            }
-        }
-        return wgFallback.trafficTotals()
+        if (!usingGoEngine) return null
+        val stats = currentStats() ?: return null
+        return stats.rxBytes to stats.txBytes
     }
 
-    override fun latestHandshakeEpochMillis(): Long? {
-        if (usingGoEngine) {
-            val statsRaw = if (usingLinuxHelper) linuxHelper?.getStatsJson() else ffi.getStatsJson()
-            val s = GoEngineStatsSnapshot.parse(statsRaw) ?: return null
-            return if (s.running) System.currentTimeMillis() else null
-        }
-        if (linuxHelper?.isAvailable() == true) {
-            val raw = linuxHelper.wgShowLatestHandshakes(wgFallback.tunnelInterfaceName())
-            if (raw != null) {
-                val latestSec = raw.lineSequence()
-                    .mapNotNull { it.trim().split(Regex("\\s+")).getOrNull(1)?.toLongOrNull() }
-                    .maxOrNull()
-                if (latestSec != null && latestSec > 0L) {
-                    return latestSec * 1000L
-                }
-            }
-        }
-        return wgFallback.latestHandshakeEpochMillis()
+    override fun latestHandshakeEpochMillis(): Long? =
+        if (usingGoEngine && currentStats()?.running == true) System.currentTimeMillis() else null
+
+    override fun tunnelInterfaceName(): String = activeTunName
+
+    private fun currentStats(): GoEngineStatsSnapshot? {
+        val stats = GoEngineStatsSnapshot.parse(helper.getStatsJson()) ?: return null
+        stats.tunName?.let { activeTunName = it }
+        return stats
     }
 
-    override fun tunnelInterfaceName(): String =
-        if (usingGoEngine) "shuriko0" else wgFallback.tunnelInterfaceName()
-
-    private fun parseWgTransferOutput(stdout: String): Pair<Long, Long>? {
-        var rx = 0L
-        var tx = 0L
-        var any = false
-        stdout.lineSequence().forEach { line ->
-            val parts = line.trim().split(Regex("\\s+"))
-            if (parts.size >= 3) {
-                val peerRx = parts[1].toLongOrNull()
-                val peerTx = parts[2].toLongOrNull()
-                if (peerRx != null && peerTx != null) {
-                    rx += peerRx
-                    tx += peerTx
-                    any = true
-                }
-            }
-        }
-        return if (any) rx to tx else null
+    private fun defaultTunName(os: TargetOs): String = when (os) {
+        TargetOs.WINDOWS -> "Shuriko"
+        TargetOs.MACOS -> "utun"
+        else -> "shuriko0"
     }
 }

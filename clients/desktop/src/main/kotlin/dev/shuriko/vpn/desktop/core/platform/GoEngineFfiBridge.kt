@@ -31,6 +31,7 @@ interface GoEngineFfi {
 data class GoEngineStatsSnapshot(
     val running: Boolean,
     val protocol: String?,
+    val tunName: String?,
     val rxBytes: Long,
     val txBytes: Long,
     val switches: Long,
@@ -43,6 +44,7 @@ data class GoEngineStatsSnapshot(
                 GoEngineStatsSnapshot(
                     running = obj["running"]?.jsonPrimitive?.booleanOrNull ?: false,
                     protocol = obj["protocol"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() },
+                    tunName = obj["tun_name"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() },
                     rxBytes = obj["rx_bytes"]?.jsonPrimitive?.longOrNull ?: 0L,
                     txBytes = obj["tx_bytes"]?.jsonPrimitive?.longOrNull ?: 0L,
                     switches = obj["switches"]?.jsonPrimitive?.longOrNull ?: 0L,

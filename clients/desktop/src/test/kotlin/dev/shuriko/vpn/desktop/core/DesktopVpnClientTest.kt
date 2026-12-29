@@ -7,7 +7,7 @@ import dev.shuriko.vpn.desktop.core.platform.WgCliDesktopTunnelDriver
 import dev.shuriko.vpn.desktop.core.tunnel.NoOpDesktopKillSwitchDriver
 import dev.shuriko.vpn.desktop.testutil.DesktopTestFixtures
 import dev.shuriko.vpn.desktop.testutil.FakeDesktopSystemBridge
-import dev.shuriko.vpn.desktop.testutil.FakeGoEngineFfi
+import dev.shuriko.vpn.desktop.testutil.FakeDesktopEngineHelper
 import dev.shuriko.vpn.desktop.testutil.RecordingDesktopTunnelDriver
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,8 +58,7 @@ class DesktopVpnClientTest {
         )
         assertTrue(fakeClient.killSwitchDriver is NoOpDesktopKillSwitchDriver)
 
-        val fakeWgDriver = RecordingDesktopTunnelDriver()
-        val goDriver = GoEngineTunnelDriver(ffi = FakeGoEngineFfi(), wgFallback = fakeWgDriver)
+        val goDriver = GoEngineTunnelDriver(FakeDesktopEngineHelper())
         val goClient = DesktopVpnClient(
             apiBase = "http://127.0.0.1:1",
             settingsStore = DesktopTestFixtures.createSettingsStore(),

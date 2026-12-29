@@ -346,12 +346,13 @@ async function buildLinuxAppImage(ctx: PlatformBuildContext): Promise<string> {
 
         cpSync(distributableAppDir, appLibTarget, { recursive: true, verbatimSymlinks: true });
 
-        const helperBin = join(CLIENTS_DIR, 'engine', 'build', 'linux', 'shuriko-helper');
-        if (existsSync(helperBin)) {
-            const helperTarget = join(appDir, 'usr', 'lib', 'shuriko-helper');
-            cpSync(helperBin, helperTarget);
-            chmodSync(helperTarget, 0o755);
+        const helperBin = join(CLIENTS_DIR, 'engine', 'build', 'app-resources', 'linux', 'shuriko-helper');
+        if (!existsSync(helperBin)) {
+            throw new Error(`Required Go engine helper is missing: ${helperBin}`);
         }
+        const helperTarget = join(appDir, 'usr', 'lib', 'shuriko-helper');
+        cpSync(helperBin, helperTarget);
+        chmodSync(helperTarget, 0o755);
 
         const jlinkBin = desktopJdk
             ? join(desktopJdk.home, 'bin', 'jlink')

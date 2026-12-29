@@ -27,6 +27,7 @@ import { windowsPackager } from './platforms/windows';
 import type { HostOs, PlatformPackager } from './types';
 import { formatBytes, writeSha256Sums } from './utils/checksums';
 import { runCommand } from './utils/command';
+import { ensureDesktopEngine } from './utils/engine';
 import { resolveGradleCommand } from './utils/gradle';
 import { resolveDesktopJdk } from './utils/jdk';
 
@@ -62,6 +63,9 @@ export async function runPackager(argv: string[] = process.argv.slice(2)): Promi
     if (options.dryRun) {
         console.log(`  Mode         : DRY RUN`);
     }
+
+    console.log(`\n==> Building required Go engine helper...`);
+    await ensureDesktopEngine(hostOs, options.dryRun);
 
     const prepared = await platform.prepare({
         formats: options.formats,

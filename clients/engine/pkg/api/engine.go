@@ -122,16 +122,32 @@ func (e *EngineController) Stop() error {
 	return err
 }
 
+// TunName returns the actual interface created by the active desktop runner.
+// It matters on macOS, where the system assigns names such as utun4.
+func (e *EngineController) TunName() string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if named, ok := e.active.(interface{ TunName() string }); ok {
+		return named.TunName()
+	}
+	return ""
+}
+
 // GetStatsJSON returns a JSON-encoded StatsSnapshot (safe to call concurrently).
 func (e *EngineController) GetStatsJSON() string {
 	e.mu.Lock()
 	runner := e.active
 	proto := e.activeProto
+	tunName := ""
+	if named, ok := runner.(interface{ TunName() string }); ok {
+		tunName = named.TunName()
+	}
 	e.mu.Unlock()
 
 	snap := StatsSnapshot{
 		Running:  runner != nil,
 		Protocol: proto,
+		TunName:  tunName,
 		Switches: e.switches.Load(),
 	}
 	if runner != nil {

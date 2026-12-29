@@ -60,6 +60,10 @@ compose.desktop {
         }
 
         nativeDistributions {
+            // Platform subdirectories are populated by scripts/package-desktop.
+            // The privileged Go helper is a required part of every installer.
+            appResourcesRootDir.set(rootProject.file("engine/build/app-resources"))
+
             targetFormats(
                 TargetFormat.Dmg,
                 TargetFormat.Msi,

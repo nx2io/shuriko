@@ -76,6 +76,7 @@ type Hysteria2Config struct {
 type StatsSnapshot struct {
 	Running  bool     `json:"running"`
 	Protocol Protocol `json:"protocol,omitempty"`
+	TunName  string   `json:"tun_name,omitempty"`
 	RxBytes  uint64   `json:"rx_bytes"`
 	TxBytes  uint64   `json:"tx_bytes"`
 	Switches uint64   `json:"switches"`

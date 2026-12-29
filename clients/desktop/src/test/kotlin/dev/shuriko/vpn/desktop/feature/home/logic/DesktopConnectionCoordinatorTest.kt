@@ -1,7 +1,6 @@
 package dev.shuriko.vpn.desktop.feature.home.logic
 
 import dev.shuriko.vpn.connect.TargetOs
-import dev.shuriko.vpn.connect.parseWireGuardConfig
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopFailureReason
@@ -17,6 +16,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -235,9 +239,14 @@ class DesktopConnectionCoordinatorTest {
                     assertTrue(settingsStore.lanBypass, "Default localNetworkOption should have lanBypass enabled")
                     coordinator.quickConnect()
                     DesktopTestFixtures.awaitCondition { uiState.value.connectionPhase == DesktopConnectionPhase.ACTIVE }
-                    val parsed = parseWireGuardConfig(requireNotNull(driver.lastConfigText))
-                    assertEquals(listOf("0.0.0.0/0"), parsed.primaryPeer.allowedIps)
-                    assertEquals(listOf("10.8.0.1"), parsed.interfaceSection.dnsServers)
+                    val parsed = Json.parseToJsonElement(requireNotNull(driver.lastConfigText)).jsonObject
+                    assertEquals("wireguard", parsed["protocol"]?.jsonPrimitive?.contentOrNull)
+                    val wireGuard = parsed["wireguard"]!!.jsonObject
+                    assertEquals(
+                        listOf("0.0.0.0/0"),
+                        wireGuard["allowed_ips"]!!.jsonArray.map { it.jsonPrimitive.contentOrNull },
+                    )
+                    assertEquals(listOf("10.8.0.1"), parsed["dns"]!!.jsonArray.map { it.jsonPrimitive.contentOrNull })
                 } finally {
                     scope.cancel()
                 }
@@ -249,8 +258,10 @@ class DesktopConnectionCoordinatorTest {
             try {
                 winCoordinator.quickConnect()
                 DesktopTestFixtures.awaitCondition { winUiState.value.connectionPhase == DesktopConnectionPhase.ACTIVE }
-                val parsed = parseWireGuardConfig(requireNotNull(winDriver.lastConfigText))
-                assertTrue(parsed.primaryPeer.allowedIps.contains("10.8.0.1/32"))
+                val parsed = Json.parseToJsonElement(requireNotNull(winDriver.lastConfigText)).jsonObject
+                val allowed = parsed["wireguard"]!!.jsonObject["allowed_ips"]!!.jsonArray
+                    .map { it.jsonPrimitive.contentOrNull }
+                assertTrue(allowed.contains("10.8.0.1/32"))
             } finally {
                 winScope.cancel()
             }

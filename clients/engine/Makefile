@@ -1,4 +1,4 @@
-.PHONY: all test test-vless-xray license-audit memcheck desktop-linux build-helper desktop-macos desktop-windows android-aar ios-xcframework clean
+.PHONY: all test test-vless-xray license-audit memcheck desktop-linux build-helper build-helper-macos build-helper-windows desktop-macos desktop-windows android-aar ios-xcframework clean
 
 BUILD_DIR ?= build
 LDFLAGS := -s -w
@@ -25,16 +25,26 @@ desktop-linux: build-helper
 		-o $(BUILD_DIR)/linux/libshuriko_engine.so ./cmd/cshared
 
 build-helper:
-	mkdir -p $(BUILD_DIR)/linux
+	mkdir -p $(BUILD_DIR)/app-resources/linux
 	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" \
-		-o $(BUILD_DIR)/linux/shuriko-helper ./cmd/shuriko-helper
+		-o $(BUILD_DIR)/app-resources/linux/shuriko-helper ./cmd/shuriko-helper
 
-desktop-macos:
+build-helper-macos:
+	mkdir -p $(BUILD_DIR)/app-resources/macos
+	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" \
+		-o $(BUILD_DIR)/app-resources/macos/shuriko-helper ./cmd/shuriko-helper
+
+build-helper-windows:
+	mkdir -p $(BUILD_DIR)/app-resources/windows
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" \
+		-o $(BUILD_DIR)/app-resources/windows/shuriko-helper.exe ./cmd/shuriko-helper
+
+desktop-macos: build-helper-macos
 	mkdir -p $(BUILD_DIR)/macos
 	CGO_ENABLED=1 go build -buildmode=c-shared -trimpath -ldflags="$(LDFLAGS)" \
 		-o $(BUILD_DIR)/macos/libshuriko_engine.dylib ./cmd/cshared
 
-desktop-windows:
+desktop-windows: build-helper-windows
 	mkdir -p $(BUILD_DIR)/windows
 	CGO_ENABLED=1 GOOS=windows GOARCH=amd64 go build -buildmode=c-shared -trimpath -ldflags="$(LDFLAGS)" \
 		-o $(BUILD_DIR)/windows/shuriko_engine.dll ./cmd/cshared

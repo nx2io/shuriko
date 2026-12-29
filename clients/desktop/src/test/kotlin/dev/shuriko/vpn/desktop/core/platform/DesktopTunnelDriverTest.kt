@@ -2,7 +2,7 @@ package dev.shuriko.vpn.desktop.core.platform
 
 import dev.shuriko.vpn.connect.DesktopWgCliDriver
 import dev.shuriko.vpn.connect.TargetOs
-import dev.shuriko.vpn.desktop.testutil.FakeGoEngineFfi
+import dev.shuriko.vpn.desktop.testutil.FakeDesktopEngineHelper
 import dev.shuriko.vpn.desktop.testutil.RecordingDesktopTunnelDriver
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,36 +32,36 @@ class DesktopTunnelDriverTest {
     }
 
     @Test
-    fun goEngineTunnelDriverRoutesJsonToGoFfiAndIniToWgFallback() {
-        val ffi = FakeGoEngineFfi(loaded = true)
-        val wgFallback = RecordingDesktopTunnelDriver(hostOs = TargetOs.LINUX)
-        val driver = GoEngineTunnelDriver(ffi = ffi, wgFallback = wgFallback)
+    fun goEngineTunnelDriverUsesHelperForEveryProtocolWithoutCliFallback() {
+        val helper = FakeDesktopEngineHelper()
+        val driver = GoEngineTunnelDriver(helper)
 
         assertTrue(driver.isGoEngineAvailable())
         assertTrue(driver.isWireGuardInstalled())
-
-        // JSON config goes to GoEngine FFI
-        assertTrue(driver.start("""{"protocol":"vless","tun_fd":-1}"""))
+        assertTrue(driver.start("""{"protocol":"wireguard","tun_fd":-1}"""))
         assertEquals(true, driver.isTunnelActive())
         assertEquals(100L to 50L, driver.trafficTotals())
         assertEquals("shuriko0", driver.tunnelInterfaceName())
-        assertTrue(ffi.calls.any { it.startsWith("start:") })
+        assertTrue(helper.calls.any { it.startsWith("""start:{"protocol":"wireguard"""") })
 
-        // Reconfigure JSON while usingGoEngine calls switchProtocol
         assertTrue(driver.reconfigure("""{"protocol":"hysteria2","tun_fd":-1}"""))
-        assertTrue(ffi.calls.any { it.startsWith("switch:") })
-
-        // Switching to INI config stops GoEngine and starts wgFallback
-        assertTrue(driver.start("[Interface]\nPrivateKey = k\n"))
-        assertTrue(ffi.calls.contains("stop"))
-        assertTrue(wgFallback.active)
-        assertEquals(2048L to 1024L, driver.trafficTotals())
-
-        // Unloaded GoEngine returns false for JSON configs, still allows WG fallback
-        ffi.loaded = false
-        assertFalse(driver.start("""{"protocol":"vless"}"""))
-        assertFalse(driver.reconfigure("""{"protocol":"vless"}"""))
+        assertTrue(helper.calls.any { it.startsWith("switch:") })
+        assertFalse(driver.start("[Interface]\nPrivateKey = k\n"))
+        assertTrue(driver.lastError()?.contains("JSON") == true)
         assertTrue(driver.stop())
         assertNull(driver.latestHandshakeEpochMillis())
+
+        helper.available = false
+        assertFalse(driver.isWireGuardInstalled())
+    }
+
+    @Test
+    fun goEngineTunnelDriverUsesRealMacInterfaceFromStats() {
+        val helper = FakeDesktopEngineHelper(hostOs = TargetOs.MACOS).apply {
+            nextStatsJson = """{"running":true,"protocol":"vless","tun_name":"utun7","rx_bytes":1,"tx_bytes":2,"switches":0}"""
+        }
+        val driver = GoEngineTunnelDriver(helper)
+        assertTrue(driver.start("""{"protocol":"vless"}"""))
+        assertEquals("utun7", driver.tunnelInterfaceName())
     }
 }

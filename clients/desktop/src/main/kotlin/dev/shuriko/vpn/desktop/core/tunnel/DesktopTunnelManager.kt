@@ -9,7 +9,6 @@ import dev.shuriko.vpn.connect.KillSwitchPolicy
 import dev.shuriko.vpn.connect.KillSwitchProtocol
 import dev.shuriko.vpn.connect.OsDesktopKillSwitchDriver
 import dev.shuriko.vpn.connect.WgKeyPair
-import dev.shuriko.vpn.connect.buildMultiplatformWireGuardConfig
 import dev.shuriko.vpn.connect.connectStep
 import dev.shuriko.vpn.connect.resolveAllowedIps
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectResult
@@ -311,6 +310,15 @@ class DesktopTunnelManager(
             val started = tunnelDriver.start(configText)
             tunnelStarted = started
             if (started) {
+                // macOS assigns the real utun name during engine startup. Refresh the
+                // interface-scoped kill-switch rule now that the helper reports it.
+                if (killSwitchEnabled) {
+                    applyActiveTunnelKillSwitch(
+                        exitEndpointStr = session.endpoint,
+                        vpnProtocol = assignment.protocol,
+                        lanBypass = lanBypassEnabled,
+                    )
+                }
                 lastNegotiated = session
                 activeProtocol = assignment.protocol
                 networkProtocolCache.recordSuccess("desktop-default", assignment.protocol, nowMs = nowMs)
@@ -509,16 +517,18 @@ class DesktopTunnelManager(
             } else {
                 rawAllowedIps.filterNot { it.contains(':') }.ifEmpty { listOf("0.0.0.0/0") }
             }
-            return buildMultiplatformWireGuardConfig(
-                privateKey = requireNotNull(session.privateKey),
-                address = assignment.address,
+            val engineAssignment = assignment.copy(
                 dns = effectiveDns,
-                peerPublicKey = assignment.serverPublicKey,
-                endpoint = assignment.endpoint,
                 allowedIps = allowedIps,
-                persistentKeepalive = assignment.persistentKeepalive,
-                targetOs = tunnelDriver.hostOs,
+            )
+            return ProtocolConfigBuilder.buildEngineStartConfigJson(
+                assignment = engineAssignment,
+                tunFd = -1,
+                tunName = tunnelDriver.tunnelInterfaceName(),
+                wgPrivateKey = requireNotNull(session.privateKey),
+                dnsServers = effectiveDns.split(",").map { it.trim() }.filter { it.isNotEmpty() },
                 mtu = 1280,
+                mobileMemoryMode = false,
             )
         }
         val dnsList = dnsOverride

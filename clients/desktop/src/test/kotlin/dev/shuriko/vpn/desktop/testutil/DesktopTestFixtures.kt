@@ -13,6 +13,7 @@ import dev.shuriko.vpn.desktop.core.DesktopVpnClient
 import dev.shuriko.vpn.desktop.core.network.DesktopGoogleOAuthPurpose
 import dev.shuriko.vpn.desktop.core.network.DesktopOAuthLoopbackListener
 import dev.shuriko.vpn.desktop.core.network.JvmDesktopOAuthLoopbackListener
+import dev.shuriko.vpn.desktop.core.platform.DesktopEngineHelper
 import dev.shuriko.vpn.desktop.core.platform.DesktopNetworkProbe
 import dev.shuriko.vpn.desktop.core.platform.DesktopPreferencesStore
 import dev.shuriko.vpn.desktop.core.platform.DesktopSystemBridge
@@ -207,6 +208,37 @@ class FakeGoEngineFfi(
         calls += "stats"
         return nextStatsJson
     }
+}
+
+class FakeDesktopEngineHelper(
+    override val hostOs: TargetOs = TargetOs.LINUX,
+    var available: Boolean = true,
+) : DesktopEngineHelper {
+    val calls = CopyOnWriteArrayList<String>()
+    var startError: String? = null
+    var switchError: String? = null
+    var stopError: String? = null
+    var nextStatsJson: String? = """{"running":true,"protocol":"wireguard","tun_name":"shuriko0","rx_bytes":100,"tx_bytes":50,"switches":0}"""
+
+    override fun isAvailable(): Boolean = available
+    override fun startEngine(configJson: String): String? {
+        calls += "start:$configJson"
+        return startError
+    }
+    override fun switchEngine(configJson: String): String? {
+        calls += "switch:$configJson"
+        return switchError
+    }
+    override fun stopEngine(): String? {
+        calls += "stop"
+        return stopError
+    }
+    override fun getStatsJson(): String? {
+        calls += "stats"
+        return nextStatsJson
+    }
+    override fun applyNftables(rules: String): Boolean? = true
+    override fun shutdown() { calls += "shutdown" }
 }
 
 class LocalFakeControlServer : AutoCloseable {
