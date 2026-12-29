@@ -167,11 +167,12 @@ func configurePlatformTunRoutes(tunName string, cfg *api.StartConfig, serverIP s
 	}
 	localIP, prefix := windowsLocalAddress(cfg.LocalAddress)
 	mask := net.IP(net.CIDRMask(prefix, 32)).String()
+	// Without dadtransmits=0 Windows probes for address conflicts first and rejects traffic for seconds.
+	if _, err := runCmd("", "netsh", "interface", "ipv4", "set", "interface", tunName, "mtu="+strconv.Itoa(cfg.MTU), "dadtransmits=0", "store=active"); err != nil {
+		return nil, fmt.Errorf("configure Windows TUN adapter: %w", err)
+	}
 	if _, err := runCmd("", "netsh", "interface", "ipv4", "set", "address", "name="+tunName, "source=static", "address="+localIP, "mask="+mask, "gateway=none"); err != nil {
 		return nil, fmt.Errorf("assign Windows TUN address: %w", err)
-	}
-	if _, err := runCmd("", "netsh", "interface", "ipv4", "set", "interface", tunName, "mtu="+strconv.Itoa(cfg.MTU), "store=active"); err != nil {
-		return nil, fmt.Errorf("set Windows TUN MTU: %w", err)
 	}
 	if isLocalIP(serverIP) {
 		serverIP = "" // a server on this machine is reached directly; a gateway route would break it
