@@ -42,6 +42,12 @@ Test every protocol individually and through Automatic mode:
 
 For a failure, record the OS, app version, selected protocol, whether Local Network and kill switch were enabled, and the error shown by the app. Do not attach engine JSON or session secrets.
 
+## Live tunnel test
+
+`scripts/live-tunnel.sh` starts throwaway WireGuard, VLESS + REALITY and Hysteria 2 servers (`clients/engine/cmd/live-server`), then connects to each with the built helper and checks HTTP, HTTPS, DNS, uploads, downloads, reconnect and disconnect. It changes the machine's routes and DNS while it runs, so use it on CI or a spare machine. CI runs it on Linux, Windows and macOS after packaging. The Android emulator job in `Verify Desktop Build` runs the same servers against `LiveTunnelTest`.
+
+These tests do not cover production nodes, the kill switch or IPv6.
+
 ## Native checks
 
 `Verify Desktop Build` runs the helper tests on the native GitHub runner for each OS before packaging. It uploads build artifacts but does not publish a release. `Release Desktop Installers` uses the same required helper build when a real release is later approved.

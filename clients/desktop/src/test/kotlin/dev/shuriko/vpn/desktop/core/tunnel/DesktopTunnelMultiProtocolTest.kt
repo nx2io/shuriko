@@ -156,7 +156,6 @@ class DesktopTunnelMultiProtocolTest {
             srv.start()
 
             val settings = DesktopTestFixtures.createSettingsStore(seedValidCachedToken = true).apply {
-                // Test with Hysteria2 since VLESS is disabled on desktop
                 vpnProtocol = DesktopVpnProtocolOption.HYSTERIA2
             }
             val http = DesktopHttpClient(srv.baseUrl, settings)

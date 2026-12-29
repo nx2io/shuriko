@@ -137,7 +137,7 @@ class DesktopHelperClient(
             return try {
                 exchangeLocked(method, params)
             } catch (t: Throwable) {
-                lastError = if (process?.isAlive == false) {
+                lastError = if (helperExited()) {
                     helperClosedMessage()
                 } else {
                     t.message ?: "Go engine helper connection failed"
@@ -190,7 +190,7 @@ class DesktopHelperClient(
             lastError = null
             true
         } catch (t: Throwable) {
-            lastError = if (process?.isAlive == false) {
+            lastError = if (helperExited()) {
                 helperClosedMessage()
             } else {
                 t.message ?: "helper ping failed"
@@ -235,6 +235,10 @@ class DesktopHelperClient(
         }
     }
 
+    /** A broken pipe can surface just before the process is reported as exited. */
+    private fun helperExited(): Boolean =
+        runCatching { process?.waitFor(500, TimeUnit.MILLISECONDS) }.getOrNull() == true
+
     private fun helperClosedMessage(): String {
         runCatching { process?.waitFor(200, TimeUnit.MILLISECONDS) }
         runCatching { stderrThread?.join(200) }
@@ -247,7 +251,7 @@ class DesktopHelperClient(
     }
 
     private fun connectMacWithInstall(binary: File): Boolean {
-        if (connectMacSocket()) return true
+        if (connectMacSocket() && installedHelperIsCurrentLocked(binary)) return true
         val uid = commandOutput("id", "-u")?.trim()?.toIntOrNull()
         val gid = commandOutput("id", "-g")?.trim()?.toIntOrNull()
         if (uid == null || gid == null) return false
@@ -273,6 +277,14 @@ class DesktopHelperClient(
         return false
     }
 
+    /** An app update must replace the service that an earlier version installed. */
+    private fun installedHelperIsCurrentLocked(binary: File): Boolean {
+        val ping = runCatching { exchangeLocked("ping", buildJsonObject {}).result }.getOrNull()
+        if (helperMatchesBundle(ping, binary)) return true
+        cleanupTransportLocked()
+        return false
+    }
+
     private fun connectMacSocket(): Boolean {
         val uid = commandOutput("id", "-u")?.trim() ?: return false
         return runCatching {
@@ -289,7 +301,7 @@ class DesktopHelperClient(
             lastError = "Could not determine the Windows user"
             return false
         }
-        if (connectWindowsPipe(sid)) return true
+        if (connectWindowsPipe(sid) && installedHelperIsCurrentLocked(binary)) return true
         val path = binary.absolutePath.psQuote()
         val script = "\$p = Start-Process -FilePath '$path' -Verb RunAs -Wait -PassThru " +
             "-ArgumentList '--install','--user-sid','$sid'; exit \$p.ExitCode"
@@ -359,6 +371,12 @@ class DesktopHelperClient(
     private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
     private fun appleScriptEscape(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"")
     private fun String.psQuote(): String = replace("'", "''")
+}
+
+internal fun helperMatchesBundle(ping: JsonElement?, bundled: File): Boolean {
+    val running = (ping as? JsonObject)?.get("sha256")?.jsonPrimitive?.contentOrNull ?: return false
+    val expected = MessageDigest.getInstance("SHA-256").digest(bundled.readBytes()).joinToString("") { "%02x".format(it) }
+    return running == expected
 }
 
 /** Make a private runnable copy when pkexec or the OS cannot run the bundled resource directly. */

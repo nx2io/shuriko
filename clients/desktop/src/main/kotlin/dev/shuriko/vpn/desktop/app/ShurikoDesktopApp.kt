@@ -22,13 +22,14 @@ import dev.shuriko.vpn.desktop.feature.home.ui.DesktopMapHomeContent
 import dev.shuriko.vpn.desktop.feature.onboarding.ui.DesktopOnboardingScreen
 import dev.shuriko.vpn.desktop.feature.pro.ui.DesktopProScreen
 import dev.shuriko.vpn.desktop.feature.servers.ui.DesktopLocationsPanel
-import dev.shuriko.vpn.desktop.feature.settings.ui.DesktopSettingsScreen
+import dev.shuriko.vpn.desktop.feature.settings.ui.DesktopSettingsDrawer
 
 /**
  * Root Compose UI shell for Shuriko VPN Desktop.
  * - Compact window (< 840dp wide): Android-like single-pane flow with slide-up Server Overlay Sheet.
  * - Expanded window (>= 840dp wide): Responsive split-pane layout on Home showing the map on the left
  *   and the live Exit Locations directory on the right.
+ * Settings open as a drawer over Home in both layouts.
  */
 @Composable
 fun ShurikoDesktopApp(
@@ -97,7 +98,7 @@ fun ShurikoDesktopApp(
                     )
                 }
 
-                DesktopScreen.HOME -> {
+                DesktopScreen.HOME, DesktopScreen.SETTINGS -> {
                     if (isExpanded) {
                         Row(modifier = Modifier.fillMaxSize()) {
                             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
@@ -151,39 +152,6 @@ fun ShurikoDesktopApp(
                     }
                 }
 
-                DesktopScreen.SETTINGS -> {
-                    DesktopSettingsScreen(
-                        uiState = uiState,
-                        onBack = { controller.navigateTo(DesktopScreen.HOME) },
-                        onSelectThemeMode = controller::setThemeMode,
-                        onSelectAppLanguage = controller::setAppLanguage,
-                        onToggleKillSwitch = controller::setKillSwitch,
-                        onSelectProtocol = controller::setVpnProtocol,
-                        onSelectLocalNetwork = controller::setLocalNetworkOption,
-                        onSelectDnsServer = controller::setDnsServerOption,
-                        onToggleDiagnostics = controller::setDiagnosticsEnabled,
-                        onOpenPro = { controller.navigateTo(DesktopScreen.PRO) },
-                        onPromptUpgradeGuest = controller::promptUpgradeGuest,
-                        onResetDefaults = controller::resetSettingsToDefaults,
-                        onLogout = controller::logout,
-                        onDeleteAccount = controller::deleteAccount,
-                        onDeleteAccountWithGoogle = controller::deleteAccountWithGoogle,
-                        onCopyGoogleAuthLink = controller::copyGoogleAuthLink,
-                        onCancelGoogleAuth = controller::cancelGoogleBrowserFlow,
-                        onClearDeleteError = controller::clearDeleteAccountError,
-                        onOpenPrivacyPolicy = { controller.openUrl(controller.client.privacyPolicyUrl) },
-                        onOpenTermsOfUse = { controller.openUrl(controller.client.termsOfUseUrl) },
-                        onOpenDataSafety = { controller.openUrl(controller.client.dataSafetyUrl) },
-                        onOpenDeletionPortal = { controller.openUrl(controller.client.deletionPortalUrl) },
-                        onOpenGitHub = { controller.openUrl(controller.client.githubUrl) },
-                        onOpenX = { controller.openUrl(controller.client.xUrl) },
-                        onOpenSupportEmail = { controller.openUrl(controller.client.supportEmailUrl) },
-                        onOpenPrivacyEmail = { controller.openUrl(controller.client.privacyEmailUrl) },
-                        onOpenBugsEmail = { controller.openUrl(controller.client.bugsEmailUrl) },
-                        onOpenFeedbackEmail = { controller.openUrl(controller.client.feedbackEmailUrl) },
-                    )
-                }
-
                 DesktopScreen.PRO -> {
                     DesktopProScreen(
                         uiState = uiState,
@@ -201,6 +169,38 @@ fun ShurikoDesktopApp(
                     )
                 }
             }
+
+            DesktopSettingsDrawer(
+                visible = uiState.screen == DesktopScreen.SETTINGS,
+                uiState = uiState,
+                onBack = { controller.navigateTo(DesktopScreen.HOME) },
+                onSelectThemeMode = controller::setThemeMode,
+                onSelectAppLanguage = controller::setAppLanguage,
+                onToggleKillSwitch = controller::setKillSwitch,
+                onSelectProtocol = controller::setVpnProtocol,
+                onSelectLocalNetwork = controller::setLocalNetworkOption,
+                onSelectDnsServer = controller::setDnsServerOption,
+                onToggleDiagnostics = controller::setDiagnosticsEnabled,
+                onOpenPro = { controller.navigateTo(DesktopScreen.PRO) },
+                onPromptUpgradeGuest = controller::promptUpgradeGuest,
+                onResetDefaults = controller::resetSettingsToDefaults,
+                onLogout = controller::logout,
+                onDeleteAccount = controller::deleteAccount,
+                onDeleteAccountWithGoogle = controller::deleteAccountWithGoogle,
+                onCopyGoogleAuthLink = controller::copyGoogleAuthLink,
+                onCancelGoogleAuth = controller::cancelGoogleBrowserFlow,
+                onClearDeleteError = controller::clearDeleteAccountError,
+                onOpenPrivacyPolicy = { controller.openUrl(controller.client.privacyPolicyUrl) },
+                onOpenTermsOfUse = { controller.openUrl(controller.client.termsOfUseUrl) },
+                onOpenDataSafety = { controller.openUrl(controller.client.dataSafetyUrl) },
+                onOpenDeletionPortal = { controller.openUrl(controller.client.deletionPortalUrl) },
+                onOpenGitHub = { controller.openUrl(controller.client.githubUrl) },
+                onOpenX = { controller.openUrl(controller.client.xUrl) },
+                onOpenSupportEmail = { controller.openUrl(controller.client.supportEmailUrl) },
+                onOpenPrivacyEmail = { controller.openUrl(controller.client.privacyEmailUrl) },
+                onOpenBugsEmail = { controller.openUrl(controller.client.bugsEmailUrl) },
+                onOpenFeedbackEmail = { controller.openUrl(controller.client.feedbackEmailUrl) },
+            )
 
             DesktopModalsHost(
                 isExpanded = isExpanded,

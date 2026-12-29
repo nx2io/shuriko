@@ -142,6 +142,10 @@ jobs:
             --no-checksums \
             $EXTRA_ARGS
 
+      - name: Test live tunnels with the packaged helper
+        shell: bash
+        run: bash scripts/live-tunnel.sh
+
       - name: Stamp macOS disk image architecture
         if: runner.os == 'macOS'
         shell: bash

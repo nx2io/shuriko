@@ -68,18 +68,13 @@ func TestDesktopTunDeviceReadWriteClose(t *testing.T) {
 		readData: []byte("ip-packet-payload"),
 		events:   make(chan wgtun.Event, 1),
 	}
-	d := &desktopTunDevice{
-		dev:      fake,
-		mtu:      1280,
-		readBuf:  make([]byte, wgTunOffset+8), // intentionally small to exercise resize
-		writeBuf: make([]byte, wgTunOffset+8), // intentionally small to exercise resize
-	}
+	d := newDesktopTunDevice(fake, 1280)
+	d.writeBuf = make([]byte, wgTunOffset+8) // intentionally small to exercise resize
 
 	if d.MTU() != 1280 {
 		t.Fatalf("MTU = %d, want 1280", d.MTU())
 	}
 
-	// Read larger than initial readBuf triggers resize cleanly.
 	buf := make([]byte, 64)
 	n, err := d.ReadPacket(buf)
 	if err != nil || string(buf[:n]) != "ip-packet-payload" {
@@ -135,6 +130,47 @@ func TestDesktopTunDeviceReadWriteClose(t *testing.T) {
 	}
 	if fake.closes.Load() != 1 {
 		t.Fatalf("expected underlying dev.Close once, got %d", fake.closes.Load())
+	}
+}
+
+type batchWGTunDevice struct {
+	fakeWGTunDevice
+	batches [][]string
+	err     error
+}
+
+func (f *batchWGTunDevice) BatchSize() int { return 4 }
+
+func (f *batchWGTunDevice) Read(bufs [][]byte, sizes []int, offset int) (int, error) {
+	if len(f.batches) == 0 {
+		return 0, os.ErrClosed
+	}
+	batch := f.batches[0]
+	f.batches = f.batches[1:]
+	if len(batch) > len(bufs) {
+		return 0, wgtun.ErrTooManySegments
+	}
+	for i, p := range batch {
+		sizes[i] = copy(bufs[i][offset:], p)
+	}
+	return len(batch), f.err
+}
+
+func TestDesktopTunDeviceDeliversEverySegmentOfABatch(t *testing.T) {
+	dev := &batchWGTunDevice{
+		batches: [][]string{{"a", "bb", "ccc"}, {"d"}},
+		err:     wgtun.ErrTooManySegments, // must not end the read loop
+	}
+	d := newDesktopTunDevice(dev, 1280)
+	buf := make([]byte, 64)
+	for _, want := range []string{"a", "bb", "ccc", "d"} {
+		n, err := d.ReadPacket(buf)
+		if err != nil || string(buf[:n]) != want {
+			t.Fatalf("got %q, %v; want %q", buf[:n], err, want)
+		}
+	}
+	if _, err := d.ReadPacket(buf); !errors.Is(err, os.ErrClosed) {
+		t.Fatalf("expected closed error, got %v", err)
 	}
 }
 

@@ -29,31 +29,26 @@ enum class DesktopVpnProtocolOption(
     val storageKey: String,
     val labelKey: String,
     val descKey: String,
-    val enabled: Boolean,
 ) {
     AUTOMATIC(
         storageKey = "automatic",
         labelKey = "protocol_auto_label",
         descKey = "protocol_auto_desc",
-        enabled = true,
     ),
     WIREGUARD(
         storageKey = "wireguard",
         labelKey = "protocol_wg_label",
         descKey = "protocol_wg_desc",
-        enabled = true,
     ),
     VLESS(
         storageKey = "vless",
         labelKey = "protocol_vless_label",
         descKey = "protocol_vless_desc",
-        enabled = false, // Disabled on desktop - unstable netstack timing issues
     ),
     HYSTERIA2(
         storageKey = "hysteria2",
         labelKey = "protocol_hy2_label",
         descKey = "protocol_hy2_desc",
-        enabled = false, // Disabled on desktop - marked unstable
     );
 
     fun toProtocolPreference(): ProtocolPreference = when (this) {
@@ -66,10 +61,6 @@ enum class DesktopVpnProtocolOption(
     companion object {
         fun fromKey(key: String?): DesktopVpnProtocolOption =
             entries.firstOrNull { it.storageKey == key } ?: AUTOMATIC
-            
-        /** Returns only protocols that should be shown in the UI */
-        fun enabledEntries(): List<DesktopVpnProtocolOption> =
-            entries.filter { it.enabled }
     }
 }
 

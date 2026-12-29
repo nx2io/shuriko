@@ -216,6 +216,7 @@ android {
         applicationId = "dev.shuriko.vpn"
         minSdk = 26
         targetSdk = 36
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = resolvedVersionCode
         versionName = resolvedVersionName
         buildConfigField("String", "LEGAL_BASE_URL", legalBase("https://shuriko.cc"))
@@ -338,6 +339,8 @@ dependencies {
     }
     testImplementation(kotlin("test"))
     testImplementation(kotlin("test-junit5"))
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
 
 tasks.matching { it.name == "assembleDebug" || it.name == "assembleDevDebug" }.configureEach {

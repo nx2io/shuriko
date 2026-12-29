@@ -3,6 +3,8 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -115,7 +117,7 @@ func (s *helperServer) serve(input io.Reader, output io.Writer) {
 func (s *helperServer) handle(req rpcRequest) (any, bool, error) {
 	switch req.Method {
 	case "ping":
-		return map[string]any{"euid": os.Geteuid()}, false, nil
+		return map[string]any{"euid": os.Geteuid(), "sha256": executableSHA256()}, false, nil
 	case "start":
 		var p engineStartParams
 		if err := json.Unmarshal(req.Params, &p); err != nil {
@@ -145,6 +147,20 @@ func (s *helperServer) handle(req rpcRequest) (any, bool, error) {
 		return nil, false, fmt.Errorf("unknown method %q", req.Method)
 	}
 }
+
+// executableSHA256 lets the app notice that an installed service predates the bundled helper.
+var executableSHA256 = sync.OnceValue(func() string {
+	path, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+})
 
 func (s *helperServer) startEngine(configJSON string) error {
 	s.mu.Lock()

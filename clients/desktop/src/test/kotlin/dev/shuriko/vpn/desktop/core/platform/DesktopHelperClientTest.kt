@@ -61,4 +61,15 @@ class DesktopHelperClientTest {
             client.shutdown()
         }
     }
+
+    @Test
+    fun installedHelperFromAnotherVersionIsReplaced() {
+        val bundled = java.io.File.createTempFile("helper", ".bin").apply { writeText("abc"); deleteOnExit() }
+        fun ping(json: String) = kotlinx.serialization.json.Json.parseToJsonElement(json)
+        val current = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        kotlin.test.assertTrue(helperMatchesBundle(ping("""{"euid":0,"sha256":"$current"}"""), bundled))
+        kotlin.test.assertFalse(helperMatchesBundle(ping("""{"euid":0,"sha256":"00"}"""), bundled))
+        kotlin.test.assertFalse(helperMatchesBundle(ping("""{"euid":0}"""), bundled))
+        kotlin.test.assertFalse(helperMatchesBundle(null, bundled))
+    }
 }

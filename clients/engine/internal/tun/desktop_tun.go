@@ -16,7 +16,10 @@ type desktopTunDevice struct {
 	closeOnce sync.Once
 	readMu    sync.Mutex
 	writeMu   sync.Mutex
-	readBuf   []byte
+	readBufs  [][]byte
+	readSizes []int
+	readNext  int
+	readCount int
 	writeBuf  []byte
 }
 
@@ -37,32 +40,45 @@ func openDesktopTUN(name string, mtu int) (PacketDevice, error) {
 	if err != nil || actualMTU <= 0 {
 		actualMTU = mtu
 	}
-	return &desktopTunDevice{
-		dev:      dev,
-		mtu:      actualMTU,
-		readBuf:  make([]byte, wgTunOffset+actualMTU+128),
-		writeBuf: make([]byte, wgTunOffset+actualMTU+128),
-	}, nil
+	return newDesktopTunDevice(dev, actualMTU), nil
 }
 
+func newDesktopTunDevice(dev wgtun.Device, mtu int) *desktopTunDevice {
+	batch := max(dev.BatchSize(), 1)
+	d := &desktopTunDevice{
+		dev:       dev,
+		mtu:       mtu,
+		readBufs:  make([][]byte, batch),
+		readSizes: make([]int, batch),
+		writeBuf:  make([]byte, wgTunOffset+mtu+128),
+	}
+	for i := range d.readBufs {
+		d.readBufs[i] = make([]byte, wgTunOffset+mtu+128)
+	}
+	return d
+}
+
+// ReadPacket returns one packet at a time. A single Linux read can yield many packets
+// because the kernel hands over large TCP sends as one segment to split.
 func (d *desktopTunDevice) ReadPacket(buf []byte) (int, error) {
 	d.readMu.Lock()
 	defer d.readMu.Unlock()
 
-	if len(d.readBuf) < wgTunOffset+len(buf) {
-		d.readBuf = make([]byte, wgTunOffset+len(buf))
+	if d.readNext >= d.readCount {
+		d.readNext, d.readCount = 0, 0
+		n, err := d.dev.Read(d.readBufs, d.readSizes, wgTunOffset)
+		// Packets that did not fit are dropped and retransmitted; the device stays usable.
+		if err != nil && !errors.Is(err, wgtun.ErrTooManySegments) {
+			return 0, err
+		}
+		if n <= 0 {
+			return 0, nil
+		}
+		d.readCount = n
 	}
-	bufs := [][]byte{d.readBuf[:wgTunOffset+len(buf)]}
-	sizes := []int{0}
-	n, err := d.dev.Read(bufs, sizes, wgTunOffset)
-	if err != nil {
-		return 0, err
-	}
-	if n == 0 || sizes[0] <= 0 {
-		return 0, nil
-	}
-	copied := copy(buf, d.readBuf[wgTunOffset:wgTunOffset+sizes[0]])
-	return copied, nil
+	i := d.readNext
+	d.readNext++
+	return copy(buf, d.readBufs[i][wgTunOffset:wgTunOffset+d.readSizes[i]]), nil
 }
 
 func (d *desktopTunDevice) WritePacket(pkt []byte) (int, error) {
