@@ -95,6 +95,9 @@ func testServerBypass(t *testing.T, helper io.ReadWriter, config map[string]any)
 	if !reachable(other) {
 		t.Error("the network is not restored after stop")
 	}
+	if _, err := net.LookupHost("example.com"); err != nil {
+		t.Errorf("DNS is not restored after stop: %v", err)
+	}
 }
 
 func liveCaller(t *testing.T, helper io.ReadWriter) func(string, any) json.RawMessage {

@@ -64,6 +64,7 @@ func (h *windowsServiceHandler) Execute(_ []string, requests <-chan svc.ChangeRe
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
+		removeWindowsDNSRule() // the rule survives a crash or power loss and would break DNS
 		for {
 			conn, err := ln.Accept()
 			if err != nil {
@@ -202,7 +203,35 @@ func configurePlatformTunRoutes(tunName string, cfg *api.StartConfig, serverIP s
 			return nil, err
 		}
 	}
+	if err := forceWindowsDNS(dns); err != nil {
+		teardownPlatformRoutes(state)
+		return nil, err
+	}
 	return state, nil
+}
+
+const windowsDNSRuleComment = "ShurikoVPN"
+
+// forceWindowsDNS sends every lookup to the tunnel's DNS servers. Without this rule Windows also
+// asks the DNS servers of the other adapters, which leaks names outside the tunnel.
+func forceWindowsDNS(servers []string) error {
+	removeWindowsDNSRule()
+	quoted := make([]string, len(servers))
+	for i, server := range servers {
+		quoted[i] = "'" + server + "'"
+	}
+	script := "$ErrorActionPreference='Stop'; Add-DnsClientNrptRule -Namespace '.' -NameServers " +
+		strings.Join(quoted, ",") + " -Comment '" + windowsDNSRuleComment + "'; Clear-DnsClientCache"
+	if _, err := runCmd("", "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script); err != nil {
+		return fmt.Errorf("force Windows DNS through the tunnel: %w", err)
+	}
+	return nil
+}
+
+func removeWindowsDNSRule() {
+	script := "Get-DnsClientNrptRule | Where-Object { $_.Comment -eq '" + windowsDNSRuleComment +
+		"' } | Remove-DnsClientNrptRule -Force; Clear-DnsClientCache"
+	_, _ = runCmd("", "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script)
 }
 
 func windowsLocalAddress(configured string) (string, int) {
@@ -277,6 +306,7 @@ func teardownPlatformRoutes(state *netRouteState) {
 	if !ok {
 		return
 	}
+	removeWindowsDNSRule()
 	deleteWindowsRoute("0.0.0.0/1", routeState.tunnelIfIndex, "")
 	deleteWindowsRoute("128.0.0.0/1", routeState.tunnelIfIndex, "")
 	if state.serverIP != "" {
