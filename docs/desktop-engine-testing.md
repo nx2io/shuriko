@@ -4,7 +4,7 @@ The desktop app routes WireGuard, Hysteria 2 and VLESS + REALITY through the sam
 
 ## Build locally
 
-Use `develop`. Do not create a tag for a test build.
+Use `develop` for local builds. For a native CI test build, the maintainer may approve an `exp-*` tag and a `Verify Desktop Build` run against that tag. Experimental tags do not publish a release. Never push a `v*` tag without separate maintainer approval: it starts a public release.
 
 ```bash
 bun install --frozen-lockfile
