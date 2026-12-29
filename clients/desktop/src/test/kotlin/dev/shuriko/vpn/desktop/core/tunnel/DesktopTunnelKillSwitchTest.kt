@@ -212,6 +212,36 @@ class DesktopTunnelKillSwitchTest {
     }
 
     @Test
+    fun hostnameEndpointIsResolvedBeforeKillSwitchBlocksDns() {
+        LocalFakeControlServer().use { srv ->
+            srv.handle("/v1/session") {
+                200 to """{"address":"10.8.0.2/32","dns":"10.8.0.1","serverPublicKey":"c2VydmVyUHVibGljS2V5MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=","endpoint":"node.example.invalid:51820"}"""
+            }
+            srv.start()
+            val settings = DesktopTestFixtures.createSettingsStore(seedValidCachedToken = true).apply { killSwitch = true }
+            val ks = RecordingKillSwitchDriver()
+            val lookupModes = CopyOnWriteArrayList<KillSwitchMode>()
+            val cache = ControlPlaneAddressCache(resolver = { host ->
+                if (host == "node.example.invalid") {
+                    lookupModes += ks.currentPolicy.mode
+                    listOf("2001:db8::7", "198.51.100.7")
+                } else {
+                    listOf("127.0.0.1")
+                }
+            })
+            val http = DesktopHttpClient(srv.baseUrl, settings, cache)
+            val driver = RecordingDesktopTunnelDriver()
+            val mgr = DesktopTunnelManager(http, settings, DesktopBlindTokenClient(http, settings), driver, ks)
+
+            assertTrue(mgr.connectToNode(srv.baseUrl).connected)
+            assertEquals("198.51.100.7", ks.currentPolicy.exitEndpoint?.ip)
+            assertTrue(mgr.connectToNode(srv.baseUrl).connected)
+            assertEquals("198.51.100.7", ks.currentPolicy.exitEndpoint?.ip)
+            assertEquals(listOf(KillSwitchMode.DISARMED), lookupModes.toList())
+        }
+    }
+
+    @Test
     fun syncKillSwitchSettingAndDisarmBehaviorRespectSetting() {
         LocalFakeControlServer().use { srv ->
             srv.handle("/v1/session") {

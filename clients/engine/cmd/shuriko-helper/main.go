@@ -149,11 +149,7 @@ func (s *helperServer) handle(req rpcRequest) (any, bool, error) {
 func (s *helperServer) startEngine(configJSON string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cfg, err := api.ParseStartConfig(configJSON)
-	if err != nil {
-		return err
-	}
-	serverIP, err := resolveServerIPv4(cfg)
+	cfg, configJSON, serverIP, err := prepareConfig(configJSON)
 	if err != nil {
 		return err
 	}
@@ -172,11 +168,7 @@ func (s *helperServer) startEngine(configJSON string) error {
 func (s *helperServer) switchEngine(configJSON string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	cfg, err := api.ParseStartConfig(configJSON)
-	if err != nil {
-		return err
-	}
-	serverIP, err := resolveServerIPv4(cfg)
+	cfg, configJSON, serverIP, err := prepareConfig(configJSON)
 	if err != nil {
 		return err
 	}
@@ -227,16 +219,42 @@ func (s *helperServer) cleanupAll() {
 	_ = s.controller.Stop()
 }
 
-func resolveServerIPv4(cfg *api.StartConfig) (string, error) {
-	var endpoint string
+// prepareConfig resolves the server once, so the engine dials the same IPv4 address
+// that the bypass route covers. wireguard-go also rejects hostnames in endpoints.
+func prepareConfig(configJSON string) (*api.StartConfig, string, string, error) {
+	cfg, err := api.ParseStartConfig(configJSON)
+	if err != nil {
+		return nil, "", "", err
+	}
+	endpoint := serverEndpoint(cfg)
+	serverIP, err := resolveServerIPv4(*endpoint)
+	if err != nil {
+		return nil, "", "", err
+	}
+	_, port, err := net.SplitHostPort(strings.TrimSpace(*endpoint))
+	if err != nil {
+		return nil, "", "", fmt.Errorf("invalid server address %q: %w", *endpoint, err)
+	}
+	*endpoint = net.JoinHostPort(serverIP, port)
+	pinned, err := json.Marshal(cfg)
+	if err != nil {
+		return nil, "", "", fmt.Errorf("encode engine config: %w", err)
+	}
+	return cfg, string(pinned), serverIP, nil
+}
+
+func serverEndpoint(cfg *api.StartConfig) *string {
 	switch cfg.Protocol {
 	case api.ProtocolVLESS:
-		endpoint = cfg.VLESS.ServerAddress
+		return &cfg.VLESS.ServerAddress
 	case api.ProtocolHysteria2:
-		endpoint = cfg.Hysteria2.ServerAddress
-	case api.ProtocolWireGuard:
-		endpoint = cfg.WireGuard.Endpoint
+		return &cfg.Hysteria2.ServerAddress
+	default:
+		return &cfg.WireGuard.Endpoint
 	}
+}
+
+func resolveServerIPv4(endpoint string) (string, error) {
 	host, _, err := net.SplitHostPort(strings.TrimSpace(endpoint))
 	if err != nil {
 		host = strings.TrimSpace(endpoint)

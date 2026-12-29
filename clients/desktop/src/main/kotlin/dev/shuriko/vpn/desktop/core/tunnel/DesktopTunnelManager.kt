@@ -2,6 +2,7 @@ package dev.shuriko.vpn.desktop.core.tunnel
 
 import dev.shuriko.vpn.connect.ConnectInput
 import dev.shuriko.vpn.connect.ConnectStep
+import dev.shuriko.vpn.connect.ControlPlaneAddressCache
 import dev.shuriko.vpn.connect.DesktopKillSwitchDriver
 import dev.shuriko.vpn.connect.DesktopWgInstallResult
 import dev.shuriko.vpn.connect.KillSwitchMode
@@ -268,11 +269,12 @@ class DesktopTunnelManager(
                 continue
             }
 
-            val assignment = runCatching { ProtocolConfigBuilder.parseSessionAssignment(nodeRes.body) }.getOrNull()
-            if (assignment == null) {
+            val parsedAssignment = runCatching { ProtocolConfigBuilder.parseSessionAssignment(nodeRes.body) }.getOrNull()
+            if (parsedAssignment == null) {
                 lastFailure = DesktopFailureReason.GENERIC
                 continue
             }
+            val assignment = pinEndpoint(parsedAssignment)
             assignment.sessionSecret?.let { currentSecret = it }
 
             val defaultDns = (assignment as? SessionAssignment.WireGuard)?.dns ?: "1.1.1.1"
@@ -486,6 +488,27 @@ class DesktopTunnelManager(
                 appExecutablePath = appExecutableProvider(),
             ),
         )
+    }
+
+    /**
+     * Replaces a hostname endpoint with its IPv4 address before the kill switch blocks DNS.
+     * Once armed, only previously cached addresses are used.
+     */
+    private fun pinEndpoint(assignment: SessionAssignment): SessionAssignment {
+        val host = assignment.endpoint.substringBeforeLast(':')
+        val port = assignment.endpoint.substringAfterLast(':')
+        val ips = if (killSwitchDriver.currentPolicy.mode == KillSwitchMode.DISARMED) {
+            http.prewarmHost("https://$host")
+        } else {
+            http.addressCache.getCachedIps(host, allowStale = true)
+        }
+        val ip = ips.firstOrNull(ControlPlaneAddressCache::isIpv4Literal) ?: return assignment
+        val pinned = "$ip:$port"
+        return when (assignment) {
+            is SessionAssignment.WireGuard -> assignment.copy(endpoint = pinned)
+            is SessionAssignment.Vless -> assignment.copy(endpoint = pinned)
+            is SessionAssignment.Hysteria2 -> assignment.copy(endpoint = pinned)
+        }
     }
 
     private fun buildTunnelConfig(
