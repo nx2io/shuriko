@@ -11,9 +11,9 @@ WORK="$(mktemp -d)"
 EXE=""
 AS_ROOT=()
 case "$(uname -s)" in
-    Linux) HOST_OS=linux; ASSET=Xray-linux-64; AS_ROOT=(sudo -E) ;;
+    Linux) HOST_OS=linux; ASSET=Xray-linux-64; AS_ROOT=(sudo) ;;
     Darwin)
-        HOST_OS=macos; AS_ROOT=(sudo -E)
+        HOST_OS=macos; AS_ROOT=(sudo)
         if [[ "$(uname -m)" == arm64 ]]; then ASSET=Xray-macos-arm64-v8a; else ASSET=Xray-macos-64; fi ;;
     *) HOST_OS=windows; ASSET=Xray-windows-64; EXE=.exe; WORK="$(cygpath -m "$WORK")" ;;
 esac
@@ -23,7 +23,11 @@ curl -fsSL --retry 3 -o "$WORK/xray.zip" "$URL"
 WANT="$(curl -fsSL --retry 3 "$URL.dgst" | tr -d '\r' | awk '/^SHA2-256=/ {print $2}')"
 if command -v sha256sum >/dev/null; then GOT="$(sha256sum "$WORK/xray.zip")"; else GOT="$(shasum -a 256 "$WORK/xray.zip")"; fi
 [[ -n "$WANT" && "${GOT#\\}" == "$WANT"* ]] || { echo "Xray checksum mismatch" >&2; exit 1; }
-unzip -q "$WORK/xray.zip" "xray$EXE" -d "$WORK"
+if [[ $HOST_OS == windows ]]; then
+    "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$WORK/xray.zip" -C "$WORK" xray.exe
+else
+    unzip -q "$WORK/xray.zip" xray -d "$WORK"
+fi
 
 HOST_ARGS=()
 if [[ "${1:-}" == android ]]; then HOST_ARGS=(--host 10.0.2.2); fi
@@ -55,7 +59,10 @@ if [[ "${1:-}" == android ]]; then
     exit 0
 fi
 
-export SHURIKO_LIVE_CONFIG="$WORK/live.json"
-export SHURIKO_LIVE_HELPER="$PWD/clients/engine/build/app-resources/$HOST_OS/shuriko-helper$EXE"
-if [[ $HOST_OS == windows ]]; then SHURIKO_LIVE_HELPER="$(cygpath -w "$SHURIKO_LIVE_HELPER")"; fi
-${AS_ROOT[@]+"${AS_ROOT[@]}"} "$WORK/live-test$EXE" -test.run '^TestLiveTunnel$' -test.v -test.timeout 8m
+HELPER="$PWD/clients/engine/build/app-resources/$HOST_OS/shuriko-helper$EXE"
+if [[ $HOST_OS == windows ]]; then HELPER="$(cygpath -w "$HELPER")"; fi
+# Some sudo versions ignore -E, so the variables are passed explicitly.
+${AS_ROOT[@]+"${AS_ROOT[@]}"} env SHURIKO_LIVE_CONFIG="$WORK/live.json" SHURIKO_LIVE_HELPER="$HELPER" \
+    "$WORK/live-test$EXE" -test.run '^TestLiveTunnel$' -test.v -test.timeout 8m | tee "$WORK/test.log"
+# A skipped test also exits with 0.
+grep -q '^--- PASS: TestLiveTunnel ' "$WORK/test.log"

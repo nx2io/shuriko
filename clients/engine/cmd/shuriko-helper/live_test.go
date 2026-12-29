@@ -39,8 +39,21 @@ func TestLiveTunnel(t *testing.T) {
 		t.Fatal(err)
 	}
 	helper := openLiveHelper(t, os.Getenv("SHURIKO_LIVE_HELPER"))
+	// The same adapter names as DesktopTunnelDriver.
+	tunName := map[string]string{"darwin": "utun", "windows": "Shuriko"}[runtime.GOOS]
+	if tunName == "" {
+		tunName = "shuriko0"
+	}
 	for _, protocol := range []string{"wireguard", "vless", "hysteria2"} {
-		t.Run(protocol, func(t *testing.T) { testLiveProtocol(t, helper, string(configs[protocol])) })
+		t.Run(protocol, func(t *testing.T) {
+			var config map[string]any
+			if err := json.Unmarshal(configs[protocol], &config); err != nil {
+				t.Fatal(err)
+			}
+			config["tun_name"] = tunName
+			raw, _ := json.Marshal(config)
+			testLiveProtocol(t, helper, string(raw))
+		})
 	}
 }
 

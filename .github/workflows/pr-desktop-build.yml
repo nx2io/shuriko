@@ -200,6 +200,7 @@ jobs:
           make android-aar
           mkdir -p ../android/libs
           cp build/android/shuriko-engine.aar ../android/libs/
+          git checkout -- go.mod go.sum
 
       - name: Build the app and its live test
         working-directory: clients
