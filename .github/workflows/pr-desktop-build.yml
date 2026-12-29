@@ -61,13 +61,13 @@ jobs:
       - name: Setup JDK 25 for Linux jpackage (avoids JDK-8348560)
         if: runner.os == 'Linux'
         id: jdk_package
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
 
       - name: Setup JDK 21 (Gradle toolchain)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -169,7 +169,7 @@ jobs:
           git log -1 --oneline
 
       - name: Setup JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
