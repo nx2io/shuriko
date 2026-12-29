@@ -361,13 +361,15 @@ class DesktopHelperClient(
     private fun String.psQuote(): String = replace("'", "''")
 }
 
-/** jpackage resources are not executable on macOS/Linux; make a private runnable copy. */
+/** Make a private runnable copy when pkexec or the OS cannot run the bundled resource directly. */
 internal fun prepareExecutableHelper(
     source: File,
     hostOs: TargetOs,
     userHome: File = File(System.getProperty("user.home")),
 ): File? {
-    if (hostOs == TargetOs.WINDOWS || source.canExecute()) return source
+    // Root cannot traverse an AppImage's private FUSE mount, even when the helper is executable.
+    val insideAppImageMount = hostOs == TargetOs.LINUX && source.absolutePath.startsWith("/tmp/.mount_")
+    if (hostOs == TargetOs.WINDOWS || (source.canExecute() && !insideAppImageMount)) return source
     return runCatching {
         val digest = MessageDigest.getInstance("SHA-256").digest(source.readBytes())
         val version = digest.take(8).joinToString("") { "%02x".format(it) }

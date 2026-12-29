@@ -35,6 +35,20 @@ class DesktopHelperClientTest {
     }
 
     @Test
+    fun appImageExecutableIsCopiedOutsidePrivateMount() {
+        if (!FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) return
+        val mount = Files.createTempDirectory(File("/tmp").toPath(), ".mount_ShurikoTest").toFile()
+        val home = Files.createTempDirectory("shuriko-helper-home").toFile()
+        val source = File(mount, "shuriko-helper").apply { writeText("app-image-helper") }
+        source.setExecutable(true, true)
+        val prepared = prepareExecutableHelper(source, TargetOs.LINUX, home)
+        assertNotNull(prepared)
+        assertTrue(prepared.canExecute())
+        assertTrue(prepared.absolutePath.startsWith(home.absolutePath))
+        assertEquals("app-image-helper", prepared.readText())
+    }
+
+    @Test
     fun linuxDisconnectIncludesHelperStderr() {
         if (!FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) return
         val script = Files.createTempFile("shuriko-helper-failure", ".sh").toFile()
