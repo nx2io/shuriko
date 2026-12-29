@@ -33,4 +33,18 @@ class DesktopHelperClientTest {
         source.setExecutable(true, true)
         assertEquals(source, prepareExecutableHelper(source, TargetOs.LINUX))
     }
+
+    @Test
+    fun linuxDisconnectIncludesHelperStderr() {
+        if (!FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) return
+        val script = Files.createTempFile("shuriko-helper-failure", ".sh").toFile()
+        script.writeText("#!/bin/sh\necho 'polkit test failure' >&2\nexit 1\n")
+        script.setExecutable(true, true)
+        val client = DesktopHelperClient(TargetOs.LINUX, script) { listOf(it) }
+        try {
+            assertEquals("helper closed the connection: polkit test failure", client.startEngine("{}"))
+        } finally {
+            client.shutdown()
+        }
+    }
 }

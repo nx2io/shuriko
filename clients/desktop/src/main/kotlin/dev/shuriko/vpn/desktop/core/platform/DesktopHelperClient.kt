@@ -50,6 +50,7 @@ interface DesktopEngineHelper {
 class DesktopHelperClient(
     override val hostOs: TargetOs = DesktopWgCliDriver.detectHostOs(),
     private val explicitHelperPath: File? = null,
+    private val linuxPrivilegeWrapper: (String) -> List<String> = { listOf("pkexec", it) },
 ) : DesktopEngineHelper {
     private val lock = Any()
     private val requestId = AtomicLong(1L)
@@ -57,6 +58,10 @@ class DesktopHelperClient(
     private var transport: Any? = null
     private var writer: BufferedWriter? = null
     private var reader: BufferedReader? = null
+    private var stderrThread: Thread? = null
+
+    @Volatile
+    private var processStderr: String = ""
 
     @Volatile
     private var lastError: String? = null
@@ -132,7 +137,11 @@ class DesktopHelperClient(
             return try {
                 exchangeLocked(method, params)
             } catch (t: Throwable) {
-                lastError = t.message ?: "Go engine helper connection failed"
+                lastError = if (process?.isAlive == false) {
+                    helperClosedMessage()
+                } else {
+                    t.message ?: "Go engine helper connection failed"
+                }
                 cleanupTransportLocked()
                 null
             }
@@ -151,7 +160,7 @@ class DesktopHelperClient(
         w.write(payload)
         w.newLine()
         w.flush()
-        val line = r.readLine() ?: error("helper closed the connection")
+        val line = r.readLine() ?: error(helperClosedMessage())
         val obj = Json.parseToJsonElement(line).jsonObject
         return RpcResponse(
             ok = obj["ok"]?.jsonPrimitive?.booleanOrNull ?: false,
@@ -181,7 +190,11 @@ class DesktopHelperClient(
             lastError = null
             true
         } catch (t: Throwable) {
-            lastError = t.message ?: "helper ping failed"
+            lastError = if (process?.isAlive == false) {
+                helperClosedMessage()
+            } else {
+                t.message ?: "helper ping failed"
+            }
             cleanupTransportLocked()
             false
         }
@@ -192,17 +205,45 @@ class DesktopHelperClient(
             val p = ProcessBuilder("id", "-u").start()
             p.inputStream.bufferedReader().use { it.readText().trim() } == "0" && p.waitFor() == 0
         }.getOrDefault(false)
-        val command = if (runningAsRoot) listOf(binary.absolutePath) else listOf("pkexec", binary.absolutePath)
+        val command = if (runningAsRoot) listOf(binary.absolutePath) else linuxPrivilegeWrapper(binary.absolutePath)
         val proc = runCatching {
-            ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+            ProcessBuilder(command).start()
         }.getOrNull()
         if (proc == null) {
             lastError = "Could not start the privileged Linux helper"
             return false
         }
         process = proc
+        captureProcessStderr(proc)
         installStreams(proc.inputStream, proc.outputStream, proc)
         return true
+    }
+
+    private fun captureProcessStderr(proc: Process) {
+        processStderr = ""
+        stderrThread = Thread({
+            proc.errorStream.bufferedReader(StandardCharsets.UTF_8).use { stream ->
+                while (true) {
+                    val line = stream.readLine() ?: break
+                    val updated = if (processStderr.isEmpty()) line else "$processStderr\n$line"
+                    processStderr = updated.takeLast(4_000)
+                }
+            }
+        }, "shuriko-helper-stderr").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    private fun helperClosedMessage(): String {
+        runCatching { process?.waitFor(200, TimeUnit.MILLISECONDS) }
+        runCatching { stderrThread?.join(200) }
+        val details = processStderr.trim()
+        return if (details.isEmpty()) {
+            "helper closed the connection"
+        } else {
+            "helper closed the connection: $details"
+        }
     }
 
     private fun connectMacWithInstall(binary: File): Boolean {
@@ -300,6 +341,9 @@ class DesktopHelperClient(
                 if (!proc.waitFor(2, TimeUnit.SECONDS)) proc.destroyForcibly()
             }
         }
+        runCatching { stderrThread?.join(200) }
+        stderrThread = null
+        processStderr = ""
         process = null
         transport = null
         writer = null
