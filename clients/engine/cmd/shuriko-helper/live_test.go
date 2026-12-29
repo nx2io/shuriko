@@ -55,6 +55,69 @@ func TestLiveTunnel(t *testing.T) {
 			testLiveProtocol(t, helper, string(raw))
 		})
 	}
+	t.Run("server bypass", func(t *testing.T) {
+		var config map[string]any
+		if err := json.Unmarshal(configs["wireguard"], &config); err != nil {
+			t.Fatal(err)
+		}
+		config["tun_name"] = tunName
+		testServerBypass(t, helper, config)
+	})
+}
+
+// testServerBypass checks that traffic to the VPN server avoids the tunnel while everything else
+// enters it. 1.1.1.1 stands in for the server: no VPN answers there, but its HTTPS port does.
+func testServerBypass(t *testing.T, helper io.ReadWriter, config map[string]any) {
+	const server, other = "1.1.1.1:443", "8.8.8.8:443"
+	reachable := func(addr string) bool {
+		c, err := net.DialTimeout("tcp", addr, 5*time.Second)
+		if err == nil {
+			_ = c.Close()
+		}
+		return err == nil
+	}
+	if !reachable(server) || !reachable(other) {
+		t.Skip("needs internet access")
+	}
+	config["wireguard"].(map[string]any)["endpoint"] = "1.1.1.1:51820"
+	raw, _ := json.Marshal(config)
+	call := liveCaller(t, helper)
+	defer call("stop", nil)
+	call("start", engineStartParams{ConfigJSON: string(raw)})
+	time.Sleep(2 * time.Second)
+	if !reachable(server) {
+		t.Error("server traffic does not bypass the tunnel")
+	}
+	if reachable(other) {
+		t.Error("other traffic does not enter the tunnel")
+	}
+	call("stop", nil)
+	if !reachable(other) {
+		t.Error("the network is not restored after stop")
+	}
+}
+
+func liveCaller(t *testing.T, helper io.ReadWriter) func(string, any) json.RawMessage {
+	responses := json.NewDecoder(helper)
+	return func(method string, params any) json.RawMessage {
+		t.Helper()
+		raw, _ := json.Marshal(params)
+		if err := json.NewEncoder(helper).Encode(rpcRequest{Method: method, Params: raw}); err != nil {
+			t.Fatalf("%s: %v", method, err)
+		}
+		var res struct {
+			OK     bool            `json:"ok"`
+			Result json.RawMessage `json:"result"`
+			Error  string          `json:"error"`
+		}
+		if err := responses.Decode(&res); err != nil {
+			t.Fatalf("%s: %v", method, err)
+		}
+		if !res.OK {
+			t.Fatalf("%s: %s", method, res.Error)
+		}
+		return res.Result
+	}
 }
 
 func openLiveHelper(t *testing.T, path string) io.ReadWriter {
@@ -118,26 +181,7 @@ func openLiveHelper(t *testing.T, path string) io.ReadWriter {
 
 func testLiveProtocol(t *testing.T, helper io.ReadWriter, config string) {
 	const target = "198.51.100.9"
-	responses := json.NewDecoder(helper)
-	call := func(method string, params any) json.RawMessage {
-		t.Helper()
-		raw, _ := json.Marshal(params)
-		if err := json.NewEncoder(helper).Encode(rpcRequest{Method: method, Params: raw}); err != nil {
-			t.Fatalf("%s: %v", method, err)
-		}
-		var res struct {
-			OK     bool            `json:"ok"`
-			Result json.RawMessage `json:"result"`
-			Error  string          `json:"error"`
-		}
-		if err := responses.Decode(&res); err != nil {
-			t.Fatalf("%s: %v", method, err)
-		}
-		if !res.OK {
-			t.Fatalf("%s: %s", method, res.Error)
-		}
-		return res.Result
-	}
+	call := liveCaller(t, helper)
 	defer call("stop", nil)
 	client := &http.Client{Timeout: 60 * time.Second, Transport: &http.Transport{
 		DisableKeepAlives: true,
@@ -160,6 +204,12 @@ func testLiveProtocol(t *testing.T, helper io.ReadWriter, config string) {
 				return
 			}
 			time.Sleep(time.Second)
+		}
+		if runtime.GOOS == "windows" {
+			for _, args := range [][]string{{"ipv4", "show", "route"}, {"ipv4", "show", "config"}, {"ipv4", "show", "interfaces"}} {
+				out, _ := exec.Command("netsh", append([]string{"interface"}, args...)...).CombinedOutput()
+				t.Logf("%s", out)
+			}
 		}
 		t.Fatalf("%s: %q, %v", step, got, err)
 	}

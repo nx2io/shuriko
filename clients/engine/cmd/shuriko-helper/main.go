@@ -332,6 +332,9 @@ func runCmd(stdin string, name string, args ...string) (string, error) {
 	if err := cmd.Run(); err != nil {
 		errMsg := strings.TrimSpace(stderr.String())
 		if errMsg == "" {
+			errMsg = strings.TrimSpace(stdout.String()) // netsh reports errors here
+		}
+		if errMsg == "" {
 			errMsg = err.Error()
 		}
 		return stdout.String(), fmt.Errorf("%s %s: %s", name, strings.Join(args, " "), errMsg)

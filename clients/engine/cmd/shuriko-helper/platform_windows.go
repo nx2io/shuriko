@@ -173,18 +173,20 @@ func configurePlatformTunRoutes(tunName string, cfg *api.StartConfig, serverIP s
 	if _, err := runCmd("", "netsh", "interface", "ipv4", "set", "interface", tunName, "mtu="+strconv.Itoa(cfg.MTU), "store=active"); err != nil {
 		return nil, fmt.Errorf("set Windows TUN MTU: %w", err)
 	}
+	if isLocalIP(serverIP) {
+		serverIP = "" // a server on this machine is reached directly; a gateway route would break it
+	}
 	state := &netRouteState{tunName: tunName, serverIP: serverIP, data: &windowsRouteState{defaultGW: gw, defaultIfIndex: ifIndex, tunnelIfIndex: tunnelIfIndex}}
 	if serverIP != "" {
-		_, _ = runCmd("", "route", "DELETE", serverIP)
-		if _, err := runCmd("", "route", "ADD", serverIP, "MASK", "255.255.255.255", gw, "METRIC", "1", "IF", strconv.Itoa(ifIndex)); err != nil {
+		if err := addWindowsRoute(serverIP+"/32", ifIndex, gw); err != nil {
 			return nil, fmt.Errorf("add Windows server bypass: %w", err)
 		}
 	}
-	if err := addWindowsSplitRoute("0.0.0.0", tunnelIfIndex); err != nil {
+	if err := addWindowsRoute("0.0.0.0/1", tunnelIfIndex, ""); err != nil {
 		teardownPlatformRoutes(state)
 		return nil, err
 	}
-	if err := addWindowsSplitRoute("128.0.0.0", tunnelIfIndex); err != nil {
+	if err := addWindowsRoute("128.0.0.0/1", tunnelIfIndex, ""); err != nil {
 		teardownPlatformRoutes(state)
 		return nil, err
 	}
@@ -212,7 +214,7 @@ func windowsLocalAddress(configured string) (string, int) {
 }
 
 func detectWindowsDefaultRoute() (string, int, error) {
-	out, err := runCmd("", "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Where-Object { $_.NextHop -ne '0.0.0.0' } | Sort-Object RouteMetric | Select-Object -First 1 NextHop,InterfaceIndex | ConvertTo-Json -Compress")
+	out, err := runCmd("", "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", "Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Where-Object { $_.NextHop -ne '0.0.0.0' } | Sort-Object { $_.RouteMetric + $_.InterfaceMetric } | Select-Object -First 1 NextHop,InterfaceIndex | ConvertTo-Json -Compress")
 	if err != nil {
 		return "", 0, err
 	}
@@ -241,17 +243,42 @@ func windowsInterfaceIndex(name string) (int, error) {
 	return strconv.Atoi(strings.TrimSpace(out))
 }
 
-func addWindowsSplitRoute(address string, ifIndex int) error {
-	_, _ = runCmd("", "route", "DELETE", address, "MASK", "128.0.0.0")
-	_, err := runCmd("", "route", "ADD", address, "MASK", "128.0.0.0", "0.0.0.0", "METRIC", "1", "IF", strconv.Itoa(ifIndex))
+func isLocalIP(ip string) bool {
+	addrs, _ := net.InterfaceAddrs()
+	for _, addr := range addrs {
+		if n, ok := addr.(*net.IPNet); ok && n.IP.String() == ip {
+			return true
+		}
+	}
+	return false
+}
+
+func windowsRouteArgs(action, prefix string, ifIndex int, gateway string) []string {
+	args := []string{"interface", "ipv4", action, "route", "prefix=" + prefix, "interface=" + strconv.Itoa(ifIndex)}
+	if gateway != "" {
+		args = append(args, "nexthop="+gateway)
+	}
+	return append(args, "store=active")
+}
+
+func addWindowsRoute(prefix string, ifIndex int, gateway string) error {
+	deleteWindowsRoute(prefix, ifIndex, gateway)
+	_, err := runCmd("", "netsh", append(windowsRouteArgs("add", prefix, ifIndex, gateway), "metric=0")...)
 	return err
 }
 
+func deleteWindowsRoute(prefix string, ifIndex int, gateway string) {
+	_, _ = runCmd("", "netsh", windowsRouteArgs("delete", prefix, ifIndex, gateway)...)
+}
+
 func teardownPlatformRoutes(state *netRouteState) {
-	routeState, _ := state.data.(*windowsRouteState)
-	_, _ = runCmd("", "route", "DELETE", "0.0.0.0", "MASK", "128.0.0.0")
-	_, _ = runCmd("", "route", "DELETE", "128.0.0.0", "MASK", "128.0.0.0")
-	if routeState != nil && state.serverIP != "" {
-		_, _ = runCmd("", "route", "DELETE", state.serverIP, "MASK", "255.255.255.255", routeState.defaultGW)
+	routeState, ok := state.data.(*windowsRouteState)
+	if !ok {
+		return
+	}
+	deleteWindowsRoute("0.0.0.0/1", routeState.tunnelIfIndex, "")
+	deleteWindowsRoute("128.0.0.0/1", routeState.tunnelIfIndex, "")
+	if state.serverIP != "" {
+		deleteWindowsRoute(state.serverIP+"/32", routeState.defaultIfIndex, routeState.defaultGW)
 	}
 }
