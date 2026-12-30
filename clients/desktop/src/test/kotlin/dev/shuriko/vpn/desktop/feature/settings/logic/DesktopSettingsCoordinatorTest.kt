@@ -8,6 +8,7 @@ import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
 import dev.shuriko.vpn.desktop.core.i18n.DesktopAppLanguage
 import dev.shuriko.vpn.desktop.testutil.DesktopTestFixtures
+import dev.shuriko.vpn.desktop.testutil.RecordingKillSwitchDriver
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
@@ -60,5 +61,40 @@ class DesktopSettingsCoordinatorTest {
         assertEquals(DesktopVpnProtocolOption.AUTOMATIC, uiState.value.vpnProtocol)
         assertEquals(DesktopDnsServerOption.NODE_UNBOUND, uiState.value.dnsServerOption)
         assertFalse(uiState.value.diagnosticsEnabled)
+    }
+
+    @Test
+    fun disablingBlockedKillSwitchOnlyClearsStateAfterFirewallRemovalSucceeds() {
+        val settings = DesktopTestFixtures.createSettingsStore().apply { killSwitch = true }
+        val killSwitch = RecordingKillSwitchDriver(initialSystemBlockActive = true)
+        val client = DesktopTestFixtures.createTestVpnClient(
+            settingsStore = settings,
+            killSwitchDriver = killSwitch,
+        )
+        assertTrue(client.enterKillSwitchLockdown())
+        val uiState = MutableStateFlow(
+            DesktopAppUiState(
+                connectionPhase = DesktopConnectionPhase.ERROR,
+                statusMessage = "desktop_home_msg_kill_switch_blocking",
+                killSwitch = true,
+                killSwitchBlocked = true,
+            ),
+        )
+        val coordinator = DesktopSettingsCoordinator(client, uiState) {}
+
+        killSwitch.disarmSucceeds = false
+        coordinator.setKillSwitch(false)
+        assertTrue(client.killSwitch)
+        assertTrue(uiState.value.killSwitch)
+        assertTrue(uiState.value.killSwitchBlocked)
+        assertEquals("desktop_settings_msg_kill_switch_disable_failed", uiState.value.settingsBannerMessage)
+
+        killSwitch.disarmSucceeds = true
+        coordinator.setKillSwitch(false)
+        assertFalse(client.killSwitch)
+        assertFalse(uiState.value.killSwitch)
+        assertFalse(uiState.value.killSwitchBlocked)
+        assertEquals(DesktopConnectionPhase.IDLE, uiState.value.connectionPhase)
+        assertEquals("", uiState.value.statusMessage)
     }
 }

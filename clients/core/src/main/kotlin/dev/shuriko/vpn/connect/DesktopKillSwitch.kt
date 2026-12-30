@@ -245,6 +245,7 @@ object DesktopKillSwitchRules {
 
 interface DesktopKillSwitchDriver {
     val currentPolicy: KillSwitchPolicy
+    fun hasActiveRules(): Boolean = currentPolicy.mode != KillSwitchMode.DISARMED
     fun apply(policy: KillSwitchPolicy): Boolean
     fun disarm(): Boolean = apply(KillSwitchPolicy(mode = KillSwitchMode.DISARMED))
 }
@@ -265,6 +266,16 @@ class OsDesktopKillSwitchDriver(
     override var currentPolicy: KillSwitchPolicy = KillSwitchPolicy(mode = KillSwitchMode.DISARMED)
         private set
 
+    override fun hasActiveRules(): Boolean {
+        if (currentPolicy.mode != KillSwitchMode.DISARMED) return true
+        return when (os) {
+            TargetOs.LINUX -> hasLinuxActiveRules()
+            TargetOs.MACOS -> hasMacOsActiveRules()
+            TargetOs.WINDOWS -> hasWindowsActiveRules()
+            else -> false
+        }
+    }
+
     override fun apply(policy: KillSwitchPolicy): Boolean {
         val ok = when (os) {
             TargetOs.LINUX -> applyLinux(policy)
@@ -272,10 +283,57 @@ class OsDesktopKillSwitchDriver(
             TargetOs.WINDOWS -> applyWindows(policy)
             else -> false
         }
-        if (ok || policy.mode == KillSwitchMode.DISARMED) {
+        if (ok) {
             currentPolicy = policy
         }
         return ok
+    }
+
+    private fun hasLinuxActiveRules(): Boolean {
+        val query = "list table inet ${DesktopKillSwitchRules.LINUX_TABLE_NAME}\n"
+        linuxHelperNftApplier?.invoke(query)?.let { return it }
+        val direct = runCatching { commandRunner(listOf("nft", "-f", "-"), query) }.getOrNull()
+        if (direct?.exitCode == 0) return true
+        if (direct?.stderr?.contains("No such file or directory") == true) return false
+        val elevated = runCatching { commandRunner(listOf("pkexec", "nft", "-f", "-"), query) }.getOrNull()
+        return elevated?.exitCode == 0
+    }
+
+    private fun hasMacOsActiveRules(): Boolean {
+        val cmd = listOf("pfctl", "-a", DesktopKillSwitchRules.MACOS_ANCHOR_NAME, "-s", "rules")
+        val direct = runCatching { commandRunner(cmd, null) }.getOrNull()
+        if (direct?.exitCode == 0) return direct.stdout.isNotBlank()
+        if (direct?.stderr?.contains("No such file or directory") == true) return false
+        val shellCmd = "/sbin/pfctl -a ${DesktopKillSwitchRules.MACOS_ANCHOR_NAME} -s rules"
+        val elevated = runCatching {
+            commandRunner(
+                listOf("osascript", "-e", "do shell script \"$shellCmd\" with administrator privileges"),
+                null,
+            )
+        }.getOrNull()
+        return elevated?.exitCode == 0 && elevated.stdout.isNotBlank()
+    }
+
+    private fun hasWindowsActiveRules(): Boolean {
+        val script = buildString {
+            appendLine("\$rules = @(Get-NetFirewallRule -Group '${DesktopKillSwitchRules.WINDOWS_RULE_GROUP}' -ErrorAction SilentlyContinue)")
+            appendLine("if (\$rules.Count -gt 0) { Write-Output 'ACTIVE' } else { Write-Output 'INACTIVE' }")
+        }
+        val output = runCatching {
+            commandRunner(
+                listOf(
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-Command",
+                    script,
+                ),
+                null,
+            )
+        }.getOrNull()
+        return output?.exitCode == 0 && output.stdout.lineSequence().any { it.trim() == "ACTIVE" }
     }
 
     private fun applyLinux(policy: KillSwitchPolicy): Boolean {

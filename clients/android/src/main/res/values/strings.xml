@@ -648,6 +648,9 @@
     <string name="pro_msg_checkout_poll_timeout">Checkout opened in your browser. Click Check Subscription Status once payment completes.</string>
     <string name="pro_msg_open_checkout_failed">Could not open the checkout page automatically. Copy the link below and open it in your browser.</string>
     <string name="pro_msg_open_management_failed">Could not open the subscription management portal in your browser.</string>
+    <string name="desktop_home_msg_kill_switch_blocking">Kill switch is blocking internet access. Reconnect, or turn it off to unblock.</string>
+    <string name="desktop_home_disable_kill_switch">Turn off kill switch</string>
+    <string name="desktop_settings_msg_kill_switch_disable_failed">Could not turn off the kill switch. Internet is still blocked. Try again.</string>
     <string name="desktop_home_msg_reapply_failed">Could not reapply VPN settings. Tap Connect to reconnect.</string>
     <string name="desktop_home_msg_stop_tunnel_privileges">Could not stop the VPN tunnel. Administrator privileges may be required.</string>
     <string name="desktop_home_msg_tunnel_disconnected_unexpected">VPN tunnel disconnected unexpectedly. Tap Connect to reconnect.</string>

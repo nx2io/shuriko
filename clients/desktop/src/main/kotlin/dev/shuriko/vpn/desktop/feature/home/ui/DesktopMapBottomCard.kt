@@ -52,7 +52,9 @@ internal fun DesktopMapModeBottomCard(
     isAutoSelect: Boolean,
     telemetry: DesktopTelemetryState,
     statusMessage: String,
+    killSwitchBlocked: Boolean,
     onQuickConnect: () -> Unit,
+    onDisableKillSwitch: () -> Unit,
     onCancelConnect: () -> Unit,
     onDisconnect: () -> Unit,
     onConnectedCardClick: () -> Unit,
@@ -355,5 +357,14 @@ internal fun DesktopMapModeBottomCard(
             onClick = onQuickConnect,
             testTag = "map_quick_connect_button",
         )
+        if (killSwitchBlocked) {
+            Spacer(Modifier.height(8.dp))
+            DesktopActionButton(
+                text = desktopString("desktop_home_disable_kill_switch"),
+                tier = DesktopButtonTier.SECONDARY_OUTLINED,
+                onClick = onDisableKillSwitch,
+                testTag = "map_disable_kill_switch_button",
+            )
+        }
     }
 }

@@ -47,9 +47,9 @@ class InMemoryDesktopPreferencesStore : DesktopPreferencesStore {
 class RecordingDesktopTunnelDriver(
     override val hostOs: TargetOs = TargetOs.LINUX,
     initiallyActive: Boolean = false,
+    val events: CopyOnWriteArrayList<String> = CopyOnWriteArrayList(),
     private val acceptPredicate: (String) -> Boolean = { true },
 ) : DesktopTunnelDriver {
-    val events = CopyOnWriteArrayList<String>()
     val startedConfigs = CopyOnWriteArrayList<String>()
 
     @Volatile
@@ -131,17 +131,37 @@ class RecordingDesktopTunnelDriver(
     override fun tunnelInterfaceName(): String = interfaceNameValue
 }
 
-class RecordingKillSwitchDriver : DesktopKillSwitchDriver {
+class RecordingKillSwitchDriver(
+    initialSystemBlockActive: Boolean = false,
+    val events: CopyOnWriteArrayList<String> = CopyOnWriteArrayList(),
+) : DesktopKillSwitchDriver {
     val appliedPolicies = CopyOnWriteArrayList<KillSwitchPolicy>()
+
+    @Volatile
+    var applySucceeds: Boolean = true
+
+    @Volatile
+    var disarmSucceeds: Boolean = true
+
+    @Volatile
+    var systemBlockActive: Boolean = initialSystemBlockActive
+        private set
 
     @Volatile
     override var currentPolicy: KillSwitchPolicy = KillSwitchPolicy(mode = KillSwitchMode.DISARMED)
         private set
 
+    override fun hasActiveRules(): Boolean = systemBlockActive || currentPolicy.mode != KillSwitchMode.DISARMED
+
     override fun apply(policy: KillSwitchPolicy): Boolean {
+        events += "kill-switch:${policy.mode}"
         appliedPolicies += policy
-        currentPolicy = policy
-        return true
+        val succeeded = if (policy.mode == KillSwitchMode.DISARMED) disarmSucceeds else applySucceeds
+        if (succeeded) {
+            currentPolicy = policy
+            systemBlockActive = policy.mode != KillSwitchMode.DISARMED
+        }
+        return succeeded
     }
 }
 

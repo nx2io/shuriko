@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.desktop.feature.home.logic
 
+import dev.shuriko.vpn.connect.KillSwitchMode
 import dev.shuriko.vpn.connect.TargetOs
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
@@ -9,6 +10,7 @@ import dev.shuriko.vpn.desktop.core.storage.DesktopSettingsStore
 import dev.shuriko.vpn.desktop.testutil.DesktopTestFixtures
 import dev.shuriko.vpn.desktop.testutil.LocalFakeControlServer
 import dev.shuriko.vpn.desktop.testutil.RecordingDesktopTunnelDriver
+import dev.shuriko.vpn.desktop.testutil.RecordingKillSwitchDriver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,6 +52,7 @@ class DesktopConnectionCoordinatorTest {
         tokenExpiresAtMs: Long = System.currentTimeMillis() + 3_600_000L,
         pollIntervalMs: Long = 40L,
         disclosureAccepted: Boolean = true,
+        killSwitchDriver: RecordingKillSwitchDriver = RecordingKillSwitchDriver(),
     ): TestRig {
         val settingsStore = DesktopTestFixtures.createSettingsStore(
             seedValidCachedToken = true,
@@ -62,6 +65,7 @@ class DesktopConnectionCoordinatorTest {
             apiBase = agentUrl,
             settingsStore = settingsStore,
             tunnelDriver = driver,
+            killSwitchDriver = killSwitchDriver,
         )
         val node = DesktopTestFixtures.sampleNode(agentUrl = agentUrl)
         val uiState = MutableStateFlow(
@@ -222,6 +226,37 @@ class DesktopConnectionCoordinatorTest {
                 coordinator.reconfigureActiveTunnel()
                 DesktopTestFixtures.awaitCondition { uiState.value.connectionPhase == DesktopConnectionPhase.ERROR }
                 assertEquals(DesktopFailureReason.TUNNEL_START_FAILED, uiState.value.failureReason)
+            } finally {
+                scope.cancel()
+            }
+        }
+    }
+
+    @Test
+    fun startupBlockAndFailedReconnectKeepBlockedStateVisible() = runBlocking {
+        startStubNodeAgent().use { srv ->
+            val killSwitch = RecordingKillSwitchDriver(initialSystemBlockActive = true)
+            val driver = RecordingDesktopTunnelDriver(initiallyActive = true)
+            val (coordinator, uiState, _, scope) = buildTestRig(
+                agentUrl = srv.baseUrl,
+                driver = driver,
+                killSwitchDriver = killSwitch,
+            )
+            try {
+                coordinator.reconcileStartupOrphan()
+                DesktopTestFixtures.awaitCondition { uiState.value.killSwitchBlocked }
+                assertEquals(DesktopConnectionPhase.ERROR, uiState.value.connectionPhase)
+                assertEquals("desktop_home_msg_kill_switch_blocking", uiState.value.statusMessage)
+                assertEquals(KillSwitchMode.ARMED_BLACKHOLE, killSwitch.currentPolicy.mode)
+
+                srv.close()
+                coordinator.quickConnect()
+                DesktopTestFixtures.awaitCondition {
+                    uiState.value.connectionPhase == DesktopConnectionPhase.ERROR &&
+                        killSwitch.appliedPolicies.any { it.mode == KillSwitchMode.ARMED_TOKEN_RECOVERY }
+                }
+                assertTrue(uiState.value.killSwitchBlocked)
+                assertEquals(KillSwitchMode.ARMED_BLACKHOLE, killSwitch.currentPolicy.mode)
             } finally {
                 scope.cancel()
             }

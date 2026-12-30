@@ -184,6 +184,52 @@ class DesktopKillSwitchTest {
     }
 
     @Test
+    fun osDesktopKillSwitchDriverDetectsOrphanedRulesAcrossOses() {
+        val linuxDriver = OsDesktopKillSwitchDriver(
+            os = TargetOs.LINUX,
+            commandRunner = { _, _ -> error("The privileged helper should answer the Linux query") },
+            linuxHelperNftApplier = { rules -> rules == "list table inet shuriko_killswitch\n" },
+        )
+        assertTrue(linuxDriver.hasActiveRules())
+
+        val macRunner = FakeCommandRunner { cmd, _ ->
+            if (cmd == listOf("pfctl", "-a", DesktopKillSwitchRules.MACOS_ANCHOR_NAME, "-s", "rules")) {
+                DesktopWgCliDriver.CommandOutput(0, "block drop out quick all\n", "")
+            } else {
+                DesktopWgCliDriver.CommandOutput(1, "", "No anchor")
+            }
+        }
+        val macDriver = OsDesktopKillSwitchDriver(os = TargetOs.MACOS, commandRunner = macRunner::runWithStdin)
+        assertTrue(macDriver.hasActiveRules())
+
+        val windowsRunner = FakeCommandRunner { cmd, _ ->
+            if (cmd.last().contains("Get-NetFirewallRule")) {
+                DesktopWgCliDriver.CommandOutput(0, "ACTIVE\n", "")
+            } else {
+                DesktopWgCliDriver.CommandOutput(1, "", "Unknown command")
+            }
+        }
+        val windowsDriver = OsDesktopKillSwitchDriver(os = TargetOs.WINDOWS, commandRunner = windowsRunner::runWithStdin)
+        assertTrue(windowsDriver.hasActiveRules())
+    }
+
+    @Test
+    fun failedDisarmDoesNotRecordKillSwitchAsDisarmed() {
+        val runner = FakeCommandRunner { _, stdin ->
+            if (stdin?.startsWith("delete table inet shuriko_killswitch") == true) {
+                DesktopWgCliDriver.CommandOutput(1, "", "Firewall removal failed")
+            } else {
+                DesktopWgCliDriver.CommandOutput(0, "", "")
+            }
+        }
+        val driver = OsDesktopKillSwitchDriver(os = TargetOs.LINUX, commandRunner = runner::runWithStdin)
+        assertTrue(driver.apply(KillSwitchPolicy(mode = KillSwitchMode.ARMED_BLACKHOLE)))
+
+        assertFalse(driver.disarm())
+        assertEquals(KillSwitchMode.ARMED_BLACKHOLE, driver.currentPolicy.mode)
+    }
+
+    @Test
     fun detectCurrentExecutablePathResolvesJvmExecutableViaReflection() {
         val exe = OsDesktopKillSwitchDriver.detectCurrentExecutablePath()
         assertNotNull(exe)

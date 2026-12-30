@@ -238,6 +238,7 @@ class DesktopAppController(
     fun setThemeMode(mode: DesktopThemeMode) = settingsCoordinator.setThemeMode(mode)
     fun setAppLanguage(language: DesktopAppLanguage) = settingsCoordinator.setAppLanguage(language)
     fun setKillSwitch(enabled: Boolean) = settingsCoordinator.setKillSwitch(enabled)
+    fun disableKillSwitch() = settingsCoordinator.setKillSwitch(false)
     fun setVpnProtocol(option: DesktopVpnProtocolOption) = settingsCoordinator.setVpnProtocol(option)
     fun setLocalNetworkOption(option: DesktopLocalNetworkOption) = settingsCoordinator.setLocalNetworkOption(option)
     fun setDnsServerOption(option: DesktopDnsServerOption) = settingsCoordinator.setDnsServerOption(option)

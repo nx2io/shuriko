@@ -443,15 +443,18 @@ class DesktopTunnelManager(
     }
 
     fun cleanupOrphanedTunnel(): Boolean {
+        val preserveBlock = settingsStore.killSwitch && killSwitchDriver.hasActiveRules()
+        if (preserveBlock && !enterKillSwitchLockdown()) return false
+
         val cleaned = tunnelDriver.cleanupOrphanedTunnel()
-        killSwitchDriver.disarm()
+        val disarmed = if (preserveBlock) true else killSwitchDriver.disarm()
         if (tunnelDriver.isTunnelActive() != true) {
             tunnelStarted = false
             lastNegotiated = null
             activeProtocol = null
             activeResumeState = null
         }
-        return cleaned
+        return cleaned && disarmed
     }
 
     private fun applyActiveTunnelKillSwitch(

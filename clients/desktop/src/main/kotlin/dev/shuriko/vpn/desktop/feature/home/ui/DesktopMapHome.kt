@@ -67,6 +67,7 @@ fun DesktopMapHomeContent(
     onServerDotClick: (DesktopServerNode) -> Unit,
     onDismissPopup: () -> Unit,
     onQuickConnect: () -> Unit,
+    onDisableKillSwitch: () -> Unit,
     onConnectToNode: (DesktopServerNode) -> Unit,
     onDisconnect: () -> Unit,
     onCancelConnect: () -> Unit,
@@ -129,7 +130,16 @@ fun DesktopMapHomeContent(
                 glassBackdrop = false,
             )
 
-            if (uiState.warnSoon && isConnected) {
+            if (uiState.killSwitchBlocked) {
+                DesktopStatusWarningBanner(
+                    message = desktopString("desktop_home_msg_kill_switch_blocking"),
+                    isError = true,
+                    modifier = Modifier.padding(
+                        horizontal = dimens.screenPaddingHorizontal,
+                        vertical = 4.dp,
+                    ),
+                )
+            } else if (uiState.warnSoon && isConnected) {
                 DesktopStatusWarningBanner(
                     message = desktopString("home_warn_soon_banner"),
                     modifier = Modifier.padding(
@@ -291,7 +301,9 @@ fun DesktopMapHomeContent(
                                 isAutoSelect = uiState.autoSelectServer,
                                 telemetry = uiState.telemetry,
                                 statusMessage = uiState.statusMessage,
+                                killSwitchBlocked = uiState.killSwitchBlocked,
                                 onQuickConnect = onQuickConnect,
+                                onDisableKillSwitch = onDisableKillSwitch,
                                 onCancelConnect = onCancelConnect,
                                 onDisconnect = onDisconnect,
                                 onConnectedCardClick = {

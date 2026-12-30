@@ -3,6 +3,7 @@ package dev.shuriko.vpn.desktop.feature.settings.logic
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopDnsServerOption
+import dev.shuriko.vpn.desktop.app.model.DesktopFailureReason
 import dev.shuriko.vpn.desktop.app.model.DesktopLocalNetworkOption
 import dev.shuriko.vpn.desktop.app.model.DesktopThemeMode
 import dev.shuriko.vpn.desktop.app.model.DesktopVpnProtocolOption
@@ -30,9 +31,36 @@ class DesktopSettingsCoordinator(
     }
 
     fun setKillSwitch(enabled: Boolean) {
-        client.killSwitch = enabled
-        client.syncKillSwitchSetting(enabled)
-        uiState.update { it.copy(killSwitch = enabled) }
+        if (enabled) {
+            client.killSwitch = true
+            client.syncKillSwitchSetting(true)
+            uiState.update { it.copy(killSwitch = true) }
+            return
+        }
+
+        val disarmed = client.syncKillSwitchSetting(false)
+        if (!disarmed) {
+            uiState.update {
+                it.copy(
+                    killSwitchBlocked = true,
+                    settingsBannerMessage = "desktop_settings_msg_kill_switch_disable_failed",
+                )
+            }
+            return
+        }
+
+        client.killSwitch = false
+        uiState.update {
+            val wasBlockedError = it.killSwitchBlocked && it.connectionPhase == DesktopConnectionPhase.ERROR
+            it.copy(
+                connectionPhase = if (wasBlockedError) DesktopConnectionPhase.IDLE else it.connectionPhase,
+                failureReason = if (wasBlockedError) DesktopFailureReason.NONE else it.failureReason,
+                statusMessage = if (wasBlockedError) "" else it.statusMessage,
+                killSwitch = false,
+                killSwitchBlocked = false,
+                settingsBannerMessage = null,
+            )
+        }
     }
 
     fun setVpnProtocol(option: DesktopVpnProtocolOption) {

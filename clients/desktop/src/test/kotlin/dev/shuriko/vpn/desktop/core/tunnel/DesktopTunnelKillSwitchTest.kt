@@ -242,6 +242,106 @@ class DesktopTunnelKillSwitchTest {
     }
 
     @Test
+    fun crashReopenPreservesBlockBeforeOrphanCleanupAndFailedReconnectStaysBlocked() {
+        val settings = DesktopTestFixtures.createSettingsStore(seedValidCachedToken = true).apply {
+            killSwitch = true
+            plan = "paid"
+        }
+        val http = DesktopHttpClient("http://127.0.0.1:1", settings)
+        val events = CopyOnWriteArrayList<String>()
+        val ks = RecordingKillSwitchDriver(initialSystemBlockActive = true, events = events)
+        val driver = RecordingDesktopTunnelDriver(initiallyActive = true, events = events)
+        val mgr = DesktopTunnelManager(http, settings, DesktopBlindTokenClient(http, settings), driver, ks)
+
+        assertTrue(mgr.cleanupOrphanedTunnel())
+        assertEquals(KillSwitchMode.ARMED_BLACKHOLE, ks.currentPolicy.mode)
+        assertTrue(events.indexOf("kill-switch:ARMED_BLACKHOLE") < events.indexOf("cleanup"))
+        assertFalse(ks.appliedPolicies.any { it.mode == KillSwitchMode.DISARMED })
+
+        val failedReconnect = mgr.connectToNode("http://127.0.0.1:1")
+        assertFalse(failedReconnect.connected)
+        assertEquals(KillSwitchMode.ARMED_BLACKHOLE, ks.currentPolicy.mode)
+        assertFalse(ks.appliedPolicies.any { it.mode == KillSwitchMode.DISARMED })
+    }
+
+    @Test
+    fun normalStartupWithoutPreexistingBlockDoesNotArmKillSwitch() {
+        val settings = DesktopTestFixtures.createSettingsStore(seedValidCachedToken = true).apply {
+            killSwitch = true
+        }
+        val http = DesktopHttpClient("http://127.0.0.1:1", settings)
+        val ks = RecordingKillSwitchDriver()
+        val driver = RecordingDesktopTunnelDriver(initiallyActive = true)
+        val mgr = DesktopTunnelManager(http, settings, DesktopBlindTokenClient(http, settings), driver, ks)
+
+        assertTrue(mgr.cleanupOrphanedTunnel())
+        assertEquals(KillSwitchMode.DISARMED, ks.currentPolicy.mode)
+        assertFalse(ks.systemBlockActive)
+        assertTrue(ks.appliedPolicies.none { it.mode != KillSwitchMode.DISARMED })
+    }
+
+    @Test
+    fun explicitDisableReleasesStartupBlockAndFailedDisarmKeepsItReportedActive() {
+        val settings = DesktopTestFixtures.createSettingsStore(seedValidCachedToken = true).apply {
+            killSwitch = true
+        }
+        val http = DesktopHttpClient("http://127.0.0.1:1", settings)
+        val ks = RecordingKillSwitchDriver(initialSystemBlockActive = true)
+        val driver = RecordingDesktopTunnelDriver(initiallyActive = true)
+        val mgr = DesktopTunnelManager(http, settings, DesktopBlindTokenClient(http, settings), driver, ks)
+        assertTrue(mgr.cleanupOrphanedTunnel())
+
+        ks.disarmSucceeds = false
+        assertFalse(mgr.syncKillSwitchSetting(false))
+        assertEquals(KillSwitchMode.ARMED_BLACKHOLE, ks.currentPolicy.mode)
+        assertTrue(ks.systemBlockActive)
+
+        ks.disarmSucceeds = true
+        assertTrue(mgr.syncKillSwitchSetting(false))
+        assertEquals(KillSwitchMode.DISARMED, ks.currentPolicy.mode)
+        assertFalse(ks.systemBlockActive)
+    }
+
+    @Test
+    fun reconnectAfterCrashUsesPersistedServerAddressesWithoutDns() {
+        LocalFakeControlServer().use { srv ->
+            srv.handle("/v1/session") {
+                200 to """{"address":"10.8.0.2/32","dns":"10.8.0.1","serverPublicKey":"c2VydmVyUHVibGljS2V5MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=","endpoint":"node.reconnect.invalid:51820"}"""
+            }
+            srv.start()
+            val agentUrl = "http://agent.reconnect.invalid:${srv.port}"
+            val settings = DesktopTestFixtures.createSettingsStore(seedValidCachedToken = true).apply {
+                killSwitch = true
+                plan = "paid"
+                cachedHostIpsJson = ControlPlaneAddressCache().apply {
+                    seed("agent.reconnect.invalid", listOf("127.0.0.1"))
+                    seed("node.reconnect.invalid", listOf("198.51.100.77"))
+                }.serialize()
+            }
+            val dnsCalls = AtomicInteger(0)
+            val restoredCache = ControlPlaneAddressCache(
+                resolver = {
+                    dnsCalls.incrementAndGet()
+                    error("OS DNS must stay blocked after crash recovery")
+                },
+            )
+            val http = DesktopHttpClient(agentUrl, settings, restoredCache)
+            val ks = RecordingKillSwitchDriver(initialSystemBlockActive = true)
+            val driver = RecordingDesktopTunnelDriver(initiallyActive = true)
+            val mgr = DesktopTunnelManager(http, settings, DesktopBlindTokenClient(http, settings), driver, ks)
+
+            assertTrue(mgr.cleanupOrphanedTunnel())
+            val result = mgr.connectToNode(agentUrl)
+
+            assertTrue(result.connected, "Cached-address reconnect should succeed, got $result")
+            assertEquals(0, dnsCalls.get())
+            assertEquals(KillSwitchMode.ARMED_TUNNEL_ACTIVE, ks.currentPolicy.mode)
+            assertEquals("198.51.100.77", ks.currentPolicy.exitEndpoint?.ip)
+            assertFalse(ks.appliedPolicies.any { it.mode == KillSwitchMode.DISARMED })
+        }
+    }
+
+    @Test
     fun syncKillSwitchSettingAndDisarmBehaviorRespectSetting() {
         LocalFakeControlServer().use { srv ->
             srv.handle("/v1/session") {

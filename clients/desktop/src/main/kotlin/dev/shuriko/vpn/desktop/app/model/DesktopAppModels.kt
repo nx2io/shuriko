@@ -92,6 +92,7 @@ data class DesktopAppUiState(
     val serverSearchQuery: String = "",
     val serverFilter: DesktopServerFilter = DesktopServerFilter.ALL,
     val killSwitch: Boolean = true,
+    val killSwitchBlocked: Boolean = false,
     val vpnProtocol: DesktopVpnProtocolOption = DesktopVpnProtocolOption.AUTOMATIC,
     val localNetworkOption: DesktopLocalNetworkOption = DesktopLocalNetworkOption.REACHABLE,
     val dnsServerOption: DesktopDnsServerOption = DesktopDnsServerOption.NODE_UNBOUND,

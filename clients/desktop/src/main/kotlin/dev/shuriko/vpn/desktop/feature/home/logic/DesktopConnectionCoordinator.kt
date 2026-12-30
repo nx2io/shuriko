@@ -1,5 +1,6 @@
 package dev.shuriko.vpn.desktop.feature.home.logic
 
+import dev.shuriko.vpn.connect.KillSwitchMode
 import dev.shuriko.vpn.desktop.app.model.DesktopAppUiState
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.app.model.DesktopFailureReason
@@ -55,8 +56,20 @@ class DesktopConnectionCoordinator(
         scope.launch {
             tunnelMutex.withLock {
                 if (operationCounter.get() != 0L) return@withLock
-                withContext(ioDispatcher) {
+                val blocked = withContext(ioDispatcher) {
                     runCatching { client.cleanupOrphanedTunnel() }
+                    runCatching { client.killSwitchDriver.hasActiveRules() }.getOrElse {
+                        client.killSwitchDriver.currentPolicy.mode != KillSwitchMode.DISARMED
+                    }
+                }
+                if (operationCounter.get() == 0L && blocked) {
+                    uiState.update {
+                        it.copy(
+                            connectionPhase = DesktopConnectionPhase.ERROR,
+                            statusMessage = "desktop_home_msg_kill_switch_blocking",
+                            killSwitchBlocked = true,
+                        )
+                    }
                 }
             }
         }
@@ -136,7 +149,12 @@ class DesktopConnectionCoordinator(
                 }
                 if (operationCounter.get() != opId) return@withLock
 
-                uiState.update { it.copy(connectionPhase = DesktopConnectionPhase.STARTING) }
+                uiState.update {
+                    it.copy(
+                        connectionPhase = DesktopConnectionPhase.STARTING,
+                        killSwitchBlocked = client.killSwitchDriver.currentPolicy.mode != KillSwitchMode.DISARMED,
+                    )
+                }
                 val result = withContext(ioDispatcher) {
                     client.connectToNode(
                         agentUrl = server.agentUrl,
@@ -165,6 +183,7 @@ class DesktopConnectionCoordinator(
                             warnSoon = client.isWarnSoon(),
                             plan = client.plan,
                             statusMessage = "",
+                            killSwitchBlocked = false,
                         )
                     }
                     startTelemetryLoop(expectedOpId = opId)
@@ -183,6 +202,7 @@ class DesktopConnectionCoordinator(
                             showQuotaExceededModal = result.quotaExceeded,
                             wireGuardInstalled = if (wgMissing) false else it.wireGuardInstalled,
                             showWireGuardInstallModal = wgMissing,
+                            killSwitchBlocked = client.killSwitchDriver.currentPolicy.mode != KillSwitchMode.DISARMED,
                         )
                     }
                 }
@@ -246,6 +266,7 @@ class DesktopConnectionCoordinator(
                         statusMessage = "",
                         telemetry = DesktopTelemetryState(),
                         warnSoon = false,
+                        killSwitchBlocked = client.killSwitchDriver.currentPolicy.mode != KillSwitchMode.DISARMED,
                     )
                 }
             }
@@ -287,6 +308,7 @@ class DesktopConnectionCoordinator(
                                 statusMessage = "desktop_home_msg_reapply_failed",
                                 telemetry = DesktopTelemetryState(),
                                 warnSoon = false,
+                                killSwitchBlocked = client.killSwitchDriver.currentPolicy.mode != KillSwitchMode.DISARMED,
                             )
                         }
                     }
@@ -322,6 +344,7 @@ class DesktopConnectionCoordinator(
                         failureReason = DesktopFailureReason.NONE,
                         telemetry = DesktopTelemetryState(),
                         warnSoon = false,
+                        killSwitchBlocked = client.killSwitchDriver.currentPolicy.mode != KillSwitchMode.DISARMED,
                     )
                 }
             }
@@ -389,6 +412,7 @@ class DesktopConnectionCoordinator(
                             connectionPhase = DesktopConnectionPhase.ACTIVE,
                             failureReason = DesktopFailureReason.TUNNEL_START_FAILED,
                             statusMessage = "desktop_home_msg_stop_tunnel_privileges",
+                            killSwitchBlocked = false,
                         )
                     }
                     startTelemetryLoop(expectedOpId = opId)
@@ -403,6 +427,7 @@ class DesktopConnectionCoordinator(
                         showQuotaExceededModal = showQuotaModal,
                         telemetry = DesktopTelemetryState(),
                         warnSoon = false,
+                        killSwitchBlocked = client.killSwitchDriver.currentPolicy.mode != KillSwitchMode.DISARMED,
                     )
                 }
             }

@@ -231,6 +231,7 @@ private fun HomePane(
         onServerDotClick = { node -> controller.focusMapServer(node) },
         onDismissPopup = { controller.focusMapServer(null) },
         onQuickConnect = controller::quickConnect,
+        onDisableKillSwitch = controller::disableKillSwitch,
         onConnectToNode = { node -> controller.connectToServer(node) },
         onDisconnect = { controller.handlePrimaryConnectClick() },
         onCancelConnect = controller::cancelConnect,
