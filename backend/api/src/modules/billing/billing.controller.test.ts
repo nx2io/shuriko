@@ -28,6 +28,33 @@ describe('billing.controller', () => {
     expect((await call(prod.app, 'POST', '/v1/billing/dev', { body: { days: 1 } })).status).toBe(404)
   })
 
+  test('revenuecat sync keeps a directly granted paid plan and status reports it', async () => {
+    const { app, clock } = await createTestApi({
+      env: { SESSION_TTL_SECONDS: String(120 * 24 * 3600) },
+    })
+    const { token } = await createSignedInAccount(app, { email: 'granted@example.com' })
+
+    const granted = await call(app, 'POST', '/v1/billing/dev', {
+      token,
+      body: { days: 30 },
+    })
+    expect(granted.status).toBe(200)
+
+    // RevenueCat has no subscription for this billing token (the stub verifier reports
+    // inactive), exactly like a support-granted account whose providerExpiresAt stays empty.
+    const synced = await call(app, 'POST', '/v1/billing/revenuecat/sync', { token })
+    expect(synced.status).toBe(200)
+    expect(await synced.json()).toMatchObject({ plan: 'paid' })
+
+    const status = await call(app, 'GET', '/v1/billing/status', { token })
+    expect(((await status.json()) as { plan: string }).plan).toBe('paid')
+
+    // The grant lapses on its own date; a later sync must then report free again.
+    clock.set(clock.now() + 31 * 86_400_000)
+    const lapsed = await call(app, 'POST', '/v1/billing/revenuecat/sync', { token })
+    expect(await lapsed.json()).toMatchObject({ plan: 'free' })
+  })
+
   test('stripe checkout creates session, webhook verifies HMAC and activates/cancels Pro', async () => {
     const { app } = await createTestApi()
     const { token, account } = await createSignedInAccount(app, {

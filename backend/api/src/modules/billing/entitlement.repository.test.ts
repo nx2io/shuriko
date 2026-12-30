@@ -59,6 +59,74 @@ describe('entitlement.repository', () => {
     expect(reverted).toEqual({ plan: 'free', accessExpiresAt: null })
   })
 
+  test('store syncs do not revoke an unattributed paid grant', async () => {
+    const clock = manualClock(Date.parse('2026-10-16T00:00:00Z'))
+    const accounts = new MemoryAccounts()
+    const repo = new AccountEntitlementRepository(accounts, clock)
+    const acctId = 'acc-direct'
+    await accounts.create({
+      id: acctId,
+      email: 'direct@example.com',
+      passwordHash: 'hash',
+      plan: 'free',
+      accessExpiresAt: null,
+      billingAccountToken: '22222222-2222-4222-8222-222222222222',
+      providerExpiresAt: {},
+      createdAt: clock.now(),
+    })
+
+    const grantExp = clock.now() + 45 * 86_400_000
+    await repo.grantDev(acctId, grantExp)
+
+    // A store reporting no subscription must not wipe the direct grant.
+    const afterRcSync = await repo.apply(acctId, {
+      provider: 'revenuecat',
+      active: false,
+      expiresAt: null,
+    })
+    expect(afterRcSync).toEqual({ plan: 'paid', accessExpiresAt: grantExp })
+
+    // Repeated syncs keep it paid, and a later store grant still extends access.
+    const rcExp = clock.now() + 60 * 86_400_000
+    const afterRcGrant = await repo.apply(acctId, {
+      provider: 'revenuecat',
+      active: true,
+      expiresAt: rcExp,
+    })
+    expect(afterRcGrant).toEqual({ plan: 'paid', accessExpiresAt: rcExp })
+
+    // Once the paid access is store-backed, a store revocation clears it again.
+    await repo.apply(acctId, { provider: 'revenuecat', active: false, expiresAt: null })
+    const stored = await accounts.findById(acctId)
+    expect(stored?.plan).toBe('free')
+    expect(stored?.accessExpiresAt).toBeNull()
+  })
+
+  test('an expired unattributed grant stays free after a store sync', async () => {
+    const clock = manualClock(Date.parse('2026-10-16T00:00:00Z'))
+    const accounts = new MemoryAccounts()
+    const repo = new AccountEntitlementRepository(accounts, clock)
+    const acctId = 'acc-stale'
+    await accounts.create({
+      id: acctId,
+      email: 'stale@example.com',
+      passwordHash: 'hash',
+      // Expired direct grant, as left behind after its window elapsed.
+      plan: 'paid',
+      accessExpiresAt: clock.now() - 1000,
+      billingAccountToken: '33333333-3333-4333-8333-333333333333',
+      providerExpiresAt: { revenuecat: null },
+      createdAt: clock.now(),
+    })
+
+    const synced = await repo.apply(acctId, {
+      provider: 'revenuecat',
+      active: false,
+      expiresAt: null,
+    })
+    expect(synced).toEqual({ plan: 'free', accessExpiresAt: null })
+  })
+
   test('ensureBillingToken repairs missing tokens and grantDev sets paid expiry', async () => {
     const clock = manualClock(Date.parse('2026-10-16T00:00:00Z'))
     const accounts = new MemoryAccounts()

@@ -291,8 +291,10 @@ class DesktopBillingCoordinatorTest {
     fun syncBillingAndQuotaFlushesOfflinePendingDeltaAndVerifyHandlesFreeOrFailure() = runBlocking {
         var syncStatus = 200
         val reportedDeltas = CopyOnWriteArrayList<String>()
+        val syncHits = AtomicInteger(0)
         LocalFakeControlServer().use { srv ->
             srv.handle("/v1/billing/revenuecat/sync") {
+                syncHits.incrementAndGet()
                 syncStatus to """{"plan":"free","accessExpiresAt":null}"""
             }
             srv.handle("/v1/billing/status") {
@@ -325,9 +327,13 @@ class DesktopBillingCoordinatorTest {
                 DesktopTestFixtures.awaitCondition { uiState.value.quota.usedBytes == 50_100L }
                 assertEquals(0L, settings.peekOfflinePendingQuotaBytes("guest"))
                 assertTrue(reportedDeltas.single().contains("50000"))
+                // Passive startup sync stays read-only: it must never post the mutating
+                // RevenueCat reconciliation endpoint.
+                assertEquals(0, syncHits.get())
 
                 coordinator.verifyWebSubscription()
                 DesktopTestFixtures.awaitCondition { !uiState.value.proBusy && uiState.value.proMessage == "pro_msg_subscription_not_found" }
+                assertTrue(syncHits.get() >= 1)
 
                 syncStatus = 500
                 coordinator.verifyWebSubscription()

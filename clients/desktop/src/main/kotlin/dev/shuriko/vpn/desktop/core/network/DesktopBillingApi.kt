@@ -55,6 +55,8 @@ class DesktopBillingApi(
     /**
      * Immediately reconciles the account's RevenueCat entitlement via `POST /v1/billing/revenuecat/sync`
      * and enriches with the latest quota snapshot from `GET /v1/billing/status`.
+     * Only call this for an explicit user action (restore purchase, post-checkout verification):
+     * the sync is a mutating endpoint, and passive startup must stay read-only.
      */
     fun verifyWebSubscription(): BillingEntitlementStatus? {
         val syncResponse = http.post("/v1/billing/revenuecat/sync", "{}")
@@ -66,8 +68,11 @@ class DesktopBillingApi(
         } else {
             null
         }
+        // Both endpoints report server-side entitlement; treat the account as paid when
+        // either does, so a transient provider gap never masks an active grant.
+        val effectivePlan = if (synced.plan == "paid" || statusSnapshot?.plan == "paid") "paid" else synced.plan
         val merged = BillingEntitlementStatus(
-            plan = synced.plan,
+            plan = effectivePlan,
             accessExpiresAtMs = synced.accessExpiresAtMs ?: statusSnapshot?.accessExpiresAtMs,
             quota = statusSnapshot?.quota ?: synced.quota,
             billingAccountToken = statusSnapshot?.billingAccountToken ?: synced.billingAccountToken,
@@ -78,30 +83,15 @@ class DesktopBillingApi(
     }
 
     /**
-     * Passive startup / resume sync: attempts live RevenueCat reconciliation first and falls back
-     * gracefully to `/v1/billing/status` if RevenueCat is transiently unavailable.
+     * Passive startup / resume sync. Read-only: reads `GET /v1/billing/status`, which reports
+     * the plan the control plane already granted (store entitlement, webhook, or direct grant).
+     * It never mutates entitlement, so an account whose paid access is not backed by a live
+     * store subscription cannot be downgraded by merely opening the app.
      */
     fun fetchBillingStatus(): BillingEntitlementStatus? {
-        val synced = runCatching {
-            val res = http.post("/v1/billing/revenuecat/sync", "{}")
-            if (res.status == 200) StripeBillingParser.parseEntitlementStatus(res.body) else null
-        }.getOrNull()
-
         val statusResponse = http.get("/v1/billing/status")
-        val statusSnapshot = if (statusResponse.status == 200) {
-            StripeBillingParser.parseEntitlementStatus(statusResponse.body)
-        } else {
-            null
-        }
-
-        val effectivePlan = synced?.plan ?: statusSnapshot?.plan ?: return null
-        val merged = BillingEntitlementStatus(
-            plan = effectivePlan,
-            accessExpiresAtMs = synced?.accessExpiresAtMs ?: statusSnapshot?.accessExpiresAtMs,
-            quota = statusSnapshot?.quota ?: synced?.quota,
-            billingAccountToken = statusSnapshot?.billingAccountToken ?: synced?.billingAccountToken,
-            managementUrl = synced?.managementUrl ?: statusSnapshot?.managementUrl,
-        )
+        if (statusResponse.status != 200) return null
+        val merged = StripeBillingParser.parseEntitlementStatus(statusResponse.body) ?: return null
         settingsStore.plan = merged.plan
         return merged
     }

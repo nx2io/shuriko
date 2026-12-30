@@ -51,14 +51,30 @@ export class AccountEntitlementRepository {
     if (!account) {
       return null
     }
+    const now = this.clock.now()
     const key = decision.provider === 'app_store' ? 'appStore' : decision.provider
-    const entitled =
-      decision.active && decision.expiresAt !== null && decision.expiresAt > this.clock.now()
+    const entitled = decision.active && decision.expiresAt !== null && decision.expiresAt > now
     const providerExpiresAt: ProviderExpiresAt = {
       ...account.providerExpiresAt,
       [key]: entitled ? decision.expiresAt : null,
     }
-    const accessExpiresAt = bestExpiry(providerExpiresAt, this.clock.now())
+    // Paid access that no store entry currently explains is a grant issued directly on the
+    // account (support or dev grant: plan "paid" with accessExpiresAt set, providerExpiresAt
+    // empty). A store reporting itself inactive must not revoke that grant; it only owns the
+    // expiry it previously recorded. When a store entry does explain the paid access, the
+    // account expiry mirrors that store, so a revocation clears it as before.
+    const unattributedGrant =
+      bestExpiry(account.providerExpiresAt, now) === null &&
+      account.plan === 'paid' &&
+      account.accessExpiresAt !== null &&
+      account.accessExpiresAt > now
+        ? account.accessExpiresAt
+        : null
+    const storeExpiry = bestExpiry(providerExpiresAt, now)
+    const candidates = [storeExpiry, unattributedGrant].filter(
+      (value): value is number => value !== null,
+    )
+    const accessExpiresAt = candidates.length > 0 ? Math.max(...candidates) : null
     const plan = accessExpiresAt === null ? 'free' : 'paid'
     await this.accounts.update(accountId, {
       providerExpiresAt,
