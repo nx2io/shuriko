@@ -30,6 +30,7 @@ class DesktopWgCliInstaller(
     private val isInstalledCheck: () -> Boolean,
     private val binaryExists: (String) -> Boolean = ::defaultBinaryExists,
     private val fileDownloader: (String, File) -> Boolean = ::defaultDownloadFile,
+    private val downloadDir: File? = null,
 ) {
     fun install(): DesktopWgInstallResult {
         if (isInstalledCheck()) {
@@ -100,7 +101,7 @@ class DesktopWgCliInstaller(
 
         // 3. Direct official signed WireGuard Windows installer
         attempted += "official-installer"
-        val installerDir = File(System.getProperty("java.io.tmpdir"), "shuriko-vpn")
+        val installerDir = downloadDir ?: File(System.getProperty("java.io.tmpdir"), "shuriko-vpn")
         installerDir.mkdirs()
         val installerFile = File(installerDir, "wireguard-installer.exe")
         val downloaded = runCatching {

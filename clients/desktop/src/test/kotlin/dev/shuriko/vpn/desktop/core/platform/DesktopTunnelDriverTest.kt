@@ -4,6 +4,7 @@ import dev.shuriko.vpn.connect.DesktopWgCliDriver
 import dev.shuriko.vpn.connect.TargetOs
 import dev.shuriko.vpn.desktop.testutil.FakeDesktopEngineHelper
 import dev.shuriko.vpn.desktop.testutil.RecordingDesktopTunnelDriver
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -11,6 +12,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DesktopTunnelDriverTest {
+
+    private val tempDir: File =
+        File(System.getProperty("java.io.tmpdir"), "shuriko-desktop-test-${System.nanoTime()}")
 
     @Test
     fun wgCliDesktopTunnelDriverDelegatesToCliDriver() {
@@ -22,6 +26,7 @@ class DesktopTunnelDriverTest {
                 else DesktopWgCliDriver.CommandOutput(0, "", "")
             },
             linuxInterfaceExists = { false },
+            configDir = File(tempDir, "shuriko-vpn"),
         )
         val driver = WgCliDesktopTunnelDriver(cli)
         assertEquals(TargetOs.LINUX, driver.hostOs)

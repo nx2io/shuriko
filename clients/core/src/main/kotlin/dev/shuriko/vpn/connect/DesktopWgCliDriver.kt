@@ -20,6 +20,7 @@ class DesktopWgCliDriver(
     val os: TargetOs = detectHostOs(),
     private val commandRunner: (List<String>) -> CommandOutput = ::defaultRunCommand,
     private val linuxInterfaceExists: ((String) -> Boolean)? = null,
+    private val configDir: File? = null,
 ) {
     data class CommandOutput(val exitCode: Int, val stdout: String, val stderr: String)
 
@@ -48,6 +49,7 @@ class DesktopWgCliDriver(
             os = os,
             commandRunner = commandRunner,
             isInstalledCheck = ::isWireGuardInstalled,
+            downloadDir = configDir,
         ).install()
     }
 
@@ -422,7 +424,7 @@ class DesktopWgCliDriver(
     }
 
     private fun defaultConfigFile(): File {
-        val dir = File(System.getProperty("java.io.tmpdir"), "shuriko-vpn")
+        val dir = configDir ?: File(System.getProperty("java.io.tmpdir"), "shuriko-vpn")
         return File(dir, "$interfaceName.conf")
     }
 

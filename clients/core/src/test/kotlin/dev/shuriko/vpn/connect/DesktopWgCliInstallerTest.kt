@@ -4,8 +4,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.io.TempDir
 
 class DesktopWgCliInstallerTest {
+
+    @TempDir
+    lateinit var tempDir: java.io.File
     @Test
     fun `returns immediately when WireGuard is already installed`() {
         val invoked = mutableListOf<List<String>>()
@@ -41,6 +45,7 @@ class DesktopWgCliInstallerTest {
             isInstalledCheck = { installed },
             binaryExists = { it == "winget" },
             fileDownloader = { _, _ -> false },
+            downloadDir = java.io.File(tempDir, "shuriko-vpn"),
         )
 
         val result = installer.install()
@@ -70,6 +75,7 @@ class DesktopWgCliInstallerTest {
                 file.writeBytes(byteArrayOf(1, 2, 3))
                 true
             },
+            downloadDir = java.io.File(tempDir, "shuriko-vpn"),
         )
 
         val result = installer.install()

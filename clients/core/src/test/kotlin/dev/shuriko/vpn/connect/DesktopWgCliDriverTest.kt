@@ -7,8 +7,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.io.TempDir
 
 class DesktopWgCliDriverTest {
+
+    @TempDir
+    lateinit var tempDir: File
+
+    private val testConfigDir: File
+        get() = File(tempDir, "shuriko-vpn")
 
     @Test
     fun desktopWgCliDriverExecutesLinuxWindowsAndMacosCommandsAndParsesTransfer() {
@@ -21,6 +28,7 @@ class DesktopWgCliDriverTest {
         }
         val linuxDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.LINUX,
             commandRunner = linuxRunner::run,
             linuxInterfaceExists = { false },
@@ -34,6 +42,7 @@ class DesktopWgCliDriverTest {
         val macRunner = FakeCommandRunner()
         val macDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.MACOS,
             commandRunner = macRunner::run,
         )
@@ -45,6 +54,7 @@ class DesktopWgCliDriverTest {
         val winRunner = FakeCommandRunner()
         val winDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.WINDOWS,
             commandRunner = winRunner::run,
         )
@@ -75,6 +85,7 @@ class DesktopWgCliDriverTest {
         }
         val linuxDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.LINUX,
             commandRunner = linuxRunner::run,
             linuxInterfaceExists = { linuxUp },
@@ -95,6 +106,7 @@ class DesktopWgCliDriverTest {
         linuxUp = true
         val failingStopDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.LINUX,
             commandRunner = { DesktopWgCliDriver.CommandOutput(126, "", "dismissed") },
             linuxInterfaceExists = { linuxUp },
@@ -121,6 +133,7 @@ class DesktopWgCliDriverTest {
         }
         val macDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.MACOS,
             commandRunner = macRunner::run,
         )
@@ -151,6 +164,7 @@ class DesktopWgCliDriverTest {
         }
         val winElevatedDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.WINDOWS,
             commandRunner = winRunner::run,
         )
@@ -162,6 +176,7 @@ class DesktopWgCliDriverTest {
         // Unprivileged Windows traffic fallback via Get-NetAdapterStatistics when wg.exe show is denied
         val winTrafficDriver = DesktopWgCliDriver(
             interfaceName = "shuriko0",
+            configDir = testConfigDir,
             os = TargetOs.WINDOWS,
             commandRunner = { cmd ->
                 if (cmd.firstOrNull() == "powershell.exe" && cmd.any { it.contains("Get-NetAdapterStatistics") }) {
@@ -176,6 +191,7 @@ class DesktopWgCliDriverTest {
         // Unprivileged macOS traffic fallback via netstat -ibn when wg show is denied
         val macTrafficDriver = DesktopWgCliDriver(
             interfaceName = "utun4",
+            configDir = testConfigDir,
             os = TargetOs.MACOS,
             commandRunner = { cmd ->
                 if (cmd.firstOrNull() == "netstat") {
@@ -215,17 +231,19 @@ class DesktopWgCliDriverTest {
         val uniqueIf = "shuriko-test-${System.nanoTime()}"
         val failingStartDriver = DesktopWgCliDriver(
             interfaceName = uniqueIf,
+            configDir = testConfigDir,
             os = TargetOs.LINUX,
             commandRunner = { DesktopWgCliDriver.CommandOutput(1, "", "failed") },
             linuxInterfaceExists = { false },
         )
         assertFalse(failingStartDriver.isWireGuardInstalled())
         assertFalse(failingStartDriver.start("[Interface]\nPrivateKey = secret\n"))
-        val confFile = File(File(System.getProperty("java.io.tmpdir"), "shuriko-vpn"), "$uniqueIf.conf")
+        val confFile = File(testConfigDir, "$uniqueIf.conf")
         assertFalse(confFile.exists(), "Failed start must shred ephemeral config file")
 
         val installedDriver = DesktopWgCliDriver(
             interfaceName = uniqueIf,
+            configDir = testConfigDir,
             os = TargetOs.LINUX,
             commandRunner = { cmd ->
                 if (cmd.contains("--version")) DesktopWgCliDriver.CommandOutput(0, "wireguard-tools v1.0", "")
