@@ -21,6 +21,7 @@ import dev.shuriko.vpn.desktop.app.ShurikoDesktopApp
 import dev.shuriko.vpn.desktop.app.model.DesktopConnectionPhase
 import dev.shuriko.vpn.desktop.core.i18n.DesktopStringsLoader
 import dev.shuriko.vpn.desktop.core.platform.DesktopCrashReporter
+import dev.shuriko.vpn.desktop.core.platform.DesktopSingleInstanceGuard
 import dev.shuriko.vpn.desktop.core.platform.DesktopTrayHost
 import dev.shuriko.vpn.desktop.core.platform.ShurikoTrayIconPainter
 import dev.shuriko.vpn.desktop.core.platform.applyDesktopAppWindowIcon
@@ -33,80 +34,101 @@ import dev.shuriko.vpn.desktop.core.platform.loadDesktopAppIconPainter
  * - 4:3 default desktop window (960x720dp) with enforced 4:3 minimum size (640x480dp).
  * - Uses a split-pane desktop layout when >= 840dp wide and collapses cleanly when narrower.
  * - Closing the window hides it to the system tray while keeping the WireGuard tunnel connected.
+ * - Only one instance owns the tray icon; later launches hand focus back to it.
  */
-fun main() = application {
-    val controller = remember {
-        DesktopAppController().also {
-            DesktopCrashReporter.fromBuild { it.client.diagnosticsEnabled }.install()
-        }
+fun main() {
+    val instanceGuard = DesktopSingleInstanceGuard()
+    if (!instanceGuard.acquire()) {
+        // A running instance already owns the tray icon. Ask it to surface its
+        // window and exit instead of adding another identical tray icon.
+        instanceGuard.requestShowWindow()
+        instanceGuard.release()
+        return
     }
-    val uiState by controller.uiState.collectAsState()
-    val traySupported = remember { isDesktopSystemTraySupported() }
-    var isWindowVisible by remember { mutableStateOf(true) }
-
-    val windowState = rememberWindowState(
-        size = DpSize(960.dp, 720.dp),
-        position = WindowPosition(Alignment.Center),
-    )
-
-    val isConnected = uiState.connectionPhase == DesktopConnectionPhase.ACTIVE
-    val isBusy = uiState.connectionPhase == DesktopConnectionPhase.PREPARING ||
-        uiState.connectionPhase == DesktopConnectionPhase.STARTING
-    val appLanguage = uiState.appLanguage
-    val trayBundle = remember(appLanguage) { DesktopStringsLoader.loadBundle(appLanguage) }
-    val activeServer = controller.effectiveSelectedServer(uiState)
-    val activeServerCountryName = activeServer?.localizedCountryName(
-        trayBundle.locale,
-        trayBundle.get("home_local_relay"),
-    )
-    val appWindowIconPainter = remember { loadDesktopAppIconPainter() }
-    val trayIconPainter = remember(isConnected, isBusy) {
-        ShurikoTrayIconPainter(connected = isConnected, connecting = isBusy)
-    }
-
-    var isQuitting by remember { mutableStateOf(false) }
-    val requestQuit: () -> Unit = {
-        if (!isQuitting) {
-            isQuitting = true
-            isWindowVisible = false
-            controller.shutdownAndExit { exitApplication() }
-        }
-    }
-
-    DesktopTrayHost(
-        appLanguage = appLanguage,
-        traySupported = traySupported,
-        iconPainter = trayIconPainter,
-        isWindowVisible = isWindowVisible,
-        isConnected = isConnected,
-        isBusy = isBusy,
-        activeServerCountryName = activeServerCountryName,
-        onToggleWindowVisibility = { isWindowVisible = !isWindowVisible },
-        onShowWindow = { isWindowVisible = true },
-        onQuickConnect = controller::quickConnect,
-        onCancelConnect = controller::cancelConnect,
-        onDisconnect = controller::disconnect,
-        onQuit = requestQuit,
-    )
-
-    Window(
-        onCloseRequest = {
-            if (traySupported) {
-                // Keep VPN tunnel connected in background; minimize window to system tray
-                isWindowVisible = false
-            } else {
-                requestQuit()
+    application {
+        val controller = remember {
+            DesktopAppController().also {
+                DesktopCrashReporter.fromBuild { it.client.diagnosticsEnabled }.install()
             }
-        },
-        visible = isWindowVisible,
-        title = "Shuriko VPN",
-        icon = appWindowIconPainter ?: trayIconPainter,
-        state = windowState,
-    ) {
-        LaunchedEffect(window) {
-            enforceMinimumWindowSize(window)
-            applyDesktopAppWindowIcon(window)
         }
-        ShurikoDesktopApp(controller = controller)
+        val uiState by controller.uiState.collectAsState()
+        val traySupported = remember { isDesktopSystemTraySupported() }
+        var isWindowVisible by remember { mutableStateOf(true) }
+
+        val windowState = rememberWindowState(
+            size = DpSize(960.dp, 720.dp),
+            position = WindowPosition(Alignment.Center),
+        )
+
+        val isConnected = uiState.connectionPhase == DesktopConnectionPhase.ACTIVE
+        val isBusy = uiState.connectionPhase == DesktopConnectionPhase.PREPARING ||
+            uiState.connectionPhase == DesktopConnectionPhase.STARTING
+        val appLanguage = uiState.appLanguage
+        val trayBundle = remember(appLanguage) { DesktopStringsLoader.loadBundle(appLanguage) }
+        val activeServer = controller.effectiveSelectedServer(uiState)
+        val activeServerCountryName = activeServer?.localizedCountryName(
+            trayBundle.locale,
+            trayBundle.get("home_local_relay"),
+        )
+        val appWindowIconPainter = remember { loadDesktopAppIconPainter() }
+        val trayIconPainter = remember(isConnected, isBusy) {
+            ShurikoTrayIconPainter(connected = isConnected, connecting = isBusy)
+        }
+
+        var isQuitting by remember { mutableStateOf(false) }
+        val requestQuit: () -> Unit = {
+            if (!isQuitting) {
+                isQuitting = true
+                isWindowVisible = false
+                controller.shutdownAndExit {
+                    instanceGuard.release()
+                    exitApplication()
+                }
+            }
+        }
+
+        // Surface the window when another launch asks this instance to come forward.
+        LaunchedEffect(instanceGuard) {
+            instanceGuard.showRequests.collect {
+                isWindowVisible = true
+            }
+        }
+
+        DesktopTrayHost(
+            appLanguage = appLanguage,
+            traySupported = traySupported,
+            iconPainter = trayIconPainter,
+            isWindowVisible = isWindowVisible,
+            isConnected = isConnected,
+            isBusy = isBusy,
+            activeServerCountryName = activeServerCountryName,
+            onToggleWindowVisibility = { isWindowVisible = !isWindowVisible },
+            onShowWindow = { isWindowVisible = true },
+            onQuickConnect = controller::quickConnect,
+            onCancelConnect = controller::cancelConnect,
+            onDisconnect = controller::disconnect,
+            onQuit = requestQuit,
+        )
+
+        Window(
+            onCloseRequest = {
+                if (traySupported) {
+                    // Keep VPN tunnel connected in background; minimize window to system tray
+                    isWindowVisible = false
+                } else {
+                    requestQuit()
+                }
+            },
+            visible = isWindowVisible,
+            title = "Shuriko VPN",
+            icon = appWindowIconPainter ?: trayIconPainter,
+            state = windowState,
+        ) {
+            LaunchedEffect(window) {
+                enforceMinimumWindowSize(window)
+                applyDesktopAppWindowIcon(window)
+            }
+            ShurikoDesktopApp(controller = controller)
+        }
     }
 }
