@@ -72,6 +72,18 @@ const PLATFORM_DOWNLOAD_ENV_KEYS: Record<ClientPlatform['id'], string> = {
 
 const DEFAULT_RELEASE_INDEX_URL = 'https://dl.shuriko.cc/releases.json';
 
+const TRUTHY_ENV_VALUES = new Set(['1', 'true', 'yes', 'on']);
+
+function resolveGooglePlayEnabled(
+    env: Record<string, string | undefined>,
+    override: boolean | undefined,
+): boolean {
+    if (override !== undefined) return override;
+    const enabled = env.SHURIKO_GOOGLE_PLAY_ENABLED?.trim().toLowerCase();
+    if (enabled !== undefined) return enabled === '' ? false : TRUTHY_ENV_VALUES.has(enabled);
+    return Boolean(env.SHURIKO_GOOGLE_PLAY_URL?.trim());
+}
+
 function resolveReleaseIndexUrl(
     env: Record<string, string | undefined>,
     override: string | null | undefined,
@@ -175,6 +187,8 @@ export interface CreateLandingServerOptions {
     releaseCatalog?: unknown;
     /** `null` turns off live status lookups. */
     statusPageUrl?: string | null;
+    /** Shows Google Play download entries once the listing is live. Defaults to the env vars. */
+    googlePlayEnabled?: boolean;
     operatorConfig?: Partial<LegalOperatorConfig>;
     apiBaseUrl?: string;
     fetch?: typeof globalThis.fetch;
@@ -213,10 +227,11 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
     });
 
     const downloadUrls = resolveDownloadUrls(env, options?.downloadUrls);
+    const googlePlayEnabled = resolveGooglePlayEnabled(env, options?.googlePlayEnabled);
     const releaseIndexUrl = resolveReleaseIndexUrl(env, options?.releaseIndexUrl);
     const pinnedRelease =
         options?.releaseCatalog !== undefined
-            ? parseReleaseCatalog(options.releaseCatalog)
+            ? parseReleaseCatalog(options.releaseCatalog, { googlePlayEnabled })
             : null;
     let releaseCache: { expiresAt: number; value: ResolvedReleaseCatalog } | null = pinnedRelease
         ? { expiresAt: Number.POSITIVE_INFINITY, value: pinnedRelease }
@@ -234,7 +249,7 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
                 signal: AbortSignal.timeout(2000),
             });
             if (!upstream.ok) return releaseCache?.value ?? EMPTY_RELEASE_CATALOG;
-            const parsed = parseReleaseCatalog(await upstream.json());
+            const parsed = parseReleaseCatalog(await upstream.json(), { googlePlayEnabled });
             releaseCache = { expiresAt: now + 60_000, value: parsed };
             return parsed;
         } catch {
@@ -719,8 +734,8 @@ export function createLandingServer(options?: CreateLandingServerOptions): Landi
             }
 
             if (
-                (request.method === 'GET' || request.method === 'HEAD') &&
-                pathname === '/llms.txt' ||
+                ((request.method === 'GET' || request.method === 'HEAD') &&
+                    pathname === '/llms.txt') ||
                 pathname === '/llms-full.txt'
             ) {
                 const body =

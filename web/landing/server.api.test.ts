@@ -124,17 +124,35 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
                 android: [
                     {
                         label: 'Android APK',
-                        primary_url: 'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
-                        direct_url: 'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
+                        primary_url:
+                            'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
+                        direct_url:
+                            'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
                         sha256: '299fabc090319f24a66be48ca92c4c4fde78c41dca46860a971e6cfa6fff0d8c',
                         bytes: 115670904,
                     },
+                    {
+                        label: 'Android App Bundle',
+                        primary_url:
+                            'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.aab',
+                        sha256: '7b67aad3e5dff09da7adf4f5c506b1b8c1a4249280c6808ac4b8e667144842d8',
+                        bytes: 70264279,
+                    },
                 ],
-                ios: [{ label: 'App Store', primary_url: null, direct_url: null, sha256: null, bytes: null }],
+                ios: [
+                    {
+                        label: 'App Store',
+                        primary_url: null,
+                        direct_url: null,
+                        sha256: null,
+                        bytes: null,
+                    },
+                ],
                 macos: [
                     {
                         label: 'macOS (Apple Silicon)',
-                        primary_url: 'https://dl.shuriko.cc/v2.1.1-exp.1/macos/shuriko-2.1.1-exp.1-arm64.dmg',
+                        primary_url:
+                            'https://dl.shuriko.cc/v2.1.1-exp.1/macos/shuriko-2.1.1-exp.1-arm64.dmg',
                         sha256: 'a53efbb8068c32e072226aaa73d9800649d97ed46e566b8386af2872e6a5487e',
                         bytes: 138801960,
                     },
@@ -146,7 +164,10 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
             const home = await fetch(`${baseUrl}/`);
             const homeHtml = await home.text();
             expect(homeHtml).toContain('href="/download/android/apk"');
-            expect(homeHtml).toContain('href="/download/android/play"');
+            expect(homeHtml).not.toContain('href="/download/android/play"');
+            expect(homeHtml).not.toContain('href="/download/android/aab"');
+            expect(homeHtml).not.toContain('Android App Bundle');
+            expect(homeHtml).not.toContain('Google Play');
             expect(homeHtml).not.toContain('https://dl.shuriko.cc/');
             expect(homeHtml).not.toContain('href="/download/ios"');
 
@@ -165,9 +186,20 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
             );
             expect(apk.headers.get('referrer-policy')).toBe('no-referrer');
 
-            const play = await fetch(`${baseUrl}/download/android/play`, { redirect: 'manual' });
-            expect(play.status).toBe(302);
-            expect(play.headers.get('location')).toContain('play.google.com');
+            const play = await fetch(`${baseUrl}/download/android/play`, {
+                headers: { accept: 'application/json' },
+            });
+            expect(play.status).toBe(404);
+
+            const bundle = await fetch(`${baseUrl}/download/android/aab`, {
+                headers: { accept: 'application/json' },
+            });
+            expect(bundle.status).toBe(404);
+
+            const playPage = await fetch(`${baseUrl}/download/android/play`, {
+                redirect: 'manual',
+            });
+            expect(playPage.status).toBe(404);
 
             const mac = await fetch(`${baseUrl}/download/macos/arm64`, { redirect: 'manual' });
             expect(mac.status).toBe(302);
@@ -184,6 +216,47 @@ describe('@vpn/landing API endpoints & SEO resources', () => {
             });
             expect(missing.status).toBe(404);
         });
+    });
+
+    test('SHURIKO_GOOGLE_PLAY_ENABLED restores the Play listing link once the app is listed', async () => {
+        const index = {
+            version: '2.1.1-exp.1',
+            channel: 'beta',
+            downloads: {
+                android: [
+                    {
+                        label: 'Android APK',
+                        primary_url:
+                            'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
+                        direct_url:
+                            'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
+                        sha256: '299fabc090319f24a66be48ca92c4c4fde78c41dca46860a971e6cfa6fff0d8c',
+                        bytes: 115670904,
+                    },
+                ],
+            },
+        };
+
+        await withTestLandingServer(
+            { releaseCatalog: index, env: { SHURIKO_GOOGLE_PLAY_ENABLED: 'true' } },
+            async ({ baseUrl }) => {
+                const home = await fetch(`${baseUrl}/`);
+                const homeHtml = await home.text();
+                expect(homeHtml).toContain('href="/download/android/apk"');
+                expect(homeHtml).toContain('href="/download/android/play"');
+
+                const direct = await fetch(`${baseUrl}/download/android`, { redirect: 'manual' });
+                expect(direct.headers.get('location')).toBe(
+                    'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
+                );
+
+                const play = await fetch(`${baseUrl}/download/android/play`, {
+                    redirect: 'manual',
+                });
+                expect(play.status).toBe(302);
+                expect(play.headers.get('location')).toContain('play.google.com');
+            },
+        );
     });
 
     test('POST /api/account-deletion logs tickets, refuses fake password verification without API_BASE_URL, enforces honeypot/rate-limit, and proxies to API_BASE_URL', async () => {

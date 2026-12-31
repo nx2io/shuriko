@@ -35,7 +35,8 @@ const PUBLISHED = {
         macos: [
             {
                 label: 'macOS (Apple Silicon)',
-                primary_url: 'https://dl.shuriko.cc/v2.1.1-exp.1/macos/shuriko-2.1.1-exp.1-arm64.dmg',
+                primary_url:
+                    'https://dl.shuriko.cc/v2.1.1-exp.1/macos/shuriko-2.1.1-exp.1-arm64.dmg',
                 sha256: 'a53efbb8068c32e072226aaa73d9800649d97ed46e566b8386af2872e6a5487e',
                 bytes: 138801960,
             },
@@ -43,7 +44,8 @@ const PUBLISHED = {
         windows: [
             {
                 label: 'Windows (x64)',
-                primary_url: 'https://dl.shuriko.cc/v2.1.1-exp.1/windows/shuriko-2.1.1-exp.1-setup.exe',
+                primary_url:
+                    'https://dl.shuriko.cc/v2.1.1-exp.1/windows/shuriko-2.1.1-exp.1-setup.exe',
                 sha256: '786ec48299c6b31cad0d61cbfc4f0a1003283c08c41eeaf804b474a80741addf',
                 bytes: 129062912,
             },
@@ -52,7 +54,8 @@ const PUBLISHED = {
             {
                 label: 'Linux (AppImage)',
                 primary_url: 'javascript:alert(1)',
-                direct_url: 'https://dl.shuriko.cc/v2.1.1-exp.1/linux/shuriko-2.1.1-exp.1-x86_64.AppImage',
+                direct_url:
+                    'https://dl.shuriko.cc/v2.1.1-exp.1/linux/shuriko-2.1.1-exp.1-x86_64.AppImage',
                 sha256: 'a08c2eb864f25ca31f5878a3d21555c5806ac93fb131e35cd57fc87451c1bafa',
                 bytes: 130787832,
             },
@@ -61,22 +64,21 @@ const PUBLISHED = {
 };
 
 describe('parseReleaseCatalog', () => {
-    test('lists every file, keeps a null iOS entry unavailable, and drops unsafe URLs', () => {
+    test('hides the dead Play listing link and the App Bundle, and keeps a null iOS entry unavailable', () => {
         const catalog = parseReleaseCatalog(PUBLISHED);
         expect(catalog.view.version).toBe('2.1.1-exp.1');
         expect(catalog.view.channel).toBe('beta');
         expect(catalog.view.packages.ios).toBeUndefined();
         expect(catalog.primaryTarget.ios).toBeUndefined();
-        expect(catalog.view.packages.android?.map((pkg) => pkg.label)).toEqual([
-            'Android APK',
-            'Android App Bundle',
-            'Google Play',
-        ]);
+        expect(catalog.view.packages.android?.map((pkg) => pkg.label)).toEqual(['Android APK']);
         expect(catalog.view.packages.android?.map((pkg) => pkg.href)).toEqual([
             '/download/android/apk',
-            '/download/android/aab',
-            '/download/android/play',
         ]);
+        expect(catalog.targets.android?.aab).toBeUndefined();
+        expect(catalog.targets.android?.play).toBeUndefined();
+        expect(catalog.primaryTarget.android).toBe(
+            'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
+        );
         expect(catalog.targets.android?.apk).toBe(
             'https://dl.shuriko.cc/v2.1.1-exp.1/android/shuriko-2.1.1-exp.1.apk',
         );
@@ -89,6 +91,22 @@ describe('parseReleaseCatalog', () => {
         expect(catalog.view.packages.linux?.[0]?.href).toBe('/download/linux/appimage');
         expect(catalog.targets.linux?.appimage).toContain('https://dl.shuriko.cc/');
         expect(JSON.stringify(catalog.view)).not.toContain('javascript:');
+        expect(JSON.stringify(catalog.view)).not.toContain('play.google.com');
+    });
+
+    test('shows the Play listing link again once it is enabled, still without the App Bundle', () => {
+        const catalog = parseReleaseCatalog(PUBLISHED, { googlePlayEnabled: true });
+        expect(catalog.view.packages.android?.map((pkg) => pkg.label)).toEqual([
+            'Android APK',
+            'Google Play',
+        ]);
+        expect(catalog.view.packages.android?.map((pkg) => pkg.href)).toEqual([
+            '/download/android/apk',
+            '/download/android/play',
+        ]);
+        expect(catalog.targets.android?.aab).toBeUndefined();
+        expect(catalog.targets.android?.play).toContain('play.google.com');
+        expect(catalog.primaryTarget.android).toContain('shuriko-2.1.1-exp.1.apk');
     });
 
     test('accepts a legacy single object and ignores a missing index', () => {

@@ -598,9 +598,9 @@ export const CLIENT_PLATFORMS: ClientPlatform[] = [
         protocols: 'WireGuard®, Hysteria 2, and VLESS/REALITY',
         version: 'v2.0.0',
         fileSize: '18.4 MB',
-        primaryCta: 'Get Shuriko for Android',
+        primaryCta: 'Download Shuriko for Android',
         setupSteps: [
-            'Install Shuriko from Google Play or open the signed APK installer.',
+            'Download the signed universal APK from this page and open it to install Shuriko.',
             'Launch the app and tap Continue in Guest Mode, or sign in to Pro.',
             'Choose any Free or Pro location and tap Connect to shield your device.',
         ],

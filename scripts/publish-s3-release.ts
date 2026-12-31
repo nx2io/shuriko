@@ -28,12 +28,19 @@
  */
 
 import { createHash } from 'node:crypto';
-import { createReadStream, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+    createReadStream,
+    mkdtempSync,
+    readFileSync,
+    readdirSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 
 const PUBLIC_DOWNLOAD_BASE = 'https://dl.shuriko.cc';
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=dev.shuriko.vpn';
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.]+))?$/;
 const PLATFORMS = ['android', 'ios', 'macos', 'windows', 'linux'] as const;
 
@@ -167,7 +174,10 @@ export function shouldUpdateLatest(existing: ReleaseDoc | null, next: ReleaseDoc
     if (!existing) return true;
     if (existing.version === next.version) return true;
     if (next.channel === 'beta') {
-        return existing.channel === 'beta' && compareReleaseVersions(next.version, existing.version) > 0;
+        return (
+            existing.channel === 'beta' &&
+            compareReleaseVersions(next.version, existing.version) > 0
+        );
     }
     if (existing.channel === 'beta') return true;
     return compareReleaseVersions(next.version, existing.version) > 0;
@@ -210,14 +220,28 @@ export function classifyReleaseFile(filename: string, version: string): Classifi
         return 'ignore';
     }
     const lower = filename.toLowerCase();
-    const extension = lower.endsWith('.appimage')
-        ? 'appimage'
-        : (lower.split('.').pop() ?? '');
+    const extension = lower.endsWith('.appimage') ? 'appimage' : (lower.split('.').pop() ?? '');
     switch (extension) {
         case 'apk':
-            return classified(filename, version, 'android', 'apk', `android/shuriko-${version}.apk`, null, false);
+            return classified(
+                filename,
+                version,
+                'android',
+                'apk',
+                `android/shuriko-${version}.apk`,
+                null,
+                false,
+            );
         case 'aab':
-            return classified(filename, version, 'android', 'aab', `android/shuriko-${version}.aab`, null, false);
+            return classified(
+                filename,
+                version,
+                'android',
+                'aab',
+                `android/shuriko-${version}.aab`,
+                null,
+                false,
+            );
         case 'appimage': {
             const detected = archToken(filename);
             const arch = detected === 'aarch64' || detected === 'arm64' ? detected : 'x86_64';
@@ -232,9 +256,25 @@ export function classifyReleaseFile(filename: string, version: string): Classifi
             );
         }
         case 'deb':
-            return classified(filename, version, 'linux', 'deb', `linux/shuriko-${version}.deb`, null, false);
+            return classified(
+                filename,
+                version,
+                'linux',
+                'deb',
+                `linux/shuriko-${version}.deb`,
+                null,
+                false,
+            );
         case 'rpm':
-            return classified(filename, version, 'linux', 'rpm', `linux/shuriko-${version}.rpm`, null, false);
+            return classified(
+                filename,
+                version,
+                'linux',
+                'rpm',
+                `linux/shuriko-${version}.rpm`,
+                null,
+                false,
+            );
         case 'exe':
             return classified(
                 filename,
@@ -246,10 +286,21 @@ export function classifyReleaseFile(filename: string, version: string): Classifi
                 false,
             );
         case 'msi':
-            return classified(filename, version, 'windows', 'msi', `windows/shuriko-${version}.msi`, null, false);
+            return classified(
+                filename,
+                version,
+                'windows',
+                'msi',
+                `windows/shuriko-${version}.msi`,
+                null,
+                false,
+            );
         case 'dmg': {
             const detected = archToken(filename);
-            const arch = detected === 'x64' || detected === 'x86_64' || detected === 'amd64' ? 'x64' : 'arm64';
+            const arch =
+                detected === 'x64' || detected === 'x86_64' || detected === 'amd64'
+                    ? 'x64'
+                    : 'arm64';
             return classified(
                 filename,
                 version,
@@ -315,7 +366,7 @@ export function serializeRelease(doc: ReleaseDoc, includeFiles: boolean): string
     for (const platform of PLATFORMS) {
         const items = doc.downloads[platform];
         if (!items || items.length === 0) continue;
-        downloads[platform] = sortPackages(items).map(serializeDownload);
+        downloads[platform] = sortPackages(visibleDownloads(items)).map(serializeDownload);
     }
     const payload: Record<string, unknown> = {
         version: doc.version,
@@ -362,7 +413,9 @@ export function parseReleaseDoc(raw: string, key: string): ReleaseDoc {
     for (const platform of PLATFORMS) {
         const item = (downloadsIn as Record<string, unknown>)[platform];
         if (item === undefined) continue;
-        downloads[platform] = parseDownloadList(item, `${key} downloads.${platform}`);
+        downloads[platform] = sortPackages(
+            visibleDownloads(parseDownloadList(item, `${key} downloads.${platform}`)),
+        );
     }
     const files = parseFiles(record.files, key);
     return { version, channel, publishedAt, downloads, files };
@@ -374,12 +427,17 @@ export interface PublishS3ReleaseOptions {
     repository: string;
     publicBase?: string;
     iosAppStoreUrl?: string | null;
+    /** Google Play listing URL. Leave empty until the listing is live. */
+    googlePlayUrl?: string | null;
     now?: Date;
     sleep?: (ms: number) => Promise<void>;
     maxAttempts?: number;
 }
 
-export async function publishS3Release(options: PublishS3ReleaseOptions, store: S3Store): Promise<ReleaseDoc> {
+export async function publishS3Release(
+    options: PublishS3ReleaseOptions,
+    store: S3Store,
+): Promise<ReleaseDoc> {
     const version = normalizeReleaseVersion(options.version);
     const repository = options.repository.trim();
     if (!/^[^/\s]+\/[^/\s]+$/.test(repository)) {
@@ -391,6 +449,8 @@ export async function publishS3Release(options: PublishS3ReleaseOptions, store: 
         throw new Error(`Download base URL must be https, got "${publicBase}"`);
     }
     const iosUrl = normalizeHttpsUrl(options.iosAppStoreUrl, 'IOS_APP_STORE_URL');
+    const playUrl = normalizeHttpsUrl(options.googlePlayUrl, 'SHURIKO_GOOGLE_PLAY_URL');
+    googlePlayUrl = playUrl;
     const channel = releaseChannel(version);
     const prefix = `v${version}`;
     const planned = await planAssets(options.assetsDir, version);
@@ -429,6 +489,7 @@ export async function publishS3Release(options: PublishS3ReleaseOptions, store: 
         publicBase,
         prefix,
         iosUrl,
+        playUrl,
         files: planned,
         storeFile: {
             path: storePath,
@@ -438,7 +499,8 @@ export async function publishS3Release(options: PublishS3ReleaseOptions, store: 
         },
     });
 
-    const sleep = options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+    const sleep =
+        options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
     const maxAttempts = options.maxAttempts ?? 6;
     let conditional = true;
     let lastError: unknown;
@@ -455,11 +517,15 @@ export async function publishS3Release(options: PublishS3ReleaseOptions, store: 
             lastError = error;
             if (error instanceof S3ConditionalWriteUnsupported && conditional) {
                 conditional = false;
-                console.log('Object storage rejected conditional writes; retrying the index update without ETag checks.');
+                console.log(
+                    'Object storage rejected conditional writes; retrying the index update without ETag checks.',
+                );
                 continue;
             }
             if (!(error instanceof S3PreconditionFailed) || attempt === maxAttempts) break;
-            console.log(`Release index changed while uploading (attempt ${attempt}); merging and retrying.`);
+            console.log(
+                `Release index changed while uploading (attempt ${attempt}); merging and retrying.`,
+            );
             await sleep(250 * attempt);
         }
     }
@@ -515,7 +581,9 @@ export class AwsCliS3Store implements S3Store {
             ]);
             if (result.status !== 0) {
                 if (isMissingObject(result.stderr)) return null;
-                throw new Error(`Could not read s3://${this.options.bucket}/${key}: ${result.stderr.trim()}`);
+                throw new Error(
+                    `Could not read s3://${this.options.bucket}/${key}: ${result.stderr.trim()}`,
+                );
             }
             const meta = JSON.parse(result.stdout) as { ETag?: string };
             if (!meta.ETag) {
@@ -655,6 +723,7 @@ function buildPartialDoc(input: {
     publicBase: string;
     prefix: string;
     iosUrl: string | null;
+    playUrl: string | null;
     files: PlannedUpload[];
     storeFile: ReleaseFile;
 }): ReleaseDoc {
@@ -670,10 +739,28 @@ function buildPartialDoc(input: {
             },
         ],
     };
-    const android = sortPackages(input.files.filter((file) => file.platform === 'android').map((file) => packageDownload(input, file)));
-    const linux = sortPackages(input.files.filter((file) => file.platform === 'linux').map((file) => packageDownload(input, file)));
-    const macos = sortPackages(input.files.filter((file) => file.platform === 'macos').map((file) => packageDownload(input, file)));
-    const windows = sortPackages(input.files.filter((file) => file.platform === 'windows').map((file) => packageDownload(input, file)));
+    // App Bundles are Play Console upload artifacts: publish and checksum them,
+    // but never list them as site downloads.
+    const android = sortPackages(
+        input.files
+            .filter((file) => file.platform === 'android' && file.kind !== 'aab')
+            .map((file) => packageDownload(input, file)),
+    );
+    const linux = sortPackages(
+        input.files
+            .filter((file) => file.platform === 'linux')
+            .map((file) => packageDownload(input, file)),
+    );
+    const macos = sortPackages(
+        input.files
+            .filter((file) => file.platform === 'macos')
+            .map((file) => packageDownload(input, file)),
+    );
+    const windows = sortPackages(
+        input.files
+            .filter((file) => file.platform === 'windows')
+            .map((file) => packageDownload(input, file)),
+    );
     if (android.length > 0) downloads.android = android;
     if (linux.length > 0) downloads.linux = linux;
     if (macos.length > 0) downloads.macos = macos;
@@ -696,13 +783,13 @@ function buildPartialDoc(input: {
 }
 
 function packageDownload(
-    input: { repository: string; publicBase: string; prefix: string },
+    input: { repository: string; publicBase: string; prefix: string; playUrl: string | null },
     file: PlannedUpload,
 ): ReleaseDownload {
     const url = publicObjectUrl(input.publicBase, `${input.prefix}/${file.path}`);
     const download: ReleaseDownload = {
         label: packageLabel(file),
-        primaryUrl: file.platform === 'android' ? PLAY_STORE_URL : url,
+        primaryUrl: file.platform === 'android' ? input.playUrl : url,
         fallbackUrl: githubReleaseUrl(input.repository, input.prefix.slice(1), file.sourceName),
         sha256: file.sha256,
         bytes: file.bytes,
@@ -719,7 +806,9 @@ function packageLabel(file: PlannedUpload): string {
         case 'aab':
             return 'Android App Bundle';
         case 'appimage':
-            return file.arch && file.arch !== 'x86_64' ? `Linux (AppImage, ${file.arch})` : 'Linux (AppImage)';
+            return file.arch && file.arch !== 'x86_64'
+                ? `Linux (AppImage, ${file.arch})`
+                : 'Linux (AppImage)';
         case 'deb':
             return 'Linux (deb)';
         case 'rpm':
@@ -733,11 +822,27 @@ function packageLabel(file: PlannedUpload): string {
     }
 }
 
-function mergePackageList(base: ReleaseDownload[] | undefined, incoming: ReleaseDownload[]): ReleaseDownload[] {
+function mergePackageList(
+    base: ReleaseDownload[] | undefined,
+    incoming: ReleaseDownload[],
+): ReleaseDownload[] {
     const merged = new Map<string, ReleaseDownload>();
     for (const item of base ?? []) merged.set(packageIdentity(item), item);
     for (const item of incoming) merged.set(packageIdentity(item), item);
-    return sortPackages([...merged.values()]);
+    return visibleDownloads([...merged.values()]);
+}
+
+/** Play upload artifacts and dead Play listing links never reach the download page. */
+function visibleDownloads(items: ReleaseDownload[]): ReleaseDownload[] {
+    return items.flatMap((item) => {
+        const target = item.directUrl ?? item.primaryUrl ?? '';
+        if (target.toLowerCase().endsWith('.aab')) return [];
+        const primary = item.primaryUrl;
+        if (primary && primary.includes('play.google.com') && !googlePlayUrl) {
+            return [{ ...item, primaryUrl: item.directUrl ?? null }];
+        }
+        return [item];
+    });
 }
 
 function packageIdentity(item: ReleaseDownload): string {
@@ -745,7 +850,9 @@ function packageIdentity(item: ReleaseDownload): string {
 }
 
 function sortPackages<T extends ReleaseDownload>(items: T[]): T[] {
-    return [...items].sort((a, b) => packageRank(a) - packageRank(b) || a.label.localeCompare(b.label));
+    return [...items].sort(
+        (a, b) => packageRank(a) - packageRank(b) || a.label.localeCompare(b.label),
+    );
 }
 
 function packageRank(item: ReleaseDownload): number {
@@ -807,7 +914,14 @@ async function writeIndexes(input: {
             versionDoc.files.map((file) => ({ path: file.path, sha256: file.sha256 })),
         ),
     );
-    await putJson(input.store, sumsKey, sumsBody, 'text/plain; charset=utf-8', sums?.etag, input.conditional);
+    await putJson(
+        input.store,
+        sumsKey,
+        sumsBody,
+        'text/plain; charset=utf-8',
+        sums?.etag,
+        input.conditional,
+    );
     await putJson(
         input.store,
         manifestKey,
@@ -848,21 +962,25 @@ async function writeIndexes(input: {
             input.conditional,
         );
     } else {
-        console.log(
-            `Keeping ${channelKey} at ${channelDoc?.doc.version}.`,
-        );
+        console.log(`Keeping ${channelKey} at ${channelDoc?.doc.version}.`);
     }
     console.log(`Published ${input.prefix} (${input.channel}).`);
     return versionDoc;
 }
 
-async function readDoc(store: S3Store, key: string): Promise<{ doc: ReleaseDoc; etag: string } | null> {
+async function readDoc(
+    store: S3Store,
+    key: string,
+): Promise<{ doc: ReleaseDoc; etag: string } | null> {
     const object = await store.get(key);
     if (!object) return null;
     return { doc: parseReleaseDoc(decoder.decode(object.body), key), etag: object.etag };
 }
 
-async function readText(store: S3Store, key: string): Promise<{ text: string; etag: string } | null> {
+async function readText(
+    store: S3Store,
+    key: string,
+): Promise<{ text: string; etag: string } | null> {
     const object = await store.get(key);
     if (!object) return null;
     return { text: decoder.decode(object.body), etag: object.etag };
@@ -940,12 +1058,18 @@ function parseFiles(value: unknown, key: string): ReleaseFile[] {
     if (value === undefined) return [];
     if (!Array.isArray(value)) throw new Error(`${key} files is not an array`);
     return value.map((item, index) => {
-        if (!item || typeof item !== 'object') throw new Error(`${key} files[${index}] is not an object`);
+        if (!item || typeof item !== 'object')
+            throw new Error(`${key} files[${index}] is not an object`);
         const file = item as Record<string, unknown>;
-        if (typeof file.path !== 'string' || typeof file.sha256 !== 'string' || typeof file.url !== 'string') {
+        if (
+            typeof file.path !== 'string' ||
+            typeof file.sha256 !== 'string' ||
+            typeof file.url !== 'string'
+        ) {
             throw new Error(`${key} files[${index}] is missing path, sha256, or url`);
         }
-        if (typeof file.bytes !== 'number') throw new Error(`${key} files[${index}] is missing bytes`);
+        if (typeof file.bytes !== 'number')
+            throw new Error(`${key} files[${index}] is missing bytes`);
         return { path: file.path, sha256: file.sha256, bytes: file.bytes, url: file.url };
     });
 }
@@ -975,7 +1099,12 @@ function normalizeHttpsUrl(raw: string | null | undefined, name: string): string
     return url.toString();
 }
 
-function parseVersionParts(version: string): { major: number; minor: number; patch: number; pre?: string } {
+function parseVersionParts(version: string): {
+    major: number;
+    minor: number;
+    patch: number;
+    pre?: string;
+} {
     const match = VERSION_PATTERN.exec(version);
     if (!match) throw new Error(`Version "${version}" must look like 1.4.0 or 1.4.0-rc.1`);
     return {
@@ -1012,6 +1141,9 @@ async function sha256File(path: string): Promise<string> {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+/** Set per publish run: the Play listing URL, or null while the listing is dead. */
+let googlePlayUrl: string | null = null;
+
 if (import.meta.main) {
     const version = process.env.RELEASE_VERSION?.trim() ?? '';
     const assetsDir = process.env.ASSETS_DIR?.trim() ?? '';
@@ -1037,7 +1169,9 @@ if (import.meta.main) {
     try {
         endpointUrl = new URL(endpoint);
     } catch {
-        console.error('S3_ENDPOINT must be an https URL, for example the Cloudflare R2 S3 endpoint.');
+        console.error(
+            'S3_ENDPOINT must be an https URL, for example the Cloudflare R2 S3 endpoint.',
+        );
         process.exit(1);
     }
     if (endpointUrl.protocol !== 'https:') {
@@ -1062,6 +1196,7 @@ if (import.meta.main) {
             repository,
             publicBase: process.env.PUBLIC_DOWNLOAD_BASE,
             iosAppStoreUrl: process.env.IOS_APP_STORE_URL,
+            googlePlayUrl: process.env.SHURIKO_GOOGLE_PLAY_URL,
         },
         store,
     );

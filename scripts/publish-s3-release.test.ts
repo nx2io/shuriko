@@ -91,9 +91,13 @@ describe('release index helpers', () => {
     });
 
     test('merges checksum lines by relative path', () => {
-        const merged = mergeChecksumText('aaa\n', [{ path: 'linux/app.AppImage', sha256: 'ab'.repeat(32) }]);
+        const merged = mergeChecksumText('aaa\n', [
+            { path: 'linux/app.AppImage', sha256: 'ab'.repeat(32) },
+        ]);
         expect(merged).toBe(`${'ab'.repeat(32)}  linux/app.AppImage\n`);
-        const again = mergeChecksumText(merged, [{ path: 'android/app.apk', sha256: 'cd'.repeat(32) }]);
+        const again = mergeChecksumText(merged, [
+            { path: 'android/app.apk', sha256: 'cd'.repeat(32) },
+        ]);
         expect(again).toContain('android/app.apk');
         expect(again).toContain('linux/app.AppImage');
     });
@@ -101,9 +105,7 @@ describe('release index helpers', () => {
     test('quotes bare ETags and selects the R2 region', () => {
         expect(quoteEtag('abc')).toBe('"abc"');
         expect(quoteEtag('"abc"')).toBe('"abc"');
-        expect(
-            resolveS3Region('https://example.r2.cloudflarestorage.com'),
-        ).toBe('auto');
+        expect(resolveS3Region('https://example.r2.cloudflarestorage.com')).toBe('auto');
         expect(resolveS3Region('https://s3.amazonaws.com')).toBe('us-east-1');
         expect(resolveS3Region('https://s3.amazonaws.com', 'eu-central-1')).toBe('eu-central-1');
     });
@@ -181,7 +183,7 @@ describe('publishS3Release', () => {
             expect(latest.downloads.android).toMatchObject([
                 {
                     label: 'Android APK',
-                    primaryUrl: 'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
+                    primaryUrl: null,
                     directUrl: 'https://dl.shuriko.cc/v1.4.0/android/shuriko-1.4.0.apk',
                     fallbackUrl:
                         'https://github.com/acme/shuriko/releases/download/v1.4.0/shuriko-1.4.0.apk',
@@ -189,13 +191,10 @@ describe('publishS3Release', () => {
                     bytes: 'apk-bytes'.length,
                     direct: true,
                 },
-                {
-                    label: 'Android App Bundle',
-                    directUrl: 'https://dl.shuriko.cc/v1.4.0/android/shuriko-1.4.0.aab',
-                    sha256: sha256('aab-bytes'),
-                    bytes: 'aab-bytes'.length,
-                },
             ]);
+            expect(
+                latest.downloads.android?.some((item) => item.label === 'Android App Bundle'),
+            ).toBe(false);
             expect(latest.downloads.ios).toEqual([
                 {
                     label: 'App Store',
@@ -235,7 +234,9 @@ describe('publishS3Release', () => {
             const latestText = decoder.decode(store.objects.get('releases.json')!.body);
             expect(latestText).not.toContain('"files"');
             expect(latestText.indexOf('"android"')).toBeLessThan(latestText.indexOf('"ios"'));
-            expect(latestText.indexOf('"direct_url"')).toBeGreaterThan(latestText.indexOf('"primary_url"'));
+            expect(latestText.indexOf('"direct_url"')).toBeGreaterThan(
+                latestText.indexOf('"primary_url"'),
+            );
             expect(serializeRelease(latest, false)).toBe(latestText);
 
             const manifest = doc(store, 'v1.4.0/manifest.json');
@@ -253,10 +254,14 @@ describe('publishS3Release', () => {
             ]);
             expect(manifest.downloads.linux?.[0]?.sha256).toBe(sha256('appimage-bytes'));
             const sums = decoder.decode(store.objects.get('v1.4.0/SHA256SUMS.txt')!.body);
-            expect(sums).toContain(`${sha256('appimage-bytes')}  linux/shuriko-1.4.0-x86_64.AppImage\n`);
+            expect(sums).toContain(
+                `${sha256('appimage-bytes')}  linux/shuriko-1.4.0-x86_64.AppImage\n`,
+            );
             expect(sums).toContain(`${sha256('intel-dmg')}  macos/shuriko-1.4.0-x64.dmg\n`);
             expect(sums).toContain(`${sha256('apk-bytes')}  android/shuriko-1.4.0.apk\n`);
-            expect(doc(store, 'channels/stable.json').downloads.android?.[0]?.sha256).toBe(sha256('apk-bytes'));
+            expect(doc(store, 'channels/stable.json').downloads.android?.[0]?.sha256).toBe(
+                sha256('apk-bytes'),
+            );
         } finally {
             rmSync(desktopDir, { recursive: true, force: true });
             rmSync(androidDir, { recursive: true, force: true });
@@ -337,8 +342,10 @@ describe('publishS3Release', () => {
                                 android: [
                                     {
                                         label: 'Android APK',
-                                        primaryUrl: 'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
-                                        directUrl: 'https://dl.shuriko.cc/v1.4.0/android/shuriko-1.4.0.apk',
+                                        primaryUrl:
+                                            'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
+                                        directUrl:
+                                            'https://dl.shuriko.cc/v1.4.0/android/shuriko-1.4.0.apk',
                                         fallbackUrl:
                                             'https://github.com/acme/shuriko/releases/download/v1.4.0/shuriko-1.4.0.apk',
                                         sha256: sha256('apk-bytes'),
@@ -363,14 +370,21 @@ describe('publishS3Release', () => {
                     version: '1.4.0',
                     assetsDir: dir,
                     repository: 'acme/shuriko',
+                    googlePlayUrl: 'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
                     now: new Date('2026-12-19T18:00:00Z'),
                     sleep: async () => {},
                 },
                 racing,
             );
             expect(raced).toBe(true);
+            expect(published.downloads.android).toHaveLength(1);
+            expect(published.downloads.android?.[0]?.primaryUrl).toBe(
+                'https://play.google.com/store/apps/details?id=dev.shuriko.vpn',
+            );
             expect(published.downloads.android?.[0]?.sha256).toBe(sha256('apk-bytes'));
-            expect(published.downloads.linux?.[0]?.primaryUrl).toContain('/linux/shuriko-1.4.0-x86_64.AppImage');
+            expect(published.downloads.linux?.[0]?.primaryUrl).toContain(
+                '/linux/shuriko-1.4.0-x86_64.AppImage',
+            );
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }

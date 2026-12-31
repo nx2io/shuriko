@@ -195,5 +195,7 @@ jobs:
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
           S3_REGION: ${{ secrets.S3_REGION }}
           IOS_APP_STORE_URL: ${{ secrets.IOS_APP_STORE_URL }}
+          # Set this secret only once the Google Play listing is live; empty keeps Play links off.
+          SHURIKO_GOOGLE_PLAY_URL: ${{ secrets.SHURIKO_GOOGLE_PLAY_URL }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: bun run scripts/publish-s3-release.ts

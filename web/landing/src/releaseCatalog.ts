@@ -67,13 +67,19 @@ export function sanitizeDownloadUrl(raw: string | undefined | null): string | nu
 
 function asDownloadList(value: unknown): RawDownload[] {
     if (Array.isArray(value)) {
-        return value.filter((item): item is RawDownload => Boolean(item) && typeof item === 'object');
+        return value.filter(
+            (item): item is RawDownload => Boolean(item) && typeof item === 'object',
+        );
     }
     if (value && typeof value === 'object') return [value as RawDownload];
     return [];
 }
 
-function readUrl(record: RawDownload, snake: 'primary_url' | 'direct_url', camel: 'primaryUrl' | 'directUrl'): string | null {
+function readUrl(
+    record: RawDownload,
+    snake: 'primary_url' | 'direct_url',
+    camel: 'primaryUrl' | 'directUrl',
+): string | null {
     const raw = record[snake] ?? record[camel];
     return typeof raw === 'string' ? sanitizeDownloadUrl(raw) : null;
 }
@@ -136,14 +142,45 @@ function uniqueId(id: string, seen: Set<string>): string {
     return `${id}-${n}`;
 }
 
-export function parseReleaseCatalog(payload: unknown): ResolvedReleaseCatalog {
+export interface ParseReleaseCatalogOptions {
+    /**
+     * Google Play listing links stay hidden until the app is live in the store.
+     * `SHURIKO_GOOGLE_PLAY_ENABLED` (or a set `SHURIKO_GOOGLE_PLAY_URL`) turns
+     * them back on; the default is off.
+     */
+    googlePlayEnabled?: boolean;
+}
+
+/** Play Store listing URLs are only usable while the listing is published. */
+function isGooglePlayUrl(url: string): boolean {
+    return url.includes('play.google.com');
+}
+
+/** App Bundles are Play upload artifacts, never a user-facing download. */
+function isAppBundleUrl(url: string): boolean {
+    return url.toLowerCase().endsWith('.aab');
+}
+
+function isHiddenDownloadUrl(url: string, googlePlayEnabled: boolean): boolean {
+    if (isAppBundleUrl(url)) return true;
+    if (isGooglePlayUrl(url) && !googlePlayEnabled) return true;
+    return false;
+}
+
+export function parseReleaseCatalog(
+    payload: unknown,
+    options?: ParseReleaseCatalogOptions,
+): ResolvedReleaseCatalog {
+    const googlePlayEnabled = options?.googlePlayEnabled ?? false;
     if (!payload || typeof payload !== 'object') return EMPTY_RELEASE_CATALOG;
     const record = payload as Record<string, unknown>;
     const downloads = record.downloads;
     if (!downloads || typeof downloads !== 'object') return EMPTY_RELEASE_CATALOG;
 
-    const version = typeof record.version === 'string' && record.version.trim() ? record.version.trim() : null;
-    const channel = typeof record.channel === 'string' && record.channel.trim() ? record.channel.trim() : null;
+    const version =
+        typeof record.version === 'string' && record.version.trim() ? record.version.trim() : null;
+    const channel =
+        typeof record.channel === 'string' && record.channel.trim() ? record.channel.trim() : null;
     const packages: ReleaseCatalogView['packages'] = {};
     const targets: ResolvedReleaseCatalog['targets'] = {};
     const primaryTarget: ResolvedReleaseCatalog['primaryTarget'] = {};
@@ -155,7 +192,13 @@ export function parseReleaseCatalog(payload: unknown): ResolvedReleaseCatalog {
         const seenUrls = new Set<string>();
         const storeUrls: string[] = [];
 
-        const push = (label: string, targetUrl: string, sha256: string | null, bytes: number | null) => {
+        const push = (
+            label: string,
+            targetUrl: string,
+            sha256: string | null,
+            bytes: number | null,
+        ) => {
+            if (isHiddenDownloadUrl(targetUrl, googlePlayEnabled)) return;
             if (seenUrls.has(targetUrl)) return;
             const id = uniqueId(artifactId(targetUrl), seenIds);
             seenIds.add(id);
@@ -176,12 +219,16 @@ export function parseReleaseCatalog(payload: unknown): ResolvedReleaseCatalog {
             const primary = readUrl(entry, 'primary_url', 'primaryUrl');
             const target = direct ?? primary;
             if (!target) continue;
-            const label = typeof entry.label === 'string' && entry.label.trim() ? entry.label.trim() : 'Download';
+            const label =
+                typeof entry.label === 'string' && entry.label.trim()
+                    ? entry.label.trim()
+                    : 'Download';
             push(label, target, readSha256(entry.sha256), readBytes(entry.bytes));
             if (primary && primary !== target) storeUrls.push(primary);
         }
 
         for (const storeUrl of storeUrls) {
+            if (!googlePlayEnabled) continue;
             const label = storeLabel(storeUrl);
             if (!label) continue;
             push(label, storeUrl, null, null);

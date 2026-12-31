@@ -104,7 +104,7 @@ export const OS_PAGE_SPECS: Record<SeoPlatformId, OsPageSpec> = {
             },
             {
                 question: 'Can I install Shuriko on Android without Google Play?',
-                answer: 'Yes. Shuriko publishes both a Google Play release and a direct signed universal APK with a verifiable SHA-256 checksum on this page.',
+                answer: 'Yes. Shuriko publishes a direct signed universal APK with a verifiable SHA-256 checksum on this page, so you can install and update without any app store.',
             },
         ],
     },
