@@ -35,6 +35,15 @@ object ShurikoDesktopThemeTokens {
         get() = LocalShurikoDesktopDimens.current
 }
 
+fun resolveDesktopDarkTheme(
+    themeMode: DesktopThemeMode,
+    systemBridge: DesktopSystemBridge = JvmDesktopSystemBridge(),
+): Boolean = when (themeMode) {
+    DesktopThemeMode.DARK -> true
+    DesktopThemeMode.LIGHT -> false
+    DesktopThemeMode.SYSTEM -> systemBridge.isSystemDarkTheme()
+}
+
 fun detectSystemDarkTheme(
     systemBridge: DesktopSystemBridge = JvmDesktopSystemBridge(),
 ): Boolean = systemBridge.isSystemDarkTheme()
@@ -45,11 +54,7 @@ fun ShurikoDesktopTheme(
     appLanguage: DesktopAppLanguage = DesktopAppLanguage.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    val darkTheme = when (themeMode) {
-        DesktopThemeMode.DARK -> true
-        DesktopThemeMode.LIGHT -> false
-        DesktopThemeMode.SYSTEM -> remember { detectSystemDarkTheme() }
-    }
+    val darkTheme = resolveDesktopDarkTheme(themeMode)
     val palette = if (darkTheme) DarkShurikoDesktopPalette else LightShurikoDesktopPalette
     val stringBundle = remember(appLanguage) { DesktopStringsLoader.loadBundle(appLanguage) }
     val effectiveLanguage = stringBundle.effectiveLanguage

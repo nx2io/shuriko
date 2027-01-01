@@ -28,6 +28,11 @@ import dev.shuriko.vpn.desktop.core.platform.applyDesktopAppWindowIcon
 import dev.shuriko.vpn.desktop.core.platform.enforceMinimumWindowSize
 import dev.shuriko.vpn.desktop.core.platform.isDesktopSystemTraySupported
 import dev.shuriko.vpn.desktop.core.platform.loadDesktopAppIconPainter
+import dev.shuriko.vpn.desktop.core.ui.components.DesktopTitleBarLabels
+import dev.shuriko.vpn.desktop.core.ui.components.DesktopWindowChrome
+import dev.shuriko.vpn.desktop.core.ui.theme.DarkShurikoDesktopPalette
+import dev.shuriko.vpn.desktop.core.ui.theme.LightShurikoDesktopPalette
+import dev.shuriko.vpn.desktop.core.ui.theme.resolveDesktopDarkTheme
 
 /**
  * Entry point for the Shuriko VPN Desktop application (Windows, macOS & Linux).
@@ -74,7 +79,21 @@ fun main() {
         val trayIconPainter = remember(isConnected, isBusy) {
             ShurikoTrayIconPainter(connected = isConnected, connecting = isBusy)
         }
-
+        val titleBarPalette = remember(uiState.themeMode) {
+            if (resolveDesktopDarkTheme(uiState.themeMode)) {
+                DarkShurikoDesktopPalette
+            } else {
+                LightShurikoDesktopPalette
+            }
+        }
+        val titleBarLabels = remember(trayBundle) {
+            DesktopTitleBarLabels(
+                minimize = trayBundle.get("window_action_minimize"),
+                maximize = trayBundle.get("window_action_maximize"),
+                restore = trayBundle.get("window_action_restore"),
+                close = trayBundle.get("window_action_close"),
+            )
+        }
         var isQuitting by remember { mutableStateOf(false) }
         val requestQuit: () -> Unit = {
             if (!isQuitting) {
@@ -84,6 +103,16 @@ fun main() {
                     instanceGuard.release()
                     exitApplication()
                 }
+            }
+        }
+
+        // Close button on the custom title bar mirrors the native close behavior:
+        // hide to tray where supported, otherwise quit the app.
+        val requestWindowClose: () -> Unit = {
+            if (traySupported) {
+                isWindowVisible = false
+            } else {
+                requestQuit()
             }
         }
 
@@ -111,24 +140,26 @@ fun main() {
         )
 
         Window(
-            onCloseRequest = {
-                if (traySupported) {
-                    // Keep VPN tunnel connected in background; minimize window to system tray
-                    isWindowVisible = false
-                } else {
-                    requestQuit()
-                }
-            },
+            onCloseRequest = requestWindowClose,
             visible = isWindowVisible,
             title = "Shuriko VPN",
             icon = appWindowIconPainter ?: trayIconPainter,
             state = windowState,
+            undecorated = true,
         ) {
             LaunchedEffect(window) {
                 enforceMinimumWindowSize(window)
                 applyDesktopAppWindowIcon(window)
+                // Widens the built-in AWT undecorated window resizer grab area on the window edges.
+                window.undecoratedResizerThickness = 8.dp
             }
-            ShurikoDesktopApp(controller = controller)
+            DesktopWindowChrome(
+                palette = titleBarPalette,
+                labels = titleBarLabels,
+                onCloseRequest = requestWindowClose,
+            ) {
+                ShurikoDesktopApp(controller = controller)
+            }
         }
     }
 }

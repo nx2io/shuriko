@@ -4,6 +4,10 @@
     <string name="connect_reconnect_remaining_hint">Tap to reconnect · session active</string>
     <string name="cd_open_settings">Open settings</string>
     <string name="cd_navigate_back">Navigate back</string>
+    <string name="window_action_minimize">Minimize</string>
+    <string name="window_action_maximize">Maximize</string>
+    <string name="window_action_restore">Restore</string>
+    <string name="window_action_close">Close</string>
     <string name="topbar_pro_upgrade">PRO</string>
     <string name="topbar_pro_active">PRO ✓</string>
     <string name="auth_card_title">Continue with Email</string>
