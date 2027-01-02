@@ -175,7 +175,7 @@ jobs:
           ls -lh dist/desktop
 
       - name: Upload built installers
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact_name }}
           path: dist/desktop/*
@@ -221,7 +221,7 @@ jobs:
           fi
 
       - name: Upload combined release bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shuriko-desktop-release
           path: release-assets/*
