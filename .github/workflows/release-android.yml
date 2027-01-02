@@ -1,4 +1,4 @@
-name: Release Android Packages
+name: Release Android APK
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   release:
-    name: Signed APK & AAB
+    name: Signed APK
     runs-on: ubuntu-latest
 
     steps:
@@ -125,7 +125,7 @@ jobs:
           python3 -c 'import base64, json, os; from pathlib import Path; raw=os.environ["GOOGLE_SERVICE_FILE"].strip(); text=raw if raw.lstrip().startswith("{") else base64.b64decode(raw).decode("utf-8"); json.loads(text); dest=Path("clients/android/src/prod/google-services.json"); dest.parent.mkdir(parents=True, exist_ok=True); dest.write_text(text if text.endswith("\n") else text + "\n", encoding="utf-8"); os.chmod(dest, 0o600)'
           echo "Release keystore and prod google-services.json are in place."
 
-      - name: Build signed prod APK and AAB
+      - name: Build signed prod APK
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
@@ -142,35 +142,44 @@ jobs:
           set -euo pipefail
           echo "Android versionName=${APP_VERSION_NAME} versionCode=${APP_VERSION_CODE}"
           cd clients
-          sh ./gradlew :android:assembleProdRelease :android:bundleProdRelease \
+          sh ./gradlew :android:assembleProdRelease \
             -PversionName="$APP_VERSION_NAME" \
             -PversionCode="$APP_VERSION_CODE" \
             --no-daemon
           cd ..
-          apk="$(find clients/android/build/outputs/apk/prod/release -type f -name '*.apk' ! -name '*unsigned*' | head -n 1)"
-          aab="$(find clients/android/build/outputs/bundle/prodRelease -type f -name '*.aab' | head -n 1)"
-          if [[ -z "${apk}" || -z "${aab}" ]]; then
-            echo "Expected a signed prod APK and AAB."
-            find clients/android/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) || true
+          shopt -s nullglob
+          apks=(clients/android/build/outputs/apk/prod/release/*.apk)
+          if (( ${#apks[@]} != 1 )); then
+            echo "Expected exactly one universal prod APK."
             exit 1
           fi
+          apk="${apks[0]}"
           apksigner="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort | tail -n 1)"
           "$apksigner" verify --verbose "$apk"
-          jarsigner -verify "$aab"
-          mkdir -p dist/android
+          python3 - "$apk" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              for abi in ('arm64-v8a', 'x86_64'):
+                  for lib in ('libgojni.so', 'libwg-go.so', 'libmaplibre.so'):
+                      entry = apk.getinfo(f'lib/{abi}/{lib}')
+                      if entry.compress_type != zipfile.ZIP_DEFLATED:
+                          sys.exit(f'Expected compressed library: {entry.filename}')
+          PY
+          # S3 uploads the whole directory. Refuse to reuse a stale staging area.
+          mkdir -p dist
+          mkdir dist/android
           cp "$apk" "dist/android/shuriko-${APP_VERSION_NAME}.apk"
-          cp "$aab" "dist/android/shuriko-${APP_VERSION_NAME}.aab"
           (
             cd dist/android
-            LC_ALL=C sha256sum "shuriko-${APP_VERSION_NAME}.apk" "shuriko-${APP_VERSION_NAME}.aab" > ../SHA256SUMS-android.txt
+            LC_ALL=C sha256sum "shuriko-${APP_VERSION_NAME}.apk" > ../SHA256SUMS-android.txt
             cat ../SHA256SUMS-android.txt
           )
 
-      - name: Upload signed Android packages
+      - name: Upload signed Android APK
         uses: actions/upload-artifact@v4
         with:
           name: shuriko-android-release
-          path: dist/android/*
+          path: dist/android/*.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
@@ -181,10 +190,10 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-exp') }}
           make_latest: ${{ !contains(github.ref_name, '-exp') }}
           files: |
-            dist/android/*
+            dist/android/*.apk
             dist/SHA256SUMS-android.txt
 
-      - name: Publish packages to S3
+      - name: Publish APK to S3
         if: ${{ steps.version.outputs.version_name != '' && !contains(github.ref_name, '-exp') }}
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version_name }}

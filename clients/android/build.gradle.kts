@@ -266,6 +266,13 @@ android {
         }
     }
 
+    // Compress native libraries in direct APKs. Android extracts the matching ABI at install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
