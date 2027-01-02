@@ -78,7 +78,7 @@ jobs:
           go-version-file: clients/engine/go.mod
 
       - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-home-cache-cleanup: true
 
@@ -180,7 +180,7 @@ jobs:
           go-version-file: clients/engine/go.mod
 
       - name: Setup Gradle cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Setup Android SDK Platform 36
         run: |
