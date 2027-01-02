@@ -73,7 +73,7 @@ jobs:
           java-version: '21'
 
       - name: Setup Go for the desktop engine
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: clients/engine/go.mod
 
@@ -175,7 +175,7 @@ jobs:
           java-version: '21'
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: clients/engine/go.mod
 
